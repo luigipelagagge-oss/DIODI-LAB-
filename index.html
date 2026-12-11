@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4C ENC · Portale Elettronica Quarta</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #dbe3ee;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --purple: #6d28d9;
+      --purple-soft: #f5f3ff;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    /* Header / Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #0f766e 100%);
+      color: #ffffff;
+      padding: 36px 20px 30px;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #e0f2fe;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      color: #cbd5e1;
+      max-width: 680px;
+      margin-top: 8px;
+      font-size: 0.98rem;
+    }
+
+    /* 4 Hub Cards */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 14px;
+    }
+
+    .hub-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      color: #ffffff;
+      text-decoration: none;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+    }
+
+    .hub-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #7dd3fc;
+    }
+
+    .hub-kicker {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .hub-card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hub-card span.desc {
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    .hub-cta {
+      margin-top: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #bae6fd;
+    }
+
+    /* Toolbar: Tabs + Search */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(244, 247, 251, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .toolbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .search-box {
+      flex: 1 1 220px;
+      max-width: 300px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Main Content */
+    main {
+      padding: 26px 20px 0;
+    }
+
+    .section-block {
+      margin-bottom: 30px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    .section-header.accent { border-left-color: var(--accent); }
+    .section-header.amber { border-left-color: var(--amber); }
+    .section-header.purple { border-left-color: var(--purple); }
+
+    .section-header h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .section-header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card h4 {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card .note {
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+
+    .pill-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--primary-dark);
+      transition: all 0.14s ease;
+    }
+
+    .link-pill:hover {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .link-pill.video {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #991b1b;
+    }
+    .link-pill.video:hover { background: #fee2e2; border-color: #ef4444; }
+
+    .link-pill.book {
+      background: var(--accent-soft);
+      border-color: #99f6e4;
+      color: #115e59;
+    }
+    .link-pill.book:hover { background: #ccfbf1; border-color: var(--accent); }
+
+    .link-pill.sol {
+      background: var(--amber-soft);
+      border-color: #fde68a;
+      color: #92400e;
+    }
+    .link-pill.sol:hover { background: #fef3c7; border-color: var(--amber); }
+
+    .link-pill.ai {
+      background: var(--purple-soft);
+      border-color: #ddd6fe;
+      color: #5b21b6;
+    }
+
+    /* Lab 12 Dicembre Table/Grid */
+    .progress-bar-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .progress-track {
+      flex: 1 1 240px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .dic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .dic-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dic-item.done {
+      border-color: #6ee7b7;
+      background: #f0fdf4;
+    }
+
+    .dic-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dic-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    .dic-check input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* CLIL Box */
+    .clil-box {
+      background: var(--surface);
+      border: 1px solid #c7d2fe;
+      border-left: 5px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .clil-text {
+      font-size: 0.96rem;
+      color: var(--ink);
+      margin: 10px 0 14px;
+    }
+
+    .glossary-toggle {
+      background: var(--purple-soft);
+      border: 1px solid #ddd6fe;
+      color: var(--purple);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .glossary-panel {
+      display: none;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .glossary-panel.open { display: grid; }
+    .glossary-item { background: var(--surface-alt); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .glossary-item strong { color: var(--purple); display: block; }
+
+    .hidden { display: none !important; }
+
+    footer {
+      max-width: 1160px;
+      margin: 34px auto 0;
+      padding: 18px 20px 0;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO & 4 ACCESSI PRINCIPALI -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-top">
+        <div>
+          <span class="badge">A.S. 2026–2027 · Classe 4ª C Elettronica</span>
+          <h1>Portale Elettronica Quarta · Schemi, Prove e AI</h1>
+          <p>Area di lavoro centralizzata con dispense di teoria, video di ripasso, rassegna prove risolte e strumenti di Intelligenza Artificiale applicati al programma.</p>
+        </div>
+      </div>
+
+      <div class="hub-grid">
+        <a class="hub-card" href="#teoria" onclick="selectTab('teoria')">
+          <div>
+            <div class="hub-kicker">Sezione 1 · Moduli &amp; Schemi</div>
+            <h2>Ripasso schemi di QUARTA</h2>
+            <span class="desc">Sintesi Modulo 1, giunzione PN, KVL-KCL, linearizzazioni, Zener, ponte a diodi e filtro RC.</span>
+          </div>
+          <div class="hub-cta">Vai agli schemi &rarr;</div>
+        </a>
+
+        <a class="hub-card" href="https://docs.google.com/document/d/1RbrK0j5RJzgp6Vm4vIyjkCh7STXkbiCOJXpKMqyjFiU/edit?usp=sharing" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="hub-kicker">Sezione 2 · Archivio Esercizi</div>
+            <h2>Rassegna prove a Quarto Anno Elettronica</h2>
+            <span class="desc">Raccolta completa di esercizi risolti e prove d'esame per il quarto anno.</span>
+          </div>
+          <div class="hub-cta">Apri Documento Drive &#8599;</div>
+        </a>
+
+        <a class="hub-card" href="https://notebook.google.com/notebook/00c43566-56f5-46e8-bf04-3a18f2ce170b" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="hub-kicker">Sezione 3 · Studio Assistito</div>
+            <h2>Notebook4C-enc (AI sul programma)</h2>
+            <span class="desc">NotebookLM addestrato sui nostri appunti: domande mirate, sintesi e ripasso guidato.</span>
+          </div>
+          <div class="hub-cta">Apri NotebookLM &#8599;</div>
+        </a>
+
+        <a class="hub-card" href="https://app.briskteaching.com/ws/NA93NU" target="_blank" rel="noopener noreferrer">
+          <div>
+            <div class="hub-kicker">Sezione 4 · Tutor Interattivo</div>
+            <h2>Brisk 4C-enc</h2>
+            <span class="desc">Spazio interattivo Brisk per esercitazione guidata e verifica della comprensione.</span>
+          </div>
+          <div class="hub-cta">Apri Spazio Brisk &#8599;</div>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- BARRA FILTRI & RICERCA -->
+  <nav class="toolbar" aria-label="Filtri sezioni">
+    <div class="container toolbar-inner">
+      <div class="tabs" id="tabBar">
+        <button class="tab-btn active" data-tab="all" onclick="selectTab('all')">Tutto</button>
+        <button class="tab-btn" data-tab="teoria" onclick="selectTab('teoria')">Teoria &amp; Schemi</button>
+        <button class="tab-btn" data-tab="lab" onclick="selectTab('lab')">Laboratorio &amp; Stati</button>
+        <button class="tab-btn" data-tab="verifiche" onclick="selectTab('verifiche')">Verifiche &amp; Trasferimento</button>
+        <button class="tab-btn" data-tab="dicembre" onclick="selectTab('dicembre')">Verifica 12 Dic 2026</button>
+        <button class="tab-btn" data-tab="clil" onclick="selectTab('clil')">CLIL &amp; Video</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="searchInput" placeholder="Cerca argomento (es. Zener, KVL, Q5, ponte...)" oninput="filterCards()" />
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <!-- SEZIONE 1: TEORIA E SCHEMI -->
+    <section class="section-block" id="teoria" data-category="teoria">
+      <div class="section-header">
+        <h3>Ripasso Schemi di Quarta · Teoria e Fondamenti</h3>
+        <p>Modulo 1, ripasso di terza, semiconduttori, modelli linearizzati e raddrizzamento</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card" data-search="sintesi modulo 1 settimana 1 4cenc overleaf">
+          <h4>Sintesi Corso 4° Anno · Modulo 1</h4>
+          <p class="note">Schede di avvio anno scolastico 2026–27 (Settimana 1) con quadri riassuntivi.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/read/dyvpybrnknwp#df672c" target="_blank" rel="noopener noreferrer">4cENC_sett1 (1)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/cpwhpzfwhpnx#43c5f3" target="_blank" rel="noopener noreferrer">4cENC_sett1 (2)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/nkvwbsfrzqgx#b771b3" target="_blank" rel="noopener noreferrer">4cENC_sett1 (3)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/pchqrfbbppwr#fe2156" target="_blank" rel="noopener noreferrer">4cENC_sett1 (4)</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="drogaggio semiconduttori p n trivalente pentavalente giunzione pn diodo video wikipedia">
+          <h4>Semiconduttori, Drogaggio e Giunzione PN</h4>
+          <p class="note">Drogaggio P (trivalente: cariche libere positive, ioni negativi) e N (pentavalente: cariche libere negative, ioni positivi).</p>
+          <div class="pill-list">
+            <a class="link-pill video" href="https://youtu.be/bbyd6oCU8Bk" target="_blank" rel="noopener noreferrer">&#9654; Video Drogaggio P/N</a>
+            <a class="link-pill video" href="https://youtu.be/GdsgvxdMN60" target="_blank" rel="noopener noreferrer">&#9654; Video Giunzione PN</a>
+            <a class="link-pill" href="https://it.wikipedia.org/wiki/Giunzione_p-n" target="_blank" rel="noopener noreferrer">Wikipedia · Giunzione p-n</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="kvl kcl thevenin ripasso terza circuito bidirezionale monodirezionale esercizi">
+          <h4>Ripasso di Terza: KVL, KCL e Thévenin</h4>
+          <p class="note">Passaggio dai circuiti bidirezionali lineari ai circuiti monodirezionali con diodi.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/read/hsrmmkwbjtrr#2c14a2" target="_blank" rel="noopener noreferrer">KVL_KCL-1 (1)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/htvmvzqkgbfm#4a8892" target="_blank" rel="noopener noreferrer">KVL_KCL-1 (2)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/hcrbkkzvsxcz#97c8ed" target="_blank" rel="noopener noreferrer">KVL_KCL-1 (3)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/pzxqbsvrprgb#d0b822" target="_blank" rel="noopener noreferrer">KVL_KCL-2 (1)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/nfnsfbvjnpdb#bfd3db" target="_blank" rel="noopener noreferrer">KVL_KCL-2 (2)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/qpjfshwnpxgj#6ae2ae" target="_blank" rel="noopener noreferrer">KVL_KCL-2 (3)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/jqrvgbktbmjh#566ec2" target="_blank" rel="noopener noreferrer">KVL_KCL-2 (4)</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="linearizzazione caratteristica zener batteria tensione di zener libro bsmart diodi trasferimento">
+          <h4>Linearizzazione, Zener e Libro di Testo</h4>
+          <p class="note">Modelli linearizzati del diodo e dello Zener (in polarizzazione inversa verticale si schematizza come batteria di tensione Vz).</p>
+          <div class="pill-list">
+            <a class="link-pill book" href="https://books.bsmart.it/books/114028?revision=4&page=317" target="_blank" rel="noopener noreferrer">Testo · Diodi (p. 317)</a>
+            <a class="link-pill book" href="https://books.bsmart.it/books/114028?revision=4&page=319" target="_blank" rel="noopener noreferrer">Linearizzazione (p. 319)</a>
+            <a class="link-pill book" href="https://books.bsmart.it/books/114028?revision=4&page=341" target="_blank" rel="noopener noreferrer">Testo (p. 341)</a>
+            <a class="link-pill book" href="https://books.bsmart.it/books/114028?revision=4&page=343" target="_blank" rel="noopener noreferrer">Testo (p. 343)</a>
+            <a class="link-pill book" href="https://books.bsmart.it/books/114028?revision=4&page=347" target="_blank" rel="noopener noreferrer">Testo (p. 347)</a>
+            <a class="link-pill video" href="https://youtu.be/xncER7VRM90" target="_blank" rel="noopener noreferrer">&#9654; Video Linearizzazioni</a>
+            <a class="link-pill video" href="https://youtu.be/uq1GCulDkD8" target="_blank" rel="noopener noreferrer">&#9654; Video Car. Trasferimento</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="ponte a diodi raddrizzatore filtro uscita condensatore carica scarica rc">
+          <h4>Ponte a Diodi e Filtro Capacitivo RC</h4>
+          <p class="note">Carica del condensatore attraverso i diodi in conduzione; scarica su circuito R-C quando i diodi si aprono a condensatore carico.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/project/6aea25d5209cea2cd7518151/share#50760cf854c71a9db6ebe34c561e5b9afb5bb2b4ce0f5d7f" target="_blank" rel="noopener noreferrer">Dispensa Ponte a diodi 4C</a>
+            <a class="link-pill book" href="https://books.bsmart.it/books/10658?revision=6&page=315" target="_blank" rel="noopener noreferrer">Libro di testo (p. 315)</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: LABORATORIO E TEORIA DEGLI STATI -->
+    <section class="section-block" id="lab" data-category="lab">
+      <div class="section-header accent">
+        <h3>Laboratorio Limitatori e Teoria degli Stati</h3>
+        <p>Esperienze di laboratorio, effetti del carico e della frequenza, metodo del diagramma degli stati</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card" data-search="esercitazione 1 ottobre 2026 limitatori teoria degli stati carico frequenza">
+          <h4>Esercitazioni di Laboratorio · Limitatori</h4>
+          <p class="note">Dal circuito base del 1° ottobre 2026 agli approfondimenti su effetti del carico, frequenza e stati di conduzione.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/read/pghynhkgtcfv#93aa0f" target="_blank" rel="noopener noreferrer">Esercitazione 1° Ottobre 26</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/xcvrpcmyvgjm#173929" target="_blank" rel="noopener noreferrer">Esperienza limitatori 1</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/nvvhwmdbvrzr#01887f" target="_blank" rel="noopener noreferrer">Esperienza limitatori 2</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/njmqjdktpdpf#0be14c" target="_blank" rel="noopener noreferrer">Esperienza limitatori 3</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="metodo analisi stati diagramma degli stati video spiegazione risoluzione">
+          <h4>Metodo di Analisi · Diagramma degli Stati</h4>
+          <p class="note">Procedura sistematica per determinare gli stati ON/OFF dei diodi e ricavare l'uscita.</p>
+          <div class="pill-list">
+            <a class="link-pill video" href="https://www.youtube.com/watch?v=XFQh61W204Y" target="_blank" rel="noopener noreferrer">&#9654; Video Metodo degli Stati</a>
+            <a class="link-pill" href="https://www.overleaf.com/project/6ae61cae594dce22ead2a271/share#5a89048d3054e1159a1fb72f4819153017c742810c50dfa3" target="_blank" rel="noopener noreferrer">Guida Diagramma degli Stati</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: VERIFICHE E CARATTERISTICA DI TRASFERIMENTO -->
+    <section class="section-block" id="verifiche" data-category="verifiche">
+      <div class="section-header amber">
+        <h3>Rassegna Prove, Verifica 1 e Caratteristica di Trasferimento</h3>
+        <p>Tracce d'esame di Ottobre 2026, soluzioni passo-passo Q1–Q9 ed estensione a tensioni continue</p>
+      </div>
+
+      <div class="cards-grid">
+        <article class="card" data-search="verifica 1 ottobre 2026 prove tracce soluzioni">
+          <h4>Verifica 1 (Ottobre 2026) · Tracce e Soluzioni</h4>
+          <p class="note">Simulazioni di prima verifica con relative risoluzioni commentate.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/read/xmkndwrnsfts#0903fa" target="_blank" rel="noopener noreferrer">Traccia Ott26 (1)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/bjkjkvfkgrwb#6eb055" target="_blank" rel="noopener noreferrer">Traccia Ott26 (2)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/ddyjgqzsffjx#ed537d" target="_blank" rel="noopener noreferrer">Traccia Ott26 (3)</a>
+            <a class="link-pill" href="https://www.overleaf.com/read/hsxjtzttykzm#e6c225" target="_blank" rel="noopener noreferrer">Traccia Ott26 (4)</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae46eb5dd67742d3bbcd41e/share#d66c15a57e4bc7cb88047f0435a86cb9b1848113af66a366" target="_blank" rel="noopener noreferrer">Soluzione Ott26 (2)</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae460e7bb977f7378352b97/share#dac6e65fd8d9674b79dc2a6eb1ea42cd6950d14a7b705845" target="_blank" rel="noopener noreferrer">Soluzione Ott26 (3)</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae499f8d043d36136ef5e4e/share#745826b104ed85c492d20f6f548b61fc034156a0f5229c60" target="_blank" rel="noopener noreferrer">Soluzione Ott26 (4)</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="verifica 1 soluzioni q1 q2 q3 q4 q5 q6 q7 q8 q9 quesiti">
+          <h4>Raccolta Verifica 1 · Soluzioni Q1 – Q9</h4>
+          <p class="note">Testi base della verifica e svolgimento puntuale di tutti i nove quesiti.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/read/rvkqxzcmspgj#5f2a9a" target="_blank" rel="noopener noreferrer">Verifica 1 (Testo 1)</a>
+            <a class="link-pill" href="https://www.overleaf.com/project/6ae616fbcc3910c9ef453e5d/share#72e902f8040fc841030fe6723ba296c5a86bcba2e60c8efe" target="_blank" rel="noopener noreferrer">Verifica 1 (Testo 2)</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accc72aa4a5ec53d01ddec3/share#81c873ec35a41e04efb516cc48893fee4508467004ba1f91" target="_blank" rel="noopener noreferrer">Sol. Q1</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd041d51c835c465a4e4c/share#93e361a8781c5752f6c5017dedfcd326483227b8a907ba21" target="_blank" rel="noopener noreferrer">Sol. Q2</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd07f66969e5c461ebff8/share#85e4bfeae752f1f706c8d06f2c25480f37c6ca1545d541a9" target="_blank" rel="noopener noreferrer">Sol. Q3</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd33fa11f56395cdf8ca6/share#e0a8789f17518a0fae62867634ec7ba4503a055cf7487073" target="_blank" rel="noopener noreferrer">Sol. Q4</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd4cdedf2bf0055f5ce57/share#a01f5f65114e8fa67648fa3b5d8504ca2722c45e6d5dce08" target="_blank" rel="noopener noreferrer">Sol. Q5</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd516312f94bd4f379090/share#5aede123bf1c00df6afdeabdef159f7109446faff4dcf60e" target="_blank" rel="noopener noreferrer">Sol. Q6</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd56fbf9191d69faae518/share#eb7b50eb8eb4070c73672e1b615cb884c778d57bb5e7e371" target="_blank" rel="noopener noreferrer">Sol. Q7</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae6159c44c9b8a04aeba2dd/share#0d04e49722b49ad02c26298f913ec70aba51bcd6133e7440" target="_blank" rel="noopener noreferrer">Sol. Q8</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6accd5d5b048478b8ca74582/share#3d26a58743de4067ad178e6a64dac3431b045b28eac8f340" target="_blank" rel="noopener noreferrer">Sol. Q9</a>
+          </div>
+        </article>
+
+        <article class="card" data-search="caratteristica di trasferimento tensioni continue q1 q2 q3 q4 q5 q6 risoluzioni">
+          <h4>Caratteristica di Trasferimento (Tensioni Continue)</h4>
+          <p class="note">Ampliamento degli esercizi a ingressi che variano con continuità da un valore all'altro.</p>
+          <div class="pill-list">
+            <a class="link-pill" href="https://www.overleaf.com/project/6ae9b14266ffa7a0bffb431e/share#5bd546912981bc550febfa4f1b51aeb78628c99899a423c4" target="_blank" rel="noopener noreferrer">Quesiti Car. Trasferimento</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae9b258a331782e6484a817/share#c13c4990494dbfdb651ae5cad53e7ad2e9e7e1ba2ce08a60" target="_blank" rel="noopener noreferrer">Ris. Q1</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae9fa61325a27d187007c4f/share#511a8e3e607863db9107086468b7a0d6d2be53ebc4564069" target="_blank" rel="noopener noreferrer">Ris. Q2</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6ae9ffb29b573e060a05eee4/share#03809db07f9f8b7ae40914dfd1f50faeb6616508bc942b31" target="_blank" rel="noopener noreferrer">Ris. Q3</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6aea0820e8919174eab74c34/share#c13f275c4b0375c378e42b1f27a407130c55693e3f232b50" target="_blank" rel="noopener noreferrer">Ris. Q4</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6aea0da869a77d604517e891/share#724644557fdfe38a14e4db22ef9f7f1b30900bb1b73fa862" target="_blank" rel="noopener noreferrer">Ris. Q5</a>
+            <a class="link-pill sol" href="https://www.overleaf.com/project/6aea1437506c8b8b0e0f2692/share#f131e821a9e5085377ba09703002ba8b30a1454744d18d09" target="_blank" rel="noopener noreferrer">Ris. Q6</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEZIONE 4: PROVA DI VERIFICA 12 DICEMBRE 2026 -->
+    <section class="section-block" id="dicembre" data-category="dicembre">
+      <div class="section-header">
+        <h3>Quesiti Prova di Verifica · 12 Dicembre 2026</h3>
+        <p>10 esercizi completi di risoluzione con tracciamento personale di avanzamento</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <strong id="progressLabel">Avanzamento esercizi svolti: 0 / 10</strong>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <button class="tab-btn" type="button" onclick="resetProgress()">Azzera spunte</button>
+      </div>
+
+      <div class="dic-grid" id="dicGrid"></div>
+    </section>
+
+    <!-- SEZIONE 5: CLIL & COMPLEMENTI -->
+    <section class="section-block" id="clil" data-category="clil">
+      <div class="section-header purple">
+        <h3>Complementi CLIL · Positive Diode Clipper</h3>
+        <p>Spunto in lingua inglese per rivedere i circuiti limitatori da una prospettiva diversa</p>
+      </div>
+
+      <div class="clil-box" data-search="clil positive diode clipper forward biased reverse biased waveform saturation">
+        <span class="link-pill ai">CLIL Reading · Electronics</span>
+        <p class="clil-text">
+          A <strong>positive diode clipper</strong> removes or limits the positive portion of an AC waveform. When the input voltage rises above about <strong>+0.7 V</strong>, the diode becomes <em>forward-biased</em> and conducts, diverting current to ground. This clamps the output so the waveform never exceeds approximately +0.7 V. During the negative half-cycle, the diode is <em>reverse-biased</em> and no current flows, so the output follows the input normally. The resistor limits current through the diode and protects the circuit. This type of clipper is widely used for signal shaping, overvoltage protection, and preventing amplifier saturation. It ensures that only the allowed part of the waveform reaches the output, creating a clean and controlled signal level.
+        </p>
+        <button class="glossary-toggle" type="button" onclick="toggleGlossary()">Mostra / Nascondi glossario tecnico IT–EN</button>
+        <div class="glossary-panel" id="glossaryPanel">
+          <div class="glossary-item"><strong>Positive diode clipper</strong>Limitatore positivo a diodo</div>
+          <div class="glossary-item"><strong>Forward-biased</strong>Polarizzato direttamente (ON)</div>
+          <div class="glossary-item"><strong>Reverse-biased</strong>Polarizzato inversamente (OFF)</div>
+          <div class="glossary-item"><strong>Clamps the output</strong>Blocca / fissa la tensione di uscita</div>
+          <div class="glossary-item"><strong>Signal shaping</strong>Formatura del segnale</div>
+          <div class="glossary-item"><strong>Overvoltage protection</strong>Protezione da sovratensione</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>4ª C Elettronica · Materiali didattici e risorse AI (Notebook4C-enc &amp; Brisk 4C-enc)</span>
+    <span>Tutti i collegamenti esterni si aprono in una nuova scheda del browser</span>
+  </footer>
+
+  <script>
+    const labDicembre = [
+      { n: 1, q: "https://www.overleaf.com/project/6b13f232bb419623687794e4/share#ad83d013b1b2329d975ad10e2cfbd62448a43ffaa612e0a1", s: "https://www.overleaf.com/project/6b1ba8a07bb8b89b7227c057/share#b0b29b3ab71f8661a56b78336697a45e99ddf2ba0909f870" },
+      { n: 2, q: "https://www.overleaf.com/project/6b13f444b0e7561057b1ad71/share#7ecd6f3bb32e8d14ccb544dc9c1b3cf75384a3a9d610f4c6", s: "https://www.overleaf.com/project/6b1baa42420a830ff71e28ec/share#3b9a5d636bb6d222464950002f42d46605438a22c60dec20" },
+      { n: 3, q: "https://www.overleaf.com/project/6b13f4f3b0e7561057b1f9b8/share#c5ac16336619dfd00f86c015d6e76d52d7b4971b35718af7", s: "https://www.overleaf.com/project/6b1bb2ff7ea098be22a94841/share#5ebea5f9a2dd33ceda2be939fe0d7f41e79330909ae0a535" },
+      { n: 4, q: "https://www.overleaf.com/project/6b13f6256791b951817a4b40/share#c458dbde8d4c2b8c981e57c98c41bfa6ded866da2f6b95f7", s: "https://www.overleaf.com/project/6b1bb624e969d1e3108cd638/share#1d41ce2640f52e67f0f9eeac1829b7f559d81f4153063a5f" },
+      { n: 5, q: "https://www.overleaf.com/project/6b13f7452227e8c6dcb39094/share#8eeb59f82f133e89e3b2d16f2d4be29a8ea7c12dd9f52727", s: "https://www.overleaf.com/project/6b1bbb43b0d4eb006662d6af/share#38f95cffb2af7cf213e0fdc8c7a6073710bb821820cdd48a" },
+      { n: 6, q: "https://www.overleaf.com/project/6b13f7e26791b951817b1f29/share#737bee53f93b5de64d0f599a3983a8dcaf16fc5bdda0f5e7", s: "https://www.overleaf.com/project/6b1bbd37e969d1e31092975f/share#f561154dee3f90f20a8898654b6b0d609886bf1fc619b238" },
+      { n: 7, q: "https://www.overleaf.com/project/6b13f8d58d7a6b94cc7d854b/share#d7f7f8cf590fc727bb144d684324e27a57a56a6a022802a5", s: "https://www.overleaf.com/project/6b1bbf6fddc7c7fd129b4c7f/share#518b28824826dc6c3e7886670e1687e0c9488afee1502353" },
+      { n: 8, q: "https://www.overleaf.com/project/6b1426caf4373863ee37e59d/share#82c0c8f56f8e0dab9003219f3f1e3d3f67c9d8cce1b1b443", s: "https://www.overleaf.com/project/6b1bc06c7b8fa8ae8e9f16bb/share#f1d4f7082c17946d0bc38d9504c15f943d0bec2e74002b89" },
+      { n: 9, q: "https://www.overleaf.com/project/6b1bc48d7e5ad63e3c141cc0/share#ab00616ea9aa4e264ce159d1c87bdac1c9ba6819a9206ef5", s: "https://www.overleaf.com/project/6b1bc5c4a81d3ca8d00ad373/share#b91abdecc13570f966247bb4aaef478a11a86e0977decf8b" },
+      { n: 10, q: "https://www.overleaf.com/project/6b1bc6a5a81d3ca8d00bff77/share#c539f029281aa5de3f081df42fe730bb928691ae12e7e232", s: "https://www.overleaf.com/project/6b1bc6d51b31414291bf7150/share#a5918e7744ae695b60f111f93cce4831dcd51a72a4485368" }
+    ];
+
+    const STORAGE_KEY = "4c_enc_dic2026_done";
+    let doneSet = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      doneSet = new Set(saved);
+    } catch (e) {}
+
+    function renderDicembre() {
+      const grid = document.getElementById("dicGrid");
+      grid.innerHTML = "";
+      labDicembre.forEach(item => {
+        const isDone = doneSet.has(item.n);
+        const div = document.createElement("div");
+        div.className = "dic-item" + (isDone ? " done" : "");
+        div.setAttribute("data-search", `labquartadiodi_${item.n} esercizio ${item.n} verifica 12 dicembre diodi`);
+        div.innerHTML = `
+          <div class="dic-top">
+            <label class="dic-check">
+              <input type="checkbox" ${isDone ? "checked" : ""} onchange="toggleDone(${item.n})" />
+              <span>LabQuartaDiodi_${item.n}</span>
+            </label>
+          </div>
+          <div class="pill-list">
+            <a class="link-pill" href="${item.q}" target="_blank" rel="noopener noreferrer">Testo quesito</a>
+            <a class="link-pill sol" href="${item.s}" target="_blank" rel="noopener noreferrer">Risoluzione</a>
+          </div>
+        `;
+        grid.appendChild(div);
+      });
+      updateProgress();
+    }
+
+    function toggleDone(num) {
+      if (doneSet.has(num)) doneSet.delete(num);
+      else doneSet.add(num);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...doneSet])); } catch (e) {}
+      renderDicembre();
+    }
+
+    function resetProgress() {
+      doneSet.clear();
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      renderDicembre();
+    }
+
+    function updateProgress() {
+      const count = doneSet.size;
+      document.getElementById("progressLabel").textContent = `Avanzamento esercizi svolti: ${count} / 10`;
+      document.getElementById("progressFill").style.width = `${(count / 10) * 100}%`;
+    }
+
+    let currentTab = "all";
+    function selectTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === tab);
+      });
+      document.querySelectorAll("section[data-category]").forEach(sec => {
+        sec.classList.toggle("hidden", tab !== "all" && sec.dataset.category !== tab);
+      });
+      filterCards();
+    }
+
+    function filterCards() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      document.querySelectorAll("[data-search]").forEach(el => {
+        const text = (el.getAttribute("data-search") + " " + el.textContent).toLowerCase();
+        el.classList.toggle("hidden", q.length > 0 && !text.includes(q));
+      });
+    }
+
+    function toggleGlossary() {
+      document.getElementById("glossaryPanel").classList.toggle("open");
+    }
+
+    renderDicembre();
+  </script>
+</body>
+</html>
