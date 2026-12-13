@@ -1219,8 +1219,21 @@ function studyImage(src,title,alt,caption=''){const fb="if(!this.dataset.altExt)
 const studyTitles=['0. I materiali e i semiconduttori','Introduzione – Il diodo','1. Limitatore a una soglia','2. Influenza della resistenza di carico','3. Limitatore a soglia qualunque','4. Limitatori a due soglie','5. Limitatori a Zener','6. Diodo e Zener','7. Effetto della posizione del diodo','8. Sintesi e criteri di progettazione'];
 const studySections=[
 ()=>p('Prima di analizzare il comportamento elettrico del diodo, è necessario comprendere la struttura fisica dei materiali che lo costituiscono. Le proprietà elettriche di un solido dipendono da come sono legati i suoi atomi e dalla facilità con cui gli elettroni più esterni (<b>elettroni di valenza</b>) possono muoversi nel reticolo cristallino.')+
-sub('0.1 Conduttori, isolanti e semiconduttori')+
-p('In base alla capacità di condurre la corrente elettrica, i materiali si dividono in tre grandi categorie, distinguibili anche attraverso la <b>teoria delle bande di energia</b>: la <b>banda di valenza</b> ospita gli elettroni legati agli atomi, mentre la <b>banda di conduzione</b> ospita gli elettroni liberi di muoversi. Tra le due può esistere una <b>banda proibita</b> di ampiezza E<sub>g</sub> (<i>energy gap</i>).')+
+sub('0.1 Conduttori, isolanti e semiconduttori: la teoria delle bande')+
+p('In un atomo isolato gli elettroni possono occupare solo determinati <b>livelli energetici discreti</b>. Quando però moltissimi atomi si avvicinano per formare un solido cristallino, le interazioni reciproche fanno sì che questi livelli si suddividano in insiemi fittissimi e continui chiamati <b>bande di energia</b>. Per comprendere la conduzione elettrica sono fondamentali due bande e lo spazio che le separa:')+
+p('• <b>Banda di valenza:</b> è la banda energetica più alta normalmente occupata dagli elettroni legati agli atomi (gli elettroni che partecipano ai legami chimici). Gli elettroni in questa banda non sono liberi di spostarsi liberamente nel cristallo.<br>'+
+'• <b>Banda di conduzione:</b> si trova a un livello energetico superiore. Gli elettroni che riescono a raggiungerla si svincolano dal singolo atomo e possono muoversi liberamente nel reticolo sotto l’azione di un campo elettrico, generando corrente.<br>'+
+'• <b>Banda proibita (<i>energy gap</i>, E<sub>g</sub>):</b> è l’intervallo di energia compreso tra la banda di valenza e quella di conduzione, all’interno del quale nessun elettrone può stabilmente trovarsi. La sua ampiezza, misurata in elettronvolt (eV), rappresenta l’energia minima necessaria affinché un elettrone passi dallo stato legato allo stato libero.')+
+studyImage(
+  'TeoriaBandeEnergetiche.jpg',
+  'Teoria delle bande energetiche · Isolanti, semiconduttori e conduttori',
+  'Schema a bande di energia a confronto per isolanti, semiconduttori e conduttori, con banda di valenza, banda proibita Eg e banda di conduzione',
+  'Confronto tra le strutture a bande: negli isolanti il salto energetico Eg è molto ampio, nei semiconduttori è ridotto e superabile con energia termica, mentre nei conduttori le bande si sovrappongono.'
+)+
+p('L’ampiezza della banda proibita spiega direttamente la classificazione elettrica dei materiali:')+
+p('• Nei <b>conduttori</b> (come i metalli) la banda di valenza e la banda di conduzione si <b>sovrappongono</b> (E<sub>g</sub> = 0): non esiste alcuna barriera energetica e un grandissimo numero di elettroni è già libero di condurre corrente anche a temperature molto basse.<br>'+
+'• Negli <b>isolanti</b> la banda proibita è <b>molto ampia</b> (tipicamente E<sub>g</sub> &gt; 4 eV): a temperatura ambiente l’energia termica è del tutto insufficiente a far saltare gli elettroni in banda di conduzione, quindi il materiale non conduce.<br>'+
+'• Nei <b>semiconduttori</b> la banda proibita è <b>ridotta</b> (circa 1,12 eV nel Silicio e 0,67 eV nel Germanio): allo zero assoluto si comportano come isolanti, ma a temperatura ambiente o tramite opportuno drogaggio una frazione significativa di elettroni riesce a superare E<sub>g</sub>, rendendo la conducibilità controllabile.')+
 table(['Categoria','Comportamento elettrico','Banda proibita (E<sub>g</sub>)','Esempi'],[
  ['Conduttori','Elevata conducibilità: elettroni liberi già a temperatura ambiente','Nulla (bande sovrapposte)','Rame, Alluminio, Argento'],
  ['Semiconduttori','Conducibilità intermedia, fortemente dipendente da temperatura e drogaggio','Piccola (≈ 0,7–1,1 eV)','Silicio (Si), Germanio (Ge)'],
