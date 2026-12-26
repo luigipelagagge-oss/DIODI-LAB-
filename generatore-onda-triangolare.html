@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Generatore di Onda Triangolare · Trigger di Schmitt + Integratore</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --head:#142c40;
+  --accent:#2498b2;
+
+  /* Codice cromatico didattico costante in schemi, grafici, formule e controlli */
+  --trig:#c62828;
+  --trig-dark:#8e1b1b;
+  --trig-bg:#fdeeee;
+  --trig-border:#e6a3a3;
+
+  --rc:#126aab;
+  --rc-dark:#0b4b7c;
+  --rc-bg:#ebf4fc;
+  --rc-border:#92bee0;
+
+  --dis:#15803d;
+  --dis-dark:#0f5a2b;
+  --dis-bg:#e9f7ee;
+  --dis-border:#8fd1a8;
+
+  --out:#142c40;
+  --out-bg:#eef2f5;
+  --warn-bg:#fff8e6;
+  --warn-border:#e4b956;
+  --warn-ink:#6b4b00;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;color:var(--ink)}
+h1{font-size:21px;color:#fff}
+h2{font-size:18px}
+h3{font-size:15px}
+h4{font-size:13.5px}
+p{margin:0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.9em;
+  background:#eff4f8;
+  padding:1px 5px;
+  border-radius:4px;
+}
+
+.app-header{
+  background:var(--head);
+  color:#fff;
+  padding:12px 20px;
+  border-bottom:3px solid var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.header-brand small{
+  display:block;
+  color:#b5dce7;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-btn{
+  background:#234359;
+  color:#fff;
+  border:1px solid #527286;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+  transition:background .15s ease;
+}
+.header-btn:hover{background:#345970}
+
+.color-ribbon{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cpill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+  font-weight:650;
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#eef6fa;
+  border:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;
+}
+.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cdot.trig{background:#ef5350;box-shadow:0 0 0 2px rgba(239,83,80,.35)}
+.cdot.rc{background:#42a5f5;box-shadow:0 0 0 2px rgba(66,165,245,.35)}
+.cdot.dis{background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.3)}
+.cdot.out{background:#cbd5e1;box-shadow:0 0 0 2px rgba(203,213,225,.25)}
+
+.mod-nav{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:8px 20px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 1px 3px rgba(20,44,64,.05);
+}
+.mod-nav button{
+  border:1px solid #cfdce5;
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 13px;
+  font-size:13px;
+  font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.mod-nav button:hover{background:#eef6fc;border-color:#9dc4df;color:#064e84}
+.mod-nav button.active{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#78afd4;
+  box-shadow:0 1px 2px rgba(20,44,64,.08);
+}
+.mod-nav .nav-spacer{flex:1}
+.nav-note{font-size:12px;color:var(--muted)}
+
+.btn{
+  border:1px solid #c7d7e1;
+  background:#fff;
+  border-radius:7px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:#eaf4fb;border-color:#8cb8d8}
+.btn.primary{background:#126aab;color:#fff;border-color:#0e5890}
+.btn.primary:hover{background:#0e5890}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+.btn.active-trig{background:var(--trig-bg);color:var(--trig-dark);border-color:var(--trig-border)}
+.btn.active-rc{background:var(--rc-bg);color:var(--rc-dark);border-color:var(--rc-border)}
+.btn.active-dis{background:var(--dis-bg);color:var(--dis-dark);border-color:var(--dis-border)}
+.btn.active-out{background:#e6edf3;color:var(--head);border-color:#94a8b8}
+
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12.5px}
+.eyebrow{
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+
+.view{max-width:1460px;margin:0 auto;padding:14px 18px 28px}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:16px 18px;
+  box-shadow:0 1px 2px rgba(20,44,64,.03);
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.badge.trig{background:var(--trig-bg);color:var(--trig-dark);border:1px solid var(--trig-border)}
+.badge.rc{background:var(--rc-bg);color:var(--rc-dark);border:1px solid var(--rc-border)}
+.badge.dis{background:var(--dis-bg);color:var(--dis-dark);border:1px solid var(--dis-border)}
+.badge.out{background:#eaeff3;color:var(--head);border:1px solid #bac8d4}
+
+/* ============== TAB 1: TEORIA ============== */
+.theory-grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px;align-items:start}
+.toc-card{position:sticky;top:64px;padding:14px}
+.toc-card h3{margin:4px 0 10px;font-size:14px}
+.toc-nav{display:grid;gap:4px}
+.toc-nav a{
+  display:block;
+  padding:6px 9px;
+  border-radius:7px;
+  text-decoration:none;
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:550;
+  border:1px solid transparent;
+}
+.toc-nav a:hover{background:#eef6fc;color:var(--rc-dark);border-color:#c6deef}
+.toc-divider{height:1px;background:var(--line);margin:10px 0}
+.toc-legend{display:grid;gap:6px;font-size:11.5px}
+.toc-legend div{display:flex;align-items:flex-start;gap:7px}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none;margin-top:2px}
+.swatch.trig{background:var(--trig)}
+.swatch.rc{background:var(--rc)}
+.swatch.dis{background:var(--dis)}
+.swatch.out{background:var(--out)}
+
+.lesson-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lesson-hero{
+  background:linear-gradient(135deg,#ffffff 0%,#f4f9fc 60%,#fdf5f5 100%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px;
+}
+.lesson-hero h2{font-size:21px;margin:4px 0 6px}
+.lesson-hero p{max-width:74ch;color:#2c4354}
+
+.section-card{scroll-margin-top:68px}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-num{
+  display:inline-grid;
+  place-items:center;
+  width:27px;height:27px;
+  border-radius:8px;
+  background:var(--head);
+  color:#fff;
+  font-weight:750;
+  font-size:13px;
+  flex:none;
+}
+.lesson-p{margin-bottom:10px;max-width:78ch}
+.lesson-p:last-child{margin-bottom:0}
+
+.block-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.block-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bcard{
+  border-radius:10px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-left-width:5px;
+}
+.bcard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.bcard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.bcard.dis{background:var(--dis-bg);border-color:var(--dis-border);border-left-color:var(--dis)}
+.bcard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.bcard h4{margin-bottom:4px}
+.bcard.trig h4{color:var(--trig-dark)}
+.bcard.rc h4{color:var(--rc-dark)}
+.bcard.dis h4{color:var(--dis-dark)}
+.bcard p{font-size:13px;line-height:1.48}
+
+.fig-box{border:1px solid #cad6df;border-radius:11px;background:#fff;overflow:hidden;margin:12px 0}
+.fig-head{
+  background:#f5f8fa;
+  border-bottom:1px solid var(--line);
+  padding:8px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.fig-head b{font-size:13px;color:var(--ink)}
+.focus-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.focus-bar .fbtn{
+  border:1px solid #c9d6e0;
+  background:#fff;
+  border-radius:6px;
+  padding:3px 8px;
+  font-size:11.5px;
+  font-weight:650;
+  color:var(--ink);
+}
+.focus-bar .fbtn:hover{background:#f0f6fa}
+.focus-bar .fbtn.is-on[data-focus="all"]{background:var(--head);color:#fff;border-color:var(--head)}
+.focus-bar .fbtn.is-on[data-focus="trig"]{background:var(--trig);color:#fff;border-color:var(--trig)}
+.focus-bar .fbtn.is-on[data-focus="int"],
+.focus-bar .fbtn.is-on[data-phase="down"]{background:var(--rc);color:#fff;border-color:var(--rc)}
+.focus-bar .fbtn.is-on[data-phase="up"]{background:var(--dis);color:#fff;border-color:var(--dis)}
+.fig-body{padding:10px 12px 6px}
+.fig-body svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.fig-caption{
+  border-top:1px solid #edf2f5;
+  padding:8px 13px;
+  font-size:12.2px;
+  color:var(--muted);
+  background:#fafcfd;
+}
+
+.eq-block{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:10px 0;
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:17px;
+  color:#112333;
+}
+.eq-inline{
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:1.05em;
+  white-space:nowrap;
+}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  margin:0 3px;
+  line-height:1.15;
+}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;text-align:center}
+.frac > .den{padding:2px 4px 0;text-align:center}
+.eq-trig{color:var(--trig-dark);font-weight:700}
+.eq-rc{color:var(--rc-dark);font-weight:700}
+.eq-dis{color:var(--dis-dark);font-weight:700}
+
+.formula-callout{
+  border:1.5px solid var(--rc-border);
+  background:linear-gradient(180deg,#f2f8fd 0%,#ffffff 100%);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.formula-callout .fc-title{
+  background:var(--rc);
+  color:#fff;
+  padding:6px 13px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.formula-callout .fc-body{padding:11px 14px}
+.formula-callout .eq-block{background:#fff;border-color:#c6deef;margin:6px 0}
+
+.note-callout{
+  border:1px solid var(--dis-border);
+  border-left:5px solid var(--dis);
+  background:var(--dis-bg);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:12px 0;
+  font-size:13.2px;
+}
+.note-callout b.title{display:block;color:var(--dis-dark);margin-bottom:4px;font-size:13.5px}
+.warn-callout{
+  border:1px solid var(--warn-border);
+  border-left:5px solid #c98a12;
+  background:var(--warn-bg);
+  border-radius:9px;
+  padding:10px 13px;
+  margin:10px 0;
+  font-size:12.8px;
+  color:var(--warn-ink);
+}
+.warn-callout b{color:#533800}
+
+.steps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.step-card{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  background:#fff;
+  border-top:4px solid var(--line);
+}
+.step-card.st-down{border-top-color:var(--rc)}
+.step-card.st-trig{border-top-color:var(--trig)}
+.step-card.st-up{border-top-color:var(--dis)}
+.step-card .st-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-weight:700;font-size:13.2px}
+.step-num{
+  width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:11.5px;color:#fff;font-weight:700;flex:none;
+}
+.st-down .step-num{background:var(--rc)}
+.st-trig .step-num{background:var(--trig)}
+.st-up .step-num{background:var(--dis)}
+.step-card p{font-size:12.8px;line-height:1.45}
+
+.deriv-list{margin:8px 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
+.memo-table th,.memo-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.memo-table th{background:#f1f5f8;font-weight:700;color:var(--head)}
+.memo-table tr.row-trig td:first-child{border-left:4px solid var(--trig);background:var(--trig-bg)}
+.memo-table tr.row-rc td:first-child{border-left:4px solid var(--rc);background:var(--rc-bg)}
+.memo-table tr.row-dis td:first-child{border-left:4px solid var(--dis);background:var(--dis-bg)}
+.memo-table tr.row-out td:first-child{border-left:4px solid var(--out);background:#f3f6f8}
+
+/* ============== STILI DINAMICI SVG ============== */
+.sch-zone{transition:opacity .2s ease}
+.sch-svg[data-focus="trig"] .z-int,
+.sch-svg[data-focus="trig"] .z-down,
+.sch-svg[data-focus="trig"] .z-up{opacity:.22}
+.sch-svg[data-focus="int"] .z-trig{opacity:.22}
+@keyframes flowDash{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.current-flow{stroke-dasharray:6 6;animation:flowDash .85s linear infinite}
+.dim-branch{opacity:.26;transition:opacity .2s ease}
+.active-glow{filter:drop-shadow(0 0 3px rgba(18,106,171,.45))}
+.active-glow-dis{filter:drop-shadow(0 0 3px rgba(21,128,61,.45))}
+
+/* ============== TAB 2: SIMULATORE ============== */
+.sim-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.seg{display:inline-flex;background:#edf2f5;padding:3px;border-radius:8px;gap:3px}
+.seg button{
+  border:0;background:transparent;padding:5px 10px;border-radius:6px;
+  font-size:12.2px;font-weight:650;color:var(--muted);
+}
+.seg button.active{background:#fff;color:var(--head);box-shadow:0 1px 3px rgba(20,44,64,.14)}
+.sim-grid{display:grid;grid-template-columns:minmax(360px,.95fr) minmax(0,1.2fr);gap:12px;align-items:start}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+.live-status-bar{
+  margin-top:8px;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:12.5px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  background:#f5f8fa;
+}
+.live-status-bar.is-down{background:var(--rc-bg);border-color:var(--rc-border);color:var(--rc-dark)}
+.live-status-bar.is-up{background:var(--dis-bg);border-color:var(--dis-border);color:var(--dis-dark)}
+.live-status-bar.is-stall{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-ink)}
+
+.ctrl-group{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  margin-top:10px;
+  border-left-width:5px;
+}
+.ctrl-group:first-child{margin-top:0}
+.ctrl-group.trig{border-color:var(--trig-border);border-left-color:var(--trig);background:#fff9f9}
+.ctrl-group.rc{border-color:var(--rc-border);border-left-color:var(--rc);background:#f7fbff}
+.ctrl-group.dis{border-color:var(--dis-border);border-left-color:var(--dis);background:#f6fcf8}
+.ctrl-group.out{border-color:#c6d3dc;border-left-color:var(--out);background:#f8fafb}
+.ctrl-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ctrl-group-head h4{font-size:13px}
+.ctrl-group.trig h4{color:var(--trig-dark)}
+.ctrl-group.rc h4{color:var(--rc-dark)}
+.ctrl-group.dis h4{color:var(--dis-dark)}
+
+.param{margin:7px 0}
+.param-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.3px;font-weight:600}
+.param-input-wrap{display:flex;align-items:center;gap:4px}
+.num-in{
+  width:72px;padding:2px 6px;border:1px solid #c3d1dc;border-radius:5px;
+  text-align:right;font-size:12.3px;font-variant-numeric:tabular-nums;background:#fff;
+}
+.unit-tag{font-size:11.5px;color:var(--muted);min-width:24px}
+.param input[type=range]{width:100%;margin:4px 0 0;cursor:pointer}
+.ctrl-group.trig input[type=range]{accent-color:var(--trig)}
+.ctrl-group.rc input[type=range]{accent-color:var(--rc)}
+.ctrl-group.dis input[type=range]{accent-color:var(--dis)}
+.ctrl-group.out input[type=range]{accent-color:var(--out)}
+
+.param-subrow{
+  display:flex;gap:10px;flex-wrap:wrap;font-size:11.8px;color:var(--muted);
+  margin-top:5px;padding-top:6px;border-top:1px dashed rgba(20,44,64,.14);
+}
+.param-subrow strong{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.scope-svg{
+  display:block;width:100%;height:auto;background:#ffffff;
+  border:1px solid #d5e0e8;border-radius:9px;touch-action:none;cursor:crosshair;
+}
+.tb-ctrl{
+  display:inline-flex;align-items:center;gap:4px;background:#f4f8fb;
+  border:1px solid #c7d7e1;border-radius:7px;padding:2px 4px;
+}
+.tb-ctrl .btn.sm{padding:3px 7px;min-width:26px;line-height:1.2}
+.tb-ctrl .btn.sm:disabled{opacity:.42;cursor:not-allowed}
+.tb-read{font-size:12px;font-weight:750;color:var(--head);min-width:74px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scope-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 6px}
+.scope-legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.scope-legend input{margin:0;accent-color:var(--head)}
+.lchip{display:inline-block;width:18px;height:0;border-top:3px solid var(--out);vertical-align:middle}
+.lchip.tri-down{border-top-color:var(--rc)}
+.lchip.tri-up{border-top-color:var(--dis)}
+.lchip.th{border-top:2px dashed var(--trig)}
+.lchip.vplus{border-top:2px dotted var(--trig)}
+.lchip.ideal{border-top:2px dashed #64748b}
+
+.cursor-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;
+  padding:8px 10px;background:#f4f7fa;border-radius:8px;border:1px solid var(--line);
+}
+.cursor-bar input[type=range]{flex:1;min-width:130px;accent-color:var(--head)}
+.cursor-read{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+
+.instant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.icard{border-radius:9px;padding:8px 10px;border:1px solid var(--line);border-left-width:4px;font-size:12px}
+.icard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.icard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.icard.dis{background:var(--dis-bg);border-color:var(--dis-border);border-left-color:var(--dis)}
+.icard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.icard small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.85}
+.icard strong{display:block;font-size:14.5px;font-variant-numeric:tabular-nums;margin:2px 0}
+
+.metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.metric{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+.metric small{display:block;font-size:11px;color:var(--muted)}
+.metric strong{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.metric .sub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric.m-rc{border-top:3px solid var(--rc)}
+.metric.m-dis{border-top:3px solid var(--dis)}
+.metric.m-trig{border-top:3px solid var(--trig)}
+.metric.m-out{border-top:3px solid var(--out)}
+
+.preset-strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.preset-strip .btn{font-size:11.5px;padding:4px 8px}
+
+/* ============== TAB 3: PROGETTO GUIDATO ============== */
+.design-grid{display:grid;grid-template-columns:minmax(310px,.9fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.e12-box{border:1.5px solid var(--rc-border);border-radius:10px;padding:13px 15px;background:#f7fbff;margin-top:10px}
+.e12-box.dis-box{border-color:var(--dis-border);background:#f4fbf6}
+.e12-box.trig-box{border-color:var(--trig-border);background:#fff7f7}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.res-stat{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff}
+.res-stat small{display:block;font-size:11px;color:var(--muted)}
+.res-stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:var(--head)}
+.res-stat span{font-size:11.5px;color:var(--muted)}
+
+/* ============== TAB 4: QUIZ ============== */
+.quiz-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.qcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:11.5px;font-weight:750;color:var(--rc-dark);text-transform:uppercase;letter-spacing:.08em}
+.qprompt{font-weight:650;font-size:14.5px;margin-bottom:10px}
+.qopts{display:grid;gap:6px}
+.qopt{
+  display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;background:#fff;text-align:left;font-size:13.2px;transition:background .12s,border-color .12s;
+}
+.qopt:hover:not(:disabled){background:#eef6fc;border-color:#9dc4df}
+.qopt.correct{background:#e7f6ec;border-color:#5eb880;color:#0e5026;font-weight:600}
+.qopt.wrong{background:#fdecec;border-color:#df8a8a;color:#8a1c1c}
+.qfeedback{
+  margin-top:9px;padding:9px 11px;border-radius:8px;font-size:12.8px;line-height:1.45;
+  background:#f4f8fb;border-left:4px solid var(--rc);
+}
+.qfeedback.ok{background:#edf9f1;border-left-color:var(--dis)}
+.qfeedback.ko{background:#fef1f1;border-left-color:var(--trig)}
+.score-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 16px;
+}
+
+@media(max-width:1040px){
+  .theory-grid{grid-template-columns:1fr}
+  .toc-card{position:static}
+  .toc-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .sim-grid,.design-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .app-header{padding:10px 12px}
+  h1{font-size:17.5px}
+  .mod-nav{padding:7px 10px;gap:5px}
+  .mod-nav button{padding:5px 9px;font-size:12px}
+  .nav-note{display:none}
+  .view{padding:10px 10px 22px}
+  .panel{padding:12px}
+  .block-cards,.block-cards.three,.steps-grid,.instant-grid,.res-grid{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .mod-nav,.header-actions,.focus-bar,.no-print{display:none!important}
+  .app-header{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:8px 0}
+  .app-header h1{color:#000!important}
+  .header-brand small{color:#333!important}
+  .cpill{background:#fff!important;color:#000!important;border:1px solid #999!important}
+  .view{max-width:none;padding:0}
+  #view-sim,#view-design,#view-quiz{display:none!important}
+  #view-theory{display:block!important}
+  .theory-grid{display:block}
+  .toc-card{display:none}
+  .panel,.fig-box,.bcard,.step-card,.formula-callout,.note-callout{break-inside:avoid;box-shadow:none!important;margin-bottom:10px}
+  .current-flow{animation:none!important}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-brand">
+    <small>Modulo 1 · Lezione 8 · Applicazioni non lineari degli Op-Amp</small>
+    <h1>Generatore di Onda Triangolare · Trigger + Integratore</h1>
+  </div>
+  <div class="color-ribbon" aria-label="Codice colore didattico">
+    <span class="cpill"><i class="cdot trig"></i>Trigger non inv. (R₁, R₂ · Soglie)</span>
+    <span class="cpill"><i class="cdot rc"></i>Integratore / Discesa (R, C · R<sub>D</sub>, D₂)</span>
+    <span class="cpill"><i class="cdot dis"></i>Salita (v<sub>tri</sub> ↑ · R<sub>U</sub>, D₁)</span>
+    <span class="cpill"><i class="cdot out"></i>Onda quadra V<sub>q</sub></span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="header-btn" id="btnPrint">Stampa / PDF teoria</button>
+  </div>
+</header>
+
+<nav class="mod-nav" aria-label="Sezioni del modulo">
+  <button type="button" class="active" data-tab="theory" aria-pressed="true">Teoria e schemi</button>
+  <button type="button" data-tab="sim" aria-pressed="false">Simulatore interattivo</button>
+  <button type="button" data-tab="design" aria-pressed="false">Progetto guidato</button>
+  <button type="button" data-tab="quiz" aria-pressed="false">Verifica (6 domande)</button>
+  <span class="nav-spacer"></span>
+  <span class="nav-note" id="tabHint">Stesso codice colore in schemi, formule, oscilloscopio e controlli.</span>
+</nav>
+
+<!-- ===================== TAB 1: TEORIA ===================== -->
+<main id="view-theory" class="view">
+  <div class="theory-grid">
+    <aside class="panel toc-card">
+      <div class="eyebrow">Indice della lezione</div>
+      <h3>Generatore triangolare</h3>
+      <nav class="toc-nav" aria-label="Indice argomenti">
+        <a href="#sec1">1. Perché due Op-Amp?</a>
+        <a href="#sec2">2. Ciclo in 4 fasi e onde</a>
+        <a href="#sec3">3. Ampiezza, Periodo T e f</a>
+        <a href="#sec4">4. Simmetria e Dente di sega</a>
+        <a href="#sec5">5. Mappa di memorizzazione</a>
+        <a href="#sec6">6. Laboratorio reale (SR, V<sub>γ</sub>)</a>
+      </nav>
+      <div class="toc-divider"></div>
+      <div class="eyebrow" style="margin-bottom:6px">Codice cromatico</div>
+      <div class="toc-legend">
+        <div><span class="swatch trig"></span><span><b>Rosso:</b> Trigger non invertente A₁ (R₁, R₂ → V<sub>TH</sub>, V<sub>TL</sub>)</span></div>
+        <div><span class="swatch rc"></span><span><b>Blu:</b> Integratore A₂ e rampa di discesa (V<sub>q</sub> = +V<sub>sat</sub>)</span></div>
+        <div><span class="swatch dis"></span><span><b>Verde:</b> Rampa di salita (V<sub>q</sub> = −V<sub>sat</sub>)</span></div>
+        <div><span class="swatch out"></span><span><b>Scuro:</b> Onda quadra V<sub>q</sub>(t)</span></div>
+      </div>
+      <div class="toc-divider"></div>
+      <button type="button" class="btn primary" style="width:100%" data-goto="sim">Apri simulatore →</button>
+    </aside>
+
+    <div class="lesson-stack">
+      <section class="lesson-hero">
+        <div class="eyebrow">Generatore di funzioni · Due uscite simultanee</div>
+        <h2>Come ottenere una rampa perfettamente lineare (e un’onda quadra)</h2>
+        <p>Nell’astabile a singolo Op-Amp la tensione sul condensatore segue tratti <b>esponenziali</b>. Sostituendo la rete RC passiva con un <b>integratore attivo di Miller</b> e chiudendo l’anello con un <b>Trigger di Schmitt non invertente</b>, la carica e la scarica avvengono a <b>corrente costante</b>: il circuito genera simultaneamente un’<b>onda quadra</b> <span class="eq-inline">V<sub>q</sub>(t)</span> e un’<b>onda triangolare perfettamente lineare</b> <span class="eq-inline">v<sub>tri</sub>(t)</span>.</p>
+      </section>
+
+      <!-- SEZ 1 -->
+      <section id="sec1" class="panel section-card">
+        <div class="section-head"><span class="sec-num">1</span><h2>Architettura a due stadi in anello chiuso</h2></div>
+        <p class="lesson-p">Il generatore nasce collegando in cascata due circuiti già noti e riportando l’uscita del secondo all’ingresso del primo:</p>
+        <div class="block-cards">
+          <div class="bcard trig">
+            <h4>Stadio 1 (Rosso) · Trigger di Schmitt non invertente (A₁)</h4>
+            <p>Il pin invertente (−) è a <b>massa</b>. Il partitore <b>R₁–R₂</b> combina <span class="eq-inline">v<sub>tri</sub></span> e <span class="eq-inline">V<sub>q</sub></span> sul pin non invertente (+), generando due soglie simmetriche <b>±(R₁/R₂)·V<sub>sat</sub></b>. Produce l’onda quadra <b>V<sub>q</sub>(t)</b>.</p>
+          </div>
+          <div class="bcard rc">
+            <h4>Stadio 2 (Blu) · Integratore invertente di Miller (A₂)</h4>
+            <p>Il pin non invertente (+) è a <b>massa</b>; il pin invertente (−) è a <b>massa virtuale (0 V)</b>. La corrente in <b>R</b> è quindi costante (<span class="eq-inline">I = ±V<sub>sat</sub>/R</span>) e carica/scarica <b>C</b> in modo <b>lineare</b>, producendo <b>v<sub>tri</sub>(t)</b>.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 1 · Schema del generatore di onda triangolare simmetrico</b>
+            <div class="focus-bar" data-target="fig1-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="trig">Solo Trigger (rosso)</button>
+              <button type="button" class="fbtn" data-focus="int">Solo Integratore (blu)</button>
+              <button type="button" class="fbtn" data-phase="down">Discesa (V<sub>q</sub>=+V<sub>sat</sub>)</button>
+              <button type="button" class="fbtn" data-phase="up">Salita (V<sub>q</sub>=−V<sub>sat</sub>)</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig1-mount"></div>
+          <div class="fig-caption">Usa i pulsanti sopra per isolare i due stadi o animare il verso della corrente costante attraverso R e C nelle due semionde.</div>
+        </div>
+
+        <div class="warn-callout">
+          <b>Condizione obbligatoria di oscillazione (R₁ &lt; R₂):</b> l’integratore A₂ non può superare la propria saturazione ±V<sub>sat</sub>. Poiché le soglie del Trigger valgono ±(R₁/R₂)·V<sub>sat</sub>, se <span class="eq-inline">R₁ ≥ R₂</span> l’integratore satura prima di far commutare A₁ e il circuito <b>si blocca</b>.
+        </div>
+      </section>
+
+      <!-- SEZ 2 -->
+      <section id="sec2" class="panel section-card">
+        <div class="section-head"><span class="sec-num">2</span><h2>Funzionamento: il ciclo in 4 fasi</h2></div>
+        <p class="lesson-p">Poiché A₂ è un integratore <b>invertente</b>, la sua uscita si muove in verso <b>opposto</b> al segno di <span class="eq-inline">V<sub>q</sub></span>: quando l’onda quadra è alta (+V<sub>sat</sub>), la triangolare scende; quando l’onda quadra è bassa (−V<sub>sat</sub>), la triangolare sale.</p>
+        <div class="steps-grid">
+          <div class="step-card st-down">
+            <div class="st-head"><span class="step-num">1</span>Rampa discendente (V<sub>q</sub> = +V<sub>sat</sub>)</div>
+            <p>La corrente <span class="eq-inline">I = +V<sub>sat</sub>/R</span> scorre da A₁ verso la massa virtuale di A₂ e carica C: <span class="eq-inline">v<sub>tri</sub>(t)</span> <b>scende linearmente</b> con pendenza <span class="eq-inline">−V<sub>sat</sub>/(RC)</span> da V<sub>TH</sub> verso V<sub>TL</sub>.</p>
+          </div>
+          <div class="step-card st-trig">
+            <div class="st-head"><span class="step-num">2</span>Commutazione in basso (v<sub>tri</sub> = V<sub>TL</sub>)</div>
+            <p>Appena <span class="eq-inline">v<sub>tri</sub></span> tocca <span class="eq-inline">V<sub>TL</sub> = −(R₁/R₂)V<sub>sat</sub></span>, la tensione sul pin (+) di A₁ passa per 0 V e diventa negativa: il Trigger A₁ scatta istantaneamente a <b>V<sub>q</sub> = −V<sub>sat</sub></b>.</p>
+          </div>
+          <div class="step-card st-up">
+            <div class="st-head"><span class="step-num">3</span>Rampa ascendente (V<sub>q</sub> = −V<sub>sat</sub>)</div>
+            <p>La corrente si inverte (<span class="eq-inline">I = −V<sub>sat</sub>/R</span>): ora il condensatore si carica in senso opposto e <span class="eq-inline">v<sub>tri</sub>(t)</span> <b>sale linearmente</b> con pendenza <span class="eq-inline">+V<sub>sat</sub>/(RC)</span> da V<sub>TL</sub> verso V<sub>TH</sub>.</p>
+          </div>
+          <div class="step-card st-trig">
+            <div class="st-head"><span class="step-num">4</span>Commutazione in alto (v<sub>tri</sub> = V<sub>TH</sub>)</div>
+            <p>Quando <span class="eq-inline">v<sub>tri</sub></span> raggiunge <span class="eq-inline">V<sub>TH</sub> = +(R₁/R₂)V<sub>sat</sub></span>, il pin (+) di A₁ torna positivo: A₁ commuta di nuovo a <b>V<sub>q</sub> = +V<sub>sat</sub></b> e il ciclo si ripete indefinitamente.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head"><b>Figura 2 · Forme d’onda sincronizzate V<sub>q</sub>(t) e v<sub>tri</sub>(t)</b></div>
+          <div class="fig-body" id="fig2-mount"></div>
+          <div class="fig-caption">Nota lo sfasamento: sul fronte di salita di V<sub>q</sub> l’onda triangolare tocca il picco massimo (+V<sub>TH</sub>) e inizia a scendere (blu); sul fronte di discesa di V<sub>q</sub> tocca il minimo (−V<sub>TL</sub>) e inizia a salire (verde).</div>
+        </div>
+      </section>
+
+      <!-- SEZ 3 -->
+      <section id="sec3" class="panel section-card">
+        <div class="section-head"><span class="sec-num">3</span><h2>Calcolo di Ampiezza V<sub>p</sub>, Periodo T e Frequenza f</h2></div>
+        <ol class="deriv-list">
+          <li><b>Soglie del Trigger non invertente (A₁):</b> per sovrapposizione degli effetti sul pin (+), con pin (−) a massa, la commutazione avviene quando <span class="eq-inline">v<sub>+</sub> = 0</span>:
+            <div class="eq-block">
+              <span class="eq-trig">v<sub>+</sub></span> = <span class="frac"><span class="num">R₂ · v<sub>tri</sub> + R₁ · V<sub>q</sub></span><span class="den">R₁ + R₂</span></span> = 0
+              &nbsp;⇒&nbsp;
+              <span class="eq-trig">V<sub>TH</sub> = +<span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span> V<sub>sat</sub></span> , &nbsp;
+              <span class="eq-trig">V<sub>TL</sub> = −<span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span> V<sub>sat</sub></span>
+            </div>
+          </li>
+          <li><b>Escursione picco-picco e pendenza della rampa:</b> in ogni semiperiodo <span class="eq-inline">T/2</span>, l’onda triangolare percorre <span class="eq-inline">ΔV = V<sub>TH</sub> − V<sub>TL</sub> = 2(R₁/R₂)V<sub>sat</sub></span> con pendenza costante <span class="eq-inline">|dv<sub>tri</sub>/dt| = V<sub>sat</sub> / (R·C)</span>:
+            <div class="eq-block">
+              <span class="frac"><span class="num">T</span><span class="den">2</span></span>
+              = <span class="frac"><span class="num">ΔV</span><span class="den">|dv<sub>tri</sub>/dt|</span></span>
+              = <span class="frac"><span class="num">2 · (R₁/R₂) · V<sub>sat</sub></span><span class="den">V<sub>sat</sub> / (R · C)</span></span>
+              = 2 · <span class="eq-rc">R · C</span> · <span class="eq-trig"><span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span></span>
+            </div>
+          </li>
+        </ol>
+
+        <div class="formula-callout">
+          <div class="fc-title">Formule fondamentali del generatore di onda triangolare simmetrico (R₁ &lt; R₂)</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              <span class="eq-trig">V<sub>p</sub> = <span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span> · V<sub>sat</sub></span>
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              T = 4 · <span class="eq-rc">R · C</span> · <span class="eq-trig"><span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span></span>
+              &nbsp;&nbsp;|&nbsp;&nbsp;
+              f = <span class="frac"><span class="num"><span class="eq-trig">R₂</span></span><span class="den">4 · <span class="eq-rc">R · C</span> · <span class="eq-trig">R₁</span></span></span>
+            </div>
+            <p class="muted" style="text-align:center;margin-top:4px">Nel modello ideale simmetrico <b>V<sub>sat</sub> si semplifica in f</b> (frequenza indipendente dall’alimentazione), mentre determina proporzionalmente l’ampiezza V<sub>p</sub>.</p>
+          </div>
+        </div>
+
+        <div class="note-callout">
+          <b class="title">Disaccoppiamento frequenza / ampiezza (vantaggio chiave in laboratorio)</b>
+          Variando <b>R</b> (o <b>C</b>) sull’integratore si cambia <b>solo la frequenza f</b> lasciando intatta l’ampiezza <span class="eq-inline">V<sub>p</sub></span>. Variando invece il rapporto <b>R₁/R₂</b> sul Trigger si modificano sia l’ampiezza sia la frequenza.
+        </div>
+      </section>
+
+      <!-- SEZ 4 -->
+      <section id="sec4" class="panel section-card">
+        <div class="section-head"><span class="sec-num">4</span><h2>Simmetria regolabile e generatore a dente di sega</h2></div>
+        <p class="lesson-p">Esattamente come nell’astabile a duty cycle regolabile, separando la corrente di discesa da quella di salita tramite <b>due diodi in antiparallelo</b> all’ingresso dell’integratore si ottengono pendenze diverse nei due semiperiodi, fino a trasformare il triangolo in un <b>dente di sega</b>.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 3 · Variante a simmetria regolabile (R<sub>D</sub>+D₂ discesa, R<sub>U</sub>+D₁ salita)</b>
+            <div class="focus-bar" data-target="fig3-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-phase="down">Ramo blu (R<sub>D</sub>, D₂)</button>
+              <button type="button" class="fbtn" data-phase="up">Ramo verde (R<sub>U</sub>, D₁)</button>
+              <button type="button" class="fbtn" data-focus="trig">Solo Trigger (rosso)</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig3-mount"></div>
+          <div class="fig-caption">Quando V<sub>q</sub> = +V<sub>sat</sub> conduce solo D₂ (ramo blu R<sub>D</sub> → discesa); quando V<sub>q</sub> = −V<sub>sat</sub> conduce solo D₁ (ramo verde R<sub>U</sub> → salita).</div>
+        </div>
+
+        <div class="eq-block">
+          <span class="eq-rc">T<sub>dis</sub> = 2 · R<sub>D</sub> · C · <span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span></span>
+          &nbsp;&nbsp;|&nbsp;&nbsp;
+          <span class="eq-dis">T<sub>sal</sub> = 2 · R<sub>U</sub> · C · <span class="frac"><span class="num">R₁</span><span class="den">R₂</span></span></span>
+          &nbsp;&nbsp;|&nbsp;&nbsp;
+          S = <span class="frac"><span class="num">T<sub>sal</sub></span><span class="den">T</span></span> ≈ <span class="frac"><span class="num"><span class="eq-dis">R<sub>U</sub></span></span><span class="den"><span class="eq-dis">R<sub>U</sub></span> + <span class="eq-rc">R<sub>D</sub></span></span></span>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head"><b>Figura 4 · Esempio a dente di sega (R<sub>U</sub> = 4·R<sub>D</sub> ⇒ salita 80%, discesa 20%)</b></div>
+          <div class="fig-body" id="fig4-mount"></div>
+          <div class="fig-caption">Se R<sub>D</sub> ed R<sub>U</sub> sono ottenute da un potenziometro, la somma R<sub>U</sub>+R<sub>D</sub> rimane costante: ruotando il cursore si cambia la simmetria (da triangolare a dente di sega) a frequenza costante.</div>
+        </div>
+      </section>
+
+      <!-- SEZ 5 -->
+      <section id="sec5" class="panel section-card">
+        <div class="section-head"><span class="sec-num">5</span><h2>Mappa rapida di memorizzazione</h2></div>
+        <div class="table-wrap">
+          <table class="memo-table">
+            <thead>
+              <tr><th>Blocco / Parametro</th><th>Colore</th><th>Cosa determina</th><th>Relazione chiave</th></tr>
+            </thead>
+            <tbody>
+              <tr class="row-trig">
+                <td><b>Trigger non inv. A₁ (R₁, R₂)</b></td>
+                <td><span class="badge trig">Rosso</span></td>
+                <td>Soglie V<sub>TH</sub>, V<sub>TL</sub> e ampiezza di picco V<sub>p</sub> (deve essere R₁ &lt; R₂)</td>
+                <td><span class="eq-inline">V<sub>p</sub> = (R₁/R₂)·V<sub>sat</sub></span></td>
+              </tr>
+              <tr class="row-rc">
+                <td><b>Integratore A₂ (R, C) / R<sub>D</sub>, D₂</b></td>
+                <td><span class="badge rc">Blu</span></td>
+                <td>Linearità della rampa, frequenza f (e tempo di discesa T<sub>dis</sub>)</td>
+                <td><span class="eq-inline">|dv<sub>tri</sub>/dt| = V<sub>sat</sub>/(R·C)</span></td>
+              </tr>
+              <tr class="row-dis">
+                <td><b>Rampa salita (R<sub>U</sub>, D₁)</b></td>
+                <td><span class="badge dis">Verde</span></td>
+                <td>Tempo di salita T<sub>sal</sub> e simmetria S (dente di sega se R<sub>U</sub> ≫ R<sub>D</sub>)</td>
+                <td><span class="eq-inline">S ≈ R<sub>U</sub> / (R<sub>U</sub> + R<sub>D</sub>)</span></td>
+              </tr>
+              <tr class="row-out">
+                <td><b>Onda quadra V<sub>q</sub>(t)</b></td>
+                <td><span class="badge out">Scuro</span></td>
+                <td>Uscita ausiliaria ±V<sub>sat</sub> sfasata rispetto ai picchi di v<sub>tri</sub></td>
+                <td><span class="eq-inline">T = 4·R·C·(R₁/R₂)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZ 6 -->
+      <section id="sec6" class="panel section-card">
+        <div class="section-head"><span class="sec-num">6</span><h2>Dal modello ideale al laboratorio reale</h2></div>
+        <div class="block-cards three">
+          <div class="bcard trig">
+            <h4>Saturazione dell’integratore</h4>
+            <p>Se <span class="eq-inline">R₁/R₂ ≥ 1</span> (oppure con V<sub>sat</sub> asimmetriche), A₂ raggiunge il proprio rail prima della soglia di A₁: l’oscillazione si arresta in continua.</p>
+          </div>
+          <div class="bcard rc">
+            <h4>Slew Rate di A₁ (TL082 vs µA741)</h4>
+            <p>Ad alta frequenza il fronte finito di V<sub>q</sub> (<span class="eq-inline">t<sub>sr</sub> = 2V<sub>sat</sub>/SR</span>) arrotonda i vertici della triangolare, aumenta leggermente V<sub>p</sub> e abbassa la frequenza reale.</p>
+          </div>
+          <div class="bcard dis">
+            <h4>Caduta diretta dei diodi V<sub>γ</sub></h4>
+            <p>Nella variante a diodi la tensione su R<sub>D</sub> o R<sub>U</sub> scende a <span class="eq-inline">V<sub>sat</sub> − V<sub>γ</sub></span>: la rampa rallenta e la frequenza diminuisce rispetto al modello ideale.</p>
+          </div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button type="button" class="btn primary" data-load-preset="sr">Prova effetto Slew Rate (µA741) →</button>
+          <button type="button" class="btn" data-load-preset="stall">Prova blocco R₁ ≥ R₂ →</button>
+          <button type="button" class="btn" data-goto="design">Vai al progetto guidato E12 →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ===================== TAB 2: SIMULATORE ===================== -->
+<section id="view-sim" class="view hidden" aria-label="Simulatore interattivo">
+  <div class="sim-toolbar">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Topologia">
+        <button type="button" id="topSym" class="active">Simmetrico (R, C)</button>
+        <button type="button" id="topAsym">Asimmetrico / Dente di sega</button>
+      </div>
+      <div class="seg" role="group" aria-label="Modello fisico">
+        <button type="button" id="modIdeal" class="active">Ideale</button>
+        <button type="button" id="modReal">Reale (SR, V<sub>γ</sub>, ±V<sub>sat</sub>)</button>
+      </div>
+    </div>
+    <div class="preset-strip">
+      <span class="muted">Preset:</span>
+      <button type="button" class="btn" data-preset="std">1 kHz · V<sub>p</sub>=6 V</button>
+      <button type="button" class="btn" data-preset="saw">Dente di sega 80%</button>
+      <button type="button" class="btn" data-preset="sr">Alta freq. (µA741)</button>
+      <button type="button" class="btn" data-preset="stall">Blocco R₁ ≥ R₂</button>
+    </div>
+  </div>
+
+  <div class="sim-grid">
+    <!-- COLONNA SINISTRA -->
+    <div class="sim-col">
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3>Schema elettrico live</h3>
+          <div class="row">
+            <button type="button" class="btn sm active-out" data-sim-focus="all">Tutto</button>
+            <button type="button" class="btn sm" data-sim-focus="trig">Trigger</button>
+            <button type="button" class="btn sm" data-sim-focus="int">Integratore</button>
+          </div>
+        </div>
+        <div id="simSchMount"></div>
+        <div id="simStatusBar" class="live-status-bar is-down"></div>
+      </section>
+
+      <section class="panel">
+        <!-- TRIGGER ROSSO -->
+        <div class="ctrl-group trig">
+          <div class="ctrl-group-head">
+            <h4>Trigger di Schmitt non invertente A₁ (soglie e ampiezza)</h4>
+            <span class="badge trig">Rosso</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inR1">Resistenza R₁ (da v<sub>tri</sub>)</label>
+              <div class="param-input-wrap"><input id="inR1" class="num-in" type="number" min="1" max="100" step="0.5"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="slR1" type="range" min="1" max="100" step="0.5">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inR2">Resistenza R₂ (retroazione da V<sub>q</sub>)</label>
+              <div class="param-input-wrap"><input id="inR2" class="num-in" type="number" min="1" max="100" step="0.5"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="slR2" type="range" min="1" max="100" step="0.5">
+          </div>
+          <div class="param-subrow">
+            <span>Rapporto R₁/R₂ = <strong id="readAlpha">0,500</strong></span>
+            <span>V<sub>TH</sub> = <strong id="readVth">+6,0 V</strong></span>
+            <span>V<sub>TL</sub> = <strong id="readVtl">−6,0 V</strong></span>
+          </div>
+        </div>
+
+        <!-- INTEGRATORE SIMMETRICO BLU -->
+        <div class="ctrl-group rc" id="grpIntSym">
+          <div class="ctrl-group-head">
+            <h4>Integratore di Miller A₂ (frequenza f)</h4>
+            <span class="badge rc">Blu</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inR">Resistenza di integrazione R</label>
+              <div class="param-input-wrap"><input id="inR" class="num-in" type="number" min="0.5" max="220" step="0.5"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="slR" type="range" min="0.5" max="220" step="0.5">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inC">Condensatore C</label>
+              <div class="param-input-wrap">
+                <input id="inC" class="num-in" type="number" min="1" max="1000" step="1">
+                <select id="selCUnit" aria-label="Unità C" style="border:1px solid #c3d1dc;border-radius:5px;padding:2px 4px;font-size:12px">
+                  <option value="nF">nF</option>
+                  <option value="uF">µF</option>
+                </select>
+              </div>
+            </div>
+            <input id="slC" type="range" min="1" max="1000" step="1">
+          </div>
+          <div class="param-subrow">
+            <span>Pendenza ideale |dv<sub>tri</sub>/dt| = <strong id="readSlope">24 V/ms</strong></span>
+          </div>
+        </div>
+
+        <!-- INTEGRATORE ASIMMETRICO BLU/VERDE -->
+        <div class="ctrl-group dis hidden" id="grpIntAsym">
+          <div class="ctrl-group-head">
+            <h4>Integratore a simmetria regolabile (R<sub>D</sub>, R<sub>U</sub>, C)</h4>
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer">
+              <input id="chkPot" type="checkbox"> Modalità potenziometro (f costante)
+            </label>
+          </div>
+          <div id="asymIndepWrap">
+            <div class="param">
+              <div class="param-top">
+                <label for="inRd" style="color:var(--rc-dark)">R<sub>D</sub> discesa (blu · D₂ · V<sub>q</sub>=+V<sub>sat</sub>)</label>
+                <div class="param-input-wrap"><input id="inRd" class="num-in" type="number" min="0.5" max="220" step="0.5"><span class="unit-tag">kΩ</span></div>
+              </div>
+              <input id="slRd" type="range" min="0.5" max="220" step="0.5">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="inRu" style="color:var(--dis-dark)">R<sub>U</sub> salita (verde · D₁ · V<sub>q</sub>=−V<sub>sat</sub>)</label>
+                <div class="param-input-wrap"><input id="inRu" class="num-in" type="number" min="0.5" max="220" step="0.5"><span class="unit-tag">kΩ</span></div>
+              </div>
+              <input id="slRu" type="range" min="0.5" max="220" step="0.5">
+            </div>
+          </div>
+          <div id="asymPotWrap" class="hidden">
+            <div class="param">
+              <div class="param-top">
+                <label for="inPotTot">Potenziometro totale R<sub>pot</sub> (+1 kΩ prot.)</label>
+                <div class="param-input-wrap"><input id="inPotTot" class="num-in" type="number" min="5" max="100" step="1"><span class="unit-tag">kΩ</span></div>
+              </div>
+              <input id="slPotTot" type="range" min="5" max="100" step="1">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="inPotAlpha">Cursore simmetria salita</label>
+                <div class="param-input-wrap"><input id="inPotAlpha" class="num-in" type="number" min="5" max="95" step="1"><span class="unit-tag">%</span></div>
+              </div>
+              <input id="slPotAlpha" type="range" min="5" max="95" step="1">
+            </div>
+            <div class="param-subrow"><span id="readPotSplit">R<sub>D</sub> = 5 kΩ · R<sub>U</sub> = 17 kΩ</span></div>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inCa">Condensatore C</label>
+              <div class="param-input-wrap">
+                <input id="inCa" class="num-in" type="number" min="1" max="1000" step="1">
+                <select id="selCaUnit" aria-label="Unità C asimmetrico" style="border:1px solid #c3d1dc;border-radius:5px;padding:2px 4px;font-size:12px">
+                  <option value="nF">nF</option>
+                  <option value="uF">µF</option>
+                </select>
+              </div>
+            </div>
+            <input id="slCa" type="range" min="1" max="1000" step="1">
+          </div>
+        </div>
+
+        <!-- ALIMENTAZIONE / OP-AMP -->
+        <div class="ctrl-group out">
+          <div class="ctrl-group-head">
+            <h4>Alimentazione e parametri Op-Amp</h4>
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:5px;cursor:pointer">
+              <input id="chkSymSat" type="checkbox" checked> ±V<sub>sat</sub> simmetriche
+            </label>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inVsatP">Saturazione +V<sub>sat</sub></label>
+              <div class="param-input-wrap"><input id="inVsatP" class="num-in" type="number" min="3" max="15" step="0.5"><span class="unit-tag">V</span></div>
+            </div>
+            <input id="slVsatP" type="range" min="3" max="15" step="0.5">
+          </div>
+          <div class="param hidden" id="vsatNWrap">
+            <div class="param-top">
+              <label for="inVsatN">Saturazione |−V<sub>sat</sub>|</label>
+              <div class="param-input-wrap"><input id="inVsatN" class="num-in" type="number" min="3" max="15" step="0.5"><span class="unit-tag">V</span></div>
+            </div>
+            <input id="slVsatN" type="range" min="3" max="15" step="0.5">
+          </div>
+          <div id="realParamsWrap" class="hidden">
+            <div class="param">
+              <div class="param-top">
+                <label for="inSr">Slew Rate A₁ (SR)</label>
+                <div class="param-input-wrap">
+                  <button type="button" class="btn sm" id="btnTl082">TL082</button>
+                  <button type="button" class="btn sm" id="btnUa741">µA741</button>
+                  <input id="inSr" class="num-in" type="number" min="0.2" max="25" step="0.1"><span class="unit-tag">V/µs</span>
+                </div>
+              </div>
+              <input id="slSr" type="range" min="0.2" max="25" step="0.1">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="inVd">Caduta diretta diodi V<sub>γ</sub> (solo asimm.)</label>
+                <div class="param-input-wrap"><input id="inVd" class="num-in" type="number" min="0.2" max="1.2" step="0.05"><span class="unit-tag">V</span></div>
+              </div>
+              <input id="slVd" type="range" min="0.2" max="1.2" step="0.05">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLONNA DESTRA -->
+    <div class="sim-col">
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3>Oscilloscopio virtuale</h3>
+          <div class="row">
+            <div class="seg" role="group" aria-label="Vista grafico">
+              <button type="button" id="viewWaveBtn" class="active">Forme d’onda v(t)</button>
+              <button type="button" id="viewHystBtn">Isteresi V<sub>q</sub>(v<sub>tri</sub>)</button>
+            </div>
+            <div class="tb-ctrl" aria-label="Base dei tempi">
+              <button type="button" class="btn sm" id="tbDecBtn" title="Zoom temporale (base tempi minore)">−</button>
+              <span class="tb-read" id="tbReadout">500 µs/div</span>
+              <button type="button" class="btn sm" id="tbIncBtn" title="Base tempi maggiore">+</button>
+              <button type="button" class="btn sm" id="tbAutoBtn" title="Adatta automaticamente">Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <svg id="simScope" class="scope-svg" viewBox="0 0 680 340" role="img" aria-label="Oscilloscopio del generatore di onda triangolare"></svg>
+
+        <div class="scope-legend">
+          <label><input id="trVq" type="checkbox" checked><i class="lchip"></i> V<sub>q</sub>(t) quadra</label>
+          <label><input id="trVtri" type="checkbox" checked><i class="lchip tri-down"></i>/<i class="lchip tri-up"></i> v<sub>tri</sub>(t) triangolare</label>
+          <label><input id="trTh" type="checkbox" checked><i class="lchip th"></i> Soglie V<sub>TH</sub>, V<sub>TL</sub></label>
+          <label><input id="trVplus" type="checkbox"><i class="lchip vplus"></i> Nodo v<sub>+</sub> (A₁)</label>
+          <label id="lblTrIdeal" class="hidden"><input id="trIdeal" type="checkbox" checked><i class="lchip ideal"></i> Confronto ideale</label>
+        </div>
+
+        <div class="cursor-bar">
+          <button type="button" class="btn sm primary" id="btnPlayPause">▶ Avvia</button>
+          <input id="simCursor" type="range" min="0" max="1000" value="180" aria-label="Cursore temporale">
+          <span class="cursor-read" id="cursorRead">t = 0,00 ms</span>
+          <select id="animSpeed" aria-label="Velocità animazione" style="border:1px solid #c3d1dc;border-radius:6px;padding:3px 6px;font-size:12px">
+            <option value="0.5">0,5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </div>
+
+        <div class="instant-grid">
+          <div class="icard trig" id="instTrig"></div>
+          <div class="icard rc" id="instInt"></div>
+          <div class="icard out" id="instCursor"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:4px">
+          <h3>Misure del segnale</h3>
+          <span class="muted">Aggiornate in tempo reale</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric m-rc"><small>Frequenza f</small><strong id="metF">—</strong><div class="sub" id="metFsub"></div></div>
+          <div class="metric m-out"><small>Periodo T</small><strong id="metT">—</strong><div class="sub" id="metTsub"></div></div>
+          <div class="metric m-trig"><small>Ampiezza picco V<sub>p</sub></small><strong id="metVp">—</strong><div class="sub" id="metVpsub"></div></div>
+          <div class="metric m-rc"><small>Pendenza |dv<sub>tri</sub>/dt|</small><strong id="metSlope">—</strong><div class="sub" id="metSlopesub"></div></div>
+          <div class="metric m-dis"><small>Simmetria salita S</small><strong id="metSym">—</strong><div class="sub" id="metSymsub"></div></div>
+          <div class="metric m-trig"><small>Rapporto R₁ / R₂</small><strong id="metAlpha">—</strong><div class="sub" id="metAlphasub"></div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TAB 3: PROGETTO GUIDATO ===================== -->
+<section id="view-design" class="view hidden" aria-label="Progetto guidato">
+  <div class="design-grid">
+    <section class="panel">
+      <div class="eyebrow">Specifiche di progetto</div>
+      <h2 style="margin:3px 0 10px">Calcolatore inverso (serie E12)</h2>
+      <div class="seg" style="margin-bottom:12px">
+        <button type="button" id="desTopSym" class="active">Triangolare simmetrica</button>
+        <button type="button" id="desTopAsym">Asimmetrica / Dente di sega</button>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desFreq">Frequenza desiderata f</label>
+          <div class="param-input-wrap">
+            <input id="desFreq" class="num-in" type="number" min="1" max="500" step="0.5" value="1">
+            <select id="desFreqUnit" style="border:1px solid #c3d1dc;border-radius:5px;padding:2px 5px;font-size:12px">
+              <option value="Hz">Hz</option>
+              <option value="kHz" selected>kHz</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desVp">Ampiezza di picco desiderata V<sub>p</sub></label>
+          <div class="param-input-wrap"><input id="desVp" class="num-in" type="number" min="1" max="11" step="0.5" value="6"><span class="unit-tag">V</span></div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desVsat">Tensione di saturazione ±V<sub>sat</sub></label>
+          <div class="param-input-wrap">
+            <select id="desVsat" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+              <option value="10">±10 V</option>
+              <option value="12" selected>±12 V</option>
+              <option value="13.5">±13,5 V</option>
+              <option value="15">±15 V</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="desSymWrap" class="param hidden">
+        <div class="param-top">
+          <label for="desSym">Simmetria di salita S = T<sub>sal</sub>/T</label>
+          <div class="param-input-wrap"><input id="desSym" class="num-in" type="number" min="10" max="90" step="1" value="80"><span class="unit-tag">%</span></div>
+        </div>
+        <input id="desSymSlider" type="range" min="10" max="90" step="1" value="80" style="width:100%;accent-color:var(--dis)">
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desR2">Resistenza base R₂ (Trigger)</label>
+          <select id="desR2" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+            <option value="10000">10 kΩ</option>
+            <option value="22000" selected>22 kΩ</option>
+            <option value="47000">47 kΩ</option>
+            <option value="100000">100 kΩ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desCap">Condensatore C scelto</label>
+          <select id="desCap" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+            <option value="1e-9">1 nF</option>
+            <option value="4.7e-9">4,7 nF</option>
+            <option value="10e-9">10 nF</option>
+            <option value="22e-9">22 nF</option>
+            <option value="47e-9" selected>47 nF</option>
+            <option value="100e-9">100 nF</option>
+            <option value="220e-9">220 nF</option>
+            <option value="1e-6">1 µF</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="note-callout" style="margin-top:12px">
+        <b class="title">Procedura di progetto</b>
+        1) Si fissa <span class="eq-inline">R₁ = R₂ · (V<sub>p</sub> / V<sub>sat</sub>)</span> (verificando <span class="eq-inline">V<sub>p</sub> &lt; V<sub>sat</sub></span>).<br>
+        2) Si ricava <span class="eq-inline">R = R₂ / (4 · f · C · R₁)</span> (oppure R<sub>D</sub> e R<sub>U</sub>) e si approssima alla serie commerciale E12.
+      </div>
+    </section>
+
+    <section class="panel" id="desOutput"></section>
+  </div>
+</section>
+
+<!-- ===================== TAB 4: VERIFICA ===================== -->
+<section id="view-quiz" class="view hidden" aria-label="Verifica delle conoscenze">
+  <div class="quiz-wrap">
+    <div class="score-bar">
+      <div>
+        <div class="eyebrow">Autoverifica · Lezione 8</div>
+        <h2 id="quizScore">Punteggio: 0 / 6</h2>
+      </div>
+      <button type="button" class="btn" id="quizReset">Ricomincia verifica</button>
+    </div>
+    <div id="quizList"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ========== FORMATTAZIONE E SERIE E12 ========== */
+  const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+  function nearestE12(val) {
+    if (!Number.isFinite(val) || val <= 0) return 10000;
+    const exp = Math.floor(Math.log10(val));
+    let best = val, bestErr = Infinity;
+    for (let de = -1; de <= 1; de++) {
+      const mul = Math.pow(10, exp + de);
+      for (const m of E12) {
+        const cand = m * mul;
+        const err = Math.abs(Math.log(cand / val));
+        if (err < bestErr) { bestErr = err; best = cand; }
+      }
+    }
+    return best;
+  }
+  const fmtIT = (v, d = 2) => Number(v).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtV = (v, d = 1) => `${v >= 0 ? '+' : '−'}${fmtIT(Math.abs(v), d)} V`;
+  function fmtOhm(ohms) {
+    if (ohms >= 1e6) return `${fmtIT(ohms / 1e6, 2)} MΩ`;
+    if (ohms >= 1e3) return `${fmtIT(ohms / 1e3, ohms >= 1e4 ? 1 : 2)} kΩ`;
+    return `${fmtIT(ohms, 0)} Ω`;
+  }
+  function fmtCap(F) {
+    if (F >= 1e-6) return `${fmtIT(F * 1e6, F >= 1e-5 ? 1 : 2)} µF`;
+    return `${fmtIT(F * 1e9, F >= 1e-8 ? 0 : 1)} nF`;
+  }
+  function fmtFreq(hz) {
+    if (hz >= 1e6) return `${fmtIT(hz / 1e6, 2)} MHz`;
+    if (hz >= 1e3) return `${fmtIT(hz / 1e3, 2)} kHz`;
+    return `${fmtIT(hz, 1)} Hz`;
+  }
+  function fmtTime(sec) {
+    if (sec >= 1) return `${fmtIT(sec, 3)} s`;
+    if (sec >= 1e-3) return `${fmtIT(sec * 1e3, 2)} ms`;
+    return `${fmtIT(sec * 1e6, 1)} µs`;
+  }
+  function fmtSlope(vps) {
+    const a = Math.abs(vps);
+    if (a >= 1e6) return `${fmtIT(a / 1e6, 2)} V/µs`;
+    if (a >= 1e3) return `${fmtIT(a / 1e3, 2)} V/ms`;
+    return `${fmtIT(a, 1)} V/s`;
+  }
+
+  /* ========== PRIMITIVE SVG ========== */
+  function resH(x1, x2, y, col, lbl, val = '') {
+    const mx = (x1 + x2) / 2, rw = 46, rh = 14;
+    return `
+      <line x1="${x1}" y1="${y}" x2="${mx - rw/2}" y2="${y}" stroke="${col}" stroke-width="2.4"/>
+      <rect x="${mx - rw/2}" y="${y - rh/2}" width="${rw}" height="${rh}" rx="2" fill="#fff" stroke="${col}" stroke-width="2.2"/>
+      <line x1="${mx + rw/2}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.4"/>
+      <text x="${mx}" y="${y - 12}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}${val ? ' = ' + val : ''}</text>`;
+  }
+  function capH(x1, x2, y, col, lbl, val = '') {
+    const mx = (x1 + x2) / 2;
+    return `
+      <line x1="${x1}" y1="${y}" x2="${mx - 5}" y2="${y}" stroke="${col}" stroke-width="2.4"/>
+      <line x1="${mx - 5}" y1="${y - 13}" x2="${mx - 5}" y2="${y + 13}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${mx + 5}" y1="${y - 13}" x2="${mx + 5}" y2="${y + 13}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${mx + 5}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.4"/>
+      <text x="${mx}" y="${y - 17}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}${val ? ' = ' + val : ''}</text>`;
+  }
+  function diodeH(cx, y, right, col, lbl, state = '') {
+    const s = right ? 1 : -1;
+    const xA = cx - 9 * s, xK = cx + 9 * s;
+    const fill = state === 'ON' ? col : '#fff';
+    return `
+      <polygon points="${xA},${y - 8} ${xA},${y + 8} ${xK},${y}" fill="${fill}" stroke="${col}" stroke-width="2"/>
+      <line x1="${xK}" y1="${y - 9}" x2="${xK}" y2="${y + 9}" stroke="${col}" stroke-width="2.4"/>
+      <text x="${cx}" y="${y - 13}" text-anchor="middle" font-size="10.5" font-weight="750" fill="${col}">${lbl}${state ? ' (' + state + ')' : ''}</text>`;
+  }
+  function gnd(x, y, col = '#334155') {
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 12}" stroke="${col}" stroke-width="2.2"/>
+      <line x1="${x - 11}" y1="${y + 12}" x2="${x + 11}" y2="${y + 12}" stroke="${col}" stroke-width="2.4"/>
+      <line x1="${x - 7}" y1="${y + 17}" x2="${x + 7}" y2="${y + 17}" stroke="${col}" stroke-width="2.1"/>
+      <line x1="${x - 3}" y1="${y + 22}" x2="${x + 3}" y2="${y + 22}" stroke="${col}" stroke-width="1.8"/>`;
+  }
+
+  /* ========== SCHEMA 1: TRIANGOLARE SIMMETRICO ========== */
+  function renderSymSchematic(opts = {}) {
+    const { id = 'fig1-svg', focus = 'all', phase = 'none', vals = null, live = false } = opts;
+    const CR = '#c62828', CB = '#126aab', CG = '#15803d', CO = '#142c40';
+    const cInt = phase === 'up' ? CG : CB;
+    const vR1 = vals ? fmtOhm(vals.R1) : '';
+    const vR2 = vals ? fmtOhm(vals.R2) : '';
+    const vR  = vals ? fmtOhm(vals.R) : '';
+    const vC  = vals ? fmtCap(vals.C) : '';
+    const vqTxt = vals && live ? fmtV(vals.vq, 1) : '±Vsat';
+    const vtTxt = vals && live ? fmtV(vals.vtri, 1) : '±(R₁/R₂)Vsat';
+    const vpTxt = vals && live ? `v+ = ${fmtV(vals.vplus, 1)}` : 'v+';
+    const thTxt = vals ? `VTH ${fmtV(vals.vth, 1)} · VTL ${fmtV(vals.vtl, 1)}` : 'Soglie ±(R₁/R₂)Vsat';
+
+    let flow = '';
+    if (phase === 'down') {
+      flow = `
+        <path class="current-flow active-glow" d="M312 184 L444 184 L444 96 L608 96 L608 204" fill="none" stroke="${CB}" stroke-width="3.4" opacity=".85"/>
+        <polygon points="392,178 404,184 392,190" fill="${CB}"/>
+        <polygon points="552,90 564,96 552,102" fill="${CB}"/>`;
+    } else if (phase === 'up') {
+      flow = `
+        <path class="current-flow active-glow-dis" d="M608 204 L608 96 L444 96 L444 184 L312 184" fill="none" stroke="${CG}" stroke-width="3.4" opacity=".85"/>
+        <polygon points="404,178 392,184 404,190" fill="${CG}"/>
+        <polygon points="564,90 552,96 564,102" fill="${CG}"/>`;
+    }
+
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 356" role="img" aria-label="Schema generatore di onda triangolare simmetrico">
+      <!-- ZONA ROSSA: TRIGGER DI SCHMITT NON INVERTENTE A1 -->
+      <g class="sch-zone z-trig">
+        <rect x="20" y="28" width="292" height="298" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="34" y="18" width="256" height="20" rx="5" fill="${CR}"/>
+        <text x="162" y="32" text-anchor="middle" font-size="10.4" font-weight="750" letter-spacing=".03em" fill="#fff">A₁ · TRIGGER NON INVERTENTE</text>
+
+        <!-- R2 feedback (alto) -->
+        <polyline points="122,164 122,88 152,88" fill="none" stroke="${CR}" stroke-width="2.4"/>
+        ${resH(152, 266, 88, CR, 'R₂', vR2)}
+        <polyline points="266,88 294,88 294,184" fill="none" stroke="${CR}" stroke-width="2.4"/>
+
+        <!-- R1 da anello vtri -->
+        <polyline points="622,204 622,306 54,306 54,164 66,164" fill="none" stroke="${CR}" stroke-width="2.4"/>
+        ${resH(66, 144, 164, CR, 'R₁', vR1)}
+        <line x1="144" y1="164" x2="178" y2="164" stroke="${CR}" stroke-width="2.4"/>
+        <circle cx="122" cy="164" r="4.2" fill="${CR}"/>
+        <text x="148" y="152" font-size="11.2" font-weight="750" fill="${CR}">${vpTxt}</text>
+
+        <!-- Pin - di A1 a GND -->
+        <polyline points="178,204 146,204 146,232" fill="none" stroke="${CO}" stroke-width="2.3"/>
+        ${gnd(146, 232, CO)}
+
+        <!-- Op-Amp A1 -->
+        <polygon points="178,140 178,228 268,184" fill="#fff" stroke="${CO}" stroke-width="2.7" stroke-linejoin="round"/>
+        <text x="193" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
+        <text x="193" y="210" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
+        <text x="220" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
+
+        <!-- Uscita Vq -->
+        <line x1="268" y1="184" x2="312" y2="184" stroke="${CO}" stroke-width="2.6"/>
+        <circle cx="294" cy="184" r="4.5" fill="${CO}"/>
+        <line x1="294" y1="184" x2="294" y2="246" stroke="${CO}" stroke-width="2" stroke-dasharray="3 3"/>
+        <circle cx="294" cy="248" r="4.5" fill="#fff" stroke="${CO}" stroke-width="2.2"/>
+        <text x="282" y="266" text-anchor="middle" font-size="12" font-weight="800" fill="${CO}">V<tspan dy="3" font-size="9">q</tspan></text>
+        <text x="282" y="281" text-anchor="middle" font-size="10.8" font-weight="700" fill="${CO}">${vqTxt}</text>
+
+        <rect x="38" y="264" width="194" height="22" rx="6" fill="#fff" stroke="#e6a3a3" stroke-width="1.2"/>
+        <text x="135" y="279" text-anchor="middle" font-size="10.8" font-weight="700" fill="${CR}">${thTxt}</text>
+      </g>
+
+      <!-- ZONA BLU/VERDE: INTEGRATORE INVERTENTE A2 -->
+      <g class="sch-zone z-int">
+        <rect x="334" y="28" width="346" height="298" rx="12" fill="${phase === 'up' ? '#e9f7ee' : '#ebf4fc'}" stroke="${cInt}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="360" y="18" width="290" height="20" rx="5" fill="${cInt}"/>
+        <text x="505" y="32" text-anchor="middle" font-size="10.4" font-weight="750" letter-spacing=".03em" fill="#fff">A₂ · INTEGRATORE INVERTENTE (dv/dt = −V<tspan dy="2" font-size="8">q</tspan><tspan dy="-2">/RC)</tspan></text>
+
+        <!-- Resistenza R -->
+        <line x1="312" y1="184" x2="344" y2="184" stroke="${cInt}" stroke-width="2.5"/>
+        ${resH(344, 430, 184, cInt, 'R', vR)}
+        <line x1="430" y1="184" x2="480" y2="184" stroke="${cInt}" stroke-width="2.5"/>
+        <circle cx="444" cy="184" r="4.2" fill="${cInt}"/>
+        <text x="454" y="173" font-size="10" font-weight="700" fill="${cInt}">0 V (virt.)</text>
+
+        <!-- Condensatore C in retroazione -->
+        <polyline points="444,184 444,96 486,96" fill="none" stroke="${cInt}" stroke-width="2.5"/>
+        ${capH(486, 582, 96, cInt, 'C', vC)}
+        <polyline points="582,96 608,96 608,204" fill="none" stroke="${cInt}" stroke-width="2.5"/>
+
+        <!-- Pin + di A2 a GND -->
+        <polyline points="480,224 448,224 448,252" fill="none" stroke="${CO}" stroke-width="2.3"/>
+        ${gnd(448, 252, CO)}
+
+        <!-- Op-Amp A2 -->
+        <polygon points="480,160 480,248 570,204" fill="#fff" stroke="${CO}" stroke-width="2.7" stroke-linejoin="round"/>
+        <text x="495" y="190" text-anchor="middle" font-size="15" font-weight="800" fill="${cInt}">−</text>
+        <text x="495" y="230" text-anchor="middle" font-size="14" font-weight="800" fill="${CO}">+</text>
+        <text x="522" y="208" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₂</text>
+
+        <!-- Uscita vtri -->
+        <line x1="570" y1="204" x2="646" y2="204" stroke="${CO}" stroke-width="2.6"/>
+        <circle cx="608" cy="204" r="4.5" fill="${cInt}"/>
+        <circle cx="622" cy="204" r="4.5" fill="${CR}"/>
+        <circle cx="650" cy="204" r="4.8" fill="#fff" stroke="${cInt}" stroke-width="2.5"/>
+        <text x="650" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="${cInt}">v<tspan dy="3" font-size="9.5">tri</tspan></text>
+        <text x="646" y="227" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cInt}">${vtTxt}</text>
+        ${flow}
+      </g>
+
+      <!-- Etichetta anello di retroazione -->
+      <rect x="278" y="296" width="166" height="19" rx="5" fill="#fff" stroke="${CR}" stroke-width="1.2"/>
+      <text x="361" y="309" text-anchor="middle" font-size="10.2" font-weight="750" fill="${CR}">← Ritorno v<tspan dy="2" font-size="8">tri</tspan><tspan dy="-2"> verso R₁</tspan></text>
+    </svg>`;
+  }
+
+  /* ========== SCHEMA 2: ASIMMETRICO / DENTE DI SEGA ========== */
+  function renderAsymSchematic(opts = {}) {
+    const { id = 'fig3-svg', focus = 'all', phase = 'none', vals = null, live = false } = opts;
+    const CR = '#c62828', CB = '#126aab', CG = '#15803d', CO = '#142c40';
+    const cCap = phase === 'up' ? CG : CB;
+    const vR1 = vals ? fmtOhm(vals.R1) : '';
+    const vR2 = vals ? fmtOhm(vals.R2) : '';
+    const vRd = vals ? fmtOhm(vals.Rd) : '';
+    const vRu = vals ? fmtOhm(vals.Ru) : '';
+    const vC  = vals ? fmtCap(vals.C) : '';
+    const d2St = phase === 'down' ? 'ON' : (phase === 'up' ? 'OFF' : '');
+    const d1St = phase === 'up' ? 'ON' : (phase === 'down' ? 'OFF' : '');
+    const downCls = phase === 'up' ? 'sch-zone z-down dim-branch' : 'sch-zone z-down';
+    const upCls = phase === 'down' ? 'sch-zone z-up dim-branch' : 'sch-zone z-up';
+    const vqTxt = vals && live ? fmtV(vals.vq, 1) : '±Vsat';
+    const vtTxt = vals && live ? fmtV(vals.vtri, 1) : 'vtri(t)';
+
+    let flowDown = '', flowUp = '';
+    if (phase === 'down') {
+      flowDown = `<path class="current-flow active-glow" d="M272 194 L292 194 L292 152 L456 152 L456 194 L474 194 L474 86 L618 86 L618 214" fill="none" stroke="${CB}" stroke-width="3.2" opacity=".82"/>`;
+    } else if (phase === 'up') {
+      flowUp = `<path class="current-flow active-glow-dis" d="M618 214 L618 86 L474 86 L474 194 L456 194 L456 238 L292 238 L292 194 L272 194" fill="none" stroke="${CG}" stroke-width="3.2" opacity=".82"/>`;
+    }
+
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 370" role="img" aria-label="Schema generatore triangolare asimmetrico a diodi">
+      <!-- TRIGGER ROSSO -->
+      <g class="sch-zone z-trig">
+        <rect x="14" y="24" width="256" height="316" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="28" y="14" width="224" height="20" rx="5" fill="${CR}"/>
+        <text x="140" y="28" text-anchor="middle" font-size="10.2" font-weight="750" fill="#fff">A₁ · TRIGGER NON INVERTENTE</text>
+
+        <polyline points="104,174 104,90 132,90" fill="none" stroke="${CR}" stroke-width="2.3"/>
+        ${resH(132, 232, 90, CR, 'R₂', vR2)}
+        <polyline points="232,90 256,90 256,194" fill="none" stroke="${CR}" stroke-width="2.3"/>
+
+        <polyline points="632,214 632,324 38,324 38,174 50,174" fill="none" stroke="${CR}" stroke-width="2.3"/>
+        ${resH(50, 122, 174, CR, 'R₁', vR1)}
+        <line x1="122" y1="174" x2="152" y2="174" stroke="${CR}" stroke-width="2.3"/>
+        <circle cx="104" cy="174" r="4" fill="${CR}"/>
+
+        <polyline points="152,214 126,214 126,242" fill="none" stroke="${CO}" stroke-width="2.2"/>
+        ${gnd(126, 242, CO)}
+
+        <polygon points="152,150 152,238 234,194" fill="#fff" stroke="${CO}" stroke-width="2.6" stroke-linejoin="round"/>
+        <text x="166" y="180" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
+        <text x="166" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
+        <text x="190" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
+        <line x1="234" y1="194" x2="292" y2="194" stroke="${CO}" stroke-width="2.5"/>
+        <circle cx="256" cy="194" r="4.2" fill="${CO}"/>
+        <text x="252" y="264" text-anchor="middle" font-size="11" font-weight="800" fill="${CO}">V<tspan dy="2" font-size="8.5">q</tspan> ${vqTxt}</text>
+      </g>
+
+      <!-- INTEGRATORE CON RAMI A DIODI -->
+      <g class="sch-zone z-int">
+        <rect x="282" y="24" width="406" height="316" rx="12" fill="#f8fbfd" stroke="#b6cbd9" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="444" y="14" width="224" height="20" rx="5" fill="${cCap}"/>
+        <text x="556" y="28" text-anchor="middle" font-size="10.2" font-weight="750" fill="#fff">A₂ · INTEGRATORE A RAMI SEPARATI</text>
+
+        <!-- Ramo blu (discesa: RD + D2 verso destra) -->
+        <g class="${downCls}">
+          <rect x="298" y="122" width="152" height="54" rx="8" fill="#ebf4fc" stroke="${CB}" stroke-width="1.3"/>
+          <polyline points="292,194 292,152 308,152" fill="none" stroke="${CB}" stroke-width="2.4"/>
+          ${resH(308, 390, 152, CB, 'Rᴅ', vRd)}
+          <line x1="390" y1="152" x2="412" y2="152" stroke="${CB}" stroke-width="2.4"/>
+          ${diodeH(421, 152, true, CB, 'D₂', d2St)}
+          <polyline points="430,152 456,152 456,194" fill="none" stroke="${CB}" stroke-width="2.4"/>
+        </g>
+
+        <!-- Ramo verde (salita: RU + D1 verso sinistra) -->
+        <g class="${upCls}">
+          <rect x="298" y="208" width="152" height="54" rx="8" fill="#e9f7ee" stroke="${CG}" stroke-width="1.3"/>
+          <polyline points="292,194 292,238 308,238" fill="none" stroke="${CG}" stroke-width="2.4"/>
+          ${resH(308, 390, 238, CG, 'Rᴜ', vRu)}
+          <line x1="390" y1="238" x2="412" y2="238" stroke="${CG}" stroke-width="2.4"/>
+          ${diodeH(421, 238, false, CG, 'D₁', d1St)}
+          <polyline points="430,238 456,238 456,194" fill="none" stroke="${CG}" stroke-width="2.4"/>
+        </g>
+
+        <circle cx="292" cy="194" r="4" fill="${CO}"/>
+        <circle cx="456" cy="194" r="4" fill="${cCap}"/>
+        <line x1="456" y1="194" x2="504" y2="194" stroke="${cCap}" stroke-width="2.4"/>
+
+        <!-- C -->
+        <polyline points="474,194 474,86 510,86" fill="none" stroke="${cCap}" stroke-width="2.5"/>
+        ${capH(510, 594, 86, cCap, 'C', vC)}
+        <polyline points="594,86 618,86 618,214" fill="none" stroke="${cCap}" stroke-width="2.5"/>
+        <circle cx="474" cy="194" r="4" fill="${cCap}"/>
+
+        <!-- Op-Amp A2 -->
+        <polyline points="504,234 476,234 476,262" fill="none" stroke="${CO}" stroke-width="2.2"/>
+        ${gnd(476, 262, CO)}
+        <polygon points="504,170 504,258 588,214" fill="#fff" stroke="${CO}" stroke-width="2.6" stroke-linejoin="round"/>
+        <text x="518" y="200" text-anchor="middle" font-size="15" font-weight="800" fill="${cCap}">−</text>
+        <text x="518" y="240" text-anchor="middle" font-size="14" font-weight="800" fill="${CO}">+</text>
+        <text x="543" y="218" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₂</text>
+
+        <line x1="588" y1="214" x2="656" y2="214" stroke="${CO}" stroke-width="2.6"/>
+        <circle cx="618" cy="214" r="4.2" fill="${cCap}"/>
+        <circle cx="632" cy="214" r="4.2" fill="${CR}"/>
+        <circle cx="660" cy="214" r="4.8" fill="#fff" stroke="${cCap}" stroke-width="2.5"/>
+        <text x="660" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="${cCap}">v<tspan dy="3" font-size="9.5">tri</tspan></text>
+        <text x="656" y="236" text-anchor="middle" font-size="10.4" font-weight="700" fill="${cCap}">${vtTxt}</text>
+        ${flowDown}${flowUp}
+      </g>
+    </svg>`;
+  }
+
+  /* ========== FIGURE STATICHE TEORIA (FIG. 2 E FIG. 4) ========== */
+  function buildTheoryWave(isSaw) {
+    const W = 680, H = 300, pL = 94, pR = 26, pT = 34, pB = 34;
+    const gw = W - pL - pR, gh = H - pT - pB;
+    const yMax = 13.5, yMin = -13.5, vSat = 11, alpha = 0.55;
+    const vth = alpha * vSat, vtl = -alpha * vSat;
+    const tDown = isSaw ? 0.2 : 0.5, tUp = isSaw ? 0.8 : 0.5, T = 1, tTot = 2.08;
+    const xOf = t => pL + (t / tTot) * gw;
+    const yOf = v => pT + ((yMax - v) / (yMax - yMin)) * gh;
+
+    let vqPath = '';
+    const segs = [];
+    const guides = [];
+    let t0 = 0;
+    for (let c = 0; c < 3; c++) {
+      // Discesa (Vq = +Vsat, blu)
+      const d0 = t0, d1 = t0 + tDown;
+      if (d0 < tTot) {
+        const te = Math.min(d1, tTot);
+        const f = (te - d0) / tDown;
+        const vEnd = vth + (vtl - vth) * f;
+        vqPath += (d0 === 0 ? `M${xOf(0).toFixed(1)},${yOf(vSat).toFixed(1)}` : ` L${xOf(d0).toFixed(1)},${yOf(vSat).toFixed(1)}`)
+                + ` L${xOf(te).toFixed(1)},${yOf(vSat).toFixed(1)}`;
+        segs.push({ col: '#126aab', d: `M${xOf(d0).toFixed(1)},${yOf(vth).toFixed(1)} L${xOf(te).toFixed(1)},${yOf(vEnd).toFixed(1)}` });
+        if (d1 < tTot) { vqPath += ` L${xOf(d1).toFixed(1)},${yOf(-vSat).toFixed(1)}`; guides.push(d1); }
+      }
+      t0 += tDown;
+      // Salita (Vq = -Vsat, verde)
+      const u0 = t0, u1 = t0 + tUp;
+      if (u0 < tTot) {
+        const te = Math.min(u1, tTot);
+        const f = (te - u0) / tUp;
+        const vEnd = vtl + (vth - vtl) * f;
+        vqPath += ` L${xOf(te).toFixed(1)},${yOf(-vSat).toFixed(1)}`;
+        segs.push({ col: '#15803d', d: `M${xOf(u0).toFixed(1)},${yOf(vtl).toFixed(1)} L${xOf(te).toFixed(1)},${yOf(vEnd).toFixed(1)}` });
+        if (u1 < tTot) { vqPath += ` L${xOf(u1).toFixed(1)},${yOf(vSat).toFixed(1)}`; guides.push(u1); }
+      }
+      t0 += tUp;
+    }
+
+    const q0 = xOf(0), qm = xOf(tDown), q1 = xOf(T);
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Forme d'onda generatore triangolare">
+      <rect x="${q0.toFixed(1)}" y="${pT}" width="${(qm - q0).toFixed(1)}" height="${gh}" fill="#ebf4fc" opacity=".48"/>
+      <rect x="${qm.toFixed(1)}" y="${pT}" width="${(q1 - qm).toFixed(1)}" height="${gh}" fill="#e9f7ee" opacity=".52"/>
+      <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W - pR + 8}" y2="${yOf(0).toFixed(1)}" stroke="#334155" stroke-width="1.4"/>
+      <line x1="${pL}" y1="${pT - 4}" x2="${pL}" y2="${H - pB}" stroke="#334155" stroke-width="1.4"/>
+      <text x="${W - pR + 12}" y="${yOf(0) + 4}" font-size="12" font-weight="700" fill="#334155">t</text>
+
+      <line x1="${pL}" y1="${yOf(vSat).toFixed(1)}" x2="${W - pR}" y2="${yOf(vSat).toFixed(1)}" stroke="#94a3b8" stroke-dasharray="2 3"/>
+      <line x1="${pL}" y1="${yOf(-vSat).toFixed(1)}" x2="${W - pR}" y2="${yOf(-vSat).toFixed(1)}" stroke="#94a3b8" stroke-dasharray="2 3"/>
+      <text x="${pL - 8}" y="${yOf(vSat) + 4}" text-anchor="end" font-size="11.2" font-weight="700" fill="#334155">+Vsat</text>
+      <text x="${pL - 8}" y="${yOf(-vSat) + 4}" text-anchor="end" font-size="11.2" font-weight="700" fill="#334155">−Vsat</text>
+
+      <line x1="${pL}" y1="${yOf(vth).toFixed(1)}" x2="${W - pR}" y2="${yOf(vth).toFixed(1)}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="7 4"/>
+      <line x1="${pL}" y1="${yOf(vtl).toFixed(1)}" x2="${W - pR}" y2="${yOf(vtl).toFixed(1)}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="7 4"/>
+      <text x="${pL - 8}" y="${yOf(vth) + 4}" text-anchor="end" font-size="10.8" font-weight="750" fill="#c62828">+(R₁/R₂)Vsat</text>
+      <text x="${pL - 8}" y="${yOf(vtl) + 4}" text-anchor="end" font-size="10.8" font-weight="750" fill="#c62828">−(R₁/R₂)Vsat</text>
+
+      ${guides.map(tt => `<line x1="${xOf(tt).toFixed(1)}" y1="${yOf(vSat).toFixed(1)}" x2="${xOf(tt).toFixed(1)}" y2="${yOf(-vSat).toFixed(1)}" stroke="#64748b" stroke-dasharray="2 3"/>`).join('')}
+      <path d="${vqPath}" fill="none" stroke="#142c40" stroke-width="2.8" stroke-linejoin="round"/>
+      ${segs.map(s => `<path d="${s.d}" fill="none" stroke="${s.col}" stroke-width="3.3" stroke-linecap="round"/>`).join('')}
+
+      <line x1="${q0.toFixed(1)}" y1="${pT - 14}" x2="${qm.toFixed(1)}" y2="${pT - 14}" stroke="#126aab" stroke-width="2"/>
+      <text x="${((q0 + qm) / 2).toFixed(1)}" y="${pT - 19}" text-anchor="middle" font-size="11" font-weight="750" fill="#126aab">${isSaw ? 'Tdis (20%)' : 'T/2 (discesa)'}</text>
+      <line x1="${qm.toFixed(1)}" y1="${pT - 14}" x2="${q1.toFixed(1)}" y2="${pT - 14}" stroke="#15803d" stroke-width="2"/>
+      <text x="${((qm + q1) / 2).toFixed(1)}" y="${pT - 19}" text-anchor="middle" font-size="11" font-weight="750" fill="#15803d">${isSaw ? 'Tsal (80%)' : 'T/2 (salita)'}</text>
+
+      <line x1="${q0.toFixed(1)}" y1="${H - 14}" x2="${q1.toFixed(1)}" y2="${H - 14}" stroke="#142c40" stroke-width="2"/>
+      <text x="${((q0 + q1) / 2).toFixed(1)}" y="${H - 3}" text-anchor="middle" font-size="11.2" font-weight="750" fill="#142c40">Periodo T = Tdis + Tsal</text>
+
+      <rect x="${(q0 + 6).toFixed(1)}" y="${yOf(vSat) + 7}" width="46" height="17" rx="4" fill="#142c40"/>
+      <text x="${(q0 + 29).toFixed(1)}" y="${yOf(vSat) + 19}" text-anchor="middle" font-size="10.2" font-weight="700" fill="#fff">Vq(t)</text>
+      <text x="${xOf(tDown + tUp * 0.52).toFixed(1)}" y="${yOf(1.2) + 18}" text-anchor="middle" font-size="11.5" font-weight="750" fill="#15803d">vtri(t)</text>
+    </svg>`;
+  }
+
+  function initTheoryFigures() {
+    const s1 = { focus: 'all', phase: 'none' };
+    const s3 = { focus: 'all', phase: 'none' };
+    const draw1 = () => { $('fig1-mount').innerHTML = renderSymSchematic({ id: 'fig1-svg', focus: s1.focus, phase: s1.phase }); };
+    const draw3 = () => { $('fig3-mount').innerHTML = renderAsymSchematic({ id: 'fig3-svg', focus: s3.focus, phase: s3.phase }); };
+    draw1(); draw3();
+    $('fig2-mount').innerHTML = buildTheoryWave(false);
+    $('fig4-mount').innerHTML = buildTheoryWave(true);
+
+    document.querySelectorAll('.focus-bar[data-target]').forEach(bar => {
+      const st = bar.dataset.target === 'fig1-svg' ? s1 : s3;
+      const draw = bar.dataset.target === 'fig1-svg' ? draw1 : draw3;
+      bar.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          if (btn.dataset.focus) { st.focus = btn.dataset.focus; st.phase = 'none'; }
+          else if (btn.dataset.phase) { st.focus = 'all'; st.phase = st.phase === btn.dataset.phase ? 'none' : btn.dataset.phase; }
+          bar.querySelectorAll('button').forEach(b => {
+            const on = (b.dataset.focus && b.dataset.focus === st.focus && st.phase === 'none')
+                    || (b.dataset.phase && b.dataset.phase === st.phase);
+            b.classList.toggle('is-on', Boolean(on));
+          });
+          draw();
+        };
+      });
+    });
+  }
+
+  /* ========== MOTORE DI SIMULAZIONE ========== */
+  const TIMEBASE_DIVS = 10;
+  const TIMEBASE_STEPS = [
+    1e-6, 2e-6, 5e-6, 10e-6, 20e-6, 50e-6,
+    100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3,
+    10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3, 1
+  ];
+
+  const sim = {
+    top: 'sym',       // 'sym' | 'asym'
+    real: false,
+    potMode: false,
+    potTotK: 20,
+    potAlpha: 80,     // % salita
+    R1k: 10,
+    R2k: 20,
+    Rk: 10,
+    Rdk: 4,
+    Ruk: 16,
+    C: 50e-9,
+    cUnit: 'nF',
+    symSat: true,
+    vSatP: 12,
+    vSatN: 12,
+    sr: 13,           // V/us
+    vd: 0.7,
+    focus: 'all',
+    viewMode: 'wave', // 'wave' | 'hyst'
+    tbIndex: 8,
+    cursorFrac: 0.18,
+    playing: false,
+    speed: 1,
+    showVq: true,
+    showVtri: true,
+    showTh: true,
+    showVplus: false,
+    showIdeal: true
+  };
+
+  function fmtTimeDiv(sec) {
+    if (sec >= 1) return `${Math.round(sec)} s/div`;
+    if (sec >= 1e-3) return `${Math.round(sec * 1e3)} ms/div`;
+    return `${Math.round(sec * 1e6)} µs/div`;
+  }
+  function fmtTimeAxis(sec) {
+    if (sec <= 0) return '0';
+    if (sec >= 1) return `${String(Number(sec.toFixed(2))).replace('.', ',')} s`;
+    if (sec >= 1e-3) return `${String(Number((sec * 1e3).toFixed(2))).replace('.', ',')} ms`;
+    return `${String(Number((sec * 1e6).toFixed(1))).replace('.', ',')} µs`;
+  }
+  function autoTimebase(T) {
+    if (!Number.isFinite(T) || T <= 0) return;
+    const target = (3.4 * T) / TIMEBASE_DIVS;
+    let best = 0, bestErr = Infinity;
+    TIMEBASE_STEPS.forEach((st, i) => {
+      const err = Math.abs(Math.log(st / target));
+      if (err < bestErr) { bestErr = err; best = i; }
+    });
+    sim.tbIndex = best;
+  }
+
+  function effRes() {
+    if (sim.top === 'sym') return { Rd: sim.Rk * 1e3, Ru: sim.Rk * 1e3 };
+    if (sim.potMode) {
+      const ru = (1 + sim.potTotK * (sim.potAlpha / 100)) * 1e3;
+      const rd = (1 + sim.potTotK * (1 - sim.potAlpha / 100)) * 1e3;
+      return { Rd: rd, Ru: ru };
+    }
+    return { Rd: sim.Rdk * 1e3, Ru: sim.Ruk * 1e3 };
+  }
+
+  function solveModel(useReal) {
+    const R1 = sim.R1k * 1e3, R2 = sim.R2k * 1e3, C = sim.C;
+    const alpha = R1 / R2;
+    const vsp = sim.vSatP;
+    const vsn = sim.symSat ? sim.vSatP : sim.vSatN;
+    const { Rd, Ru } = effRes();
+    const drop = (sim.top === 'asym' && useReal) ? sim.vd : 0;
+
+    // Trigger non invertente: v+ = (R2*vtri + R1*Vq)/(R1+R2) = 0
+    // Con Vq = +vsp -> scatta in basso a VTL = -(R1/R2)*vsp
+    // Con Vq = -vsn -> scatta in alto  a VTH = +(R1/R2)*vsn
+    const vth = alpha * vsn;
+    const vtl = -alpha * vsp;
+    const span = vth - vtl;
+
+    if (vth >= vsp - 1e-6 || Math.abs(vtl) >= vsn - 1e-6) {
+      return {
+        stalled: true,
+        reason: `Blocco per saturazione di A₂: R₁/R₂ = ${fmtIT(alpha, 2)} impone soglie (${fmtV(vth, 1)} / ${fmtV(vtl, 1)}) non raggiungibili entro ±Vsat.`,
+        alpha, vth, vtl, vsp, vsn, Rd, Ru, R1, R2, C
+      };
+    }
+    if (vsp <= drop + 0.05 || vsn <= drop + 0.05) {
+      return {
+        stalled: true,
+        reason: `Blocco: la tensione di saturazione non supera la caduta diretta Vγ = ${fmtIT(drop, 2)} V dei diodi.`,
+        alpha, vth, vtl, vsp, vsn, Rd, Ru, R1, R2, C
+      };
+    }
+
+    const slopeDown = (vsp - drop) / (Rd * C); // V/s (modulo)
+    const slopeUp   = (vsn - drop) / (Ru * C); // V/s (modulo)
+
+    // Effetto slew rate in modalità reale (transizione lineare di A1 tra +vsp e -vsn)
+    const srVps = useReal ? sim.sr * 1e6 : Infinity;
+    const tSr = useReal ? (vsp + vsn) / srVps : 0;
+    // Piccolo overshoot parabolico ai vertici dovuto alla commutazione finita di A1
+    const overLow  = useReal ? Math.min(vsn - Math.abs(vtl) - 0.02, 0.25 * slopeDown * tSr) : 0;
+    const overHigh = useReal ? Math.min(vsp - vth - 0.02, 0.25 * slopeUp * tSr) : 0;
+
+    const tDown = span / slopeDown + (useReal ? 0.5 * tSr : 0);
+    const tUp   = span / slopeUp   + (useReal ? 0.5 * tSr : 0);
+    const T = tDown + tUp;
+    const f = 1 / T;
+    const symPct = (tUp / T) * 100;
+    const vPeakMax = vth + overHigh;
+    const vPeakMin = vtl - overLow;
+
+    function evalAt(t) {
+      const tm = ((t % T) + T) % T;
+      let vq, vtri, phase;
+      if (tm < tDown) {
+        phase = 'down';
+        const frac = tm / tDown;
+        if (useReal && tSr > 0 && tm < tSr) {
+          const u = tm / tSr;
+          vq = -vsn + (vsp + vsn) * u;
+          vtri = vth + overHigh * Math.sin(Math.PI * u) * (1 - 0.3 * u);
+        } else {
+          const eff = useReal && tSr > 0 ? Math.max(0, (tm - tSr) / Math.max(1e-12, tDown - tSr)) : frac;
+          vq = vsp;
+          vtri = vth + (vtl - vth) * eff;
+        }
+      } else {
+        phase = 'up';
+        const td = tm - tDown;
+        const frac = td / tUp;
+        if (useReal && tSr > 0 && td < tSr) {
+          const u = td / tSr;
+          vq = vsp - (vsp + vsn) * u;
+          vtri = vtl - overLow * Math.sin(Math.PI * u) * (1 - 0.3 * u);
+        } else {
+          const eff = useReal && tSr > 0 ? Math.max(0, (td - tSr) / Math.max(1e-12, tUp - tSr)) : frac;
+          vq = -vsn;
+          vtri = vtl + (vth - vtl) * eff;
+        }
+      }
+      const vplus = (R2 * vtri + R1 * vq) / (R1 + R2);
+      return { vq, vtri, vplus, phase };
+    }
+
+    return {
+      stalled: false, alpha, vth, vtl, vsp, vsn, Rd, Ru, R1, R2, C,
+      slopeDown, slopeUp, tDown, tUp, T, f, symPct, tSr, vPeakMax, vPeakMin, evalAt
+    };
+  }
+
+  let lastScopeGeom = null;
+
+  function renderScope(m, mIdeal) {
+    const svg = $('simScope');
+    const W = 680, H = 340, pL = 62, pR = 24, pT = 24, pB = 38;
+    const gw = W - pL - pR, gh = H - pT - pB;
+    lastScopeGeom = { pL, gw };
+
+    const yMax = Math.max(14, Math.ceil((Math.max(m.vsp, m.vsn) + 1.5) / 2) * 2);
+    const yOf = v => pT + ((yMax - v) / (2 * yMax)) * gh;
+
+    if (sim.viewMode === 'hyst') {
+      // Piano di fase: Vq (asse Y) vs vtri (asse X)
+      const xMin = -yMax, xMax = yMax;
+      const xOf = v => pL + ((v - xMin) / (xMax - xMin)) * gw;
+      let grid = '';
+      const step = yMax <= 16 ? 4 : 5;
+      for (let v = -yMax; v <= yMax; v += step) {
+        const yy = yOf(v), xx = xOf(v);
+        grid += `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W - pR}" y2="${yy.toFixed(1)}" stroke="${v === 0 ? '#64748b' : '#e2ebf0'}"/>`;
+        grid += `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${H - pB}" stroke="${v === 0 ? '#64748b' : '#e2ebf0'}"/>`;
+        grid += `<text x="${pL - 7}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="#526878">${v}</text>`;
+        grid += `<text x="${xx.toFixed(1)}" y="${H - pB + 15}" text-anchor="middle" font-size="10.5" fill="#526878">${v}</text>`;
+      }
+      let content = '';
+      if (!m.stalled) {
+        const pt = m.evalAt(sim.cursorFrac * TIMEBASE_DIVS * TIMEBASE_STEPS[sim.tbIndex]);
+        content = `
+          <line x1="${xOf(m.vtl).toFixed(1)}" y1="${pT}" x2="${xOf(m.vtl).toFixed(1)}" y2="${H - pB}" stroke="#c62828" stroke-dasharray="5 4"/>
+          <line x1="${xOf(m.vth).toFixed(1)}" y1="${pT}" x2="${xOf(m.vth).toFixed(1)}" y2="${H - pB}" stroke="#c62828" stroke-dasharray="5 4"/>
+          <path d="M${xOf(m.vth).toFixed(1)},${yOf(m.vsp).toFixed(1)} L${xOf(m.vtl).toFixed(1)},${yOf(m.vsp).toFixed(1)}" stroke="#126aab" stroke-width="3.2" fill="none"/>
+          <path d="M${xOf(m.vtl).toFixed(1)},${yOf(m.vsp).toFixed(1)} L${xOf(m.vtl).toFixed(1)},${yOf(-m.vsn).toFixed(1)}" stroke="#c62828" stroke-width="2.4" stroke-dasharray="4 3" fill="none"/>
+          <path d="M${xOf(m.vtl).toFixed(1)},${yOf(-m.vsn).toFixed(1)} L${xOf(m.vth).toFixed(1)},${yOf(-m.vsn).toFixed(1)}" stroke="#15803d" stroke-width="3.2" fill="none"/>
+          <path d="M${xOf(m.vth).toFixed(1)},${yOf(-m.vsn).toFixed(1)} L${xOf(m.vth).toFixed(1)},${yOf(m.vsp).toFixed(1)}" stroke="#c62828" stroke-width="2.4" stroke-dasharray="4 3" fill="none"/>
+          <circle cx="${xOf(pt.vtri).toFixed(1)}" cy="${yOf(pt.vq).toFixed(1)}" r="6" fill="#142c40" stroke="#fff" stroke-width="2"/>`;
+      }
+      svg.innerHTML = `
+        <rect x="${pL}" y="${pT}" width="${gw}" height="${gh}" fill="#fbfdfe" stroke="#cbd7e0"/>
+        ${grid}${content}
+        <text x="${W / 2}" y="${H - 6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Tensione integratore vtri [V]</text>
+        <text x="16" y="${H / 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 16 ${H / 2})">Uscita Trigger Vq [V]</text>`;
+      return;
+    }
+
+    // Vista temporale v(t)
+    const tWin = TIMEBASE_DIVS * TIMEBASE_STEPS[sim.tbIndex];
+    const xOf = t => pL + (t / tWin) * gw;
+    let grid = '';
+    for (let i = 0; i <= TIMEBASE_DIVS; i++) {
+      const xx = pL + (i / TIMEBASE_DIVS) * gw;
+      grid += `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${H - pB}" stroke="#e3ebf0"/>`;
+      if (i % 2 === 0) grid += `<text x="${xx.toFixed(1)}" y="${H - pB + 16}" text-anchor="middle" font-size="10.5" fill="#526878">${fmtTimeAxis((i / TIMEBASE_DIVS) * tWin)}</text>`;
+    }
+    const yStep = yMax <= 16 ? 4 : 5;
+    for (let v = -yMax; v <= yMax; v += yStep) {
+      const yy = yOf(v);
+      grid += `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W - pR}" y2="${yy.toFixed(1)}" stroke="${v === 0 ? '#64748b' : '#e3ebf0'}"/>`;
+      grid += `<text x="${pL - 8}" y="${yy + 4}" text-anchor="end" font-size="10.5" fill="#526878">${v}</text>`;
+    }
+
+    let traces = '';
+    if (m.stalled) {
+      traces = `
+        <line x1="${pL}" y1="${yOf(m.vsp).toFixed(1)}" x2="${W - pR}" y2="${yOf(m.vsp).toFixed(1)}" stroke="#142c40" stroke-width="2.6"/>
+        <line x1="${pL}" y1="${yOf(-m.vsn).toFixed(1)}" x2="${W - pR}" y2="${yOf(-m.vsn).toFixed(1)}" stroke="#126aab" stroke-width="2.8"/>
+        <rect x="${pL + 30}" y="${H / 2 - 22}" width="${gw - 60}" height="44" rx="8" fill="#fff8e6" stroke="#e4b956"/>
+        <text x="${pL + gw / 2}" y="${H / 2 + 4}" text-anchor="middle" font-size="12.5" font-weight="750" fill="#6b4b00">OSCILLAZIONE BLOCCATA · L’integratore A₂ satura prima della soglia del Trigger (R₁ ≥ R₂)</text>`;
+    } else {
+      const N = 480;
+      if (sim.showTh) {
+        traces += `<line x1="${pL}" y1="${yOf(m.vth).toFixed(1)}" x2="${W - pR}" y2="${yOf(m.vth).toFixed(1)}" stroke="#c62828" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+        traces += `<line x1="${pL}" y1="${yOf(m.vtl).toFixed(1)}" x2="${W - pR}" y2="${yOf(m.vtl).toFixed(1)}" stroke="#c62828" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+      }
+      if (sim.real && sim.showIdeal && !mIdeal.stalled) {
+        let dId = '';
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * tWin;
+          const pt = mIdeal.evalAt(tt);
+          dId += (i === 0 ? 'M' : 'L') + xOf(tt).toFixed(1) + ',' + yOf(pt.vtri).toFixed(1) + ' ';
+        }
+        traces += `<path d="${dId}" fill="none" stroke="#64748b" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+      }
+      if (sim.showVq) {
+        let dVq = '';
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * tWin;
+          const pt = m.evalAt(tt);
+          dVq += (i === 0 ? 'M' : 'L') + xOf(tt).toFixed(1) + ',' + yOf(pt.vq).toFixed(1) + ' ';
+        }
+        traces += `<path d="${dVq}" fill="none" stroke="#142c40" stroke-width="2.5"/>`;
+      }
+      if (sim.showVtri) {
+        let curPhase = null, dSeg = '';
+        const flush = () => {
+          if (dSeg) traces += `<path d="${dSeg}" fill="none" stroke="${curPhase === 'down' ? '#126aab' : '#15803d'}" stroke-width="3.1" stroke-linecap="round"/>`;
+          dSeg = '';
+        };
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * tWin;
+          const pt = m.evalAt(tt);
+          const x = xOf(tt).toFixed(1), y = yOf(pt.vtri).toFixed(1);
+          if (curPhase && pt.phase !== curPhase) {
+            dSeg += `L${x},${y} `;
+            flush();
+            dSeg = `M${x},${y} `;
+          } else {
+            dSeg += (dSeg ? 'L' : 'M') + `${x},${y} `;
+          }
+          curPhase = pt.phase;
+        }
+        flush();
+      }
+      if (sim.showVplus) {
+        let dVp = '';
+        for (let i = 0; i <= N; i++) {
+          const tt = (i / N) * tWin;
+          const pt = m.evalAt(tt);
+          dVp += (i === 0 ? 'M' : 'L') + xOf(tt).toFixed(1) + ',' + yOf(pt.vplus).toFixed(1) + ' ';
+        }
+        traces += `<path d="${dVp}" fill="none" stroke="#c62828" stroke-width="1.8" stroke-dasharray="2 3"/>`;
+      }
+
+      // Cursore
+      const tc = sim.cursorFrac * tWin;
+      const xc = xOf(tc);
+      const pt = m.evalAt(tc);
+      traces += `<line x1="${xc.toFixed(1)}" y1="${pT}" x2="${xc.toFixed(1)}" y2="${H - pB}" stroke="#334155" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+      if (sim.showVq) traces += `<circle cx="${xc.toFixed(1)}" cy="${yOf(pt.vq).toFixed(1)}" r="4.5" fill="#142c40" stroke="#fff" stroke-width="1.5"/>`;
+      if (sim.showVtri) traces += `<circle cx="${xc.toFixed(1)}" cy="${yOf(pt.vtri).toFixed(1)}" r="5" fill="${pt.phase === 'down' ? '#126aab' : '#15803d'}" stroke="#fff" stroke-width="1.6"/>`;
+    }
+
+    svg.innerHTML = `
+      <rect x="${pL}" y="${pT}" width="${gw}" height="${gh}" fill="#fbfdfe" stroke="#cbd7e0"/>
+      ${grid}${traces}
+      <text x="16" y="${H / 2}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155" transform="rotate(-90 16 ${H / 2})">Tensione [V]</text>
+      <text x="${W - pR}" y="${H - 6}" text-anchor="end" font-size="11" font-weight="700" fill="#526878">Base tempi: ${fmtTimeDiv(TIMEBASE_STEPS[sim.tbIndex])}</text>`;
+  }
+
+  function updateSimulator() {
+    const m = solveModel(sim.real);
+    const mIdeal = solveModel(false);
+    const tWin = TIMEBASE_DIVS * TIMEBASE_STEPS[sim.tbIndex];
+    const tc = sim.cursorFrac * tWin;
+
+    $('readAlpha').textContent = fmtIT(m.alpha, 3);
+    $('readVth').textContent = fmtV(m.vth, 2);
+    $('readVtl').textContent = fmtV(m.vtl, 2);
+    $('tbReadout').textContent = fmtTimeDiv(TIMEBASE_STEPS[sim.tbIndex]);
+    $('tbDecBtn').disabled = sim.tbIndex <= 0;
+    $('tbIncBtn').disabled = sim.tbIndex >= TIMEBASE_STEPS.length - 1;
+    $('cursorRead').textContent = `t = ${fmtTime(tc)}`;
+
+    if (sim.top === 'sym') {
+      $('readSlope').textContent = fmtSlope(m.vsp / (m.Rd * m.C));
+    } else if (sim.potMode) {
+      $('readPotSplit').textContent = `Rᴅ = ${fmtOhm(m.Rd)} · Rᴜ = ${fmtOhm(m.Ru)}`;
+    }
+
+    let phase = 'none', pt = { vq: m.vsp, vtri: -m.vsn, vplus: 0, phase: 'none' };
+    if (!m.stalled) {
+      pt = m.evalAt(tc);
+      phase = pt.phase;
+    }
+
+    const schVals = { R1: m.R1, R2: m.R2, R: m.Rd, Rd: m.Rd, Ru: m.Ru, C: m.C, vth: m.vth, vtl: m.vtl, vq: pt.vq, vtri: pt.vtri, vplus: pt.vplus };
+    $('simSchMount').innerHTML = sim.top === 'sym'
+      ? renderSymSchematic({ id: 'live-sch', focus: sim.focus, phase, vals: schVals, live: true })
+      : renderAsymSchematic({ id: 'live-sch', focus: sim.focus, phase, vals: schVals, live: true });
+
+    const sb = $('simStatusBar');
+    if (m.stalled) {
+      sb.className = 'live-status-bar is-stall';
+      sb.innerHTML = `<span>⚠ ${m.reason}</span>`;
+    } else if (phase === 'down') {
+      sb.className = 'live-status-bar is-down';
+      sb.innerHTML = `<span>▼ Rampa discendente (blu) · V<sub>q</sub> = ${fmtV(pt.vq, 1)}</span><span>v<sub>tri</sub> scende verso V<sub>TL</sub> = ${fmtV(m.vtl, 1)}</span>`;
+    } else {
+      sb.className = 'live-status-bar is-up';
+      sb.innerHTML = `<span>▲ Rampa ascendente (verde) · V<sub>q</sub> = ${fmtV(pt.vq, 1)}</span><span>v<sub>tri</sub> sale verso V<sub>TH</sub> = ${fmtV(m.vth, 1)}</span>`;
+    }
+
+    renderScope(m, mIdeal);
+
+    if (m.stalled) {
+      $('instTrig').innerHTML = `<small>Stadio A₁ (Trigger)</small><strong>Bloccato</strong><span>Soglie fuori rail</span>`;
+      $('instInt').innerHTML = `<small>Stadio A₂ (Integratore)</small><strong>In saturazione</strong><span>Riduci R₁ o aumenta R₂</span>`;
+      $('instCursor').innerHTML = `<small>Cursore</small><strong>—</strong><span>Nessuna oscillazione</span>`;
+      $('metF').textContent = '0 Hz'; $('metFsub').textContent = 'Bloccato';
+      $('metT').textContent = '∞'; $('metTsub').textContent = '';
+      $('metVp').textContent = 'Saturo'; $('metVpsub').textContent = '';
+      $('metSlope').textContent = '0'; $('metSlopesub').textContent = '';
+      $('metSym').textContent = '—'; $('metSymsub').textContent = '';
+      $('metAlpha').textContent = fmtIT(m.alpha, 3); $('metAlphasub').textContent = 'Deve essere < 1';
+      return;
+    }
+
+    $('instTrig').innerHTML = `<small>Stadio A₁ (Trigger)</small><strong>V<sub>q</sub> = ${fmtV(pt.vq, 1)}</strong><span>v<sub>+</sub> = ${fmtV(pt.vplus, 2)}</span>`;
+    $('instInt').className = `icard ${phase === 'down' ? 'rc' : 'dis'}`;
+    $('instInt').innerHTML = `<small>Stadio A₂ (Integratore)</small><strong>${phase === 'down' ? 'Discesa ▼' : 'Salita ▲'}</strong><span>${phase === 'down' ? '−' + fmtSlope(m.slopeDown) : '+' + fmtSlope(m.slopeUp)}</span>`;
+    $('instCursor').innerHTML = `<small>Al cursore (${fmtTime(tc)})</small><strong>v<sub>tri</sub> = ${fmtV(pt.vtri, 2)}</strong><span>Soglie ${fmtV(m.vtl, 1)} / ${fmtV(m.vth, 1)}</span>`;
+
+    $('metF').textContent = fmtFreq(m.f);
+    $('metFsub').textContent = sim.real && !mIdeal.stalled ? `Ideale: ${fmtFreq(mIdeal.f)}` : `T = ${fmtTime(m.T)}`;
+    $('metT').textContent = fmtTime(m.T);
+    $('metTsub').textContent = `Tdis ${fmtTime(m.tDown)} · Tsal ${fmtTime(m.tUp)}`;
+    $('metVp').textContent = `${fmtIT((m.vPeakMax - m.vPeakMin) / 2, 2)} V`;
+    $('metVpsub').textContent = `Vpp = ${fmtIT(m.vPeakMax - m.vPeakMin, 2)} V`;
+    $('metSlope').textContent = fmtSlope((m.slopeDown + m.slopeUp) / 2);
+    $('metSlopesub').textContent = sim.top === 'asym' ? `↓${fmtSlope(m.slopeDown)} · ↑${fmtSlope(m.slopeUp)}` : 'Rampa lineare';
+    $('metSym').textContent = `${fmtIT(m.symPct, 1)}%`;
+    $('metSymsub').textContent = `Duty Vq: ${fmtIT(100 - m.symPct, 1)}%`;
+    $('metAlpha').textContent = fmtIT(m.alpha, 3);
+    $('metAlphasub').textContent = 'Condizione R₁ < R₂ OK';
+  }
+
+  function syncControls() {
+    $('topSym').classList.toggle('active', sim.top === 'sym');
+    $('topAsym').classList.toggle('active', sim.top === 'asym');
+    $('modIdeal').classList.toggle('active', !sim.real);
+    $('modReal').classList.toggle('active', sim.real);
+    $('grpIntSym').classList.toggle('hidden', sim.top !== 'sym');
+    $('grpIntAsym').classList.toggle('hidden', sim.top !== 'asym');
+    $('asymIndepWrap').classList.toggle('hidden', sim.potMode);
+    $('asymPotWrap').classList.toggle('hidden', !sim.potMode);
+    $('vsatNWrap').classList.toggle('hidden', sim.symSat);
+    $('realParamsWrap').classList.toggle('hidden', !sim.real);
+    $('lblTrIdeal').classList.toggle('hidden', !sim.real);
+    $('viewWaveBtn').classList.toggle('active', sim.viewMode === 'wave');
+    $('viewHystBtn').classList.toggle('active', sim.viewMode === 'hyst');
+
+    const setPair = (idIn, idSl, v) => { $(idIn).value = v; $(idSl).value = v; };
+    setPair('inR1', 'slR1', sim.R1k);
+    setPair('inR2', 'slR2', sim.R2k);
+    setPair('inR', 'slR', sim.Rk);
+    setPair('inRd', 'slRd', sim.Rdk);
+    setPair('inRu', 'slRu', sim.Ruk);
+    setPair('inPotTot', 'slPotTot', sim.potTotK);
+    setPair('inPotAlpha', 'slPotAlpha', sim.potAlpha);
+    setPair('inVsatP', 'slVsatP', sim.vSatP);
+    setPair('inVsatN', 'slVsatN', sim.vSatN);
+    setPair('inSr', 'slSr', sim.sr);
+    setPair('inVd', 'slVd', sim.vd);
+
+    const cVal = Number((sim.cUnit === 'uF' ? sim.C * 1e6 : sim.C * 1e9).toFixed(2));
+    setPair('inC', 'slC', cVal); $('selCUnit').value = sim.cUnit;
+    setPair('inCa', 'slCa', cVal); $('selCaUnit').value = sim.cUnit;
+    $('chkPot').checked = sim.potMode;
+    $('chkSymSat').checked = sim.symSat;
+    $('simCursor').value = Math.round(sim.cursorFrac * 1000);
+  }
+
+  function applyPreset(name) {
+    if (name === 'std') {
+      Object.assign(sim, { top: 'sym', real: false, R1k: 10, R2k: 20, Rk: 10, C: 50e-9, cUnit: 'nF', symSat: true, vSatP: 12, vSatN: 12, sr: 13 });
+    } else if (name === 'saw') {
+      Object.assign(sim, { top: 'asym', potMode: false, real: false, R1k: 10, R2k: 20, Rdk: 4, Ruk: 16, C: 50e-9, cUnit: 'nF', symSat: true, vSatP: 12, vSatN: 12 });
+    } else if (name === 'sr') {
+      Object.assign(sim, { top: 'sym', real: true, R1k: 10, R2k: 20, Rk: 2, C: 4.7e-9, cUnit: 'nF', symSat: true, vSatP: 12, vSatN: 12, sr: 0.5 });
+    } else if (name === 'stall') {
+      Object.assign(sim, { top: 'sym', real: false, R1k: 24, R2k: 20, Rk: 10, C: 50e-9, cUnit: 'nF', symSat: true, vSatP: 12, vSatN: 12 });
+    }
+    const m = solveModel(sim.real);
+    if (!m.stalled) autoTimebase(m.T);
+    syncControls();
+    updateSimulator();
+  }
+
+  let animRaf = 0, lastTs = 0;
+  function stepAnim(ts) {
+    if (!sim.playing) return;
+    if (lastTs) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      sim.cursorFrac = (sim.cursorFrac + dt * 0.22 * sim.speed) % 1;
+      $('simCursor').value = Math.round(sim.cursorFrac * 1000);
+      updateSimulator();
+    }
+    lastTs = ts;
+    animRaf = requestAnimationFrame(stepAnim);
+  }
+
+  function initSimulator() {
+    const bindPair = (idIn, idSl, prop, min, max) => {
+      const fn = v => {
+        const x = Math.min(max, Math.max(min, parseFloat(v) || min));
+        sim[prop] = x; $(idIn).value = x; $(idSl).value = x;
+        updateSimulator();
+      };
+      $(idIn).oninput = e => fn(e.target.value);
+      $(idSl).oninput = e => fn(e.target.value);
+    };
+    bindPair('inR1', 'slR1', 'R1k', 1, 100);
+    bindPair('inR2', 'slR2', 'R2k', 1, 100);
+    bindPair('inR', 'slR', 'Rk', 0.5, 220);
+    bindPair('inRd', 'slRd', 'Rdk', 0.5, 220);
+    bindPair('inRu', 'slRu', 'Ruk', 0.5, 220);
+    bindPair('inPotTot', 'slPotTot', 'potTotK', 5, 100);
+    bindPair('inPotAlpha', 'slPotAlpha', 'potAlpha', 5, 95);
+    bindPair('inVsatP', 'slVsatP', 'vSatP', 3, 15);
+    bindPair('inVsatN', 'slVsatN', 'vSatN', 3, 15);
+    bindPair('inSr', 'slSr', 'sr', 0.2, 25);
+    bindPair('inVd', 'slVd', 'vd', 0.2, 1.2);
+
+    const bindCap = (idIn, idSl, idUnit) => {
+      const apply = () => {
+        const u = $(idUnit).value;
+        const v = Math.min(1000, Math.max(1, parseFloat($(idIn).value) || 1));
+        sim.cUnit = u; sim.C = v * (u === 'uF' ? 1e-6 : 1e-9);
+        syncControls(); updateSimulator();
+      };
+      $(idIn).oninput = apply;
+      $(idSl).oninput = e => { $(idIn).value = e.target.value; apply(); };
+      $(idUnit).onchange = apply;
+    };
+    bindCap('inC', 'slC', 'selCUnit');
+    bindCap('inCa', 'slCa', 'selCaUnit');
+
+    $('topSym').onclick = () => { sim.top = 'sym'; syncControls(); updateSimulator(); };
+    $('topAsym').onclick = () => { sim.top = 'asym'; syncControls(); updateSimulator(); };
+    $('modIdeal').onclick = () => { sim.real = false; syncControls(); updateSimulator(); };
+    $('modReal').onclick = () => { sim.real = true; syncControls(); updateSimulator(); };
+    $('chkPot').onchange = e => { sim.potMode = e.target.checked; syncControls(); updateSimulator(); };
+    $('chkSymSat').onchange = e => { sim.symSat = e.target.checked; syncControls(); updateSimulator(); };
+    $('btnTl082').onclick = () => { sim.sr = 13; syncControls(); updateSimulator(); };
+    $('btnUa741').onclick = () => { sim.sr = 0.5; syncControls(); updateSimulator(); };
+
+    document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+    document.querySelectorAll('[data-sim-focus]').forEach(b => {
+      b.onclick = () => {
+        sim.focus = b.dataset.simFocus;
+        document.querySelectorAll('[data-sim-focus]').forEach(x => x.className = 'btn sm');
+        b.classList.add(sim.focus === 'trig' ? 'active-trig' : sim.focus === 'int' ? 'active-rc' : 'active-out');
+        updateSimulator();
+      };
+    });
+
+    $('viewWaveBtn').onclick = () => { sim.viewMode = 'wave'; syncControls(); updateSimulator(); };
+    $('viewHystBtn').onclick = () => { sim.viewMode = 'hyst'; syncControls(); updateSimulator(); };
+    $('tbDecBtn').onclick = () => { if (sim.tbIndex > 0) { sim.tbIndex--; updateSimulator(); } };
+    $('tbIncBtn').onclick = () => { if (sim.tbIndex < TIMEBASE_STEPS.length - 1) { sim.tbIndex++; updateSimulator(); } };
+    $('tbAutoBtn').onclick = () => { const m = solveModel(sim.real); if (!m.stalled) autoTimebase(m.T); updateSimulator(); };
+
+    $('trVq').onchange = e => { sim.showVq = e.target.checked; updateSimulator(); };
+    $('trVtri').onchange = e => { sim.showVtri = e.target.checked; updateSimulator(); };
+    $('trTh').onchange = e => { sim.showTh = e.target.checked; updateSimulator(); };
+    $('trVplus').onchange = e => { sim.showVplus = e.target.checked; updateSimulator(); };
+    $('trIdeal').onchange = e => { sim.showIdeal = e.target.checked; updateSimulator(); };
+
+    $('simCursor').oninput = e => { sim.cursorFrac = Number(e.target.value) / 1000; updateSimulator(); };
+    $('animSpeed').onchange = e => { sim.speed = Number(e.target.value); };
+    $('btnPlayPause').onclick = () => {
+      sim.playing = !sim.playing;
+      $('btnPlayPause').textContent = sim.playing ? '⏸ Pausa' : '▶ Avvia';
+      if (sim.playing) { lastTs = 0; animRaf = requestAnimationFrame(stepAnim); }
+      else cancelAnimationFrame(animRaf);
+    };
+
+    const scopeEl = $('simScope');
+    let drag = false;
+    const scrub = ev => {
+      if (sim.viewMode !== 'wave' || !lastScopeGeom) return;
+      const r = scopeEl.getBoundingClientRect();
+      const x = ((ev.clientX - r.left) / r.width) * 680;
+      sim.cursorFrac = Math.min(1, Math.max(0, (x - lastScopeGeom.pL) / lastScopeGeom.gw));
+      $('simCursor').value = Math.round(sim.cursorFrac * 1000);
+      updateSimulator();
+    };
+    scopeEl.addEventListener('pointerdown', e => { drag = true; scopeEl.setPointerCapture(e.pointerId); scrub(e); });
+    scopeEl.addEventListener('pointermove', e => { if (drag) scrub(e); });
+    scopeEl.addEventListener('pointerup', () => { drag = false; });
+    scopeEl.addEventListener('pointercancel', () => { drag = false; });
+
+    applyPreset('std');
+  }
+
+  /* ========== TAB 3: PROGETTO GUIDATO (E12) ========== */
+  let desTop = 'sym';
+  function updateDesigner() {
+    const fVal = Math.max(0.1, parseFloat($('desFreq').value) || 1);
+    const fTarg = $('desFreqUnit').value === 'kHz' ? fVal * 1000 : fVal;
+    const TTarg = 1 / fTarg;
+    const Vsat = parseFloat($('desVsat').value);
+    const Vp = Math.min(Vsat - 0.5, Math.max(0.5, parseFloat($('desVp').value) || 6));
+    const R2 = parseFloat($('desR2').value);
+    const C = parseFloat($('desCap').value);
+    const sym = desTop === 'sym' ? 50 : Math.min(90, Math.max(10, parseFloat($('desSym').value) || 80));
+
+    const alphaTh = Vp / Vsat;
+    const R1th = R2 * alphaTh;
+    let R1com = nearestE12(R1th);
+    if (R1com >= R2) R1com = nearestE12(R2 * 0.82);
+    const alphaCom = R1com / R2;
+    const VpCom = alphaCom * Vsat;
+    const errVp = ((VpCom - Vp) / Vp) * 100;
+    const out = $('desOutput');
+
+    if (desTop === 'sym') {
+      const Rth = TTarg / (4 * C * alphaTh);
+      const Rcom = nearestE12(TTarg / (4 * C * alphaCom));
+      const fCom = 1 / (4 * Rcom * C * alphaCom);
+      const errF = ((fCom - fTarg) / fTarg) * 100;
+
+      out.innerHTML = `
+        <div class="eyebrow">Risultato del progetto · Triangolare simmetrica</div>
+        <h3 style="margin:3px 0 8px">Componenti per f = ${fmtFreq(fTarg)}, V<sub>p</sub> = ${fmtIT(Vp, 1)} V</h3>
+        <div class="res-grid">
+          <div class="res-stat" style="border-color:var(--trig-border);background:var(--trig-bg)">
+            <small style="color:var(--trig-dark)">R₁ Trigger (R₂ = ${fmtOhm(R2)})</small>
+            <strong style="color:var(--trig-dark)">E12: ${fmtOhm(R1com)}</strong>
+            <span>Teorica: ${fmtOhm(R1th)} · V<sub>p</sub> eff: ${fmtIT(VpCom, 2)} V (${errVp >= 0 ? '+' : ''}${fmtIT(errVp, 1)}%)</span>
+          </div>
+          <div class="res-stat" style="border-color:var(--rc-border);background:var(--rc-bg)">
+            <small style="color:var(--rc-dark)">R Integratore (C = ${fmtCap(C)})</small>
+            <strong style="color:var(--rc-dark)">E12: ${fmtOhm(Rcom)}</strong>
+            <span>Teorica: ${fmtOhm(Rth)} · f eff: ${fmtFreq(fCom)} (${errF >= 0 ? '+' : ''}${fmtIT(errF, 1)}%)</span>
+          </div>
+        </div>
+        <div class="e12-box">
+          <strong style="color:var(--rc-dark);display:block;margin-bottom:4px">Verifica algebrica passo-passo</strong>
+          <div class="eq-block" style="background:#fff">
+            R₁ = R₂ · <span class="frac"><span class="num">V<sub>p</sub></span><span class="den">V<sub>sat</sub></span></span> = ${fmtOhm(R2)} · <span class="frac"><span class="num">${fmtIT(Vp, 1)}</span><span class="den">${fmtIT(Vsat, 1)}</span></span> = <strong>${fmtOhm(R1th)}</strong>
+          </div>
+          <div class="eq-block" style="background:#fff">
+            R = <span class="frac"><span class="num">R₂</span><span class="den">4 · f · C · R₁</span></span> = <strong>${fmtOhm(Rth)}</strong>
+          </div>
+          ${Rcom < 1000 ? '<p class="muted" style="color:#8a1c1c">Attenzione: R &lt; 1 kΩ! Scegli un condensatore più piccolo.</p>' : ''}
+          ${Rcom > 470000 ? '<p class="muted" style="color:#6b4b00">Attenzione: R molto grande (&gt; 470 kΩ)! Scegli un condensatore più grande.</p>' : ''}
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="desLoadCom">Carica valori E12 nel simulatore →</button>
+          <button type="button" class="btn" id="desLoadTh">Carica valori teorici esatti</button>
+        </div>`;
+
+      $('desLoadCom').onclick = () => {
+        Object.assign(sim, { top: 'sym', real: false, R1k: Number((R1com / 1000).toFixed(2)), R2k: Number((R2 / 1000).toFixed(2)), Rk: Math.max(0.5, Number((Rcom / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', symSat: true, vSatP: Vsat, vSatN: Vsat });
+        const m = solveModel(false); if (!m.stalled) autoTimebase(m.T);
+        switchTab('sim'); syncControls(); updateSimulator();
+      };
+      $('desLoadTh').onclick = () => {
+        Object.assign(sim, { top: 'sym', real: false, R1k: Number((R1th / 1000).toFixed(2)), R2k: Number((R2 / 1000).toFixed(2)), Rk: Math.max(0.5, Number((Rth / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', symSat: true, vSatP: Vsat, vSatN: Vsat });
+        const m = solveModel(false); if (!m.stalled) autoTimebase(m.T);
+        switchTab('sim'); syncControls(); updateSimulator();
+      };
+    } else {
+      const Tsal = TTarg * (sym / 100), Tdis = TTarg * (1 - sym / 100);
+      const Ruth = Tsal / (2 * C * alphaTh), Rdth = Tdis / (2 * C * alphaTh);
+      const Rucom = nearestE12(Tsal / (2 * C * alphaCom)), Rdcom = nearestE12(Tdis / (2 * C * alphaCom));
+      const Tcom = 2 * (Rucom + Rdcom) * C * alphaCom;
+      const fCom = 1 / Tcom, sCom = (Rucom / (Rucom + Rdcom)) * 100;
+
+      out.innerHTML = `
+        <div class="eyebrow">Risultato del progetto · Asimmetrica / Dente di sega</div>
+        <h3 style="margin:3px 0 8px">Componenti per f = ${fmtFreq(fTarg)}, V<sub>p</sub> = ${fmtIT(Vp, 1)} V, S = ${sym}%</h3>
+        <div class="res-grid">
+          <div class="res-stat" style="border-color:var(--rc-border);background:var(--rc-bg)"><small style="color:var(--rc-dark)">R<sub>D</sub> discesa (blu)</small><strong style="color:var(--rc-dark)">E12: ${fmtOhm(Rdcom)}</strong><span>Teorica: ${fmtOhm(Rdth)}</span></div>
+          <div class="res-stat" style="border-color:var(--dis-border);background:var(--dis-bg)"><small style="color:var(--dis-dark)">R<sub>U</sub> salita (verde)</small><strong style="color:var(--dis-dark)">E12: ${fmtOhm(Rucom)}</strong><span>Teorica: ${fmtOhm(Ruth)}</span></div>
+          <div class="res-stat" style="border-color:var(--trig-border);background:var(--trig-bg)"><small style="color:var(--trig-dark)">Trigger R₁ / R₂</small><strong style="color:var(--trig-dark)">${fmtOhm(R1com)} / ${fmtOhm(R2)}</strong><span>V<sub>p</sub> eff: ${fmtIT(VpCom, 2)} V</span></div>
+          <div class="res-stat"><small>Prestazioni effettive (E12)</small><strong>${fmtFreq(fCom)} · ${fmtIT(sCom, 1)}%</strong><span>Con C = ${fmtCap(C)}</span></div>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="desLoadCom">Carica valori E12 nel simulatore →</button>
+          <button type="button" class="btn" id="desLoadTh">Carica valori teorici</button>
+        </div>`;
+
+      $('desLoadCom').onclick = () => {
+        Object.assign(sim, { top: 'asym', potMode: false, real: false, R1k: Number((R1com / 1000).toFixed(2)), R2k: Number((R2 / 1000).toFixed(2)), Rdk: Math.max(0.5, Number((Rdcom / 1000).toFixed(2))), Ruk: Math.max(0.5, Number((Rucom / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', symSat: true, vSatP: Vsat, vSatN: Vsat });
+        const m = solveModel(false); if (!m.stalled) autoTimebase(m.T);
+        switchTab('sim'); syncControls(); updateSimulator();
+      };
+      $('desLoadTh').onclick = () => {
+        Object.assign(sim, { top: 'asym', potMode: false, real: false, R1k: Number((R1th / 1000).toFixed(2)), R2k: Number((R2 / 1000).toFixed(2)), Rdk: Math.max(0.5, Number((Rdth / 1000).toFixed(2))), Ruk: Math.max(0.5, Number((Ruth / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', symSat: true, vSatP: Vsat, vSatN: Vsat });
+        const m = solveModel(false); if (!m.stalled) autoTimebase(m.T);
+        switchTab('sim'); syncControls(); updateSimulator();
+      };
+    }
+  }
+
+  function initDesigner() {
+    $('desTopSym').onclick = () => { desTop = 'sym'; $('desTopSym').classList.add('active'); $('desTopAsym').classList.remove('active'); $('desSymWrap').classList.add('hidden'); updateDesigner(); };
+    $('desTopAsym').onclick = () => { desTop = 'asym'; $('desTopAsym').classList.add('active'); $('desTopSym').classList.remove('active'); $('desSymWrap').classList.remove('hidden'); updateDesigner(); };
+    ['desFreq', 'desFreqUnit', 'desVp', 'desVsat', 'desR2', 'desCap'].forEach(id => $(id).oninput = $(id).onchange = updateDesigner);
+    $('desSym').oninput = e => { $('desSymSlider').value = e.target.value; updateDesigner(); };
+    $('desSymSlider').oninput = e => { $('desSym').value = e.target.value; updateDesigner(); };
+    updateDesigner();
+  }
+
+  /* ========== TAB 4: VERIFICA (6 DOMANDE) ========== */
+  const QUESTIONS = [
+    {
+      tag: 'Linearità', tagCls: 'rc',
+      q: 'Perché la tensione vtri(t) del generatore a due Op-Amp è perfettamente lineare, a differenza di vC(t) nell’astabile?',
+      opts: [
+        'Perché il condensatore si carica attraverso un diodo Zener.',
+        'Perché la massa virtuale dell’integratore A₂ mantiene costante la corrente I = ±Vsat/R nel condensatore.',
+        'Perché il Trigger di Schmitt genera una sinusoide.',
+        'Perché R₁ ed R₂ eliminano la costante di tempo RC.'
+      ],
+      ans: 1,
+      exp: 'Con il pin invertente di A₂ a massa virtuale (0 V), ai capi di R cade sempre ±Vsat: la corrente in C è costante e l’integrale di una costante è una rampa lineare.'
+    },
+    {
+      tag: 'Condizione R₁ < R₂', tagCls: 'trig',
+      q: 'Cosa accade al circuito se si sceglie R₁ > R₂ (con alimentazione simmetrica uguale per A₁ e A₂)?',
+      opts: [
+        'La frequenza raddoppia.',
+        'L’onda triangolare diventa un dente di sega.',
+        'L’integratore A₂ satura prima di raggiungere la soglia del Trigger e l’oscillazione si blocca.',
+        'L’ampiezza dell’onda quadra aumenta oltre Vsat.'
+      ],
+      ans: 2,
+      exp: 'Le soglie del Trigger valgono ±(R₁/R₂)Vsat: se R₁ ≥ R₂ superano la massima escursione di A₂, impedendo la commutazione di A₁.'
+    },
+    {
+      tag: 'Calcolo', tagCls: 'rc',
+      q: 'Con R₁ = 10 kΩ, R₂ = 20 kΩ, R = 10 kΩ, C = 50 nF e Vsat = ±12 V, quanto valgono ampiezza Vp e frequenza f?',
+      opts: ['Vp = 6 V · f = 1 kHz', 'Vp = 12 V · f = 500 Hz', 'Vp = 6 V · f = 2 kHz', 'Vp = 4 V · f = 1 kHz'],
+      ans: 0,
+      exp: 'R₁/R₂ = 0,5 ⇒ Vp = 0,5 × 12 V = 6 V; T = 4·R·C·(R₁/R₂) = 4 × 10⁴ × 5·10⁻⁸ × 0,5 = 1 ms ⇒ f = 1 kHz.'
+    },
+    {
+      tag: 'Fase', tagCls: 'out',
+      q: 'Quando l’uscita del Trigger non invertente vale Vq = +Vsat, come si muove l’uscita vtri(t) dell’integratore invertente A₂?',
+      opts: ['Sale linearmente verso +VTH.', 'Scende linearmente verso VTL = −(R₁/R₂)Vsat.', 'Resta ferma a 0 V.', 'Segue una curva esponenziale crescente.'],
+      ans: 1,
+      exp: 'Poiché A₂ è invertente, dvtri/dt = −Vq/(RC): quando Vq è positiva, la pendenza è negativa e vtri scende fino a VTL.'
+    },
+    {
+      tag: 'Regolazione', tagCls: 'trig',
+      q: 'Quale componente conviene variare per cambiare solo la frequenza f lasciando invariata l’ampiezza Vp?',
+      opts: ['La resistenza R₁.', 'La resistenza R₂.', 'La tensione di alimentazione ±Vsat.', 'La resistenza R (o il condensatore C) dell’integratore.'],
+      ans: 3,
+      exp: 'Vp = (R₁/R₂)Vsat non dipende né da R né da C: variando R si varia solo la pendenza della rampa e quindi la sola frequenza f.'
+    },
+    {
+      tag: 'Dente di sega', tagCls: 'dis',
+      q: 'Nella variante asimmetrica con diodi (Rᴅ = 2 kΩ per la discesa, Rᴜ = 18 kΩ per la salita), quale forma d’onda si ottiene su vtri(t)?',
+      opts: [
+        'Salita lenta (90% del periodo) e discesa rapida (10% del periodo).',
+        'Discesa lenta (90%) e salita rapida (10%).',
+        'Onda triangolare simmetrica al 50%.',
+        'Onda quadra con duty cycle al 50%.'
+      ],
+      ans: 0,
+      exp: 'La simmetria di salita è S ≈ Rᴜ/(Rᴜ+Rᴅ) = 18/(18+2) = 90%: la rampa sale lentamente e cade rapidamente (dente di sega).'
+    }
+  ];
+
+  let quizAnswers = new Array(QUESTIONS.length).fill(null);
+  function renderQuiz() {
+    const sc = quizAnswers.reduce((a, v, i) => a + (v === QUESTIONS[i].ans ? 1 : 0), 0);
+    $('quizScore').textContent = `Punteggio: ${sc} / ${QUESTIONS.length}`;
+    $('quizList').innerHTML = QUESTIONS.map((q, idx) => {
+      const ch = quizAnswers[idx], ans = ch !== null;
+      return `<article class="qcard">
+        <div class="qcard-head"><span class="qnum">Domanda ${idx + 1} di ${QUESTIONS.length}</span><span class="badge ${q.tagCls}">${q.tag}</span></div>
+        <p class="qprompt">${q.q}</p>
+        <div class="qopts">${q.opts.map((o, oi) => {
+          let cls = 'qopt';
+          if (ans) { if (oi === q.ans) cls += ' correct'; else if (oi === ch) cls += ' wrong'; }
+          return `<button type="button" class="${cls}" data-qi="${idx}" data-oi="${oi}" ${ans ? 'disabled' : ''}><strong>${String.fromCharCode(65 + oi)}.</strong><span>${o}</span></button>`;
+        }).join('')}</div>
+        ${ans ? `<div class="qfeedback ${ch === q.ans ? 'ok' : 'ko'}"><strong>${ch === q.ans ? 'Corretto!' : 'Non proprio.'}</strong> ${q.exp}</div>` : ''}
+      </article>`;
+    }).join('');
+    $('quizList').querySelectorAll('button.qopt:not(:disabled)').forEach(b => {
+      b.onclick = () => { quizAnswers[Number(b.dataset.qi)] = Number(b.dataset.oi); renderQuiz(); };
+    });
+  }
+
+  /* ========== NAVIGAZIONE ========== */
+  const hints = {
+    theory: 'Stesso codice colore in schemi, formule, oscilloscopio e controlli.',
+    sim: 'Trascina il cursore sull’oscilloscopio per vedere la rampa e il verso della corrente in tempo reale.',
+    design: 'Calcola R₁, R (o Rᴅ, Rᴜ) in serie commerciale E12 e caricali nel simulatore.',
+    quiz: '6 domande su linearità, soglie R₁/R₂, fase, frequenza e dente di sega.'
+  };
+  function switchTab(name) {
+    ['theory', 'sim', 'design', 'quiz'].forEach(t => $('view-' + t).classList.toggle('hidden', t !== name));
+    document.querySelectorAll('.mod-nav button[data-tab]').forEach(b => {
+      const on = b.dataset.tab === name;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on));
+    });
+    $('tabHint').textContent = hints[name] || '';
+    if (name === 'sim') updateSimulator();
+    if (name === 'design') updateDesigner();
+    if (name !== 'sim' && sim.playing) { sim.playing = false; $('btnPlayPause').textContent = '▶ Avvia'; cancelAnimationFrame(animRaf); }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.querySelectorAll('.mod-nav button[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => switchTab(b.dataset.goto));
+  document.querySelectorAll('[data-load-preset]').forEach(b => b.onclick = () => { applyPreset(b.dataset.loadPreset); switchTab('sim'); });
+  $('btnPrint').onclick = () => { if ($('view-theory').classList.contains('hidden')) switchTab('theory'); setTimeout(() => window.print(), 80); };
+  $('quizReset').onclick = () => { quizAnswers = new Array(QUESTIONS.length).fill(null); renderQuiz(); };
+
+  initTheoryFigures();
+  initSimulator();
+  initDesigner();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
