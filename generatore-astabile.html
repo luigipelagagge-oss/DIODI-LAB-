@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multivibratore Astabile · Generatore di onda quadra</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --head:#142c40;
+  --accent:#2498b2;
+
+  /* Codice cromatico didattico costante in schemi, grafici, formule e controlli */
+  --trig:#c62828;
+  --trig-dark:#8e1b1b;
+  --trig-bg:#fdeeee;
+  --trig-border:#e6a3a3;
+
+  --rc:#126aab;
+  --rc-dark:#0b4b7c;
+  --rc-bg:#ebf4fc;
+  --rc-border:#92bee0;
+
+  --dis:#15803d;
+  --dis-dark:#0f5a2b;
+  --dis-bg:#e9f7ee;
+  --dis-border:#8fd1a8;
+
+  --out:#142c40;
+  --out-bg:#eef2f5;
+  --warn-bg:#fff8e6;
+  --warn-border:#e4b956;
+  --warn-ink:#6b4b00;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;color:var(--ink)}
+h1{font-size:21px;color:#fff}
+h2{font-size:18px}
+h3{font-size:15px}
+h4{font-size:13.5px}
+p{margin:0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.9em;
+  background:#eff4f8;
+  padding:1px 5px;
+  border-radius:4px;
+}
+
+/* Header coerente con index_aggiornato.html */
+.app-header{
+  background:var(--head);
+  color:#fff;
+  padding:12px 20px;
+  border-bottom:3px solid var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.header-brand small{
+  display:block;
+  color:#b5dce7;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-btn{
+  background:#234359;
+  color:#fff;
+  border:1px solid #527286;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+  transition:background .15s ease;
+}
+.header-btn:hover{background:#345970}
+
+/* Legenda cromatica persistente */
+.color-ribbon{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.cpill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+  font-weight:650;
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#eef6fa;
+  border:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;
+}
+.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cdot.trig{background:#ef5350;box-shadow:0 0 0 2px rgba(239,83,80,.35)}
+.cdot.rc{background:#42a5f5;box-shadow:0 0 0 2px rgba(66,165,245,.35)}
+.cdot.dis{background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.3)}
+.cdot.out{background:#cbd5e1;box-shadow:0 0 0 2px rgba(203,213,225,.25)}
+
+/* Barra schede modulo */
+.mod-nav{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:8px 20px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 1px 3px rgba(20,44,64,.05);
+}
+.mod-nav button{
+  border:1px solid #cfdce5;
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 13px;
+  font-size:13px;
+  font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.mod-nav button:hover{background:#eef6fc;border-color:#9dc4df;color:#064e84}
+.mod-nav button.active{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#78afd4;
+  box-shadow:0 1px 2px rgba(20,44,64,.08);
+}
+.mod-nav .nav-spacer{flex:1}
+.nav-note{font-size:12px;color:var(--muted)}
+
+/* Bottoni generici */
+.btn{
+  border:1px solid #c7d7e1;
+  background:#fff;
+  border-radius:7px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:#eaf4fb;border-color:#8cb8d8}
+.btn.primary{background:#126aab;color:#fff;border-color:#0e5890}
+.btn.primary:hover{background:#0e5890}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+.btn.active-trig{background:var(--trig-bg);color:var(--trig-dark);border-color:var(--trig-border)}
+.btn.active-rc{background:var(--rc-bg);color:var(--rc-dark);border-color:var(--rc-border)}
+.btn.active-dis{background:var(--dis-bg);color:var(--dis-dark);border-color:var(--dis-border)}
+.btn.active-out{background:#e6edf3;color:var(--head);border-color:#94a8b8}
+
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12.5px}
+.eyebrow{
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+
+/* Contenitore viste */
+.view{max-width:1460px;margin:0 auto;padding:14px 18px 28px}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:16px 18px;
+  box-shadow:0 1px 2px rgba(20,44,64,.03);
+}
+
+/* Badge cromatici riutilizzabili */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.badge.trig{background:var(--trig-bg);color:var(--trig-dark);border:1px solid var(--trig-border)}
+.badge.rc{background:var(--rc-bg);color:var(--rc-dark);border:1px solid var(--rc-border)}
+.badge.dis{background:var(--dis-bg);color:var(--dis-dark);border:1px solid var(--dis-border)}
+.badge.out{background:#eaeff3;color:var(--head);border:1px solid #bac8d4}
+
+/* ============== TAB 1: TEORIA ============== */
+.theory-grid{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+.toc-card{
+  position:sticky;
+  top:64px;
+  padding:14px;
+}
+.toc-card h3{margin:4px 0 10px;font-size:14px}
+.toc-nav{display:grid;gap:4px}
+.toc-nav a{
+  display:block;
+  padding:6px 9px;
+  border-radius:7px;
+  text-decoration:none;
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:550;
+  border:1px solid transparent;
+}
+.toc-nav a:hover{background:#eef6fc;color:var(--rc-dark);border-color:#c6deef}
+.toc-divider{height:1px;background:var(--line);margin:10px 0}
+.toc-legend{display:grid;gap:6px;font-size:11.5px}
+.toc-legend div{display:flex;align-items:flex-start;gap:7px}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none;margin-top:2px}
+.swatch.trig{background:var(--trig)}
+.swatch.rc{background:var(--rc)}
+.swatch.dis{background:var(--dis)}
+.swatch.out{background:var(--out)}
+
+.lesson-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lesson-hero{
+  background:linear-gradient(135deg,#ffffff 0%,#f4f9fc 60%,#fdf5f5 100%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px;
+}
+.lesson-hero h2{font-size:21px;margin:4px 0 6px}
+.lesson-hero p{max-width:74ch;color:#2c4354}
+.module-index{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  overflow:hidden;
+}
+.module-index summary{
+  padding:8px 12px;
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight:650;
+  color:var(--rc-dark);
+  background:#f7fafc;
+}
+.module-index ul{
+  margin:0;
+  padding:10px 16px 12px 28px;
+  font-size:12.5px;
+  display:grid;
+  gap:4px;
+}
+.module-index a{color:var(--rc);text-decoration:none}
+.module-index a:hover{text-decoration:underline}
+
+.section-card{scroll-margin-top:68px}
+.section-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.sec-num{
+  display:inline-grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  background:var(--head);
+  color:#fff;
+  font-weight:750;
+  font-size:13px;
+  flex:none;
+}
+.lesson-p{margin-bottom:10px;max-width:78ch}
+.lesson-p:last-child{margin-bottom:0}
+
+/* Due/tre blocchi comparativi */
+.block-cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.block-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bcard{
+  border-radius:10px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-left-width:5px;
+}
+.bcard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.bcard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.bcard.dis{background:var(--dis-bg);border-color:var(--dis-border);border-left-color:var(--dis)}
+.bcard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.bcard h4{margin-bottom:4px}
+.bcard.trig h4{color:var(--trig-dark)}
+.bcard.rc h4{color:var(--rc-dark)}
+.bcard.dis h4{color:var(--dis-dark)}
+.bcard p{font-size:13px;line-height:1.48}
+
+/* Box figure */
+.fig-box{
+  border:1px solid #cad6df;
+  border-radius:11px;
+  background:#fff;
+  overflow:hidden;
+  margin:12px 0;
+}
+.fig-head{
+  background:#f5f8fa;
+  border-bottom:1px solid var(--line);
+  padding:8px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.fig-head b{font-size:13px;color:var(--ink)}
+.focus-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.focus-bar .fbtn{
+  border:1px solid #c9d6e0;
+  background:#fff;
+  border-radius:6px;
+  padding:3px 8px;
+  font-size:11.5px;
+  font-weight:650;
+  color:var(--ink);
+}
+.focus-bar .fbtn:hover{background:#f0f6fa}
+.focus-bar .fbtn.is-on[data-focus="all"]{background:var(--head);color:#fff;border-color:var(--head)}
+.focus-bar .fbtn.is-on[data-focus="trig"]{background:var(--trig);color:#fff;border-color:var(--trig)}
+.focus-bar .fbtn.is-on[data-focus="rc"],
+.focus-bar .fbtn.is-on[data-focus="charge"]{background:var(--rc);color:#fff;border-color:var(--rc)}
+.focus-bar .fbtn.is-on[data-focus="discharge"]{background:var(--dis);color:#fff;border-color:var(--dis)}
+
+.fig-body{padding:10px 12px 6px}
+.fig-body svg{display:block;width:100%;height:auto;max-width:740px;margin:0 auto}
+.fig-caption{
+  border-top:1px solid #edf2f5;
+  padding:8px 13px;
+  font-size:12.2px;
+  color:var(--muted);
+  background:#fafcfd;
+}
+
+/* Formule tipografiche offline */
+.eq-block{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:10px 0;
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:17px;
+  color:#112333;
+}
+.eq-inline{
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:1.05em;
+  white-space:nowrap;
+}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  margin:0 3px;
+  line-height:1.15;
+}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;text-align:center}
+.frac > .den{padding:2px 4px 0;text-align:center}
+.paren{font-size:1.55em;font-weight:300;line-height:1;vertical-align:middle}
+.eq-trig{color:var(--trig-dark);font-weight:700}
+.eq-rc{color:var(--rc-dark);font-weight:700}
+.eq-dis{color:var(--dis-dark);font-weight:700}
+
+.formula-callout{
+  border:1.5px solid var(--rc-border);
+  background:linear-gradient(180deg,#f2f8fd 0%,#ffffff 100%);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.formula-callout .fc-title{
+  background:var(--rc);
+  color:#fff;
+  padding:6px 13px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.formula-callout .fc-body{padding:11px 14px}
+.formula-callout .eq-block{background:#fff;border-color:#c6deef;margin:6px 0}
+
+.note-callout{
+  border:1px solid var(--dis-border);
+  border-left:5px solid var(--dis);
+  background:var(--dis-bg);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:12px 0;
+  font-size:13.2px;
+}
+.note-callout b.title{display:block;color:var(--dis-dark);margin-bottom:4px;font-size:13.5px}
+.warn-callout{
+  border:1px solid var(--warn-border);
+  border-left:5px solid #c98a12;
+  background:var(--warn-bg);
+  border-radius:9px;
+  padding:10px 13px;
+  margin:10px 0;
+  font-size:12.8px;
+  color:var(--warn-ink);
+}
+.warn-callout b{color:#533800}
+
+/* Ciclo 4 fasi */
+.steps-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.step-card{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  background:#fff;
+  border-top:4px solid var(--line);
+}
+.step-card.st-charge{border-top-color:var(--rc)}
+.step-card.st-trig{border-top-color:var(--trig)}
+.step-card.st-dis{border-top-color:var(--dis)}
+.step-card .st-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-weight:700;font-size:13.2px}
+.step-num{
+  width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:11.5px;color:#fff;font-weight:700;flex:none;
+}
+.st-charge .step-num{background:var(--rc)}
+.st-trig .step-num{background:var(--trig)}
+.st-dis .step-num{background:var(--dis)}
+.step-card p{font-size:12.8px;line-height:1.45}
+
+/* Derivazione pulita */
+.deriv-list{
+  margin:8px 0;
+  padding-left:18px;
+  display:grid;
+  gap:6px;
+  font-size:13.5px;
+}
+
+/* Tabella mnemonica */
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.memo-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.8px;
+}
+.memo-table th,.memo-table td{
+  border:1px solid var(--line);
+  padding:8px 10px;
+  text-align:left;
+  vertical-align:top;
+}
+.memo-table th{background:#f1f5f8;font-weight:700;color:var(--head)}
+.memo-table tr.row-trig td:first-child{border-left:4px solid var(--trig);background:var(--trig-bg)}
+.memo-table tr.row-rc td:first-child{border-left:4px solid var(--rc);background:var(--rc-bg)}
+.memo-table tr.row-dis td:first-child{border-left:4px solid var(--dis);background:var(--dis-bg)}
+.memo-table tr.row-out td:first-child{border-left:4px solid var(--out);background:#f3f6f8}
+
+.bib-list{margin:8px 0 0;padding-left:20px;display:grid;gap:7px;font-size:13px}
+.bib-list a{color:var(--rc);word-break:break-word}
+
+/* ============== STILI DINAMICI SCHEMI SVG ============== */
+.sch-zone{transition:opacity .2s ease}
+.sch-svg[data-focus="trig"] .z-rc,
+.sch-svg[data-focus="trig"] .z-charge,
+.sch-svg[data-focus="trig"] .z-discharge,
+.sch-svg[data-focus="trig"] .z-cap,
+.sch-svg[data-focus="trig"] .z-op{opacity:.22}
+
+.sch-svg[data-focus="rc"] .z-trig,
+.sch-svg[data-focus="rc"] .z-op{opacity:.22}
+
+.sch-svg[data-focus="charge"] .z-trig,
+.sch-svg[data-focus="charge"] .z-discharge,
+.sch-svg[data-focus="charge"] .z-op{opacity:.2}
+
+.sch-svg[data-focus="discharge"] .z-trig,
+.sch-svg[data-focus="discharge"] .z-charge,
+.sch-svg[data-focus="discharge"] .z-op{opacity:.2}
+
+@keyframes flowDash{
+  from{stroke-dashoffset:24}
+  to{stroke-dashoffset:0}
+}
+.current-flow{
+  stroke-dasharray:6 6;
+  animation:flowDash .85s linear infinite;
+}
+.dim-branch{opacity:.28;transition:opacity .2s ease}
+.active-glow{filter:drop-shadow(0 0 3px rgba(18,106,171,.45))}
+.active-glow-dis{filter:drop-shadow(0 0 3px rgba(21,128,61,.45))}
+.active-glow-trig{filter:drop-shadow(0 0 3px rgba(198,40,40,.45))}
+
+/* ============== TAB 2: SIMULATORE ============== */
+.sim-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.seg{
+  display:inline-flex;
+  background:#edf2f5;
+  padding:3px;
+  border-radius:8px;
+  gap:3px;
+}
+.seg button{
+  border:0;
+  background:transparent;
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:12.2px;
+  font-weight:650;
+  color:var(--muted);
+}
+.seg button.active{
+  background:#fff;
+  color:var(--head);
+  box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(360px,.95fr) minmax(0,1.2fr);
+  gap:12px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+.live-status-bar{
+  margin-top:8px;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:12.5px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  background:#f5f8fa;
+}
+.live-status-bar.is-charge{background:var(--rc-bg);border-color:var(--rc-border);color:var(--rc-dark)}
+.live-status-bar.is-discharge{background:var(--dis-bg);border-color:var(--dis-border);color:var(--dis-dark)}
+.live-status-bar.is-stall{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-ink)}
+
+/* Controlli colorati per blocco funzionale */
+.ctrl-group{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  margin-top:10px;
+  border-left-width:5px;
+}
+.ctrl-group:first-child{margin-top:0}
+.ctrl-group.trig{border-color:var(--trig-border);border-left-color:var(--trig);background:#fff9f9}
+.ctrl-group.rc{border-color:var(--rc-border);border-left-color:var(--rc);background:#f7fbff}
+.ctrl-group.dis{border-color:var(--dis-border);border-left-color:var(--dis);background:#f6fcf8}
+.ctrl-group.out{border-color:#c6d3dc;border-left-color:var(--out);background:#f8fafb}
+.ctrl-group-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+.ctrl-group-head h4{font-size:13px}
+.ctrl-group.trig h4{color:var(--trig-dark)}
+.ctrl-group.rc h4{color:var(--rc-dark)}
+.ctrl-group.dis h4{color:var(--dis-dark)}
+
+.param{margin:7px 0}
+.param-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12.3px;
+  font-weight:600;
+}
+.param-input-wrap{display:flex;align-items:center;gap:4px}
+.num-in{
+  width:72px;
+  padding:2px 6px;
+  border:1px solid #c3d1dc;
+  border-radius:5px;
+  text-align:right;
+  font-size:12.3px;
+  font-variant-numeric:tabular-nums;
+  background:#fff;
+}
+.unit-tag{font-size:11.5px;color:var(--muted);min-width:24px}
+.param input[type=range]{width:100%;margin:4px 0 0;cursor:pointer}
+.ctrl-group.trig input[type=range]{accent-color:var(--trig)}
+.ctrl-group.rc input[type=range]{accent-color:var(--rc)}
+.ctrl-group.dis input[type=range]{accent-color:var(--dis)}
+.ctrl-group.out input[type=range]{accent-color:var(--out)}
+
+.param-subrow{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:11.8px;
+  color:var(--muted);
+  margin-top:5px;
+  padding-top:6px;
+  border-top:1px dashed rgba(20,44,64,.14);
+}
+.param-subrow strong{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* Oscilloscopio */
+.scope-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  background:#ffffff;
+  border:1px solid #d5e0e8;
+  border-radius:9px;
+  touch-action:none;
+  cursor:crosshair;
+}
+.scope-legend{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--muted);
+  margin:8px 0 6px;
+}
+.scope-legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.scope-legend input{margin:0;accent-color:var(--head)}
+.lchip{display:inline-block;width:18px;height:0;border-top:3px solid var(--out);vertical-align:middle}
+.lchip.vc-ch{border-top-color:var(--rc)}
+.lchip.vc-dis{border-top-color:var(--dis)}
+.lchip.th{border-top:2px dashed var(--trig)}
+.lchip.vplus{border-top:2px dotted var(--trig)}
+.lchip.ideal{border-top:2px dashed #64748b}
+
+.cursor-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+  padding:8px 10px;
+  background:#f4f7fa;
+  border-radius:8px;
+  border:1px solid var(--line);
+}
+.cursor-bar input[type=range]{flex:1;min-width:130px;accent-color:var(--head)}
+.cursor-read{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+
+/* Schede istantanee sotto oscilloscopio */
+.instant-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+.icard{
+  border-radius:9px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-left-width:4px;
+  font-size:12px;
+}
+.icard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.icard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.icard.dis{background:var(--dis-bg);border-color:var(--dis-border);border-left-color:var(--dis)}
+.icard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.icard small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.85}
+.icard strong{display:block;font-size:14.5px;font-variant-numeric:tabular-nums;margin:2px 0}
+
+/* Metriche */
+.metrics-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:8px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  background:#fff;
+  min-width:0;
+}
+.metric small{display:block;font-size:11px;color:var(--muted)}
+.metric strong{display:block;font-size:17px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.metric .sub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric.m-rc{border-top:3px solid var(--rc)}
+.metric.m-dis{border-top:3px solid var(--dis)}
+.metric.m-trig{border-top:3px solid var(--trig)}
+.metric.m-out{border-top:3px solid var(--out)}
+
+/* Presets */
+.preset-strip{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin-top:8px;
+}
+.preset-strip .btn{font-size:11.5px;padding:4px 8px}
+
+/* ============== TAB 3: PROGETTO GUIDATO ============== */
+.design-grid{
+  display:grid;
+  grid-template-columns:minmax(310px,.9fr) minmax(0,1.15fr);
+  gap:14px;
+  align-items:start;
+}
+.e12-box{
+  border:1.5px solid var(--rc-border);
+  border-radius:10px;
+  padding:13px 15px;
+  background:#f7fbff;
+  margin-top:10px;
+}
+.e12-box.dis-box{
+  border-color:var(--dis-border);
+  background:#f4fbf6;
+}
+.e12-box.trig-box{
+  border-color:var(--trig-border);
+  background:#fff7f7;
+}
+.res-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:10px 0;
+}
+.res-stat{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px 12px;
+  background:#fff;
+}
+.res-stat small{display:block;font-size:11px;color:var(--muted)}
+.res-stat strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;color:var(--head)}
+.res-stat span{font-size:11.5px;color:var(--muted)}
+
+/* ============== TAB 4: QUIZ ============== */
+.quiz-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qcard{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:14px 16px;
+}
+.qcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:11.5px;font-weight:750;color:var(--rc-dark);text-transform:uppercase;letter-spacing:.08em}
+.qprompt{font-weight:650;font-size:14.5px;margin-bottom:10px}
+.qopts{display:grid;gap:6px}
+.qopt{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  background:#fff;
+  text-align:left;
+  font-size:13.2px;
+  transition:background .12s,border-color .12s;
+}
+.qopt:hover:not(:disabled){background:#eef6fc;border-color:#9dc4df}
+.qopt.correct{background:#e7f6ec;border-color:#5eb880;color:#0e5026;font-weight:600}
+.qopt.wrong{background:#fdecec;border-color:#df8a8a;color:#8a1c1c}
+.qfeedback{
+  margin-top:9px;
+  padding:9px 11px;
+  border-radius:8px;
+  font-size:12.8px;
+  line-height:1.45;
+  background:#f4f8fb;
+  border-left:4px solid var(--rc);
+}
+.qfeedback.ok{background:#edf9f1;border-left-color:var(--dis)}
+.qfeedback.ko{background:#fef1f1;border-left-color:var(--trig)}
+
+.score-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:12px 16px;
+}
+
+/* Responsive */
+@media(max-width:1040px){
+  .theory-grid{grid-template-columns:1fr}
+  .toc-card{position:static}
+  .toc-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .sim-grid,.design-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .app-header{padding:10px 12px}
+  h1{font-size:17.5px}
+  .mod-nav{padding:7px 10px;gap:5px}
+  .mod-nav button{padding:5px 9px;font-size:12px}
+  .nav-note{display:none}
+  .view{padding:10px 10px 22px}
+  .panel{padding:12px}
+  .block-cards,.block-cards.three,.steps-grid,.instant-grid,.metrics-grid,.res-grid{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Stampa / Salva PDF */
+@media print{
+  body{background:#fff;font-size:11pt}
+  .mod-nav,.header-actions,.focus-bar,.no-print{display:none!important}
+  .app-header{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:8px 0}
+  .app-header h1{color:#000!important}
+  .header-brand small{color:#333!important}
+  .cpill{background:#fff!important;color:#000!important;border:1px solid #999!important}
+  .view{max-width:none;padding:0}
+  #view-sim,#view-design,#view-quiz{display:none!important}
+  #view-theory{display:block!important}
+  .theory-grid{display:block}
+  .toc-card{display:none}
+  .panel,.fig-box,.bcard,.step-card,.formula-callout,.note-callout{
+    break-inside:avoid;
+    box-shadow:none!important;
+    margin-bottom:10px;
+  }
+  .current-flow{animation:none!important}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-brand">
+    <small>Modulo 1 · Lezione 7 · Applicazioni non lineari degli Op-Amp</small>
+    <h1>Multivibratore Astabile · Generatore di onda quadra</h1>
+  </div>
+  <div class="color-ribbon" aria-label="Legenda cromatica dei blocchi funzionali">
+    <span class="cpill"><i class="cdot trig"></i>Trigger di Schmitt (R₁, R₂ · +)</span>
+    <span class="cpill"><i class="cdot rc"></i>Rete RC / Carica (R, C / R₄, D₂ · −)</span>
+    <span class="cpill"><i class="cdot dis"></i>Scarica (R₃, D₁)</span>
+    <span class="cpill"><i class="cdot out"></i>Uscita Vout</span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="header-btn" id="btnPrint" title="Stampa la dispensa teorica o salva in PDF">Stampa / PDF</button>
+  </div>
+</header>
+
+<nav class="mod-nav" aria-label="Sezioni del modulo astabile">
+  <button type="button" class="active" data-tab="theory" aria-pressed="true">Teoria e schemi</button>
+  <button type="button" data-tab="sim" aria-pressed="false">Simulatore interattivo</button>
+  <button type="button" data-tab="design" aria-pressed="false">Progetto guidato</button>
+  <button type="button" data-tab="quiz" aria-pressed="false">Verifica (6 domande)</button>
+  <span class="nav-spacer"></span>
+  <span class="nav-note" id="tabHint">Stesso codice colore in schemi, formule, oscilloscopio e controlli.</span>
+</nav>
+
+<!-- ==================== VISTA 1: TEORIA E SCHEMI ==================== -->
+<main id="view-theory" class="view">
+  <div class="theory-grid">
+    <aside class="panel toc-card">
+      <div class="eyebrow">Indice della lezione</div>
+      <h3>Lezione 7 · Astabile</h3>
+      <nav class="toc-nav" aria-label="Indice capitoli">
+        <a href="#sec-1">1. Trigger vs Rete RC</a>
+        <a href="#sec-2">2. Principio e forme d’onda</a>
+        <a href="#sec-3">3. Calcolo del periodo T</a>
+        <a href="#sec-4">4. Duty Cycle regolabile</a>
+        <a href="#sec-5">5. Mappa di memorizzazione</a>
+        <a href="#sec-6">6. Ideale vs reale (TL081)</a>
+        <a href="#sec-bib">Bibliografia e sitografia</a>
+      </nav>
+      <div class="toc-divider"></div>
+      <div class="eyebrow" style="margin-bottom:6px">Codice visivo rapido</div>
+      <div class="toc-legend">
+        <div><span class="swatch trig"></span><span><strong>Rosso:</strong> Trigger di Schmitt (<span class="eq-inline">R₁, R₂, v₊, V<sub>TH</sub>, V<sub>TL</sub></span>)</span></div>
+        <div><span class="swatch rc"></span><span><strong>Blu:</strong> Rete RC e ramo di carica (<span class="eq-inline">R, C</span> oppure <span class="eq-inline">R₄, D₂</span>)</span></div>
+        <div><span class="swatch dis"></span><span><strong>Verde:</strong> Ramo di scarica (<span class="eq-inline">R₃, D₁</span>)</span></div>
+        <div><span class="swatch out"></span><span><strong>Scuro:</strong> Op-Amp e uscita <span class="eq-inline">V<sub>out</sub></span></span></div>
+      </div>
+      <div class="toc-divider"></div>
+      <button type="button" class="btn primary" style="width:100%" data-goto="sim">Apri il simulatore →</button>
+    </aside>
+
+    <div class="lesson-stack">
+      <section class="lesson-hero">
+        <div class="eyebrow">Corso di Elettronica · Classe Quinta ITIS · Anno Scolastico 2026-27</div>
+        <h2>Dal Trigger di Schmitt all’Oscillatore Autonomo</h2>
+        <p>Un <strong>multivibratore astabile</strong> non ha bisogno di alcun segnale di ingresso esterno: unisce un <span class="badge trig">Trigger di Schmitt</span> (retroazione positiva sul morsetto <strong>+</strong>) a una <span class="badge rc">rete RC di temporizzazione</span> (retroazione negativa sul morsetto <strong>−</strong>) generando un’onda quadra continua.</p>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" data-goto="sim">Prova il simulatore</button>
+          <button type="button" class="btn" data-goto="design">Dimensiona un astabile</button>
+        </div>
+        <details class="module-index">
+          <summary>Percorso didattico del Modulo 1 (Lezioni 1–10)</summary>
+          <ul>
+            <li><a href="https://www.overleaf.com/read/ydqdzqpznjwd#3dd7c8" target="_blank" rel="noopener"><strong>Lezione 1:</strong> Circuiti Limitatori e Limitatori di Precisione</a></li>
+            <li><a href="https://www.overleaf.com/read/dbwgbxnghpqd#6952b5" target="_blank" rel="noopener"><strong>Lezione 2:</strong> Raddrizzatori di precisione a singola semionda</a></li>
+            <li><a href="https://www.overleaf.com/read/sjvfpfbspgxq#149ac0" target="_blank" rel="noopener"><strong>Lezione 3:</strong> Raddrizzatori di precisione a doppia semionda</a></li>
+            <li><a href="https://www.overleaf.com/read/sfrxgjsdrkrh#88bd05" target="_blank" rel="noopener"><strong>Lezione 4:</strong> Circuiti comparatori a finestra</a></li>
+            <li><a href="https://www.overleaf.com/read/kjtwrmyvqbpm#7c8705" target="_blank" rel="noopener"><strong>Lezione 5:</strong> Comparatori con isteresi: Il Trigger di Schmitt</a></li>
+            <li><a href="https://www.overleaf.com/read/rmbzkfsjjrss#25f028" target="_blank" rel="noopener"><strong>Lezione 6:</strong> Robustezza di sistema e immunità ai disturbi</a></li>
+            <li><strong>Lezione 7: Generatori di onda quadra (Astabile)</strong> <em>(Questo modulo)</em></li>
+            <li><a href="https://www.overleaf.com/project/6ae78db71f26b6a0c2567b89/share#f4c716a08ef9c0c10ef2fcc7d40dc0e5b95d48a21600391b" target="_blank" rel="noopener"><strong>Lezione 8:</strong> Generatori di onda triangolare</a> <em>(Lezione successiva)</em></li>
+            <li><strong>Lezione 9:</strong> Circuito monostabile realizzato con Trigger</li>
+            <li><strong>Lezione 10:</strong> Riepilogo: Diodi di precisione a singola e doppia semionda</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SEZIONE 1 -->
+      <section class="panel section-card" id="sec-1">
+        <div class="section-head">
+          <span class="sec-num">1</span>
+          <h2>Due anelli, due ruoli distinti</h2>
+        </div>
+        <p class="lesson-p">Per riconoscere e ricordare immediatamente come funziona un astabile, osserva i <strong>due blocchi separati</strong> collegati all’amplificatore operazionale: invece di un segnale esterno sul pin invertente, chiudiamo una rete RC verso l’uscita creando un inseguimento infinito tra la tensione sul condensatore e le due soglie di scatto.</p>
+
+        <div class="block-cards">
+          <div class="bcard rc">
+            <h4>Rete di temporizzazione RC · Pin invertente (−)</h4>
+            <p>Anello di <strong>retroazione negativa</strong> formato da <span class="eq-inline">R</span> e <span class="eq-inline">C</span>. Non decide le soglie: stabilisce <strong>quanto tempo</strong> impiega la tensione <span class="eq-inline">v<sub>C</sub>(t)</span> a caricarsi o scaricarsi fino alla soglia successiva.</p>
+          </div>
+          <div class="bcard trig">
+            <h4>Trigger di Schmitt · Pin non invertente (+)</h4>
+            <p>Anello di <strong>retroazione positiva</strong> formato dal partitore <span class="eq-inline">R₁–R₂</span>. Non rallenta il segnale: fissa le due <strong>soglie di scatto</strong> <span class="eq-inline">V<sub>TH</sub></span> e <span class="eq-inline">V<sub>TL</sub></span> e forza la commutazione brusca tra <span class="eq-inline">+V<sub>sat</sub></span> e <span class="eq-inline">−V<sub>sat</sub></span>.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 1 · Schema elettrico funzionale: Multivibratore Astabile base</b>
+            <div class="focus-bar no-print" data-target="fig1-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="trig">Solo Trigger (rosso)</button>
+              <button type="button" class="fbtn" data-focus="rc">Solo Rete RC (blu)</button>
+              <button type="button" class="fbtn" data-phase="charge">Corrente carica</button>
+              <button type="button" class="fbtn" data-phase="discharge">Corrente scarica</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig1-mount"></div>
+          <div class="fig-caption">
+            In <strong style="color:var(--rc-dark)">blu</strong> è racchiusa a «L» la <strong>rete di temporizzazione RC</strong> (carica/scarica su <span class="eq-inline">v<sub>C</sub></span>); in <strong style="color:var(--trig-dark)">rosso</strong> è evidenziato in basso il <strong>partitore del Trigger di Schmitt</strong> (<span class="eq-inline">R₁, R₂</span>, soglie <span class="eq-inline">V<sub>TH</sub></span> e <span class="eq-inline">V<sub>TL</sub></span>). Usa i pulsanti sopra lo schema per isolare ciascun blocco o animare il verso della corrente.
+          </div>
+        </div>
+        <div class="row no-print">
+          <button type="button" class="btn sm" data-load-preset="base1k">Apri questo schema nel simulatore (1 kHz) →</button>
+        </div>
+      </section>
+
+      <!-- SEZIONE 2 -->
+      <section class="panel section-card" id="sec-2">
+        <div class="section-head">
+          <span class="sec-num">2</span>
+          <h2>Principio di funzionamento e forme d’onda</h2>
+        </div>
+        <p class="lesson-p">L’oscillazione nasce dall’alternanza continua tra carica e scarica del condensatore <span class="eq-inline">C</span> attraverso la resistenza <span class="eq-inline">R</span>, mentre il partitore rosso sposta ogni volta la soglia di riferimento del comparatore:</p>
+
+        <div class="steps-grid">
+          <div class="step-card st-charge">
+            <div class="st-head"><span class="step-num">1</span>Stato alto (Vout = +Vsat)</div>
+            <p>Il partitore rosso porta il morsetto <span class="eq-inline">+</span> alla soglia alta <span class="eq-inline"><span class="eq-trig">V<sub>TH</sub></span> = +βV<sub>sat</sub></span>, con <span class="eq-inline">β = R₁ / (R₁ + R₂)</span>. Il condensatore <span class="eq-inline">C</span> si <strong>carica</strong> esponenzialmente verso <span class="eq-inline">+V<sub>sat</sub></span> attraverso <span class="eq-inline">R</span>.</p>
+          </div>
+          <div class="step-card st-trig">
+            <div class="st-head"><span class="step-num">2</span>Commutazione in basso</div>
+            <p>Appena <span class="eq-inline">v<sub>C</sub>(t)</span> supera anche di poco la soglia rossa <span class="eq-inline"><span class="eq-trig">V<sub>TH</sub></span></span>, il pin invertente (<span class="eq-inline">−</span>) diventa più positivo del pin non invertente (<span class="eq-inline">+</span>): l’uscita scatta bruscamente a <span class="eq-inline">−V<sub>sat</sub></span>.</p>
+          </div>
+          <div class="step-card st-dis">
+            <div class="st-head"><span class="step-num">3</span>Stato basso (Vout = −Vsat)</div>
+            <p>Ora il partitore rosso abbassa la soglia sul pin <span class="eq-inline">+</span> a <span class="eq-inline"><span class="eq-trig">V<sub>TL</sub></span> = −βV<sub>sat</sub></span>. Il condensatore <span class="eq-inline">C</span> inverte la corrente e si <strong>scarica</strong> esponenzialmente verso <span class="eq-inline">−V<sub>sat</sub></span> attraverso <span class="eq-inline">R</span>.</p>
+          </div>
+          <div class="step-card st-trig">
+            <div class="st-head"><span class="step-num">4</span>Commutazione in alto</div>
+            <p>Quando <span class="eq-inline">v<sub>C</sub>(t)</span> scende sotto la soglia inferiore <span class="eq-inline"><span class="eq-trig">V<sub>TL</sub></span></span>, l’uscita torna di colpo a <span class="eq-inline">+V<sub>sat</sub></span> e il ciclo si ripete all’infinito senza alcun ingresso esterno.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 2 · Forme d’onda sincronizzate dell’astabile base (R₁ = R₂, β = 0,5)</b>
+            <span class="muted">Colori coerenti con Figura 1</span>
+          </div>
+          <div class="fig-body" id="fig2-mount"></div>
+          <div class="fig-caption">
+            Le linee tratteggiate <strong style="color:var(--trig-dark)">rosse</strong> sono le soglie generate dal Trigger di Schmitt (<span class="eq-inline">V<sub>TH</sub> = +βV<sub>sat</sub></span>, <span class="eq-inline">V<sub>TL</sub> = −βV<sub>sat</sub></span>). La curva <span class="eq-inline">v<sub>C</sub>(t)</span> sale in <strong style="color:var(--rc-dark)">blu</strong> durante la carica e scende in <strong style="color:var(--dis-dark)">verde</strong> durante la scarica; la traccia <strong>scura</strong> è l’onda quadra di uscita <span class="eq-inline">V<sub>out</sub>(t)</span>. Qui <span class="eq-inline">T/2 = RC · ln(3) ≈ 1,10 · RC</span>.
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 3 -->
+      <section class="panel section-card" id="sec-3">
+        <div class="section-head">
+          <span class="sec-num">3</span>
+          <h2>Progetto dell’oscillatore: calcolo del periodo T</h2>
+        </div>
+        <p class="lesson-p">Partiamo dall’equazione universale del transitorio RC per un condensatore che evolve dal valore iniziale <span class="eq-inline">V<sub>in</sub></span> verso il valore asintotico <span class="eq-inline">V<sub>fin</sub></span>:</p>
+
+        <div class="eq-block">
+          <span class="eq-rc">v<sub>C</sub>(t)</span> = V<sub>fin</sub> + (V<sub>in</sub> − V<sub>fin</sub>) · e<sup>−t / (RC)</sup>
+        </div>
+
+        <p class="lesson-p">Nel semiperiodo di carica (<span class="eq-inline">V<sub>out</sub> = +V<sub>sat</sub></span>) imponiamo le condizioni al contorno fissate dal <span class="badge trig">Trigger rosso</span>:</p>
+        <ul class="deriv-list">
+          <li><strong>Tensione iniziale</strong> (soglia bassa): <span class="eq-inline">V<sub>in</sub> = <span class="eq-trig">V<sub>TL</sub></span> = −β V<sub>sat</sub></span></li>
+          <li><strong>Valore asintotico</strong> (verso cui punta <span class="eq-inline">C</span>): <span class="eq-inline">V<sub>fin</sub> = +V<sub>sat</sub></span></li>
+          <li><strong>Condizione di scatto</strong> a <span class="eq-inline">t = T/2</span>: <span class="eq-inline">v<sub>C</sub>(T/2) = <span class="eq-trig">V<sub>TH</sub></span> = +β V<sub>sat</sub></span></li>
+        </ul>
+
+        <div class="eq-block">
+          <span class="eq-trig">β V<sub>sat</sub></span> = V<sub>sat</sub> + (<span class="eq-trig">−β V<sub>sat</sub></span> − V<sub>sat</sub>) · e<sup>−T / (2RC)</sup>
+        </div>
+        <p class="lesson-p">Dividendo tutti i termini per <span class="eq-inline">V<sub>sat</sub></span>, la tensione di saturazione <strong>si semplifica</strong>: nel modello ideale la frequenza non dipende dall’alimentazione.</p>
+        <div class="eq-block">
+          (1 + <span class="eq-trig">β</span>) · e<sup>−T / (2RC)</sup> = 1 − <span class="eq-trig">β</span>
+          &nbsp;&nbsp;⇒&nbsp;&nbsp;
+          e<sup>T / (2RC)</sup> =
+          <span class="frac"><span class="num">1 + <span class="eq-trig">β</span></span><span class="den">1 − <span class="eq-trig">β</span></span></span>
+        </div>
+
+        <div class="formula-callout">
+          <div class="fc-title">Formula di progetto del multivibratore astabile (simmetrico)</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              T = 2 · <span class="eq-rc">R · C</span> · ln <span class="paren">(</span><span class="frac"><span class="num">1 + <span class="eq-trig">β</span></span><span class="den">1 − <span class="eq-trig">β</span></span></span><span class="paren">)</span>
+              &nbsp;&nbsp;&nbsp;con&nbsp;&nbsp;&nbsp;
+              <span class="eq-trig">β</span> = <span class="frac"><span class="num"><span class="eq-trig">R₁</span></span><span class="den"><span class="eq-trig">R₁ + R₂</span></span></span>
+              &nbsp;&nbsp;&nbsp;e&nbsp;&nbsp;&nbsp;
+              f = <span class="frac"><span class="num">1</span><span class="den">T</span></span>
+            </div>
+            <p class="muted" style="text-align:center">Osserva i colori: il prodotto <strong>RC</strong> (blu) scala il tempo; il termine logaritmico dipende solo da <strong>β</strong> fissato da <strong>R₁, R₂</strong> (rosso).</p>
+          </div>
+        </div>
+
+        <div class="note-callout">
+          <b class="title">Caso notevole da ricordare in laboratorio: R₁ = R₂</b>
+          Scegliendo <span class="eq-inline">R₁ = R₂</span> si ottiene <span class="eq-inline">β = 0,5</span>. L’argomento del logaritmo diventa <span class="eq-inline">(1 + 0,5)/(1 − 0,5) = 3</span> e quindi <span class="eq-inline">2 · ln(3) ≈ 2,197</span>:
+          <div class="eq-block" style="margin:8px 0 2px;background:#fff;border-color:var(--dis-border)">
+            T = 2 · <span class="eq-rc">R · C</span> · ln(3) ≈ <strong>2,2 · <span class="eq-rc">R · C</span></strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 4 -->
+      <section class="panel section-card" id="sec-4">
+        <div class="section-head">
+          <span class="sec-num">4</span>
+          <h2>Regolazione del Duty Cycle (rami separati a diodi)</h2>
+        </div>
+        <p class="lesson-p">Nel circuito base la carica e la scarica usano la stessa resistenza <span class="eq-inline">R</span>, producendo un’onda quadra simmetrica (<span class="eq-inline">D = 50%</span> se <span class="eq-inline">|+V<sub>sat</sub>| = |−V<sub>sat</sub>|</span>). Per ottenere un <strong>duty cycle regolabile</strong> separiamo il percorso della corrente positiva da quello della corrente negativa inserendo due rami in parallelo con i diodi <span class="eq-inline">D₁</span> e <span class="eq-inline">D₂</span> orientati in verso opposto, lasciando <strong>invariato il blocco rosso del Trigger di Schmitt</strong>.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 3 · Schema elettrico: Astabile con duty cycle regolabile</b>
+            <div class="focus-bar no-print" data-target="fig3-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="trig">Trigger (rosso)</button>
+              <button type="button" class="fbtn" data-focus="charge">Carica T₁ (blu)</button>
+              <button type="button" class="fbtn" data-focus="discharge">Scarica T₂ (verde)</button>
+              <button type="button" class="fbtn" data-phase="charge">Anima +Vsat</button>
+              <button type="button" class="fbtn" data-phase="discharge">Anima −Vsat</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig3-mount"></div>
+          <div class="fig-caption">
+            Il blocco <strong style="color:var(--trig-dark)">rosso (Trigger)</strong> resta identico alla Figura 1 per facilitarne il riconoscimento. Sopra si separano i due percorsi: in <strong style="color:var(--rc-dark)">blu</strong> il ramo di carica (<span class="eq-inline">D₂</span> conduce con <span class="eq-inline">V<sub>out</sub> = +V<sub>sat</sub></span>, anodo verso l’uscita); in <strong style="color:var(--dis-dark)">verde</strong> il ramo di scarica (<span class="eq-inline">D₁</span> conduce con <span class="eq-inline">V<sub>out</sub> = −V<sub>sat</sub></span>, catodo verso l’uscita).
+          </div>
+        </div>
+
+        <div class="block-cards">
+          <div class="bcard rc">
+            <h4>Semionda positiva · Carica (<span class="eq-inline">V<sub>out</sub> = +V<sub>sat</sub></span>)</h4>
+            <p><strong>D₂ è in conduzione (ON)</strong> e <strong>D₁ è interdetto (OFF)</strong>. La corrente esce da <span class="eq-inline">V<sub>out</sub></span>, attraversa <span class="eq-inline">D₂</span> e <span class="eq-inline">R₄</span> e carica <span class="eq-inline">C</span> con costante di tempo <span class="eq-inline">τ<sub>carica</sub> = R₄ · C</span>.</p>
+          </div>
+          <div class="bcard dis">
+            <h4>Semionda negativa · Scarica (<span class="eq-inline">V<sub>out</sub> = −V<sub>sat</sub></span>)</h4>
+            <p><strong>D₁ è in conduzione (ON)</strong> e <strong>D₂ è interdetto (OFF)</strong>. Il condensatore si scarica attraverso <span class="eq-inline">R₃</span> e <span class="eq-inline">D₁</span> verso <span class="eq-inline">V<sub>out</sub></span> con costante di tempo <span class="eq-inline">τ<sub>scarica</sub> = R₃ · C</span>.</p>
+          </div>
+        </div>
+
+        <div class="formula-callout">
+          <div class="fc-title">Semiperiodi e Duty Cycle (trascurando la caduta diretta V<sub>γ</sub> ≈ 0,7 V)</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              <span class="eq-rc">T₁ = R₄ · C</span> · ln <span class="paren">(</span><span class="frac"><span class="num">1 + <span class="eq-trig">β</span></span><span class="den">1 − <span class="eq-trig">β</span></span></span><span class="paren">)</span>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              <span class="eq-dis">T₂ = R₃ · C</span> · ln <span class="paren">(</span><span class="frac"><span class="num">1 + <span class="eq-trig">β</span></span><span class="den">1 − <span class="eq-trig">β</span></span></span><span class="paren">)</span>
+            </div>
+            <div class="eq-block">
+              T = <span class="eq-rc">T₁</span> + <span class="eq-dis">T₂</span>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              D = <span class="frac"><span class="num"><span class="eq-rc">T₁</span></span><span class="den">T</span></span>
+              ≈ <span class="frac"><span class="num"><span class="eq-rc">R₄</span></span><span class="den"><span class="eq-dis">R₃</span> + <span class="eq-rc">R₄</span></span></span>
+            </div>
+            <p class="muted"><strong>Trucco di laboratorio:</strong> se <span class="eq-inline">R₃</span> e <span class="eq-inline">R₄</span> sono i due lati di un unico potenziometro (cursore collegato a <span class="eq-inline">C</span>), la somma <span class="eq-inline">R₃ + R₄</span> rimane costante: si varia il <strong>duty cycle</strong> mantenendo pressoché fissa la frequenza.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 4 · Esempio di forma d’onda asimmetrica (D = 70%, R₄ &gt; R₃)</b>
+            <span class="muted">Salita lenta in blu · Discesa rapida in verde</span>
+          </div>
+          <div class="fig-body" id="fig4-mount"></div>
+          <div class="fig-caption">
+            Con <span class="eq-inline">R₄ = 7 kΩ</span> e <span class="eq-inline">R₃ = 3 kΩ</span> (rapporto 7:3), la carica di <span class="eq-inline">C</span> (in <strong style="color:var(--rc-dark)">blu</strong>) dura il 70% del periodo mentre la scarica (in <strong style="color:var(--dis-dark)">verde</strong>) dura il 30%. Le soglie <strong style="color:var(--trig-dark)">rosse</strong> del Trigger non cambiano.
+          </div>
+        </div>
+        <div class="row no-print">
+          <button type="button" class="btn sm" data-load-preset="duty75">Prova astabile asimmetrico (D = 75%) nel simulatore →</button>
+        </div>
+      </section>
+
+      <!-- SEZIONE 5 -->
+      <section class="panel section-card" id="sec-5">
+        <div class="section-head">
+          <span class="sec-num">5</span>
+          <h2>Mappa rapida per riconoscere e memorizzare il circuito</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="memo-table">
+            <thead>
+              <tr>
+                <th>Blocco funzionale</th>
+                <th>Pin Op-Amp</th>
+                <th>Componenti</th>
+                <th>Cosa controlla</th>
+                <th>Formula chiave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-trig">
+                <td><strong>Trigger di Schmitt</strong><br><span class="muted">Retroazione positiva</span></td>
+                <td>Non invertente (<strong>+</strong>)</td>
+                <td>Partitore <span class="eq-inline">R₁, R₂</span></td>
+                <td>Soglie di scatto e isteresi (quando scatta)</td>
+                <td><span class="eq-inline">β = R₁/(R₁+R₂)</span><br><span class="eq-inline">V<sub>TH</sub> = +βV<sub>sat</sub>, V<sub>TL</sub> = −βV<sub>sat</sub></span></td>
+              </tr>
+              <tr class="row-rc">
+                <td><strong>Rete RC / Ramo di carica</strong><br><span class="muted">Retroazione negativa</span></td>
+                <td>Invertente (<strong>−</strong>)</td>
+                <td>Base: <span class="eq-inline">R, C</span><br>Regolabile: <span class="eq-inline">R₄, D₂, C</span></td>
+                <td>Velocità di salita di <span class="eq-inline">v<sub>C</sub></span> e durata stato alto <span class="eq-inline">T₁</span></td>
+                <td><span class="eq-inline">τ<sub>carica</sub> = R₄C</span><br>(base: <span class="eq-inline">RC</span>)</td>
+              </tr>
+              <tr class="row-dis">
+                <td><strong>Ramo di scarica</strong><br><span class="muted">Solo astabile regolabile</span></td>
+                <td>Invertente (<strong>−</strong>)</td>
+                <td><span class="eq-inline">R₃, D₁, C</span></td>
+                <td>Velocità di discesa di <span class="eq-inline">v<sub>C</sub></span> e durata stato basso <span class="eq-inline">T₂</span></td>
+                <td><span class="eq-inline">τ<sub>scarica</sub> = R₃C</span><br>(base: <span class="eq-inline">RC</span>)</td>
+              </tr>
+              <tr class="row-out">
+                <td><strong>Uscita onda quadra</strong></td>
+                <td>Uscita Op-Amp</td>
+                <td>Stadio di uscita Op-Amp</td>
+                <td>Ampiezza picco-picco e fronti di commutazione</td>
+                <td><span class="eq-inline">V<sub>pp</sub> = V<sub>sat</sub>⁺ + |V<sub>sat</sub>⁻|</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZIONE 6 -->
+      <section class="panel section-card" id="sec-6">
+        <div class="section-head">
+          <span class="sec-num">6</span>
+          <h2>Dal modello ideale al laboratorio reale (Multisim / Op-Amp reale)</h2>
+        </div>
+        <div class="warn-callout">
+          <b>Nota sulle immagini di simulazione esterne del sorgente LaTeX:</b> i file grafici esterni citati nella dispensa originale (<code>OndaQuadra.png</code>, <code>TD081.png</code>, <code>TD081Risultati.png</code>) non sono inclusi in questa pagina autonoma (<em>«TD081»</em> è con ogni probabilità un refuso per il classico Op-Amp a ingressi JFET <strong>TL081</strong>). Qui sotto sono riassunti gli scostamenti reali da osservare in Multisim o all’oscilloscopio, riproducibili direttamente nella scheda <em>Simulatore</em> in modalità <strong>Reale</strong>.
+        </div>
+
+        <div class="block-cards">
+          <div class="bcard out">
+            <h4>1. Saturazione reale (<span class="eq-inline">V<sub>sat</sub> &lt; V<sub>CC</sub></span>) e asimmetria</h4>
+            <p>Con alimentazione <span class="eq-inline">±15 V</span>, un Op-Amp non rail-to-rail come TL081 o µA741 satura intorno a <span class="eq-inline">±12 ÷ ±13,5 V</span>. Se <span class="eq-inline">|+V<sub>sat</sub>| ≠ |−V<sub>sat</sub>|</span>, il duty cycle si sposta leggermente dal 50%.</p>
+          </div>
+          <div class="bcard out">
+            <h4>2. Slew rate (fronti inclinati ad alta frequenza)</h4>
+            <p>L’uscita non scatta istantaneamente: varia con pendenza massima <span class="eq-inline">SR</span> (es. <strong>TL081 ≈ 13 V/µs</strong>, <strong>µA741 ≈ 0,5 V/µs</strong>). Salendo in frequenza, l’onda quadra diventa trapezoidale e il periodo si allunga.</p>
+          </div>
+          <div class="bcard rc">
+            <h4>3. Caduta diretta dei diodi (<span class="eq-inline">V<sub>γ</sub> ≈ 0,7 V</span>)</h4>
+            <p>Nell’astabile a duty cycle regolabile il condensatore punta a <span class="eq-inline">+(V<sub>sat</sub> − V<sub>γ</sub>)</span> e <span class="eq-inline">−(|V<sub>sat</sub>| − V<sub>γ</sub>)</span>: il periodo aumenta leggermente e, se <span class="eq-inline">β</span> è troppo alto (<span class="eq-inline">V<sub>TH</sub> ≥ V<sub>sat</sub> − V<sub>γ</sub></span>), il circuito smette di oscillare!</p>
+          </div>
+          <div class="bcard trig">
+            <h4>4. Corrente di uscita e scelta dei valori</h4>
+            <p>Usa resistenze nell’ordine di <span class="eq-inline">1 kΩ ÷ 100 kΩ</span> (con <span class="eq-inline">R₁, R₂</span> non troppo basse per non sovraccaricare l’Op-Amp). Con diodi in serie, se si usa un potenziometro, inserisci sempre piccole resistenze di protezione (es. <span class="eq-inline">1 kΩ</span>) per evitare il cortocircuito quando il cursore è a fine corsa.</p>
+          </div>
+        </div>
+        <div class="row no-print" style="margin-top:6px">
+          <button type="button" class="btn primary sm" data-load-preset="slew741">Osserva lo slew rate del µA741 nel simulatore →</button>
+          <button type="button" class="btn sm" data-load-preset="stallVd">Vedi il blocco per Vγ &gt; margine di soglia →</button>
+        </div>
+
+        <div class="note-callout" style="margin-top:14px">
+          <b class="title">Verso la Lezione 8 · Generatore di onda triangolare</b>
+          Sostituendo la resistenza di carica/scarica <span class="eq-inline">R</span> con un <strong>integratore attivo</strong> (realizzato con un secondo Amplificatore Operazionale), la carica esponenziale del condensatore diventa una rampa perfettamente lineare: accoppiato allo stesso Trigger di Schmitt rosso, si ottiene un <strong>generatore di onda quadra e triangolare</strong> di alta precisione.
+        </div>
+      </section>
+
+      <!-- BIBLIOGRAFIA -->
+      <section class="panel section-card" id="sec-bib">
+        <div class="section-head">
+          <span class="sec-num" style="background:var(--muted)">B</span>
+          <h2>Bibliografia e sitografia</h2>
+        </div>
+        <ol class="bib-list">
+          <li><em>Corso di Elettronica ed Elettrotecnica</em>. Libro di testo ufficiale in adozione, p. 137. <a href="https://books.bsmart.it/books/10576?page=137" target="_blank" rel="noopener">https://books.bsmart.it/books/10576?page=137</a></li>
+          <li><em>Multivibratori e Generatori di forme d’onda</em> — Elemania. Ottimo riferimento introduttivo sui principi dei multivibratori: <a href="https://www.elemania.altervista.org/formeonda/multivibratori/multi1.html" target="_blank" rel="noopener">https://www.elemania.altervista.org/formeonda/multivibratori/multi1.html</a></li>
+          <li><em>Applicazioni Non Lineari degli Amplificatori Operazionali</em> — Edutecnica. Teoria ed esercizi svolti per studenti ITIS: <a href="https://www.edutecnica.it/elettronica/aonl/aonl.htm" target="_blank" rel="noopener">https://www.edutecnica.it/elettronica/aonl/aonl.htm</a></li>
+          <li><em>Trigger di Schmitt</em> — Wikipedia. Approfondimento sul comportamento isteretico e le soglie di commutazione: <a href="https://it.wikipedia.org/wiki/Trigger_di_Schmitt" target="_blank" rel="noopener">https://it.wikipedia.org/wiki/Trigger_di_Schmitt</a></li>
+          <li><em>Generatore di Onda Quadra con AO: Teoria e Laboratorio</em> — ITI Monaco. Dispensa completa con procedure di montaggio e collaudo: <a href="https://www.itimonaco.it/documpdfvari/fiondapdf/TeoriaeLaboratorio/GondaQconAO.pdf" target="_blank" rel="noopener">https://www.itimonaco.it/documpdfvari/fiondapdf/TeoriaeLaboratorio/GondaQconAO.pdf</a></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VISTA 2: SIMULATORE INTERATTIVO ==================== -->
+<main id="view-sim" class="view hidden">
+  <div class="sim-toolbar">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Configurazione circuito">
+        <button type="button" id="topBaseBtn" class="active">Astabile base</button>
+        <button type="button" id="topDutyBtn">Duty cycle regolabile</button>
+      </div>
+      <div class="seg" role="group" aria-label="Modello amplificatore e diodi">
+        <button type="button" id="modIdealBtn" class="active">Modello ideale</button>
+        <button type="button" id="modRealBtn">Modello reale (TL081/µA741)</button>
+      </div>
+    </div>
+    <div class="preset-strip" style="margin-top:0">
+      <span class="muted">Preset:</span>
+      <button type="button" class="btn sm" data-preset="base1k">Base 1 kHz</button>
+      <button type="button" class="btn sm" data-preset="duty75">Asimmetrico 75%</button>
+      <button type="button" class="btn sm" data-preset="duty25">Asimmetrico 25%</button>
+      <button type="button" class="btn sm" data-preset="slew741">µA741 slew rate</button>
+      <button type="button" class="btn sm" data-preset="stallVd">Blocco Vγ</button>
+    </div>
+  </div>
+
+  <div class="sim-grid">
+    <!-- COLONNA SINISTRA: SCHEMA LIVE + CONTROLLI -->
+    <div class="sim-col">
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <div>
+            <h3>Schema elettrico sincronizzato</h3>
+            <span class="muted">I componenti attivi si illuminano seguendo il cursore</span>
+          </div>
+          <div class="focus-bar" id="simFocusBar">
+            <button type="button" class="fbtn is-on" data-sim-focus="all">Tutto</button>
+            <button type="button" class="fbtn" data-sim-focus="trig">Trigger</button>
+            <button type="button" class="fbtn" data-sim-focus="rc" id="simFocusRcBtn">Rete RC</button>
+            <button type="button" class="fbtn hidden" data-sim-focus="discharge" id="simFocusDisBtn">Scarica</button>
+          </div>
+        </div>
+        <div id="simSchematicMount"></div>
+        <div id="simLiveStatus" class="live-status-bar"></div>
+      </section>
+
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3>Regolazione dei componenti</h3>
+          <span class="muted">Slider o valore numerico</span>
+        </div>
+
+        <!-- TRIGGER DI SCHMITT (ROSSO) -->
+        <div class="ctrl-group trig">
+          <div class="ctrl-group-head">
+            <h4>● Trigger di Schmitt (soglie V<sub>TH</sub>, V<sub>TL</sub>)</h4>
+            <button type="button" class="btn sm" id="btnEqualR12" title="Imposta R1 = R2 per avere β = 0,5">R₁ = R₂ (β = 0,5)</button>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sR1">Resistenza R₁ (verso massa)</label>
+              <span class="param-input-wrap"><input id="nR1" class="num-in" type="number" min="1" max="100" step="0.5"><span class="unit-tag">kΩ</span></span>
+            </div>
+            <input id="sR1" type="range" min="1" max="100" step="0.5">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sR2">Resistenza R₂ (retroazione +)</label>
+              <span class="param-input-wrap"><input id="nR2" class="num-in" type="number" min="1" max="100" step="0.5"><span class="unit-tag">kΩ</span></span>
+            </div>
+            <input id="sR2" type="range" min="1" max="100" step="0.5">
+          </div>
+          <div class="param-subrow" id="trigDerived"></div>
+        </div>
+
+        <!-- RETE RC BASE (BLU) -->
+        <div class="ctrl-group rc" id="ctrlBaseRC">
+          <div class="ctrl-group-head">
+            <h4>● Rete di temporizzazione RC (carica/scarica)</h4>
+            <span class="badge rc">Pin −</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sR">Resistenza R</label>
+              <span class="param-input-wrap"><input id="nR" class="num-in" type="number" min="0.5" max="200" step="0.5"><span class="unit-tag">kΩ</span></span>
+            </div>
+            <input id="sR" type="range" min="0.5" max="200" step="0.5">
+          </div>
+        </div>
+
+        <!-- RAMI SEPARATI DUTY CYCLE -->
+        <div class="ctrl-group rc hidden" id="ctrlDutyRC">
+          <div class="ctrl-group-head">
+            <h4>● Rami separati: carica (blu) e scarica (verde)</h4>
+            <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="chkPotMode"> Potenziometro
+            </label>
+          </div>
+          <div id="potControls" class="hidden">
+            <div class="param">
+              <div class="param-top">
+                <label for="sPotTot">Valore potenziometro R<sub>P</sub></label>
+                <span class="param-input-wrap"><input id="nPotTot" class="num-in" type="number" min="2" max="100" step="1"><span class="unit-tag">kΩ</span></span>
+              </div>
+              <input id="sPotTot" type="range" min="2" max="100" step="1">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="sPotAlpha">Cursore (quota carica R₄)</label>
+                <span class="param-input-wrap"><input id="nPotAlpha" class="num-in" type="number" min="5" max="95" step="1"><span class="unit-tag">%</span></span>
+              </div>
+              <input id="sPotAlpha" type="range" min="5" max="95" step="1">
+            </div>
+            <p class="muted" id="potSummary" style="margin-top:4px"></p>
+          </div>
+          <div id="indepControls">
+            <div class="param">
+              <div class="param-top">
+                <label for="sR4" style="color:var(--rc-dark)">R₄ · Ramo di carica (+V<sub>sat</sub>, D₂ ON)</label>
+                <span class="param-input-wrap"><input id="nR4" class="num-in" type="number" min="0.5" max="200" step="0.5"><span class="unit-tag">kΩ</span></span>
+              </div>
+              <input id="sR4" type="range" min="0.5" max="200" step="0.5">
+            </div>
+            <div class="param" style="margin-top:9px;padding-top:7px;border-top:1px dashed var(--dis-border)">
+              <div class="param-top">
+                <label for="sR3" style="color:var(--dis-dark)">R₃ · Ramo di scarica (−V<sub>sat</sub>, D₁ ON)</label>
+                <span class="param-input-wrap"><input id="nR3" class="num-in" type="number" min="0.5" max="200" step="0.5"><span class="unit-tag">kΩ</span></span>
+              </div>
+              <input id="sR3" type="range" min="0.5" max="200" step="0.5" style="accent-color:var(--dis)">
+            </div>
+          </div>
+        </div>
+
+        <!-- CONDENSATORE (COMUNE) -->
+        <div class="ctrl-group rc">
+          <div class="ctrl-group-head">
+            <h4>● Condensatore di temporizzazione C</h4>
+            <select id="cUnit" aria-label="Unità capacità" style="font-size:11.5px;padding:2px 5px;border:1px solid var(--rc-border);border-radius:5px;background:#fff">
+              <option value="nF">nF</option>
+              <option value="uF">µF</option>
+            </select>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sC">Capacità C</label>
+              <span class="param-input-wrap"><input id="nC" class="num-in" type="number" min="0.1" max="1000" step="1"><span class="unit-tag" id="cUnitLbl">nF</span></span>
+            </div>
+            <input id="sC" type="range" min="1" max="1000" step="1">
+          </div>
+        </div>
+
+        <!-- OP-AMP E PARAMETRI REALI -->
+        <div class="ctrl-group out">
+          <div class="ctrl-group-head">
+            <h4>● Op-Amp e alimentazione</h4>
+            <label style="font-size:11.5px;display:flex;align-items:center;gap:4px;cursor:pointer;font-weight:600">
+              <input type="checkbox" id="chkSymSat" checked> Saturazioni simmetriche
+            </label>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sVsatP">Saturazione positiva (+V<sub>sat</sub>)</label>
+              <span class="param-input-wrap"><input id="nVsatP" class="num-in" type="number" min="3" max="18" step="0.1"><span class="unit-tag">V</span></span>
+            </div>
+            <input id="sVsatP" type="range" min="3" max="18" step="0.1">
+          </div>
+          <div class="param" id="wrapVsatN">
+            <div class="param-top">
+              <label for="sVsatN">Saturazione negativa (−|V<sub>sat</sub>|)</label>
+              <span class="param-input-wrap"><input id="nVsatN" class="num-in" type="number" min="3" max="18" step="0.1"><span class="unit-tag">V</span></span>
+            </div>
+            <input id="sVsatN" type="range" min="3" max="18" step="0.1">
+          </div>
+
+          <div id="realParamsWrap" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #c0ced8">
+            <div class="row spread" style="margin-bottom:6px">
+              <span style="font-size:12px;font-weight:650">Modello reale Op-Amp:</span>
+              <div class="row" style="gap:4px">
+                <button type="button" class="btn sm" data-ic="tl081">TL081 (13 V/µs)</button>
+                <button type="button" class="btn sm" data-ic="ua741">µA741 (0,5 V/µs)</button>
+                <button type="button" class="btn sm" data-ic="lm358">LM358 (0,6 V/µs)</button>
+              </div>
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="sSR">Slew rate (pendenza max uscita)</label>
+                <span class="param-input-wrap"><input id="nSR" class="num-in" type="number" min="0.1" max="50" step="0.1"><span class="unit-tag">V/µs</span></span>
+              </div>
+              <input id="sSR" type="range" min="0.1" max="20" step="0.1">
+            </div>
+            <div class="param" id="wrapVd">
+              <div class="param-top">
+                <label for="sVd">Caduta diretta diodi D₁, D₂ (V<sub>γ</sub>)</label>
+                <span class="param-input-wrap"><input id="nVd" class="num-in" type="number" min="0" max="2.5" step="0.05"><span class="unit-tag">V</span></span>
+              </div>
+              <input id="sVd" type="range" min="0" max="2.5" step="0.05">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLONNA DESTRA: OSCILLOSCOPIO + DIAGNOSTICA + METRICHE -->
+    <div class="sim-col">
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3 id="scopeHeading">Oscilloscopio virtuale</h3>
+          <div class="row" style="gap:6px">
+            <div class="seg" role="group" aria-label="Vista grafico">
+              <button type="button" id="viewWaveBtn" class="active">Forme d’onda v(t)</button>
+              <button type="button" id="viewHystBtn">Isteresi V<sub>out</sub>(v<sub>C</sub>)</button>
+            </div>
+            <select id="zoomPeriods" aria-label="Numero di periodi" style="font-size:12px;padding:4px 6px;border:1px solid #c7d7e1;border-radius:6px;background:#fff">
+              <option value="1">1 periodo</option>
+              <option value="2" selected>2 periodi</option>
+              <option value="3">3 periodi</option>
+              <option value="5">5 periodi</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="simWarning" class="warn-callout hidden" style="margin:0 0 8px"></div>
+
+        <svg id="simScope" class="scope-svg" viewBox="0 0 680 340" role="img" aria-label="Oscilloscopio virtuale multivibratore astabile"></svg>
+
+        <div class="scope-legend" id="scopeLegend">
+          <label><input type="checkbox" id="trVout" checked><span class="lchip"></span>V<sub>out</sub>(t)</label>
+          <label><input type="checkbox" id="trVc" checked><span class="lchip vc-ch"></span><span class="lchip vc-dis" style="margin-left:-10px"></span>v<sub>C</sub>(t) carica/scarica</label>
+          <label><input type="checkbox" id="trTh" checked><span class="lchip th"></span>Soglie V<sub>TH</sub>, V<sub>TL</sub></label>
+          <label><input type="checkbox" id="trVplus"><span class="lchip vplus"></span>v<sub>+</sub>(t) pin non invert.</label>
+          <label id="lblCompareIdeal" class="hidden"><input type="checkbox" id="trIdeal" checked><span class="lchip ideal"></span>Confronto ideale</label>
+        </div>
+
+        <div class="cursor-bar" id="cursorBar">
+          <button type="button" class="btn sm primary" id="btnPlayPause">▶ Avvia</button>
+          <select id="animSpeed" aria-label="Velocità animazione" style="font-size:11.5px;padding:3px 5px;border:1px solid #c7d7e1;border-radius:6px;background:#fff">
+            <option value="0.25">0,25×</option>
+            <option value="0.5">0,5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <label for="simCursor" style="font-size:12px;font-weight:600">Cursore</label>
+          <input type="range" id="simCursor" min="0" max="1000" value="180">
+          <span class="cursor-read" id="cursorTimeRead">t = —</span>
+        </div>
+
+        <div class="instant-grid" id="instantCards"></div>
+      </section>
+
+      <section class="panel" style="padding:13px">
+        <div class="row spread">
+          <h3>Misure del segnale generato</h3>
+          <span class="muted" id="modelBadge">Modello ideale</span>
+        </div>
+        <div class="metrics-grid" id="simMetrics"></div>
+        <p class="muted" id="simCompareNote" style="margin-top:9px"></p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VISTA 3: PROGETTO GUIDATO ==================== -->
+<main id="view-design" class="view hidden">
+  <div class="design-grid">
+    <section class="panel">
+      <div class="eyebrow">Dimensionamento inverso · Laboratorio ITIS</div>
+      <h2 style="margin:3px 0 8px">Progetta il tuo multivibratore astabile</h2>
+      <p class="muted" style="margin-bottom:12px">Inserisci frequenza desiderata, duty cycle e condensatore disponibile in laboratorio: il calcolatore trova i valori teorici e le resistenze commerciali <strong>serie E12</strong> più vicine.</p>
+
+      <div class="ctrl-group out">
+        <div class="ctrl-group-head"><h4>Specifiche dell’onda quadra</h4></div>
+        <div class="seg" role="group" aria-label="Tipo astabile da progettare" style="margin-bottom:8px">
+          <button type="button" id="desTopBase" class="active">Base (D = 50%)</button>
+          <button type="button" id="desTopDuty">Duty regolabile</button>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="desFreq">Frequenza target f</label>
+            <span class="param-input-wrap">
+              <input id="desFreq" class="num-in" type="number" min="0.1" max="500" step="0.1" value="1">
+              <select id="desFreqUnit" aria-label="Unità frequenza" style="font-size:12px;padding:2px 4px;border:1px solid #c3d1dc;border-radius:5px;background:#fff">
+                <option value="Hz">Hz</option>
+                <option value="kHz" selected>kHz</option>
+              </select>
+            </span>
+          </div>
+        </div>
+        <div class="param hidden" id="desDutyWrap">
+          <div class="param-top">
+            <label for="desDuty">Duty cycle target D</label>
+            <span class="param-input-wrap"><input id="desDuty" class="num-in" type="number" min="10" max="90" step="1" value="70"><span class="unit-tag">%</span></span>
+          </div>
+          <input id="desDutySlider" type="range" min="10" max="90" step="1" value="70">
+        </div>
+      </div>
+
+      <div class="ctrl-group trig">
+        <div class="ctrl-group-head"><h4>Trigger di Schmitt (scelta β)</h4></div>
+        <label for="desBetaPreset" style="font-size:12.2px;font-weight:600;display:block;margin-bottom:4px">Rapporto partitore R₁, R₂</label>
+        <select id="desBetaPreset" style="width:100%;padding:6px 8px;border:1px solid var(--trig-border);border-radius:6px;background:#fff;font-size:12.8px">
+          <option value="0.5">β = 0,50 — R₁ = R₂ = 10 kΩ (caso classico T ≈ 2,2·RC)</option>
+          <option value="0.3333">β = 0,33 — R₁ = 10 kΩ, R₂ = 20 kΩ (ln = 0,693)</option>
+          <option value="0.4545">β = 0,455 — R₁ = 10 kΩ, R₂ = 12 kΩ (T ≈ 1,96·RC)</option>
+          <option value="0.6667">β = 0,67 — R₁ = 20 kΩ, R₂ = 10 kΩ (ln = 1,609)</option>
+        </select>
+      </div>
+
+      <div class="ctrl-group rc">
+        <div class="ctrl-group-head"><h4>Scelta del condensatore commerciale C</h4></div>
+        <select id="desCap" style="width:100%;padding:6px 8px;border:1px solid var(--rc-border);border-radius:6px;background:#fff;font-size:12.8px">
+          <option value="1e-9">1 nF</option>
+          <option value="2.2e-9">2,2 nF</option>
+          <option value="4.7e-9">4,7 nF</option>
+          <option value="10e-9">10 nF</option>
+          <option value="22e-9">22 nF</option>
+          <option value="47e-9" selected>47 nF</option>
+          <option value="100e-9">100 nF</option>
+          <option value="220e-9">220 nF</option>
+          <option value="470e-9">470 nF</option>
+          <option value="1e-6">1 µF</option>
+          <option value="4.7e-6">4,7 µF</option>
+          <option value="10e-6">10 µF</option>
+          <option value="47e-6">47 µF</option>
+          <option value="100e-6">100 µF</option>
+        </select>
+      </div>
+    </section>
+
+    <section class="panel" id="desOutput"></section>
+  </div>
+</main>
+
+<!-- ==================== VISTA 4: QUIZ ==================== -->
+<main id="view-quiz" class="view hidden">
+  <div class="quiz-wrap">
+    <div class="score-bar">
+      <div>
+        <div class="eyebrow">Autovalutazione · Lezione 7</div>
+        <h2>Verifica sui generatori di onda quadra</h2>
+      </div>
+      <div class="row">
+        <strong id="quizScore" style="font-size:15px">Punteggio: 0 / 6</strong>
+        <button type="button" class="btn sm" id="quizReset">Ricomincia quiz</button>
+      </div>
+    </div>
+    <div id="quizList" style="display:flex;flex-direction:column;gap:12px"></div>
+  </div>
+</main>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  /* ========== UTILITÀ DI FORMATTAZIONE INGEGNERISTICA ========== */
+  const fmtIT = (v, d = 2) => {
+    if (!Number.isFinite(v)) return '—';
+    return v.toFixed(d).replace('.', ',');
+  };
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return '—';
+    if (sec >= 1) return fmtIT(sec, 2) + ' s';
+    if (sec >= 1e-3) return fmtIT(sec * 1e3, 2) + ' ms';
+    if (sec >= 1e-6) return fmtIT(sec * 1e6, 2) + ' µs';
+    return fmtIT(sec * 1e9, 1) + ' ns';
+  }
+
+  function fmtFreq(hz) {
+    if (!Number.isFinite(hz) || hz <= 0) return '—';
+    if (hz >= 1e6) return fmtIT(hz / 1e6, 2) + ' MHz';
+    if (hz >= 1e3) return fmtIT(hz / 1e3, hz >= 1e4 ? 2 : 3) + ' kHz';
+    return fmtIT(hz, hz >= 100 ? 1 : 2) + ' Hz';
+  }
+
+  function fmtOhm(ohm) {
+    if (!Number.isFinite(ohm) || ohm <= 0) return '—';
+    if (ohm >= 1e6) return fmtIT(ohm / 1e6, 2) + ' MΩ';
+    if (ohm >= 1e3) {
+      const k = ohm / 1e3;
+      return fmtIT(k, k % 1 === 0 ? 0 : (k < 10 ? 2 : 1)) + ' kΩ';
+    }
+    return fmtIT(ohm, 0) + ' Ω';
+  }
+
+  function fmtCap(farad) {
+    if (!Number.isFinite(farad) || farad <= 0) return '—';
+    if (farad >= 1e-6) {
+      const u = farad * 1e6;
+      return fmtIT(u, u % 1 === 0 ? 0 : 1) + ' µF';
+    }
+    const n = farad * 1e9;
+    return fmtIT(n, n % 1 === 0 ? 0 : 1) + ' nF';
+  }
+
+  function fmtCurr(amps) {
+    const a = Math.abs(amps);
+    const sgn = amps < 0 ? '−' : (amps > 0 ? '+' : '');
+    if (a >= 1e-3) return sgn + fmtIT(a * 1e3, 2) + ' mA';
+    return sgn + fmtIT(a * 1e6, 1) + ' µA';
+  }
+
+  function fmtV(v, d = 2) {
+    if (!Number.isFinite(v)) return '—';
+    const r = Math.abs(v) < 1e-4 ? 0 : v;
+    return (r < 0 ? '−' : '+') + fmtIT(Math.abs(r), d) + ' V';
+  }
+
+  function nearestE12(ohms) {
+    if (!Number.isFinite(ohms) || ohms <= 0) return NaN;
+    const base = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2, 10.0];
+    const exp = Math.floor(Math.log10(ohms));
+    const norm = ohms / Math.pow(10, exp);
+    let best = base[0];
+    let bestErr = Math.abs(Math.log(norm / best));
+    for (const b of base) {
+      const e = Math.abs(Math.log(norm / b));
+      if (e < bestErr) { bestErr = e; best = b; }
+    }
+    return best * Math.pow(10, exp);
+  }
+
+  /* ========== GENERATORI SVG SCHEMI ELETTRICI (UNIFICATI) ========== */
+  function groundSvg(x, y, color) {
+    return `<g stroke="${color}" stroke-width="2" stroke-linecap="round">
+      <line x1="${x-12}" y1="${y}" x2="${x+12}" y2="${y}"/>
+      <line x1="${x-8}" y1="${y+5}" x2="${x+8}" y2="${y+5}"/>
+      <line x1="${x-4}" y1="${y+10}" x2="${x+4}" y2="${y+10}"/>
+    </g>`;
+  }
+
+  function resHoriz(x1, x2, y, color, label, val, cls = '', labelBelow = false) {
+    const mid = (x1 + x2) / 2;
+    const rw = Math.min(82, Math.max(52, (x2 - x1) * 0.56));
+    const rx = mid - rw / 2;
+    const ly = labelBelow ? y + 29 : y - 19;
+    const vy = labelBelow ? y + 43 : y - 5;
+    return `<g class="${cls}">
+      <line x1="${x1}" y1="${y}" x2="${rx}" y2="${y}" stroke="${color}" stroke-width="2.4"/>
+      <line x1="${rx+rw}" y1="${y}" x2="${x2}" y2="${y}" stroke="${color}" stroke-width="2.4"/>
+      <rect x="${rx}" y="${y-11}" width="${rw}" height="22" rx="3" fill="#fff" stroke="${color}" stroke-width="2.4"/>
+      <text x="${mid}" y="${ly}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${label}</text>
+      ${val ? `<text x="${mid}" y="${vy}" text-anchor="middle" font-size="11" font-weight="600" fill="${color}" opacity=".9">${val}</text>` : ''}
+    </g>`;
+  }
+
+  function resVert(x, y1, y2, color, label, val, leftSide = true) {
+    const mid = (y1 + y2) / 2;
+    const rh = Math.min(44, Math.max(32, (y2 - y1) * 0.62));
+    const ry = mid - rh / 2;
+    const tx = leftSide ? x - 18 : x + 18;
+    const anc = leftSide ? 'end' : 'start';
+    return `<g>
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${ry}" stroke="${color}" stroke-width="2.4"/>
+      <line x1="${x}" y1="${ry+rh}" x2="${x}" y2="${y2}" stroke="${color}" stroke-width="2.4"/>
+      <rect x="${x-10}" y="${ry}" width="20" height="${rh}" rx="3" fill="#fff" stroke="${color}" stroke-width="2.4"/>
+      <text x="${tx}" y="${val ? mid - 2 : mid + 4}" text-anchor="${anc}" font-size="13" font-weight="700" fill="${color}">${label}</text>
+      ${val ? `<text x="${tx}" y="${mid + 12}" text-anchor="${anc}" font-size="11" font-weight="600" fill="${color}" opacity=".9">${val}</text>` : ''}
+    </g>`;
+  }
+
+  function diodeHoriz(cx, y, dirRight, color, label, stateTag = '') {
+    // dirRight = true -> anodo a sinistra, catodo (barra) a destra
+    const half = 12;
+    const tri = dirRight
+      ? `${cx-half},${y-11} ${cx-half},${y+11} ${cx+half},${y}`
+      : `${cx+half},${y-11} ${cx+half},${y+11} ${cx-half},${y}`;
+    const barX = dirRight ? cx + half : cx - half;
+    const fill = stateTag === 'ON' ? color : '#fff';
+    return `<g>
+      <polygon points="${tri}" fill="${fill}" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+      <line x1="${barX}" y1="${y-11}" x2="${barX}" y2="${y+11}" stroke="${color}" stroke-width="3"/>
+      <text x="${cx}" y="${y-17}" text-anchor="middle" font-size="13" font-weight="700" fill="${color}">${label}</text>
+      ${stateTag ? `<text x="${cx}" y="${y+25}" text-anchor="middle" font-size="10" font-weight="800" fill="${stateTag === 'ON' ? color : '#64748b'}">${stateTag}</text>` : ''}
+    </g>`;
+  }
+
+  function capVert(x, y1, y2, color, label, val) {
+    const mid = (y1 + y2) / 2;
+    const py1 = mid - 5, py2 = mid + 5;
+    return `<g>
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${py1}" stroke="${color}" stroke-width="2.4"/>
+      <line x1="${x-19}" y1="${py1}" x2="${x+19}" y2="${py1}" stroke="${color}" stroke-width="3"/>
+      <line x1="${x-19}" y1="${py2}" x2="${x+19}" y2="${py2}" stroke="${color}" stroke-width="3"/>
+      <line x1="${x}" y1="${py2}" x2="${x}" y2="${y2}" stroke="${color}" stroke-width="2.4"/>
+      <text x="${x-26}" y="${val ? mid - 1 : mid + 5}" text-anchor="end" font-size="13" font-weight="700" fill="${color}">${label}</text>
+      ${val ? `<text x="${x-26}" y="${mid + 13}" text-anchor="end" font-size="11" font-weight="600" fill="${color}" opacity=".9">${val}</text>` : ''}
+    </g>`;
+  }
+
+  function renderBaseSchematic(opts = {}) {
+    const {
+      id = 'fig1-svg',
+      focus = 'all',
+      phase = 'none', // 'none' | 'charge' | 'discharge'
+      vals = null,
+      live = false
+    } = opts;
+
+    const C_TRIG = '#c62828';
+    const C_RC = phase === 'discharge' ? '#15803d' : '#126aab';
+    const C_OUT = '#142c40';
+    const rcZoneFill = phase === 'discharge' ? '#ebf8ef' : '#eaf4fc';
+    const rcZoneStroke = phase === 'discharge' ? '#15803d' : '#126aab';
+
+    const vR = vals ? fmtOhm(vals.R) : '';
+    const vC = vals ? fmtCap(vals.C) : '';
+    const vR1 = vals ? fmtOhm(vals.R1) : '';
+    const vR2 = vals ? fmtOhm(vals.R2) : '';
+    const vOutLbl = vals && live ? fmtV(vals.vOut, 1) : '';
+    const vCLbl = vals && live ? `vC = ${fmtV(vals.vC, 1)}` : 'vC(t)';
+    const vPLbl = vals && live ? `v+ = ${fmtV(vals.vPlus, 1)}` : 'v+';
+    const thNote = vals
+      ? `VTH ${fmtV(vals.vth, 1)} · VTL ${fmtV(vals.vtl, 1)}`
+      : 'Soglie VTH, VTL';
+
+    let flowMarkup = '';
+    if (phase === 'charge') {
+      flowMarkup = `
+        <path class="current-flow active-glow" d="M510 175 L510 72 L130 72 L130 184" fill="none" stroke="#0d5c96" stroke-width="3.6" opacity=".82"/>
+        <polygon points="330,66 318,72 330,78" fill="#0d5c96"/>
+        <polygon points="124,142 130,154 136,142" fill="#0d5c96"/>
+        <rect x="20" y="256" width="166" height="19" rx="5" fill="#126aab"/>
+        <text x="103" y="269" text-anchor="middle" font-size="10.2" font-weight="700" fill="#fff">CARICA: Vout → R → C</text>`;
+    } else if (phase === 'discharge') {
+      flowMarkup = `
+        <path class="current-flow active-glow-dis" d="M130 184 L130 72 L510 72 L510 175" fill="none" stroke="#15803d" stroke-width="3.6" opacity=".82"/>
+        <polygon points="318,66 330,72 318,78" fill="#15803d"/>
+        <polygon points="124,132 130,120 136,132" fill="#15803d"/>
+        <rect x="18" y="256" width="170" height="19" rx="5" fill="#15803d"/>
+        <text x="103" y="269" text-anchor="middle" font-size="10.2" font-weight="700" fill="#fff">SCARICA: C → R → Vout</text>`;
+    }
+
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 680 434" role="img" aria-label="Schema elettrico del multivibratore astabile base">
+      <!-- ZONA A «L»: RETE DI TEMPORIZZAZIONE RC (BLU / VERDE IN SCARICA) -->
+      <g class="sch-zone z-rc">
+        <path d="M22 20 H548 V108 H190 V274 H22 Z" fill="${rcZoneFill}" stroke="${rcZoneStroke}" stroke-width="1.6" stroke-dasharray="7 5" opacity=".95"/>
+        <rect x="34" y="10" width="290" height="20" rx="5" fill="${rcZoneStroke}"/>
+        <text x="179" y="24" text-anchor="middle" font-size="10.5" font-weight="750" letter-spacing=".04em" fill="#fff">RETE RC · TEMPORIZZAZIONE (Retroazione −)</text>
+
+        <!-- Ramo superiore R e collegamento al condensatore -->
+        <polyline points="510,175 510,72 375,72" fill="none" stroke="${C_RC}" stroke-width="2.5"/>
+        ${resHoriz(245, 375, 72, C_RC, 'R', vR)}
+        <polyline points="245,72 130,72 130,152 275,152" fill="none" stroke="${C_RC}" stroke-width="2.5"/>
+        ${capVert(130, 152, 240, C_RC, 'C', vC)}
+        ${groundSvg(130, 240, C_RC)}
+        <circle cx="130" cy="152" r="4.5" fill="${C_RC}"/>
+        <text x="118" y="144" text-anchor="end" font-size="11.8" font-weight="700" fill="${C_RC}">${vCLbl}</text>
+        ${flowMarkup}
+      </g>
+
+      <!-- ZONA ROSSA: TRIGGER DI SCHMITT -->
+      <g class="sch-zone z-trig">
+        <rect x="150" y="284" width="398" height="134" rx="12" fill="#fdeeee" stroke="${C_TRIG}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="275" y="407" width="256" height="20" rx="5" fill="${C_TRIG}"/>
+        <text x="403" y="421" text-anchor="middle" font-size="10.5" font-weight="750" letter-spacing=".04em" fill="#fff">TRIGGER DI SCHMITT (Retroazione +)</text>
+
+        <!-- Connessioni da pin + e da Vout -->
+        <polyline points="275,198 225,198 225,326" fill="none" stroke="${C_TRIG}" stroke-width="2.5"/>
+        <polyline points="510,175 510,326 402,326" fill="none" stroke="${C_TRIG}" stroke-width="2.5"/>
+        ${resHoriz(225, 402, 326, C_TRIG, 'R₂', vR2, '', false)}
+        ${resVert(225, 326, 392, C_TRIG, 'R₁', vR1, true)}
+        ${groundSvg(225, 392, C_TRIG)}
+        <circle cx="225" cy="326" r="4.5" fill="${C_TRIG}"/>
+        <text x="212" y="317" text-anchor="end" font-size="11.8" font-weight="700" fill="${C_TRIG}">${vPLbl}</text>
+        <rect x="330" y="366" width="202" height="24" rx="6" fill="#fff" stroke="#e6a3a3" stroke-width="1.2"/>
+        <text x="431" y="382" text-anchor="middle" font-size="11.2" font-weight="700" fill="${C_TRIG}">${thNote}</text>
+      </g>
+
+      <!-- AMPLIFICATORE OPERAZIONALE E USCITA -->
+      <g class="sch-zone z-op">
+        <polygon points="275,128 275,222 387,175" fill="#fff" stroke="${C_OUT}" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="292" cy="152" r="9" fill="#ebf4fc" stroke="${C_RC}" stroke-width="1.2"/>
+        <text x="292" y="156.5" text-anchor="middle" font-size="15" font-weight="800" fill="${C_RC}">−</text>
+        <circle cx="292" cy="198" r="9" fill="#fdeeee" stroke="${C_TRIG}" stroke-width="1.2"/>
+        <text x="292" y="203" text-anchor="middle" font-size="14" font-weight="800" fill="${C_TRIG}">+</text>
+        <text x="330" y="179" text-anchor="middle" font-size="10.5" font-weight="700" fill="#526878">OP-AMP</text>
+
+        <line x1="387" y1="175" x2="594" y2="175" stroke="${C_OUT}" stroke-width="2.6"/>
+        <circle cx="510" cy="175" r="5" fill="${C_OUT}"/>
+        <circle cx="598" cy="175" r="5" fill="#fff" stroke="${C_OUT}" stroke-width="2.4"/>
+        <text x="610" y="171" font-size="14" font-weight="800" fill="${C_OUT}">Vout</text>
+        ${vOutLbl ? `<text x="610" y="189" font-size="12" font-weight="700" fill="${phase === 'charge' ? '#126aab' : (phase === 'discharge' ? '#15803d' : C_OUT)}">${vOutLbl}</text>` : '<text x="610" y="187" font-size="11" fill="#526878">±Vsat</text>'}
+      </g>
+    </svg>`;
+  }
+
+  function renderDutySchematic(opts = {}) {
+    const {
+      id = 'fig3-svg',
+      focus = 'all',
+      phase = 'none', // 'none' | 'charge' | 'discharge'
+      vals = null,
+      live = false
+    } = opts;
+
+    const C_TRIG = '#c62828';
+    const C_CH = '#126aab';
+    const C_DIS = '#15803d';
+    const C_CAP = phase === 'discharge' ? C_DIS : C_CH;
+    const C_OUT = '#142c40';
+
+    const vR3 = vals ? fmtOhm(vals.R3) : '';
+    const vR4 = vals ? fmtOhm(vals.R4) : '';
+    const vC = vals ? fmtCap(vals.C) : '';
+    const vR1 = vals ? fmtOhm(vals.R1) : '';
+    const vR2 = vals ? fmtOhm(vals.R2) : '';
+    const vOutLbl = vals && live ? fmtV(vals.vOut, 1) : '';
+    const vCLbl = vals && live ? `vC = ${fmtV(vals.vC, 1)}` : 'vC(t)';
+    const vPLbl = vals && live ? `v+ = ${fmtV(vals.vPlus, 1)}` : 'v+';
+    const thNote = vals
+      ? `VTH ${fmtV(vals.vth, 1)} · VTL ${fmtV(vals.vtl, 1)}`
+      : 'Soglie VTH, VTL';
+
+    const d1Tag = phase === 'discharge' ? 'ON' : (phase === 'charge' ? 'OFF' : '');
+    const d2Tag = phase === 'charge' ? 'ON' : (phase === 'discharge' ? 'OFF' : '');
+
+    const disCls = phase === 'charge' ? 'sch-zone z-discharge dim-branch' : 'sch-zone z-discharge';
+    const chCls = phase === 'discharge' ? 'sch-zone z-charge dim-branch' : 'sch-zone z-charge';
+
+    let flowDis = '', flowCh = '';
+    if (phase === 'discharge') {
+      flowDis = `
+        <path class="current-flow active-glow-dis" d="M130 202 L130 66 L510 66 L510 225" fill="none" stroke="${C_DIS}" stroke-width="3.6" opacity=".82"/>
+        <polygon points="334,60 346,66 334,72" fill="${C_DIS}"/>
+        <polygon points="124,154 130,142 136,154" fill="${C_DIS}"/>`;
+    } else if (phase === 'charge') {
+      flowCh = `
+        <path class="current-flow active-glow" d="M510 225 L510 144 L130 144 L130 202" fill="none" stroke="${C_CH}" stroke-width="3.6" opacity=".82"/>
+        <polygon points="346,138 334,144 346,150" fill="${C_CH}"/>
+        <polygon points="124,174 130,186 136,174" fill="${C_CH}"/>`;
+    }
+
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 680 486" role="img" aria-label="Schema elettrico del multivibratore astabile a duty cycle regolabile">
+      <!-- RAMO 1 (VERDE): SCARICA T2 (R3 + D1) -->
+      <g class="${disCls}">
+        <rect x="156" y="20" width="336" height="74" rx="10" fill="#e9f7ee" stroke="${C_DIS}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="168" y="10" width="234" height="19" rx="5" fill="${C_DIS}"/>
+        <text x="285" y="23" text-anchor="middle" font-size="10.2" font-weight="750" letter-spacing=".04em" fill="#fff">SCARICA (Vout = −Vsat) · T₂ ≈ R₃·C</text>
+
+        <polyline points="130,144 130,66 196,66" fill="none" stroke="${C_DIS}" stroke-width="2.5"/>
+        ${resHoriz(196, 312, 66, C_DIS, 'R₃', vR3)}
+        <line x1="312" y1="66" x2="386" y2="66" stroke="${C_DIS}" stroke-width="2.5"/>
+        ${diodeHoriz(398, 66, true, C_DIS, 'D₁', d1Tag)}
+        <polyline points="410,66 510,66 510,144" fill="none" stroke="${C_DIS}" stroke-width="2.5"/>
+        ${flowDis}
+      </g>
+
+      <!-- RAMO 2 (BLU): CARICA T1 (R4 + D2) -->
+      <g class="${chCls}">
+        <rect x="156" y="104" width="336" height="74" rx="10" fill="#ebf4fc" stroke="${C_CH}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="168" y="95" width="224" height="19" rx="5" fill="${C_CH}"/>
+        <text x="280" y="108" text-anchor="middle" font-size="10.2" font-weight="750" letter-spacing=".04em" fill="#fff">CARICA (Vout = +Vsat) · T₁ ≈ R₄·C</text>
+
+        <line x1="130" y1="144" x2="196" y2="144" stroke="${C_CH}" stroke-width="2.5"/>
+        <circle cx="130" cy="144" r="4" fill="#142c40"/>
+        ${resHoriz(196, 312, 144, C_CH, 'R₄', vR4)}
+        <line x1="312" y1="144" x2="386" y2="144" stroke="${C_CH}" stroke-width="2.5"/>
+        ${diodeHoriz(398, 144, false, C_CH, 'D₂', d2Tag)}
+        <line x1="410" y1="144" x2="510" y2="144" stroke="${C_CH}" stroke-width="2.5"/>
+        <circle cx="510" cy="144" r="4" fill="#142c40"/>
+        ${flowCh}
+      </g>
+
+      <!-- CONDENSATORE C (TEMPORIZZAZIONE COMUNE) -->
+      <g class="sch-zone z-cap">
+        <rect x="20" y="176" width="144" height="148" rx="10" fill="${phase === 'discharge' ? '#ebf8ef' : '#ebf4fc'}" stroke="${C_CAP}" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <polyline points="130,144 130,204 275,204" fill="none" stroke="${C_CAP}" stroke-width="2.5"/>
+        ${capVert(130, 204, 290, C_CAP, 'C', vC)}
+        ${groundSvg(130, 290, C_CAP)}
+        <circle cx="130" cy="204" r="4.5" fill="${C_CAP}"/>
+        <text x="118" y="196" text-anchor="end" font-size="11.6" font-weight="700" fill="${C_CAP}">${vCLbl}</text>
+      </g>
+
+      <!-- ZONA ROSSA: TRIGGER DI SCHMITT (IDENTICA ALLA FIGURA 1!) -->
+      <g class="sch-zone z-trig">
+        <rect x="150" y="334" width="398" height="136" rx="12" fill="#fdeeee" stroke="${C_TRIG}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="275" y="459" width="256" height="20" rx="5" fill="${C_TRIG}"/>
+        <text x="403" y="473" text-anchor="middle" font-size="10.5" font-weight="750" letter-spacing=".04em" fill="#fff">TRIGGER DI SCHMITT (Retroazione +)</text>
+
+        <polyline points="275,250 225,250 225,376" fill="none" stroke="${C_TRIG}" stroke-width="2.5"/>
+        <polyline points="510,144 510,376 402,376" fill="none" stroke="${C_TRIG}" stroke-width="2.5"/>
+        ${resHoriz(225, 402, 376, C_TRIG, 'R₂', vR2)}
+        ${resVert(225, 376, 444, C_TRIG, 'R₁', vR1, true)}
+        ${groundSvg(225, 444, C_TRIG)}
+        <circle cx="225" cy="376" r="4.5" fill="${C_TRIG}"/>
+        <text x="212" y="368" text-anchor="end" font-size="11.8" font-weight="700" fill="${C_TRIG}">${vPLbl}</text>
+        <rect x="330" y="417" width="202" height="24" rx="6" fill="#fff" stroke="#e6a3a3" stroke-width="1.2"/>
+        <text x="431" y="433" text-anchor="middle" font-size="11.2" font-weight="700" fill="${C_TRIG}">${thNote}</text>
+      </g>
+
+      <!-- OP-AMP E USCITA -->
+      <g class="sch-zone z-op">
+        <polygon points="275,180 275,274 387,227" fill="#fff" stroke="${C_OUT}" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="292" cy="204" r="9" fill="#ebf4fc" stroke="${C_CH}" stroke-width="1.2"/>
+        <text x="292" y="208.5" text-anchor="middle" font-size="15" font-weight="800" fill="${C_CH}">−</text>
+        <circle cx="292" cy="250" r="9" fill="#fdeeee" stroke="${C_TRIG}" stroke-width="1.2"/>
+        <text x="292" y="255" text-anchor="middle" font-size="14" font-weight="800" fill="${C_TRIG}">+</text>
+        <text x="330" y="231" text-anchor="middle" font-size="10.5" font-weight="700" fill="#526878">OP-AMP</text>
+
+        <line x1="387" y1="227" x2="594" y2="227" stroke="${C_OUT}" stroke-width="2.6"/>
+        <circle cx="510" cy="227" r="5" fill="${C_OUT}"/>
+        <circle cx="598" cy="227" r="5" fill="#fff" stroke="${C_OUT}" stroke-width="2.4"/>
+        <text x="610" y="223" font-size="14" font-weight="800" fill="${C_OUT}">Vout</text>
+        ${vOutLbl ? `<text x="610" y="241" font-size="12" font-weight="700" fill="${phase === 'charge' ? C_CH : (phase === 'discharge' ? C_DIS : C_OUT)}">${vOutLbl}</text>` : '<text x="610" y="239" font-size="11" fill="#526878">±Vsat</text>'}
+      </g>
+    </svg>`;
+  }
+
+  /* ========== FIGURE STATICHE TEORIA (FIG. 2 E FIG. 4) ========== */
+  function buildTheoryWaveformSvg(isAsymmetric) {
+    const W = 680, H = 300;
+    const pL = 94, pR = 26, pT = 34, pB = 34;
+    const gw = W - pL - pR, gh = H - pT - pB;
+    const yMax = 13.5, yMin = -13.5;
+    const vSat = 10, beta = 0.5, vth = beta * vSat, vtl = -beta * vSat;
+    const rCh = isAsymmetric ? 7 : 5;
+    const rDis = isAsymmetric ? 3 : 5;
+    const lnF = Math.log((1 + beta) / (1 - beta)); // ln(3) = 1.0986
+    const t1 = rCh * lnF;
+    const t2 = rDis * lnF;
+    const T = t1 + t2;
+    const tTotal = 2.08 * T;
+
+    const xOf = t => pL + (t / tTotal) * gw;
+    const yOf = v => pT + ((yMax - v) / (yMax - yMin)) * gh;
+
+    let vOutPath = '';
+    const vcSegs = [];
+    const transTimes = [];
+    let t0 = 0;
+
+    for (let cyc = 0; cyc < 3; cyc++) {
+      // carica
+      const cStart = t0, cEnd = t0 + t1;
+      if (cStart < tTotal) {
+        const te = Math.min(cEnd, tTotal);
+        vOutPath += (cStart === 0 ? `M${xOf(0).toFixed(1)},${yOf(vSat).toFixed(1)}` : ` L${xOf(cStart).toFixed(1)},${yOf(vSat).toFixed(1)}`)
+                  + ` L${xOf(te).toFixed(1)},${yOf(vSat).toFixed(1)}`;
+        let d = '';
+        for (let i = 0; i <= 32; i++) {
+          const tt = cStart + (te - cStart) * (i / 32);
+          const v = vSat + (vtl - vSat) * Math.exp(-(tt - cStart) / rCh);
+          d += (i === 0 ? 'M' : 'L') + xOf(tt).toFixed(1) + ',' + yOf(v).toFixed(1) + ' ';
+        }
+        vcSegs.push({ color: '#126aab', d });
+        if (cEnd < tTotal) {
+          vOutPath += ` L${xOf(cEnd).toFixed(1)},${yOf(-vSat).toFixed(1)}`;
+          transTimes.push(cEnd);
+        }
+      }
+      t0 += t1;
+      // scarica
+      const dStart = t0, dEnd = t0 + t2;
+      if (dStart < tTotal) {
+        const te = Math.min(dEnd, tTotal);
+        vOutPath += ` L${xOf(te).toFixed(1)},${yOf(-vSat).toFixed(1)}`;
+        let d = '';
+        for (let i = 0; i <= 32; i++) {
+          const tt = dStart + (te - dStart) * (i / 32);
+          const v = -vSat + (vth + vSat) * Math.exp(-(tt - dStart) / rDis);
+          d += (i === 0 ? 'M' : 'L') + xOf(tt).toFixed(1) + ',' + yOf(v).toFixed(1) + ' ';
+        }
+        vcSegs.push({ color: '#15803d', d });
+        if (dEnd < tTotal) {
+          vOutPath += ` L${xOf(dEnd).toFixed(1)},${yOf(vSat).toFixed(1)}`;
+          transTimes.push(dEnd);
+        }
+      }
+      t0 += t2;
+    }
+
+    const qStart = xOf(0), qMid = xOf(t1), qEnd = xOf(T);
+    const guides = transTimes.map(tt =>
+      `<line x1="${xOf(tt).toFixed(1)}" y1="${yOf(vSat).toFixed(1)}" x2="${xOf(tt).toFixed(1)}" y2="${yOf(-vSat).toFixed(1)}" stroke="#64748b" stroke-width="1" stroke-dasharray="2 3"/>`
+    ).join('');
+
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Forme d'onda dell'astabile">
+      <!-- Bande di sfondo morbide -->
+      <rect x="${qStart.toFixed(1)}" y="${pT}" width="${(qMid - qStart).toFixed(1)}" height="${gh}" fill="#ebf4fc" opacity=".45"/>
+      <rect x="${qMid.toFixed(1)}" y="${pT}" width="${(qEnd - qMid).toFixed(1)}" height="${gh}" fill="#e9f7ee" opacity=".5"/>
+
+      <!-- Asse dei tempi -->
+      <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W-pR+8}" y2="${yOf(0).toFixed(1)}" stroke="#334155" stroke-width="1.4"/>
+      <line x1="${pL}" y1="${pT-4}" x2="${pL}" y2="${H-pB}" stroke="#334155" stroke-width="1.4"/>
+      <text x="${W-pR+12}" y="${yOf(0)+4}" font-size="12" font-weight="700" fill="#334155">t</text>
+
+      <!-- Livelli di saturazione -->
+      <line x1="${pL}" y1="${yOf(vSat).toFixed(1)}" x2="${W-pR}" y2="${yOf(vSat).toFixed(1)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+      <line x1="${pL}" y1="${yOf(-vSat).toFixed(1)}" x2="${W-pR}" y2="${yOf(-vSat).toFixed(1)}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="${pL-8}" y="${yOf(vSat)+4}" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">+Vsat</text>
+      <text x="${pL-8}" y="${yOf(-vSat)+4}" text-anchor="end" font-size="11.5" font-weight="700" fill="#334155">−Vsat</text>
+
+      <!-- Soglie Trigger ROSSE -->
+      <line x1="${pL}" y1="${yOf(vth).toFixed(1)}" x2="${W-pR}" y2="${yOf(vth).toFixed(1)}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="7 4"/>
+      <line x1="${pL}" y1="${yOf(vtl).toFixed(1)}" x2="${W-pR}" y2="${yOf(vtl).toFixed(1)}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="7 4"/>
+      <text x="${pL-8}" y="${yOf(vth)+4}" text-anchor="end" font-size="11" font-weight="750" fill="#c62828">+βVsat (VTH)</text>
+      <text x="${pL-8}" y="${yOf(vtl)+4}" text-anchor="end" font-size="11" font-weight="750" fill="#c62828">−βVsat (VTL)</text>
+
+      ${guides}
+
+      <!-- Uscita onda quadra scura -->
+      <path d="${vOutPath}" fill="none" stroke="#142c40" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- Condensatore: blu in carica, verde in scarica -->
+      ${vcSegs.map(s => `<path d="${s.d}" fill="none" stroke="${s.color}" stroke-width="3.2" stroke-linecap="round"/>`).join('')}
+
+      <!-- Quote T1, T2, T -->
+      <line x1="${qStart.toFixed(1)}" y1="${pT-14}" x2="${qMid.toFixed(1)}" y2="${pT-14}" stroke="#126aab" stroke-width="2"/>
+      <text x="${((qStart+qMid)/2).toFixed(1)}" y="${pT-19}" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">${isAsymmetric ? 'T₁ (carica 70%)' : 'T/2 (carica)'}</text>
+      <line x1="${qMid.toFixed(1)}" y1="${pT-14}" x2="${qEnd.toFixed(1)}" y2="${pT-14}" stroke="#15803d" stroke-width="2"/>
+      <text x="${((qMid+qEnd)/2).toFixed(1)}" y="${pT-19}" text-anchor="middle" font-size="11.5" font-weight="750" fill="#15803d">${isAsymmetric ? 'T₂ (scarica 30%)' : 'T/2 (scarica)'}</text>
+      <line x1="${qStart.toFixed(1)}" y1="${H-14}" x2="${qEnd.toFixed(1)}" y2="${H-14}" stroke="#142c40" stroke-width="2"/>
+      <line x1="${qStart.toFixed(1)}" y1="${H-19}" x2="${qStart.toFixed(1)}" y2="${H-9}" stroke="#142c40" stroke-width="1.6"/>
+      <line x1="${qEnd.toFixed(1)}" y1="${H-19}" x2="${qEnd.toFixed(1)}" y2="${H-9}" stroke="#142c40" stroke-width="1.6"/>
+      <text x="${((qStart+qEnd)/2).toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="11.5" font-weight="750" fill="#142c40">Periodo T = T₁ + T₂</text>
+
+      <!-- Etichette curve -->
+      <rect x="${(qStart+8).toFixed(1)}" y="${yOf(vSat)+7}" width="54" height="17" rx="4" fill="#142c40"/>
+      <text x="${(qStart+35).toFixed(1)}" y="${yOf(vSat)+19}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#fff">Vout(t)</text>
+      <text x="${(xOf(t1*0.48)).toFixed(1)}" y="${yOf(0.8)+14}" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">vC(t)</text>
+    </svg>`;
+  }
+
+  /* ========== MONTA SCHEMI E FIGURE NELLA TEORIA ========== */
+  function initTheoryFigures() {
+    const f1State = { focus: 'all', phase: 'none' };
+    const f3State = { focus: 'all', phase: 'none' };
+
+    const drawF1 = () => {
+      $('fig1-mount').innerHTML = renderBaseSchematic({ id: 'fig1-svg', focus: f1State.focus, phase: f1State.phase });
+    };
+    const drawF3 = () => {
+      $('fig3-mount').innerHTML = renderDutySchematic({ id: 'fig3-svg', focus: f3State.focus, phase: f3State.phase });
+    };
+    drawF1();
+    drawF3();
+    $('fig2-mount').innerHTML = buildTheoryWaveformSvg(false);
+    $('fig4-mount').innerHTML = buildTheoryWaveformSvg(true);
+
+    document.querySelectorAll('.focus-bar[data-target]').forEach(bar => {
+      const target = bar.dataset.target;
+      const st = target === 'fig1-svg' ? f1State : f3State;
+      const draw = target === 'fig1-svg' ? drawF1 : drawF3;
+      bar.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.focus) {
+            st.focus = btn.dataset.focus;
+            st.phase = 'none';
+          } else if (btn.dataset.phase) {
+            st.focus = 'all';
+            st.phase = (st.phase === btn.dataset.phase) ? 'none' : btn.dataset.phase;
+          }
+          bar.querySelectorAll('button').forEach(b => {
+            const on = (b.dataset.focus && b.dataset.focus === st.focus && st.phase === 'none')
+                    || (b.dataset.phase && b.dataset.phase === st.phase);
+            b.classList.toggle('is-on', Boolean(on));
+          });
+          draw();
+        });
+      });
+    });
+  }
+
+  /* ========== MOTORE DI SIMULAZIONE ASTABILE ========== */
+  const sim = {
+    top: 'base',       // 'base' | 'duty'
+    real: false,       // ideale vs reale
+    potMode: false,
+    potTotK: 20,       // kOhm
+    potAlpha: 70,      // %
+    potMinK: 1,        // kOhm protezione serie
+    R1k: 10,
+    R2k: 10,
+    Rk: 10,
+    R4k: 15,           // carica (blu)
+    R3k: 5,            // scarica (verde)
+    C: 47e-9,          // Farad
+    cUnit: 'nF',
+    symSat: true,
+    vSatPos: 12,
+    vSatNeg: 12,
+    sr: 13,            // V/us (TL081)
+    vd: 0.7,           // caduta diretta diodi (V)
+    focus: 'all',
+    viewMode: 'wave',  // 'wave' | 'hyst'
+    zoom: 2,
+    cursorFrac: 0.18,
+    playing: false,
+    speed: 1,
+    showVout: true,
+    showVc: true,
+    showTh: true,
+    showVplus: false,
+    showIdeal: true
+  };
+
+  function effectiveRes() {
+    if (sim.top === 'base') {
+      return { Rch: sim.Rk * 1e3, Rdis: sim.Rk * 1e3, R1: sim.R1k * 1e3, R2: sim.R2k * 1e3 };
+    }
+    if (sim.potMode) {
+      const a = sim.potAlpha / 100;
+      const r4 = (sim.potMinK + a * sim.potTotK) * 1e3;
+      const r3 = (sim.potMinK + (1 - a) * sim.potTotK) * 1e3;
+      return { Rch: r4, Rdis: r3, R1: sim.R1k * 1e3, R2: sim.R2k * 1e3 };
+    }
+    return { Rch: sim.R4k * 1e3, Rdis: sim.R3k * 1e3, R1: sim.R1k * 1e3, R2: sim.R2k * 1e3 };
+  }
+
+  function solveClosedForm(Rch, Rdis, C, beta, vsp, vsn, vd) {
+    const vth = beta * vsp;
+    const vtl = -beta * vsn;
+    const vFinPos = vsp - vd;
+    const vFinNeg = -vsn + vd;
+    const stallHigh = vFinPos <= vth + 0.02;
+    const stallLow = vFinNeg >= vtl - 0.02;
+    if (stallHigh || stallLow) {
+      return { stalled: true, stallHigh, stallLow, vth, vtl, vFinPos, vFinNeg, beta };
+    }
+    const lnCh = Math.log((vFinPos - vtl) / (vFinPos - vth));
+    const lnDis = Math.log((vth - vFinNeg) / (vtl - vFinNeg));
+    const T1 = Rch * C * lnCh;
+    const T2 = Rdis * C * lnDis;
+    const T = T1 + T2;
+    return {
+      stalled: false,
+      beta, vth, vtl, vFinPos, vFinNeg,
+      T1, T2, T, f: 1 / T, D: (T1 / T) * 100,
+      lnCh, lnDis,
+      tauCh: Rch * C,
+      tauDis: Rdis * C
+    };
+  }
+
+  /* Simulatore ibrido analitico+slew rate a regime (massima fedeltà su TL081 e µA741!) */
+  function solveModel(useReal) {
+    const { Rch, Rdis, R1, R2 } = effectiveRes();
+    const C = sim.C;
+    const beta = R1 / (R1 + R2);
+    const vsp = sim.vSatPos;
+    const vsn = sim.symSat ? sim.vSatPos : sim.vSatNeg;
+    const vd = (useReal && sim.top === 'duty') ? sim.vd : 0;
+    const cf = solveClosedForm(Rch, Rdis, C, beta, vsp, vsn, vd);
+
+    if (cf.stalled) {
+      return { ...cf, Rch, Rdis, R1, R2, C, vsp, vsn, vd, srUsed: useReal ? sim.sr : Infinity, tTr: 0, points: [] };
+    }
+
+    const sr = useReal ? Math.max(0.05, sim.sr) * 1e6 : Infinity; // V/s
+    const tTr = useReal ? (vsp + vsn) / sr : 0;
+    const useSlew = useReal && tTr > 0;
+
+    if (!useSlew) {
+      return { ...cf, Rch, Rdis, R1, R2, C, vsp, vsn, vd, srUsed: Infinity, tTr: 0, slewSevere: false };
+    }
+
+    // Integrazione a tratti per ottenere un periodo a regime con fronti inclinati reali
+    let vc = cf.vtl;
+    let t1Meas = cf.T1, t2Meas = cf.T2;
+    let tTr1 = tTr, tTr2 = tTr;
+    let startCycleVc = vc;
+    let vcAtEndCharge = cf.vth;
+    let vcAtEndFallRamp = cf.vth;
+    let vcAtEndDis = cf.vtl;
+    let vcAtEndRiseRamp = cf.vtl;
+
+    const advanceRamp = (vOutStart, dir, vcInit) => {
+      const sub = 24;
+      const dt = tTr / sub;
+      let v = vcInit;
+      for (let i = 0; i < sub; i++) {
+        const voMid = vOutStart + dir * sr * (i + 0.5) * dt;
+        let dv = 0;
+        if (voMid > v + vd) {
+          dv = ((voMid - vd) - v) / (Rch * C);
+        } else if (voMid < v - vd) {
+          dv = ((voMid + vd) - v) / (Rdis * C);
+        }
+        v += dv * dt;
+        v = Math.max(-vsn, Math.min(vsp, v));
+      }
+      return v;
+    };
+
+    // 4 cicli per convergere perfettamente al regime stazionario
+    for (let cyc = 0; cyc < 4; cyc++) {
+      startCycleVc = vc;
+      // 1. Fase alta: carica verso vFinPos fino a vth
+      if (vc < cf.vth) {
+        t1Meas = Rch * C * Math.log((cf.vFinPos - vc) / (cf.vFinPos - cf.vth));
+        vcAtEndCharge = cf.vth;
+      } else {
+        t1Meas = 0;
+        vcAtEndCharge = vc;
+      }
+      // 2. Rampa discendente +vsp -> -vsn
+      vcAtEndFallRamp = advanceRamp(vsp, -1, vcAtEndCharge);
+      // 3. Fase bassa: scarica verso vFinNeg fino a vtl
+      if (vcAtEndFallRamp > cf.vtl) {
+        t2Meas = Rdis * C * Math.log((vcAtEndFallRamp - cf.vFinNeg) / (cf.vtl - cf.vFinNeg));
+        vcAtEndDis = cf.vtl;
+      } else {
+        t2Meas = 0;
+        vcAtEndDis = vcAtEndFallRamp;
+      }
+      // 4. Rampa ascendente -vsn -> +vsp
+      vcAtEndRiseRamp = advanceRamp(-vsn, +1, vcAtEndDis);
+      vc = vcAtEndRiseRamp;
+    }
+
+    const T1tot = t1Meas + tTr1;
+    const T2tot = t2Meas + tTr2;
+    const Ttot = T1tot + T2tot;
+    const slewSevere = tTr > 0.18 * Math.min(T1tot, T2tot);
+
+    return {
+      ...cf,
+      Rch, Rdis, R1, R2, C, vsp, vsn, vd,
+      srUsed: sim.sr,
+      tTr,
+      slewSevere,
+      T1_rc: t1Meas,
+      T2_rc: t2Meas,
+      T1: T1tot,
+      T2: T2tot,
+      T: Ttot,
+      f: 1 / Ttot,
+      D: (T1tot / Ttot) * 100,
+      vc0: startCycleVc,
+      vc1: vcAtEndCharge,
+      vc2: vcAtEndFallRamp,
+      vc3: vcAtEndDis,
+      vc4: vcAtEndRiseRamp
+    };
+  }
+
+  /* Valuta lo stato esatto del segnale a un istante t in [0, numPeriods*T] */
+  function sampleWaveform(m, tRaw) {
+    if (m.stalled) {
+      const stuckHigh = m.stallHigh && !m.stallLow;
+      const vOut = stuckHigh ? m.vsp : -m.vsn;
+      const vC = stuckHigh ? m.vFinPos : m.vFinNeg;
+      return { vOut, vC, vPlus: m.beta * vOut, phase: 'stall', iC: 0 };
+    }
+    const T = m.T;
+    let t = tRaw % T;
+    if (t < 0) t += T;
+
+    const tauCh = m.Rch * m.C;
+    const tauDis = m.Rdis * m.C;
+
+    if (m.tTr <= 0) {
+      if (t < m.T1) {
+        const vC = m.vFinPos + (m.vtl - m.vFinPos) * Math.exp(-t / tauCh);
+        return { vOut: m.vsp, vC, vPlus: m.vth, phase: 'charge', iC: (m.vFinPos - vC) / m.Rch };
+      }
+      const td = t - m.T1;
+      const vC = m.vFinNeg + (m.vth - m.vFinNeg) * Math.exp(-td / tauDis);
+      return { vOut: -m.vsn, vC, vPlus: m.vtl, phase: 'discharge', iC: (m.vFinNeg - vC) / m.Rdis };
+    }
+
+    const sr = m.srUsed * 1e6;
+    const tA = m.T1_rc;
+    const tB = tA + m.tTr;
+    const tC = tB + m.T2_rc;
+
+    if (t < tA) {
+      const vC = m.vFinPos + (m.vc0 - m.vFinPos) * Math.exp(-t / tauCh);
+      return { vOut: m.vsp, vC, vPlus: m.vth, phase: 'charge', iC: (m.vFinPos - vC) / m.Rch };
+    }
+    if (t < tB) {
+      const dt = t - tA;
+      const vOut = m.vsp - sr * dt;
+      const vC = m.vc1 + (m.vc2 - m.vc1) * (dt / m.tTr);
+      const iC = vOut > vC + m.vd ? (vOut - m.vd - vC) / m.Rch : (vOut < vC - m.vd ? (vOut + m.vd - vC) / m.Rdis : 0);
+      return { vOut, vC, vPlus: m.beta * vOut, phase: 'fall', iC };
+    }
+    if (t < tC) {
+      const td = t - tB;
+      const vC = m.vFinNeg + (m.vc2 - m.vFinNeg) * Math.exp(-td / tauDis);
+      return { vOut: -m.vsn, vC, vPlus: m.vtl, phase: 'discharge', iC: (m.vFinNeg - vC) / m.Rdis };
+    }
+    const dr = t - tC;
+    const vOut = -m.vsn + sr * dr;
+    const vC = m.vc3 + (m.vc4 - m.vc3) * (dr / m.tTr);
+    const iC = vOut > vC + m.vd ? (vOut - m.vd - vC) / m.Rch : (vOut < vC - m.vd ? (vOut + m.vd - vC) / m.Rdis : 0);
+    return { vOut, vC, vPlus: m.beta * vOut, phase: 'rise', iC };
+  }
+
+  /* ========== DISEGNO OSCILLOSCOPIO E ISTERESI ========== */
+  let lastScopeGeom = null;
+
+  function renderScope(m, mIdeal) {
+    const svg = $('simScope');
+    const W = 680, H = 340;
+    const pL = 62, pR = 22, pT = 32, pB = 38;
+    const gw = W - pL - pR, gh = H - pT - pB;
+
+    if (sim.viewMode === 'hyst') {
+      renderHysteresis(svg, m, W, H);
+      return;
+    }
+
+    const vMax = Math.max(m.vsp, m.vsn, 6) * 1.16;
+    const yOf = v => pT + ((vMax - v) / (2 * vMax)) * gh;
+
+    if (m.stalled) {
+      const s = sampleWaveform(m, 0);
+      lastScopeGeom = { pL, gw, tWin: 1e-3 };
+      svg.innerHTML = `
+        <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W-pR}" y2="${yOf(0).toFixed(1)}" stroke="#94a3b8" stroke-width="1.2"/>
+        <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="#334155" stroke-width="1.3"/>
+        <line x1="${pL}" y1="${yOf(m.vth).toFixed(1)}" x2="${W-pR}" y2="${yOf(m.vth).toFixed(1)}" stroke="#c62828" stroke-width="1.7" stroke-dasharray="7 4"/>
+        <line x1="${pL}" y1="${yOf(m.vtl).toFixed(1)}" x2="${W-pR}" y2="${yOf(m.vtl).toFixed(1)}" stroke="#c62828" stroke-width="1.7" stroke-dasharray="7 4"/>
+        <text x="${pL-7}" y="${yOf(m.vth)+4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#c62828">VTH</text>
+        <text x="${pL-7}" y="${yOf(m.vtl)+4}" text-anchor="end" font-size="10.5" font-weight="700" fill="#c62828">VTL</text>
+        <line x1="${pL}" y1="${yOf(s.vOut).toFixed(1)}" x2="${W-pR}" y2="${yOf(s.vOut).toFixed(1)}" stroke="#142c40" stroke-width="3"/>
+        <line x1="${pL}" y1="${yOf(s.vC).toFixed(1)}" x2="${W-pR}" y2="${yOf(s.vC).toFixed(1)}" stroke="#126aab" stroke-width="3"/>
+        <rect x="${pL+40}" y="${H/2-28}" width="${gw-80}" height="52" rx="9" fill="#fff8e6" stroke="#e4b956" stroke-width="1.5"/>
+        <text x="${pL+gw/2}" y="${H/2-7}" text-anchor="middle" font-size="13.5" font-weight="800" fill="#6b4b00">OSCILLAZIONE BLOCCATA</text>
+        <text x="${pL+gw/2}" y="${H/2+12}" text-anchor="middle" font-size="11.5" fill="#6b4b00">vC si ferma a ${fmtV(s.vC, 2)} senza mai raggiungere la soglia (${fmtV(m.stallHigh ? m.vth : m.vtl, 2)})</text>`;
+      return;
+    }
+
+    const tWin = sim.zoom * m.T;
+    const xOf = t => pL + (t / tWin) * gw;
+    lastScopeGeom = { pL, gw, tWin };
+
+    // Griglia orizzontale tensioni
+    const stepV = vMax > 15 ? 5 : (vMax > 9 ? 4 : 2);
+    let gridH = '';
+    for (let v = -Math.floor(vMax / stepV) * stepV; v <= vMax; v += stepV) {
+      const yy = yOf(v);
+      const isZero = Math.abs(v) < 1e-6;
+      gridH += `<line x1="${pL}" y1="${yy.toFixed(1)}" x2="${W-pR}" y2="${yy.toFixed(1)}" stroke="${isZero ? '#475569' : '#e2e8f0'}" stroke-width="${isZero ? 1.4 : 1}"/>`;
+      gridH += `<text x="${pL-7}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#526878">${v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v)} V</text>`;
+    }
+
+    // Griglia verticale temporale
+    let gridV = '';
+    const vDivs = sim.zoom * 2;
+    for (let i = 0; i <= vDivs; i++) {
+      const tt = (tWin * i) / vDivs;
+      const xx = xOf(tt);
+      gridV += `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${H-pB}" stroke="#e2e8f0" stroke-width="1"/>`;
+      if (i % (sim.zoom >= 4 ? 2 : 1) === 0) {
+        gridV += `<text x="${xx.toFixed(1)}" y="${H-pB+16}" text-anchor="middle" font-size="10.5" fill="#526878">${i === 0 ? '0' : fmtTime(tt)}</text>`;
+      }
+    }
+
+    // Bande fase (solo 1° periodo per pulizia)
+    const bands = `<rect x="${xOf(0).toFixed(1)}" y="${pT}" width="${(xOf(m.T1) - xOf(0)).toFixed(1)}" height="${gh}" fill="#ebf4fc" opacity=".38"/>
+                   <rect x="${xOf(m.T1).toFixed(1)}" y="${pT}" width="${(xOf(m.T) - xOf(m.T1)).toFixed(1)}" height="${gh}" fill="#e9f7ee" opacity=".42"/>`;
+
+    // Campiona tracce con alta densità anche nei fronti ripidi
+    const N = 420;
+    const ptsOut = [], ptsPlus = [], ptsIdealOut = [];
+    const vcSegs = [];
+    let curSeg = null;
+
+    const pushSample = tt => {
+      const s = sampleWaveform(m, tt);
+      const px = xOf(tt).toFixed(1);
+      ptsOut.push(`${px},${yOf(s.vOut).toFixed(1)}`);
+      ptsPlus.push(`${px},${yOf(s.vPlus).toFixed(1)}`);
+      if (mIdeal && !mIdeal.stalled) {
+        const si = sampleWaveform(mIdeal, tt);
+        ptsIdealOut.push(`${px},${yOf(si.vOut).toFixed(1)}`);
+      }
+      const segColor = (s.phase === 'charge' || s.phase === 'rise') ? '#126aab' : '#15803d';
+      if (!curSeg || curSeg.color !== segColor) {
+        const prev = curSeg ? curSeg.pts[curSeg.pts.length - 1] : null;
+        curSeg = { color: segColor, pts: prev ? [prev] : [] };
+        vcSegs.push(curSeg);
+      }
+      curSeg.pts.push(`${px},${yOf(s.vC).toFixed(1)}`);
+    };
+
+    const ts = [];
+    for (let i = 0; i <= N; i++) ts.push((tWin * i) / N);
+    // Aggiungi punti esatti attorno alle commutazioni così gli spigoli restano nitidissimi
+    for (let k = 0; k < sim.zoom; k++) {
+      const base = k * m.T;
+      const eps = m.T * 1e-4;
+      const events = m.tTr > 0
+        ? [base + m.T1_rc, base + m.T1_rc + m.tTr, base + m.T1 + m.T2_rc, base + m.T]
+        : [base + m.T1, base + m.T];
+      for (const ev of events) {
+        if (ev > eps && ev < tWin - eps) ts.push(ev - eps, ev, ev + eps);
+      }
+    }
+    ts.sort((a, b) => a - b);
+    ts.forEach(pushSample);
+
+    // Quote del 1° periodo
+    const x0 = xOf(0), x1 = xOf(m.T1), x2 = xOf(m.T);
+    const quotes = `
+      <line x1="${x0.toFixed(1)}" y1="${pT-12}" x2="${x1.toFixed(1)}" y2="${pT-12}" stroke="#126aab" stroke-width="2.2"/>
+      <text x="${((x0+x1)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#126aab">T₁ ${fmtTime(m.T1)}</text>
+      <line x1="${x1.toFixed(1)}" y1="${pT-12}" x2="${x2.toFixed(1)}" y2="${pT-12}" stroke="#15803d" stroke-width="2.2"/>
+      <text x="${((x1+x2)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#15803d">T₂ ${fmtTime(m.T2)}</text>`;
+
+    // Cursore temporale
+    const tCur = sim.cursorFrac * tWin;
+    const xCur = xOf(tCur);
+    const sc = sampleWaveform(m, tCur);
+
+    svg.innerHTML = `
+      ${bands}
+      ${gridH}
+      ${gridV}
+      <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="#334155" stroke-width="1.4"/>
+      ${quotes}
+
+      ${sim.showTh ? `
+        <line x1="${pL}" y1="${yOf(m.vth).toFixed(1)}" x2="${W-pR}" y2="${yOf(m.vth).toFixed(1)}" stroke="#c62828" stroke-width="1.5" stroke-dasharray="7 4"/>
+        <line x1="${pL}" y1="${yOf(m.vtl).toFixed(1)}" x2="${W-pR}" y2="${yOf(m.vtl).toFixed(1)}" stroke="#c62828" stroke-width="1.5" stroke-dasharray="7 4"/>
+        <text x="${W-pR-4}" y="${(yOf(m.vth)-4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="750" fill="#c62828">VTH ${fmtV(m.vth, 1)}</text>
+        <text x="${W-pR-4}" y="${(yOf(m.vtl)+12).toFixed(1)}" text-anchor="end" font-size="10" font-weight="750" fill="#c62828">VTL ${fmtV(m.vtl, 1)}</text>
+      ` : ''}
+
+      ${(sim.real && sim.showIdeal && ptsIdealOut.length) ? `<polyline points="${ptsIdealOut.join(' ')}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>` : ''}
+      ${sim.showVplus ? `<polyline points="${ptsPlus.join(' ')}" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
+      ${sim.showVout ? `<polyline points="${ptsOut.join(' ')}" fill="none" stroke="#142c40" stroke-width="2.6" stroke-linejoin="round"/>` : ''}
+      ${sim.showVc ? vcSegs.map(s => `<polyline points="${s.pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.9" stroke-linejoin="round"/>`).join('') : ''}
+
+      <!-- Cursore verticale interattivo -->
+      <line x1="${xCur.toFixed(1)}" y1="${pT}" x2="${xCur.toFixed(1)}" y2="${H-pB}" stroke="#e6a538" stroke-width="2" stroke-dasharray="4 3"/>
+      ${sim.showVout ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vOut).toFixed(1)}" r="4.8" fill="#142c40" stroke="#fff" stroke-width="1.5"/>` : ''}
+      ${sim.showVc ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vC).toFixed(1)}" r="5" fill="${sc.phase === 'discharge' ? '#15803d' : '#126aab'}" stroke="#fff" stroke-width="1.5"/>` : ''}
+      ${sim.showVplus ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vPlus).toFixed(1)}" r="4.2" fill="#c62828" stroke="#fff" stroke-width="1.4"/>` : ''}
+      <text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="10.5" font-weight="650" fill="#526878">Tempo t · Trascina sul grafico per spostare il cursore</text>`;
+  }
+
+  /* Grafico di isteresi del Trigger di Schmitt Vout vs vC */
+  function renderHysteresis(svg, m, W, H) {
+    const pL = 72, pR = 36, pT = 32, pB = 46;
+    const gw = W - pL - pR, gh = H - pT - pB;
+    const vMax = Math.max(m.vsp, m.vsn, 6) * 1.18;
+    const xOf = v => pL + ((v + vMax) / (2 * vMax)) * gw;
+    const yOf = v => pT + ((vMax - v) / (2 * vMax)) * gh;
+
+    const sc = m.stalled ? sampleWaveform(m, 0) : sampleWaveform(m, sim.cursorFrac * sim.zoom * m.T);
+    const xTL = xOf(m.vtl), xTH = xOf(m.vth);
+    const yH = yOf(m.vsp), yL = yOf(-m.vsn);
+
+    svg.innerHTML = `
+      <rect x="${xTL.toFixed(1)}" y="${pT}" width="${Math.max(0, xTH - xTL).toFixed(1)}" height="${gh}" fill="#fdeeee" opacity=".48"/>
+      <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W-pR}" y2="${yOf(0).toFixed(1)}" stroke="#475569" stroke-width="1.3"/>
+      <line x1="${xOf(0).toFixed(1)}" y1="${pT}" x2="${xOf(0).toFixed(1)}" y2="${H-pB}" stroke="#475569" stroke-width="1.3"/>
+
+      <!-- Soglie verticali rosse -->
+      <line x1="${xTL.toFixed(1)}" y1="${pT}" x2="${xTL.toFixed(1)}" y2="${H-pB}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <line x1="${xTH.toFixed(1)}" y1="${pT}" x2="${xTH.toFixed(1)}" y2="${H-pB}" stroke="#c62828" stroke-width="1.6" stroke-dasharray="6 4"/>
+      <text x="${xTL.toFixed(1)}" y="${pT-8}" text-anchor="middle" font-size="11" font-weight="750" fill="#c62828">VTL ${fmtV(m.vtl, 1)}</text>
+      <text x="${xTH.toFixed(1)}" y="${pT-8}" text-anchor="middle" font-size="11" font-weight="750" fill="#c62828">VTH ${fmtV(m.vth, 1)}</text>
+
+      <!-- Ciclo d'isteresi: ramo superiore blu (carica), scatto rosso, ramo inferiore verde (scarica) -->
+      <line x1="${xTL.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${xTH.toFixed(1)}" y2="${yH.toFixed(1)}" stroke="#126aab" stroke-width="3.6"/>
+      <line x1="${xTH.toFixed(1)}" y1="${yH.toFixed(1)}" x2="${xTH.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="#c62828" stroke-width="2.6" stroke-dasharray="5 3"/>
+      <line x1="${xTH.toFixed(1)}" y1="${yL.toFixed(1)}" x2="${xTL.toFixed(1)}" y2="${yL.toFixed(1)}" stroke="#15803d" stroke-width="3.6"/>
+      <line x1="${xTL.toFixed(1)}" y1="${yL.toFixed(1)}" x2="${xTL.toFixed(1)}" y2="${yH.toFixed(1)}" stroke="#c62828" stroke-width="2.6" stroke-dasharray="5 3"/>
+
+      <!-- Frecce senso orario (Trigger invertente!) -->
+      <polygon points="${((xTL+xTH)/2 + 6).toFixed(1)},${yH.toFixed(1)} ${((xTL+xTH)/2 - 6).toFixed(1)},${(yH-6).toFixed(1)} ${((xTL+xTH)/2 - 6).toFixed(1)},${(yH+6).toFixed(1)}" fill="#126aab"/>
+      <polygon points="${((xTL+xTH)/2 - 6).toFixed(1)},${yL.toFixed(1)} ${((xTL+xTH)/2 + 6).toFixed(1)},${(yL-6).toFixed(1)} ${((xTL+xTH)/2 + 6).toFixed(1)},${(yL+6).toFixed(1)}" fill="#15803d"/>
+
+      <!-- Etichette -->
+      <text x="${pL-8}" y="${(yH+4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#142c40">+Vsat ${fmtIT(m.vsp, 1)}V</text>
+      <text x="${pL-8}" y="${(yL+4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#142c40">−Vsat −${fmtIT(m.vsn, 1)}V</text>
+      <text x="${((xTL+xTH)/2).toFixed(1)}" y="${(yH-11).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#126aab">Carica verso +Vsat →</text>
+      <text x="${((xTL+xTH)/2).toFixed(1)}" y="${(yL+20).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="700" fill="#15803d">← Scarica verso −Vsat</text>
+
+      <!-- Punto di lavoro istantaneo -->
+      <circle cx="${xOf(sc.vC).toFixed(1)}" cy="${yOf(sc.vOut).toFixed(1)}" r="7" fill="#e6a538" stroke="#142c40" stroke-width="2.2"/>
+
+      <text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">Tensione sul condensatore vC (ingresso invertente del Trigger) — ciclo percorso in senso ORARIO</text>`;
+  }
+
+  /* ========== AGGIORNAMENTO INTERFACCIA SIMULATORE ========== */
+  function syncControlsFromState() {
+    $('topBaseBtn').classList.toggle('active', sim.top === 'base');
+    $('topDutyBtn').classList.toggle('active', sim.top === 'duty');
+    $('modIdealBtn').classList.toggle('active', !sim.real);
+    $('modRealBtn').classList.toggle('active', sim.real);
+
+    $('ctrlBaseRC').classList.toggle('hidden', sim.top !== 'base');
+    $('ctrlDutyRC').classList.toggle('hidden', sim.top !== 'duty');
+    $('simFocusDisBtn').classList.toggle('hidden', sim.top !== 'duty');
+    $('simFocusRcBtn').textContent = sim.top === 'duty' ? 'Carica' : 'Rete RC';
+    if (sim.top === 'base' && sim.focus === 'discharge') sim.focus = 'all';
+
+    $('chkPotMode').checked = sim.potMode;
+    $('potControls').classList.toggle('hidden', !sim.potMode);
+    $('indepControls').classList.toggle('hidden', sim.potMode);
+
+    $('realParamsWrap').classList.toggle('hidden', !sim.real);
+    $('lblCompareIdeal').classList.toggle('hidden', !sim.real);
+    $('wrapVd').classList.toggle('hidden', sim.top !== 'duty');
+
+    $('sR1').value = $('nR1').value = sim.R1k;
+    $('sR2').value = $('nR2').value = sim.R2k;
+    $('sR').value = $('nR').value = sim.Rk;
+    $('sR4').value = $('nR4').value = sim.R4k;
+    $('sR3').value = $('nR3').value = sim.R3k;
+    $('sPotTot').value = $('nPotTot').value = sim.potTotK;
+    $('sPotAlpha').value = $('nPotAlpha').value = sim.potAlpha;
+
+    $('cUnit').value = sim.cUnit;
+    $('cUnitLbl').textContent = sim.cUnit === 'uF' ? 'µF' : 'nF';
+    const cDisp = sim.cUnit === 'uF' ? sim.C * 1e6 : sim.C * 1e9;
+    $('sC').min = sim.cUnit === 'uF' ? 0.1 : 1;
+    $('sC').max = sim.cUnit === 'uF' ? 100 : 1000;
+    $('sC').step = sim.cUnit === 'uF' ? 0.1 : 1;
+    $('nC').step = sim.cUnit === 'uF' ? 0.1 : 1;
+    const cClean = Number(cDisp.toFixed(sim.cUnit === 'uF' ? 2 : 1));
+    $('sC').value = Math.min($('sC').max, Math.max($('sC').min, cClean));
+    $('nC').value = cClean;
+
+    $('chkSymSat').checked = sim.symSat;
+    $('wrapVsatN').classList.toggle('hidden', sim.symSat);
+    $('sVsatP').value = $('nVsatP').value = sim.vSatPos;
+    $('sVsatN').value = $('nVsatN').value = sim.vSatNeg;
+    $('sSR').value = $('nSR').value = sim.sr;
+    $('sVd').value = $('nVd').value = sim.vd;
+
+    $('viewWaveBtn').classList.toggle('active', sim.viewMode === 'wave');
+    $('viewHystBtn').classList.toggle('active', sim.viewMode === 'hyst');
+    $('scopeLegend').classList.toggle('hidden', sim.viewMode === 'hyst');
+    $('scopeHeading').textContent = sim.viewMode === 'wave' ? 'Oscilloscopio virtuale' : 'Caratteristica di isteresi del Trigger';
+    $('zoomPeriods').value = String(sim.zoom);
+    $('simCursor').value = Math.round(sim.cursorFrac * 1000);
+    $('animSpeed').value = String(sim.speed);
+    $('btnPlayPause').textContent = sim.playing ? '⏸ Pausa' : '▶ Avvia';
+
+    document.querySelectorAll('#simFocusBar .fbtn').forEach(b => {
+      b.classList.toggle('is-on', b.dataset.simFocus === sim.focus);
+    });
+  }
+
+  function updateSimulator() {
+    const m = solveModel(sim.real);
+    const mIdeal = sim.real ? solveModel(false) : m;
+    const tWin = m.stalled ? 1e-3 : sim.zoom * m.T;
+    const tCur = sim.cursorFrac * tWin;
+    const sc = sampleWaveform(m, tCur);
+
+    // Dati Trigger sotto i controlli rossi
+    $('trigDerived').innerHTML = `
+      <span>β = <strong>${fmtIT(m.beta, 3)}</strong></span>
+      <span>V<sub>TH</sub> = <strong>${fmtV(m.vth, 2)}</strong></span>
+      <span>V<sub>TL</sub> = <strong>${fmtV(m.vtl, 2)}</strong></span>
+      <span>Isteresi ΔV = <strong>${fmtIT(m.vth - m.vtl, 2)} V</strong></span>`;
+
+    if (sim.potMode && sim.top === 'duty') {
+      $('potSummary').textContent = `R₄ (carica) = ${fmtOhm(m.Rch)} · R₃ (scarica) = ${fmtOhm(m.Rdis)} · Somma costante = ${fmtOhm(m.Rch + m.Rdis)}`;
+    }
+
+    // Fase schematica attiva
+    let schPhase = 'none';
+    if (!m.stalled) {
+      schPhase = (sc.phase === 'charge' || sc.phase === 'rise') ? 'charge' : 'discharge';
+    }
+    const vals = {
+      R: m.Rch, R1: m.R1, R2: m.R2, R3: m.Rdis, R4: m.Rch, C: m.C,
+      vOut: sc.vOut, vC: sc.vC, vPlus: sc.vPlus, vth: m.vth, vtl: m.vtl
+    };
+    const focusMap = sim.focus === 'rc' && sim.top === 'duty' ? 'charge' : sim.focus;
+    $('simSchematicMount').innerHTML = sim.top === 'base'
+      ? renderBaseSchematic({ id: 'sim-svg', focus: focusMap, phase: schPhase, vals, live: true })
+      : renderDutySchematic({ id: 'sim-svg', focus: focusMap, phase: schPhase, vals, live: true });
+
+    // Barra stato live sotto lo schema
+    const bar = $('simLiveStatus');
+    if (m.stalled) {
+      bar.className = 'live-status-bar is-stall';
+      bar.innerHTML = `<span>Circuito bloccato: la soglia supera la tensione raggiungibile.</span><button type="button" class="btn sm" id="btnFixStall">Riduci β a 0,5</button>`;
+      $('btnFixStall').onclick = () => { sim.R1k = 10; sim.R2k = 10; syncControlsFromState(); updateSimulator(); };
+    } else if (sc.phase === 'charge' || sc.phase === 'rise') {
+      bar.className = 'live-status-bar is-charge';
+      const dTxt = sim.top === 'duty' ? ' · D₂ ON, D₁ OFF' : '';
+      bar.innerHTML = `<span>Fase attiva: <strong>CARICA</strong>${dTxt} (V<sub>out</sub> verso ${fmtV(m.vsp, 1)})</span><span>v<sub>C</sub> sale verso V<sub>TH</sub> = ${fmtV(m.vth, 2)}</span>`;
+    } else {
+      bar.className = 'live-status-bar is-discharge';
+      const dTxt = sim.top === 'duty' ? ' · D₁ ON, D₂ OFF' : '';
+      bar.innerHTML = `<span>Fase attiva: <strong>SCARICA</strong>${dTxt} (V<sub>out</sub> verso ${fmtV(-m.vsn, 1)})</span><span>v<sub>C</sub> scende verso V<sub>TL</sub> = ${fmtV(m.vtl, 2)}</span>`;
+    }
+
+    // Messaggi di avviso didattici
+    const warns = [];
+    if (m.stalled) {
+      warns.push(`<b>Oscillazione interrotta:</b> con V<sub>γ</sub> = ${fmtIT(m.vd, 2)} V e β = ${fmtIT(m.beta, 2)}, il condensatore punta a ${fmtV(m.vFinPos, 2)} / ${fmtV(m.vFinNeg, 2)} ma il Trigger chiede soglie ${fmtV(m.vth, 2)} / ${fmtV(m.vtl, 2)}. Riduci β (es. R₁ &lt; R₂) oppure abbassa V<sub>γ</sub>.`);
+    } else {
+      if (m.slewSevere) warns.push(`<b>Slew rate molto evidente:</b> ogni commutazione dura ${fmtTime(m.tTr)} (SR = ${fmtIT(sim.sr, 1)} V/µs). L’onda quadra assume forma trapezoidale e la frequenza scende rispetto al modello ideale.`);
+      if (Math.min(m.Rch, m.Rdis, m.R1, m.R2) < 1000) warns.push(`<b>Resistenza molto bassa (&lt; 1 kΩ):</b> in un Op-Amp reale potrebbe superare la corrente massima di uscita.`);
+    }
+    const wEl = $('simWarning');
+    if (warns.length) { wEl.innerHTML = warns.join('<br>'); wEl.classList.remove('hidden'); }
+    else { wEl.classList.add('hidden'); }
+
+    // Oscilloscopio
+    renderScope(m, mIdeal);
+    $('cursorTimeRead').textContent = m.stalled ? 'Bloccato' : `t = ${fmtTime(tCur)}`;
+
+    // Schede istantanee
+    const diodeOrR = sim.top === 'duty'
+      ? `<div class="icard ${sc.phase === 'charge' ? 'rc' : 'dis'}"><small>Stato diodi</small><strong>${sc.phase === 'charge' || sc.phase === 'rise' ? 'D₂ ON · D₁ OFF' : 'D₁ ON · D₂ OFF'}</strong><span>${sim.real ? 'Vγ = ' + fmtIT(m.vd, 2) + ' V' : 'Diodi ideali (Vγ = 0)'}</span></div>`
+      : `<div class="icard out"><small>Uscita V<sub>out</sub>(t)</small><strong>${fmtV(sc.vOut, 2)}</strong><span>${m.tTr > 0 ? 'Fronte t<sub>tr</sub> ≈ ' + fmtTime(m.tTr) : 'Commutazione istantanea'}</span></div>`;
+
+    $('instantCards').innerHTML = `
+      <div class="icard trig"><small>Trigger (rosso)</small><strong>v₊ = ${fmtV(sc.vPlus, 2)}</strong><span>Soglia target: ${sc.phase === 'charge' || sc.phase === 'rise' ? 'VTH ' + fmtV(m.vth, 1) : 'VTL ' + fmtV(m.vtl, 1)}</span></div>
+      <div class="icard ${sc.phase === 'discharge' || sc.phase === 'fall' ? 'dis' : 'rc'}"><small>Condensatore C</small><strong>v<sub>C</sub> = ${fmtV(sc.vC, 2)}</strong><span>i<sub>C</sub> ≈ ${fmtCurr(sc.iC)} · τ = ${fmtTime((sc.phase === 'discharge' || sc.phase === 'fall' ? m.Rdis : m.Rch) * m.C)}</span></div>
+      ${diodeOrR}`;
+
+    // Metriche principali
+    $('modelBadge').textContent = sim.real ? `Modello reale · SR ${fmtIT(sim.sr, 1)} V/µs${sim.top === 'duty' ? ', Vγ ' + fmtIT(sim.vd, 2) + ' V' : ''}` : 'Modello ideale';
+    if (m.stalled) {
+      $('simMetrics').innerHTML = `<div class="metric m-trig" style="grid-column:1/-1"><small>Stato</small><strong>Nessuna oscillazione (circuito fermo)</strong></div>`;
+      $('simCompareNote').textContent = '';
+    } else {
+      const dfStr = (sim.real && !mIdeal.stalled)
+        ? `Δ vs ideale: ${fmtIT(((m.f - mIdeal.f) / mIdeal.f) * 100, 1)}%`
+        : `Formula: ${sim.top === 'base' ? '2·R·C·ln((1+β)/(1−β))' : '(R₃+R₄)·C·ln(...)'}`;
+      $('simMetrics').innerHTML = `
+        <div class="metric m-out"><small>Frequenza f</small><strong>${fmtFreq(m.f)}</strong><div class="sub">${dfStr}</div></div>
+        <div class="metric m-out"><small>Periodo totale T</small><strong>${fmtTime(m.T)}</strong><div class="sub">T₁ + T₂</div></div>
+        <div class="metric m-out"><small>Duty cycle D</small><strong>${fmtIT(m.D, 1)}%</strong><div class="sub">T₁ / T</div></div>
+        <div class="metric m-rc"><small>Tempo alto T₁ (carica)</small><strong>${fmtTime(m.T1)}</strong><div class="sub">τ₄ = ${fmtTime(m.Rch * m.C)}</div></div>
+        <div class="metric m-dis"><small>Tempo basso T₂ (scarica)</small><strong>${fmtTime(m.T2)}</strong><div class="sub">τ₃ = ${fmtTime(m.Rdis * m.C)}</div></div>
+        <div class="metric m-trig"><small>Fattore ln (Trigger)</small><strong>${fmtIT(m.lnCh, 3)}</strong><div class="sub">β = ${fmtIT(m.beta, 3)} (${Math.abs(m.beta - 0.5) < 0.005 ? '≈ ln 3' : 'personalizz.'})</div></div>`;
+
+      $('simCompareNote').textContent = (sim.real && !mIdeal.stalled)
+        ? `Confronto diretto: il modello ideale darebbe f = ${fmtFreq(mIdeal.f)} e T = ${fmtTime(mIdeal.T)} (D = ${fmtIT(mIdeal.D, 1)}%); nel modello reale il fronte dura ${fmtTime(m.tTr)}${sim.top === 'duty' ? ` e la caduta dei diodi (Vγ = ${fmtIT(m.vd, 2)} V) allunga i transitori di carica/scarica` : ''}.`
+        : 'Suggerimento: attiva «Modello reale (TL081/µA741)» in alto per sovrapporre sul grafico l’onda ideale tratteggiata e osservare slew rate e caduta Vγ dei diodi.';
+    }
+  }
+
+  /* Bind slider + number input in coppia */
+  function bindPair(sliderId, numId, getter, setter, min, max) {
+    const s = $(sliderId), n = $(numId);
+    s.addEventListener('input', () => {
+      const v = parseFloat(s.value);
+      if (Number.isFinite(v)) { setter(v); n.value = v; updateSimulator(); }
+    });
+    n.addEventListener('input', () => {
+      const v = parseFloat(n.value);
+      if (Number.isFinite(v) && v >= min && v <= max) { setter(v); s.value = v; updateSimulator(); }
+    });
+    n.addEventListener('blur', () => {
+      let v = parseFloat(n.value);
+      if (!Number.isFinite(v)) v = getter();
+      v = Math.min(max, Math.max(min, v));
+      setter(v); s.value = v; n.value = v; updateSimulator();
+    });
+  }
+
+  function applyPreset(name) {
+    if (name === 'base1k') {
+      Object.assign(sim, { top: 'base', real: false, R1k: 10, R2k: 10, Rk: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+    } else if (name === 'duty75') {
+      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 15, R3k: 5, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+    } else if (name === 'duty25') {
+      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 5, R3k: 15, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+    } else if (name === 'slew741') {
+      Object.assign(sim, { top: 'base', real: true, R1k: 10, R2k: 10, Rk: 3.3, C: 10e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, sr: 0.5, zoom: 2, focus: 'all', showIdeal: true });
+    } else if (name === 'stallVd') {
+      Object.assign(sim, { top: 'duty', real: true, potMode: false, R1k: 47, R2k: 2, R4k: 10, R3k: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 10, vSatNeg: 10, sr: 13, vd: 0.7, zoom: 2, focus: 'all' });
+    }
+    syncControlsFromState();
+    updateSimulator();
+  }
+
+  /* Animazione del cursore temporale */
+  let animRaf = null, lastTs = 0;
+  function stepAnim(ts) {
+    if (!sim.playing) return;
+    if (!lastTs) lastTs = ts;
+    const dt = (ts - lastTs) / 1000;
+    lastTs = ts;
+    // 1 ciclo completo su schermo in ~6 secondi a 1x
+    sim.cursorFrac = (sim.cursorFrac + dt * 0.16 * sim.speed) % 1;
+    $('simCursor').value = Math.round(sim.cursorFrac * 1000);
+    updateSimulator();
+    animRaf = requestAnimationFrame(stepAnim);
+  }
+
+  function initSimulator() {
+    $('topBaseBtn').onclick = () => { sim.top = 'base'; syncControlsFromState(); updateSimulator(); };
+    $('topDutyBtn').onclick = () => { sim.top = 'duty'; syncControlsFromState(); updateSimulator(); };
+    $('modIdealBtn').onclick = () => { sim.real = false; syncControlsFromState(); updateSimulator(); };
+    $('modRealBtn').onclick = () => { sim.real = true; syncControlsFromState(); updateSimulator(); };
+
+    document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+
+    document.querySelectorAll('#simFocusBar .fbtn').forEach(b => {
+      b.onclick = () => {
+        sim.focus = b.dataset.simFocus;
+        syncControlsFromState();
+        updateSimulator();
+      };
+    });
+
+    $('btnEqualR12').onclick = () => { sim.R2k = sim.R1k; syncControlsFromState(); updateSimulator(); };
+
+    bindPair('sR1', 'nR1', () => sim.R1k, v => sim.R1k = v, 1, 100);
+    bindPair('sR2', 'nR2', () => sim.R2k, v => sim.R2k = v, 1, 100);
+    bindPair('sR', 'nR', () => sim.Rk, v => sim.Rk = v, 0.5, 200);
+    bindPair('sR4', 'nR4', () => sim.R4k, v => sim.R4k = v, 0.5, 200);
+    bindPair('sR3', 'nR3', () => sim.R3k, v => sim.R3k = v, 0.5, 200);
+    bindPair('sPotTot', 'nPotTot', () => sim.potTotK, v => sim.potTotK = v, 2, 100);
+    bindPair('sPotAlpha', 'nPotAlpha', () => sim.potAlpha, v => sim.potAlpha = v, 5, 95);
+    bindPair('sVsatP', 'nVsatP', () => sim.vSatPos, v => { sim.vSatPos = v; if (sim.symSat) sim.vSatNeg = v; }, 3, 18);
+    bindPair('sVsatN', 'nVsatN', () => sim.vSatNeg, v => sim.vSatNeg = v, 3, 18);
+    bindPair('sSR', 'nSR', () => sim.sr, v => sim.sr = v, 0.1, 50);
+    bindPair('sVd', 'nVd', () => sim.vd, v => sim.vd = v, 0, 2.5);
+
+    $('chkPotMode').onchange = e => { sim.potMode = e.target.checked; syncControlsFromState(); updateSimulator(); };
+    $('chkSymSat').onchange = e => { sim.symSat = e.target.checked; if (sim.symSat) sim.vSatNeg = sim.vSatPos; syncControlsFromState(); updateSimulator(); };
+
+    $('cUnit').onchange = e => {
+      sim.cUnit = e.target.value;
+      if (sim.cUnit === 'uF' && sim.C < 1e-7) sim.C = 1e-6;
+      if (sim.cUnit === 'nF' && sim.C > 1e-6) sim.C = 100e-9;
+      syncControlsFromState();
+      updateSimulator();
+    };
+    const updateCFromUi = raw => {
+      const v = parseFloat(raw);
+      if (!Number.isFinite(v) || v <= 0) return;
+      sim.C = sim.cUnit === 'uF' ? v * 1e-6 : v * 1e-9;
+      updateSimulator();
+    };
+    $('sC').oninput = e => { $('nC').value = e.target.value; updateCFromUi(e.target.value); };
+    $('nC').oninput = e => { const v = parseFloat(e.target.value); if (v > 0) { $('sC').value = v; updateCFromUi(v); } };
+
+    document.querySelectorAll('[data-ic]').forEach(b => {
+      b.onclick = () => {
+        const ic = b.dataset.ic;
+        if (ic === 'tl081') { sim.sr = 13; sim.vSatPos = sim.vSatNeg = 13; }
+        else if (ic === 'ua741') { sim.sr = 0.5; sim.vSatPos = sim.vSatNeg = 12; }
+        else if (ic === 'lm358') { sim.sr = 0.6; sim.vSatPos = 10.5; sim.vSatNeg = 11.8; sim.symSat = false; }
+        syncControlsFromState();
+        updateSimulator();
+      };
+    });
+
+    $('viewWaveBtn').onclick = () => { sim.viewMode = 'wave'; syncControlsFromState(); updateSimulator(); };
+    $('viewHystBtn').onclick = () => { sim.viewMode = 'hyst'; syncControlsFromState(); updateSimulator(); };
+    $('zoomPeriods').onchange = e => { sim.zoom = parseInt(e.target.value, 10); updateSimulator(); };
+
+    $('trVout').onchange = e => { sim.showVout = e.target.checked; updateSimulator(); };
+    $('trVc').onchange = e => { sim.showVc = e.target.checked; updateSimulator(); };
+    $('trTh').onchange = e => { sim.showTh = e.target.checked; updateSimulator(); };
+    $('trVplus').onchange = e => { sim.showVplus = e.target.checked; updateSimulator(); };
+    $('trIdeal').onchange = e => { sim.showIdeal = e.target.checked; updateSimulator(); };
+
+    $('simCursor').oninput = e => { sim.cursorFrac = Number(e.target.value) / 1000; updateSimulator(); };
+    $('animSpeed').onchange = e => { sim.speed = Number(e.target.value); };
+    $('btnPlayPause').onclick = () => {
+      sim.playing = !sim.playing;
+      $('btnPlayPause').textContent = sim.playing ? '⏸ Pausa' : '▶ Avvia';
+      if (sim.playing) { lastTs = 0; animRaf = requestAnimationFrame(stepAnim); }
+      else if (animRaf) cancelAnimationFrame(animRaf);
+    };
+
+    // Drag diretto sull'oscilloscopio per spostare il cursore
+    const scopeEl = $('simScope');
+    let dragging = false;
+    const scrub = ev => {
+      if (sim.viewMode !== 'wave' || !lastScopeGeom) return;
+      const rect = scopeEl.getBoundingClientRect();
+      const svgX = ((ev.clientX - rect.left) / rect.width) * 680;
+      const frac = Math.min(1, Math.max(0, (svgX - lastScopeGeom.pL) / lastScopeGeom.gw));
+      sim.cursorFrac = frac;
+      $('simCursor').value = Math.round(frac * 1000);
+      updateSimulator();
+    };
+    scopeEl.addEventListener('pointerdown', e => { dragging = true; scopeEl.setPointerCapture(e.pointerId); scrub(e); });
+    scopeEl.addEventListener('pointermove', e => { if (dragging) scrub(e); });
+    scopeEl.addEventListener('pointerup', () => { dragging = false; });
+    scopeEl.addEventListener('pointercancel', () => { dragging = false; });
+
+    syncControlsFromState();
+    updateSimulator();
+  }
+
+  /* ========== TAB 3: PROGETTO GUIDATO (CALCOLATORE INVERSO) ========== */
+  let desTop = 'base';
+
+  function updateDesigner() {
+    const fVal = Math.max(0.05, parseFloat($('desFreq').value) || 1);
+    const fTarget = $('desFreqUnit').value === 'kHz' ? fVal * 1000 : fVal;
+    const TTarget = 1 / fTarget;
+    const duty = desTop === 'base' ? 50 : Math.min(90, Math.max(10, parseFloat($('desDuty').value) || 70));
+    const beta = parseFloat($('desBetaPreset').value);
+    const C = parseFloat($('desCap').value);
+    const lnF = Math.log((1 + beta) / (1 - beta));
+
+    // Valori di R1, R2 abbinati al preset
+    let r1k = 10, r2k = 10;
+    if (Math.abs(beta - 0.3333) < 0.01) { r1k = 10; r2k = 20; }
+    else if (Math.abs(beta - 0.4545) < 0.01) { r1k = 10; r2k = 12; }
+    else if (Math.abs(beta - 0.6667) < 0.01) { r1k = 20; r2k = 10; }
+
+    const out = $('desOutput');
+
+    if (desTop === 'base') {
+      const Rth = TTarget / (2 * C * lnF);
+      const Rcom = nearestE12(Rth);
+      const Tcom = 2 * Rcom * C * lnF;
+      const fCom = 1 / Tcom;
+      const errPct = ((fCom - fTarget) / fTarget) * 100;
+
+      out.innerHTML = `
+        <div class="eyebrow">Risultato del progetto · Astabile base</div>
+        <h3 style="margin:3px 0 8px">Componenti calcolati per ${fmtFreq(fTarget)} (T = ${fmtTime(TTarget)})</h3>
+        <div class="res-grid">
+          <div class="res-stat"><small>R teorica esatta</small><strong>${fmtOhm(Rth)}</strong><span>Con C = ${fmtCap(C)}</span></div>
+          <div class="res-stat" style="border-color:var(--rc-border);background:var(--rc-bg)"><small style="color:var(--rc-dark)">R commerciale serie E12</small><strong style="color:var(--rc-dark)">${fmtOhm(Rcom)}</strong><span>Errore su f: ${errPct >= 0 ? '+' : ''}${fmtIT(errPct, 1)}%</span></div>
+          <div class="res-stat"><small>Frequenza effettiva (E12)</small><strong>${fmtFreq(fCom)}</strong><span>T effettivo = ${fmtTime(Tcom)}</span></div>
+          <div class="res-stat" style="border-color:var(--trig-border);background:var(--trig-bg)"><small style="color:var(--trig-dark)">Trigger di Schmitt (rosso)</small><strong style="color:var(--trig-dark)">${r1k} kΩ / ${r2k} kΩ</strong><span>β = ${fmtIT(beta, 3)} · ln = ${fmtIT(lnF, 3)}</span></div>
+        </div>
+        <div class="e12-box">
+          <strong style="color:var(--rc-dark);display:block;margin-bottom:4px">Verifica algebrica passo-passo</strong>
+          <div class="eq-block" style="background:#fff">
+            R = <span class="frac"><span class="num">T</span><span class="den">2 · C · ln((1+β)/(1−β))</span></span>
+            = <span class="frac"><span class="num">${fmtTime(TTarget)}</span><span class="den">2 · ${fmtCap(C)} · ${fmtIT(lnF, 3)}</span></span>
+            = <strong>${fmtOhm(Rth)}</strong>
+          </div>
+          ${Rcom < 1000 ? '<p class="muted" style="color:#8a1c1c;margin-top:6px">Attenzione: resistenza inferiore a 1 kΩ! Prova a scegliere un condensatore più piccolo.</p>' : ''}
+          ${Rcom > 500000 ? '<p class="muted" style="color:#6b4b00;margin-top:6px">Attenzione: resistenza molto elevata (&gt; 500 kΩ)! Prova a scegliere un condensatore più grande.</p>' : ''}
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="desLoadCom">Carica valori commerciali nel simulatore →</button>
+          <button type="button" class="btn" id="desLoadTh">Carica R teorica esatta</button>
+        </div>`;
+
+      $('desLoadCom').onclick = () => {
+        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rcom / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        switchTab('sim'); syncControlsFromState(); updateSimulator();
+      };
+      $('desLoadTh').onclick = () => {
+        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rth / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        switchTab('sim'); syncControlsFromState(); updateSimulator();
+      };
+    } else {
+      const T1t = TTarget * (duty / 100);
+      const T2t = TTarget * (1 - duty / 100);
+      const R4th = T1t / (C * lnF);
+      const R3th = T2t / (C * lnF);
+      const R4com = nearestE12(R4th);
+      const R3com = nearestE12(R3th);
+      const T1com = R4com * C * lnF;
+      const T2com = R3com * C * lnF;
+      const Tcom = T1com + T2com;
+      const fCom = 1 / Tcom;
+      const dCom = (T1com / Tcom) * 100;
+      const errF = ((fCom - fTarget) / fTarget) * 100;
+
+      out.innerHTML = `
+        <div class="eyebrow">Risultato del progetto · Duty cycle regolabile</div>
+        <h3 style="margin:3px 0 8px">Componenti calcolati per ${fmtFreq(fTarget)}, D = ${duty}%</h3>
+        <div class="res-grid">
+          <div class="res-stat" style="border-color:var(--rc-border);background:var(--rc-bg)"><small style="color:var(--rc-dark)">R₄ carica (blu) · teorica ${fmtOhm(R4th)}</small><strong style="color:var(--rc-dark)">E12: ${fmtOhm(R4com)}</strong><span>T₁ = ${fmtTime(T1com)}</span></div>
+          <div class="res-stat" style="border-color:var(--dis-border);background:var(--dis-bg)"><small style="color:var(--dis-dark)">R₃ scarica (verde) · teorica ${fmtOhm(R3th)}</small><strong style="color:var(--dis-dark)">E12: ${fmtOhm(R3com)}</strong><span>T₂ = ${fmtTime(T2com)}</span></div>
+          <div class="res-stat"><small>Frequenza e Duty effettivi (E12)</small><strong>${fmtFreq(fCom)} · ${fmtIT(dCom, 1)}%</strong><span>Errore su f: ${errF >= 0 ? '+' : ''}${fmtIT(errF, 1)}%</span></div>
+          <div class="res-stat" style="border-color:var(--trig-border);background:var(--trig-bg)"><small style="color:var(--trig-dark)">Trigger di Schmitt (rosso)</small><strong style="color:var(--trig-dark)">${r1k} kΩ / ${r2k} kΩ</strong><span>β = ${fmtIT(beta, 3)} · Diodi D₁, D₂</span></div>
+        </div>
+        <div class="e12-box dis-box">
+          <strong style="color:var(--dis-dark);display:block;margin-bottom:4px">Nota di montaggio reale</strong>
+          <p style="font-size:12.8px">Puoi realizzare R₄ ed R₃ anche con un potenziometro da circa <strong>${fmtOhm(nearestE12(R4th + R3th))}</strong> (+ resistenze di protezione da 1 kΩ sui rami). Nel simulatore attiva <em>Modello reale</em> per verificare quanto la caduta <span class="eq-inline">V<sub>γ</sub> ≈ 0,7 V</span> dei diodi abbassa la frequenza effettiva.</p>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="desLoadCom">Carica valori E12 nel simulatore →</button>
+          <button type="button" class="btn" id="desLoadTh">Carica R₃, R₄ teorici</button>
+        </div>`;
+
+      $('desLoadCom').onclick = () => {
+        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4com / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3com / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        switchTab('sim'); syncControlsFromState(); updateSimulator();
+      };
+      $('desLoadTh').onclick = () => {
+        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4th / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3th / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        switchTab('sim'); syncControlsFromState(); updateSimulator();
+      };
+    }
+  }
+
+  function initDesigner() {
+    $('desTopBase').onclick = () => {
+      desTop = 'base';
+      $('desTopBase').classList.add('active');
+      $('desTopDuty').classList.remove('active');
+      $('desDutyWrap').classList.add('hidden');
+      updateDesigner();
+    };
+    $('desTopDuty').onclick = () => {
+      desTop = 'duty';
+      $('desTopDuty').classList.add('active');
+      $('desTopBase').classList.remove('active');
+      $('desDutyWrap').classList.remove('hidden');
+      updateDesigner();
+    };
+    $('desFreq').oninput = updateDesigner;
+    $('desFreqUnit').onchange = updateDesigner;
+    $('desBetaPreset').onchange = updateDesigner;
+    $('desCap').onchange = updateDesigner;
+    $('desDuty').oninput = e => { $('desDutySlider').value = e.target.value; updateDesigner(); };
+    $('desDutySlider').oninput = e => { $('desDuty').value = e.target.value; updateDesigner(); };
+    updateDesigner();
+  }
+
+  /* ========== TAB 4: QUIZ DI VERIFICA ========== */
+  const QUESTIONS = [
+    {
+      tag: 'Trigger vs Rete RC', tagCls: 'trig',
+      q: 'Quale blocco dell’astabile determina le soglie di commutazione VTH e VTL?',
+      opts: [
+        'La rete RC (retroazione negativa sul morsetto −).',
+        'Il partitore resistivo R₁–R₂ del Trigger di Schmitt (retroazione positiva sul morsetto +).',
+        'Solo la capacità del condensatore C.',
+        'Il diodo D₁ in parallelo all’uscita.'
+      ],
+      ans: 1,
+      exp: 'Il partitore rosso R₁–R₂ sul pin non invertente (+) forma il Trigger di Schmitt e fissa β = R₁/(R₁+R₂), quindi VTH = +βVsat e VTL = −βVsat.'
+    },
+    {
+      tag: 'Caso notevole', tagCls: 'rc',
+      q: 'In un astabile base con R₁ = R₂ = 10 kΩ, R = 10 kΩ e C = 100 nF, quanto vale circa il periodo T?',
+      opts: ['≈ 0,69 ms', '≈ 1,0 ms', '≈ 2,2 ms', '≈ 6,28 ms'],
+      ans: 2,
+      exp: 'Con R₁ = R₂ si ha β = 0,5, quindi T = 2·R·C·ln(3) ≈ 2,2·R·C = 2,2 × 10⁴ Ω × 10⁻⁷ F = 2,2 ms (circa 455 Hz).'
+    },
+    {
+      tag: 'Alimentazione', tagCls: 'out',
+      q: 'Nel modello ideale simmetrico, raddoppiando la tensione di alimentazione (da ±6 V a ±12 V) cosa accade alla frequenza f?',
+      opts: [
+        'Raddoppia.',
+        'Si dimezza.',
+        'Resta invariata, perché Vsat si semplifica nel calcolo di T.',
+        'Si azzera perché l’Op-Amp si blocca.'
+      ],
+      ans: 2,
+      exp: 'Sia le soglie (±βVsat) sia il valore asintotico verso cui carica/scarica C (±Vsat) crescono della stessa proporzione: Vsat si elide nella formula di T.'
+    },
+    {
+      tag: 'Duty cycle', tagCls: 'dis',
+      q: 'Nell’astabile a duty cycle regolabile (Figura 3), quando Vout = −Vsat (semionda negativa) quali componenti conducono per scaricare C?',
+      opts: [
+        'R₄ e D₂ (ramo blu).',
+        'R₃ e D₁ (ramo verde).',
+        'Entrambi i rami in parallelo.',
+        'Nessuno: il condensatore si scarica attraverso R₁.'
+      ],
+      ans: 1,
+      exp: 'Con Vout = −Vsat, l’anodo di D₁ (lato condensatore) è più positivo del catodo (lato uscita): D₁ va in conduzione scaricando C tramite R₃, mentre D₂ resta interdetto.'
+    },
+    {
+      tag: 'Progetto', tagCls: 'rc',
+      q: 'Se vogliamo un duty cycle D = 75% nell’astabile regolabile (con D = R₄ / (R₃ + R₄)), quale relazione deve valere?',
+      opts: ['R₄ = R₃', 'R₃ = 3 · R₄', 'R₄ = 3 · R₃', 'R₁ = 3 · R₂'],
+      ans: 2,
+      exp: 'Serve R₄ / (R₃ + R₄) = 0,75, cioè R₄ = 3·R₃: la carica (blu) dura tre volte più della scarica (verde).'
+    },
+    {
+      tag: 'Modello reale', tagCls: 'trig',
+      q: 'In un astabile reale a diodi con Vsat = ±10 V e Vγ = 0,7 V, cosa succede se si sceglie β troppo vicino a 1 (es. VTH = +9,6 V)?',
+      opts: [
+        'La frequenza diventa altissima.',
+        'Il circuito si blocca e smette di oscillare perché vC non supera mai Vsat − Vγ = +9,3 V.',
+        'L’onda quadra diventa sinusoidale.',
+        'D₁ e D₂ si polarizzano entrambi direttamente.'
+      ],
+      ans: 1,
+      exp: 'Per commutare occorre sempre che il valore asintotico raggiungibile (Vsat − Vγ) sia maggiore della soglia alta VTH = β·Vsat. Puoi verificarlo subito con il preset «Blocco Vγ» nel simulatore!'
+    }
+  ];
+
+  let quizAnswers = new Array(QUESTIONS.length).fill(null);
+
+  function renderQuiz() {
+    const score = quizAnswers.reduce((acc, a, i) => acc + (a === QUESTIONS[i].ans ? 1 : 0), 0);
+    $('quizScore').textContent = `Punteggio: ${score} / ${QUESTIONS.length}`;
+    $('quizList').innerHTML = QUESTIONS.map((item, idx) => {
+      const chosen = quizAnswers[idx];
+      const answered = chosen !== null;
+      return `<article class="qcard">
+        <div class="qcard-head">
+          <span class="qnum">Domanda ${idx + 1} di ${QUESTIONS.length}</span>
+          <span class="badge ${item.tagCls}">${item.tag}</span>
+        </div>
+        <p class="qprompt">${item.q}</p>
+        <div class="qopts">
+          ${item.opts.map((opt, oi) => {
+            let cls = 'qopt';
+            if (answered) {
+              if (oi === item.ans) cls += ' correct';
+              else if (oi === chosen) cls += ' wrong';
+            }
+            return `<button type="button" class="${cls}" data-qi="${idx}" data-oi="${oi}" ${answered ? 'disabled' : ''}><strong>${String.fromCharCode(65 + oi)}.</strong><span>${opt}</span></button>`;
+          }).join('')}
+        </div>
+        ${answered ? `<div class="qfeedback ${chosen === item.ans ? 'ok' : 'ko'}"><strong>${chosen === item.ans ? 'Corretto!' : 'Non proprio.'}</strong> ${item.exp}</div>` : ''}
+      </article>`;
+    }).join('');
+
+    $('quizList').querySelectorAll('button.qopt:not(:disabled)').forEach(btn => {
+      btn.onclick = () => {
+        quizAnswers[Number(btn.dataset.qi)] = Number(btn.dataset.oi);
+        renderQuiz();
+      };
+    });
+  }
+
+  /* ========== NAVIGAZIONE TRA SCHEDE ========== */
+  const tabHints = {
+    theory: 'Stesso codice colore in schemi, formule, oscilloscopio e controlli.',
+    sim: 'Trascina il cursore sull’oscilloscopio per vedere in tempo reale quali rami conducono.',
+    design: 'Calcola i valori commerciali serie E12 e caricali direttamente nel simulatore.',
+    quiz: '6 domande mirate per consolidare Trigger di Schmitt, temporizzazione RC e duty cycle.'
+  };
+
+  function switchTab(name) {
+    ['theory', 'sim', 'design', 'quiz'].forEach(t => {
+      $('view-' + t).classList.toggle('hidden', t !== name);
+    });
+    document.querySelectorAll('.mod-nav button[data-tab]').forEach(b => {
+      const active = b.dataset.tab === name;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    $('tabHint').textContent = tabHints[name] || '';
+    if (name === 'sim') updateSimulator();
+    if (name === 'design') updateDesigner();
+    if (name !== 'sim' && sim.playing) {
+      sim.playing = false;
+      $('btnPlayPause').textContent = '▶ Avvia';
+      if (animRaf) cancelAnimationFrame(animRaf);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  document.querySelectorAll('.mod-nav button[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+  document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => switchTab(b.dataset.goto));
+  document.querySelectorAll('[data-load-preset]').forEach(b => {
+    b.onclick = () => { applyPreset(b.dataset.loadPreset); switchTab('sim'); };
+  });
+  $('btnPrint').onclick = () => {
+    if ($('view-theory').classList.contains('hidden')) switchTab('theory');
+    setTimeout(() => window.print(), 80);
+  };
+  $('quizReset').onclick = () => { quizAnswers = new Array(QUESTIONS.length).fill(null); renderQuiz(); };
+
+  /* ========== AVVIO ========== */
+  initTheoryFigures();
+  initSimulator();
+  initDesigner();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
