@@ -631,19 +631,16 @@
               <text x="14" y="158" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout2</text>
               <line x1="62" y1="66" x2="128" y2="66" stroke="#0f766e" stroke-width="2.4"/>
               <line x1="62" y1="154" x2="128" y2="154" stroke="#0f766e" stroke-width="2.4"/>
-              <!-- D1 left-pointing -->
               <line x1="128" y1="54" x2="128" y2="78" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round"/>
               <polygon points="128,66 150,54 150,78" fill="#ffffff" stroke="#0f766e" stroke-width="2.3" stroke-linejoin="round"/>
               <text x="139" y="45" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">D1</text>
               <text x="122" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
               <text x="156" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
-              <!-- D2 left-pointing -->
               <line x1="128" y1="142" x2="128" y2="166" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round"/>
               <polygon points="128,154 150,142 150,166" fill="#0f766e" stroke="#0f766e" stroke-width="2.3" stroke-linejoin="round"/>
               <text x="139" y="185" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">D2</text>
               <text x="122" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
               <text x="156" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
-              <!-- Bus + Pull-up -->
               <polyline points="150,66 206,66 206,154 150,154" fill="none" stroke="#0f766e" stroke-width="2.4"/>
               <circle cx="206" cy="110" r="4" fill="#0f766e"/>
               <line x1="206" y1="110" x2="344" y2="110" stroke="#0f766e" stroke-width="2.4"/>
@@ -672,19 +669,16 @@
               <text x="14" y="158" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout4</text>
               <line x1="62" y1="66" x2="128" y2="66" stroke="#4338ca" stroke-width="2.4"/>
               <line x1="62" y1="154" x2="128" y2="154" stroke="#4338ca" stroke-width="2.4"/>
-              <!-- D3 right-pointing -->
               <polygon points="128,54 128,78 150,66" fill="#ffffff" stroke="#4338ca" stroke-width="2.3" stroke-linejoin="round"/>
               <line x1="150" y1="54" x2="150" y2="78" stroke="#4338ca" stroke-width="3.2" stroke-linecap="round"/>
               <text x="139" y="45" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#4338ca" text-anchor="middle">D3</text>
               <text x="122" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
               <text x="156" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
-              <!-- D4 right-pointing -->
               <polygon points="128,142 128,166 150,154" fill="#4338ca" stroke="#4338ca" stroke-width="2.3" stroke-linejoin="round"/>
               <line x1="150" y1="142" x2="150" y2="166" stroke="#4338ca" stroke-width="3.2" stroke-linecap="round"/>
               <text x="139" y="185" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#4338ca" text-anchor="middle">D4</text>
               <text x="122" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
               <text x="156" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
-              <!-- Bus + Pull-down -->
               <polyline points="150,66 206,66 206,154 150,154" fill="none" stroke="#4338ca" stroke-width="2.4"/>
               <circle cx="206" cy="110" r="4" fill="#4338ca"/>
               <line x1="206" y1="110" x2="344" y2="110" stroke="#4338ca" stroke-width="2.4"/>
@@ -753,7 +747,6 @@
     <section id="tab-uni" class="section-stack hidden">
       <div class="card card-pad">
         <div class="sim-ctrl-grid">
-          <!-- Left: Vin + Presets -->
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="slider-row">
               <div class="slider-label">
@@ -770,7 +763,6 @@
             </div>
           </div>
 
-          <!-- Right: Vcc, R1, R2, R3 + Diode Model -->
           <div class="grid-4">
             <div class="slider-row">
               <div class="slider-label"><span style="color:var(--thresh);">+V<sub>CC</sub></span><span id="uni-vcc-val" class="mono">15 V</span></div>
@@ -810,7 +802,6 @@
         </div>
       </div>
 
-      <!-- Side-by-side Live SVGs -->
       <div class="grid-2">
         <div class="card">
           <div class="card-header" style="background:var(--and-bg); border-bottom-color:#99f6e4;">
@@ -828,7 +819,6 @@
         </div>
       </div>
 
-      <!-- Synchronized Canvases -->
       <div class="grid-2">
         <div class="card card-pad">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -868,7 +858,6 @@
     <section id="tab-dual" class="section-stack hidden">
       <div class="card card-pad">
         <div class="sim-ctrl-grid">
-          <!-- Left: Bipolar Vin + Pedagogical Presets -->
           <div style="display:flex; flex-direction:column; gap:10px;">
             <div class="slider-row">
               <div class="slider-label">
@@ -886,7 +875,6 @@
             </div>
           </div>
 
-          <!-- Right: +Vcc, -Vee, R1, R2, R3 -->
           <div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px;">
             <div class="slider-row">
               <div class="slider-label"><span style="color:var(--thresh);">+V<sub>CC</sub></span><span id="dual-vcc-val" class="mono">+15V</span></div>
@@ -911,7 +899,6 @@
           </div>
         </div>
 
-        <!-- Live Formula & Telemetry Bar -->
         <div class="telemetry-bar">
           <div style="display:flex; flex-wrap:wrap; gap:8px;" class="mono">
             <span class="badge badge-green">I<sub>p</sub> = (V<sub>CC</sub>&minus;(&minus;V<sub>EE</sub>))/R<sub>tot</sub> = <strong id="dual-ip">1.00 mA</strong></span>
@@ -941,7 +928,6 @@
         </div>
       </div>
 
-      <!-- Side-by-Side Live Dual-Supply SVG Schematics -->
       <div class="grid-2">
         <div class="card">
           <div class="card-header" style="background:var(--and-bg); border-bottom-color:#99f6e4;">
@@ -959,7 +945,6 @@
         </div>
       </div>
 
-      <!-- Synchronized Bipolar Canvases -->
       <div class="grid-2">
         <div class="card card-pad">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -1044,9 +1029,18 @@
     let playTimer = null;
     const localImages = {};
 
+    // === VOCE NARRANTE ===
+    let isPlaying = false;
+    let narrationOn = true;
+    let audioTimer = null;
+    // Timestamp di inizio di ogni tavola (secondi). Lasciali a 0 finché non li misuri con M.
+    let AUDIO_MARKS = [0,0,0,0,0,0,0,0,0,0,0,0];
+    const AUDIO = new Audio('AudioDescrizioneComparatoreFinestra.mp3');
+    AUDIO.preload = 'auto';
+
     let uniRealDiode = false;
     let dualRealDiode = false;
-    let dualRpdTarget = 'vee'; // 'vee' | 'gnd'
+    let dualRpdTarget = 'vee';
 
     const scopeState = {
       uni: { running: true, phase: 0 },
@@ -1265,13 +1259,10 @@
           g += `<text x="${stubX + 8}" y="${op2Y + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${C.ink}">${isL ? 'Vout2' : 'Vout4'}</text>`;
         } else {
           if (isDualFrame) {
-            // Vin=2.5V inside -5V..+5V: Left [1,1], Right [0,0]
             s1H = isL; s2H = isL;
           } else if (isOutsideTest) {
-            // Vin=2.5V < 5V: Left [1,0], Right [0,1]
             s1H = isL; s2H = !isL;
           } else {
-            // Vin=7.5V inside 5V..10V: Left [1,1], Right [0,0]
             s1H = isL; s2H = isL;
           }
           const lowTxt = isDualFrame ? '−15V' : '0V (0)';
@@ -1281,7 +1272,6 @@
           g += `<text x="${opTipX + 34}" y="${op2Y + 20}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${s2H ? '#fff' : C.vout}" text-anchor="middle">${s2H ? '+15V' : lowTxt}</text>`;
         }
 
-        // Frame 9: Left AND gate
         if (isL && showLeftAndGate) {
           const gx = ox + 368;
           g += `<polyline points="${stubX},${op1Y} ${gx - 18},${op1Y} ${gx - 18},${midY - 14} ${gx},${midY - 14}" fill="none" stroke="${C.and}" stroke-width="2.4"/>`;
@@ -1294,7 +1284,6 @@
           g += `<text x="${gx + 154}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="#ccfbf1" text-anchor="middle">ALTO (+15V)</text>`;
         }
 
-        // Frame 10-12: Left Diode-AND
         if (isL && showLeftDiodeAnd) {
           const xK = ox + 348, xA = xK + 20, xBus = ox + 400, xPull = ox + 442;
           const outH = s1H && s2H;
@@ -1315,7 +1304,6 @@
           g += `<text x="${xPull + 95}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="${outH ? '#ccfbf1' : '#64748b'}" text-anchor="middle">${outH ? '+15V (ALTO)' : '0V (BASSO)'}</text>`;
         }
 
-        // Frame 10: Right OR gate
         if (!isL && showRightOrGate) {
           const gx = ox + 368;
           g += `<polyline points="${stubX},${op1Y} ${gx - 18},${op1Y} ${gx - 18},${midY - 14} ${gx + 6},${midY - 14}" fill="none" stroke="${C.or}" stroke-width="2.4"/>`;
@@ -1328,7 +1316,6 @@
           g += `<text x="${gx + 154}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="#e0e7ff" text-anchor="middle">ALTO (OR)</text>`;
         }
 
-        // Frame 11-12: Right Diode-OR
         if (!isL && showRightDiodeOr) {
           const xA = ox + 348, xK = xA + 20, xBus = ox + 400, xPull = ox + 442;
           const outH = s1H || s2H;
@@ -1379,6 +1366,9 @@
       ).join('');
       document.getElementById('goto-dual-cta').classList.toggle('hidden', currentFrame !== 12);
       renderFrameVisual(f.n);
+      // === MODIFICA 4: sincronizzazione voce narrante ===
+      syncNarration(currentFrame);
+      if(isPlaying && narrationOn) scheduleNextFromAudio();
     }
 
     function renderFrameVisual(n) {
@@ -1433,27 +1423,76 @@
     function prevFrame() { goToFrame(currentFrame > 1 ? currentFrame - 1 : 12); }
     function nextFrame() { goToFrame(currentFrame < 12 ? currentFrame + 1 : 1); }
 
+    // === MODIFICA 3: togglePlay e updatePlaySpeed riscritti ===
     function togglePlay() {
       const btn = document.getElementById('play-btn');
-      if (playTimer) {
-        clearInterval(playTimer);
-        playTimer = null;
+      if (isPlaying) {
+        isPlaying = false;
+        if (playTimer) { clearInterval(playTimer); playTimer = null; }
+        clearAudioTimer();
+        AUDIO.pause();
         btn.innerHTML = '&#9654; Play';
         btn.className = 'btn btn-sm btn-primary';
       } else {
-        const ms = parseInt(document.getElementById('speed-select').value, 10);
-        playTimer = setInterval(nextFrame, ms);
+        isPlaying = true;
         btn.innerHTML = '&#9646;&#9646; Pausa';
         btn.className = 'btn btn-sm btn-amber';
+        if (narrationOn) {
+          syncNarration(currentFrame);
+          scheduleNextFromAudio();
+        } else {
+          const ms = parseInt(document.getElementById('speed-select').value, 10);
+          playTimer = setInterval(nextFrame, ms);
+        }
       }
     }
-    function updatePlaySpeed() { if (playTimer) { togglePlay(); togglePlay(); } }
 
+    function updatePlaySpeed() {
+      if (isPlaying && !narrationOn) {
+        clearInterval(playTimer);
+        const ms = parseInt(document.getElementById('speed-select').value, 10);
+        playTimer = setInterval(nextFrame, ms);
+      }
+    }
+
+    // === MODIFICA 2: funzioni helper per la voce narrante ===
+    function clearAudioTimer(){ if(audioTimer){ clearTimeout(audioTimer); audioTimer=null; } }
+
+    function getMark(n){
+      const allZero = AUDIO_MARKS.every(x => !x);
+      if(allZero && isFinite(AUDIO.duration) && AUDIO.duration > 0)
+        return AUDIO.duration * (n-1) / 12;
+      return AUDIO_MARKS[n-1] || 0;
+    }
+
+    function syncNarration(n){
+      if(!narrationOn) return;
+      try { AUDIO.currentTime = getMark(n); } catch(e){}
+      AUDIO.play().catch(()=>{});
+    }
+
+    function scheduleNextFromAudio(){
+      clearAudioTimer();
+      if(!isPlaying || !narrationOn) return;
+      const nextN = currentFrame >= 12 ? 1 : currentFrame + 1;
+      const cur  = getMark(currentFrame);
+      const next = nextN === 1 ? (AUDIO.duration || cur + 6) : getMark(nextN);
+      const wait = Math.max(400, (next - AUDIO.currentTime) * 1000);
+      audioTimer = setTimeout(() => { if(isPlaying) nextFrame(); }, wait);
+    }
+
+    function markNow(){
+      AUDIO_MARKS[currentFrame-1] = Math.round(AUDIO.currentTime * 10) / 10;
+      console.log('AUDIO_MARKS =', JSON.stringify(AUDIO_MARKS));
+    }
+
+    // === MODIFICA 5: tasto M per marcare i timestamp ===
     document.addEventListener('keydown', e => {
       if (activeTab !== 'anim' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
       if (e.key === 'ArrowRight') { e.preventDefault(); nextFrame(); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); prevFrame(); }
       else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+      else if (e.key === 'm' || e.key === 'M') { e.preventDefault(); markNow(); }
     });
 
     // =========================================================================
@@ -1466,7 +1505,6 @@
     }
 
     function buildSimSVG(side, cfg) {
-      // cfg: { vcc, vee, vth, vtl, vin, vGamma, isDual, rpdToVee }
       const isL = side === 'left';
       const divX = 56, opX = 176, opTipX = opX + 76;
       const op1Y = 128, op2Y = 278, midY = 203;
@@ -1493,7 +1531,6 @@
       const xD = 334, xBus = 388, xPull = 432;
       let svg = `<svg viewBox="0 0 600 420" style="width:100%; height:auto; display:block;">`;
 
-      // Divider
       svg += `<line x1="${divX}" y1="48" x2="${divX}" y2="66" stroke="${C.divider}" stroke-width="2.2"/>`;
       svg += `<polygon points="${divX},40 ${divX - 4.5},50 ${divX + 4.5},50" fill="${C.divider}"/>`;
       svg += `<text x="${divX + 9}" y="48" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vcc, true)}</text>`;
@@ -1509,7 +1546,6 @@
         svg += svgGround(divX, 332, C.divider);
       }
 
-      // Vref wires
       svg += `<polyline points="${divX},148 ${divX + 38},148 ${divX + 38},${op1Y - 21} ${opX},${op1Y - 21}" fill="none" stroke="${C.vref}" stroke-width="2.2"/>`;
       svg += `<polyline points="${divX},250 ${divX + 38},250 ${divX + 38},${op2Y + 21} ${opX},${op2Y + 21}" fill="none" stroke="${C.vref}" stroke-width="2.2"/>`;
       svg += `<circle cx="${divX}" cy="148" r="3.4" fill="${C.vref}"/>`;
@@ -1517,7 +1553,6 @@
       svg += `<text x="${divX + 44}" y="${op1Y - 28}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vth, cfg.isDual)}</text>`;
       svg += `<text x="${divX + 44}" y="${op2Y + 37}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vtl, cfg.isDual)}</text>`;
 
-      // Vin bus
       const busX = opX - 32;
       svg += `<polyline points="${opX},${op1Y + 21} ${busX},${op1Y + 21} ${busX},${op2Y - 21} ${opX},${op2Y - 21}" fill="none" stroke="${C.vin}" stroke-width="2.2"/>`;
       svg += `<line x1="${busX - 18}" y1="${midY}" x2="${busX}" y2="${midY}" stroke="${C.vin}" stroke-width="2.2"/>`;
@@ -1525,11 +1560,9 @@
       svg += `<rect x="${busX + 6}" y="${midY - 11}" width="68" height="22" rx="5" fill="#ecfeff" stroke="${C.test}" stroke-width="1.3"/>`;
       svg += `<text x="${busX + 40}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${C.test}" text-anchor="middle">${fmtV(cfg.vin, cfg.isDual)}</text>`;
 
-      // Op-Amps
       svg += svgOpAmp(opX, op1Y, isL ? 'OP-AMP 1' : 'OP-AMP 3', isL ? '+' : '−', isL ? '−' : '+', true);
       svg += svgOpAmp(opX, op2Y, isL ? 'OP-AMP 2' : 'OP-AMP 4', isL ? '+' : '−', isL ? '−' : '+', true);
 
-      // Output wires + op-amp state badges
       svg += `<line x1="${opTipX}" y1="${op1Y}" x2="${xD}" y2="${op1Y}" stroke="${stCol}" stroke-width="2.4"/>`;
       svg += `<line x1="${opTipX}" y1="${op2Y}" x2="${xD}" y2="${op2Y}" stroke="${stCol}" stroke-width="2.4"/>`;
 
@@ -1539,11 +1572,9 @@
       svg += `<rect x="${opTipX + 8}" y="${op2Y + 8}" width="56" height="17" rx="4" fill="${op2High ? C.vout : '#fdf2f8'}" stroke="${C.vout}" stroke-width="1.1"/>`;
       svg += `<text x="${opTipX + 36}" y="${op2Y + 20}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${op2High ? '#fff' : C.vout}" text-anchor="middle">${fmtV(op2High ? cfg.vcc : opLowV, cfg.isDual)}</text>`;
 
-      // Diodes
       svg += svgDiode(xD, op1Y, isL ? 'left' : 'right', stCol, isL ? 'D1' : 'D3', 'above', d1On ? 'ON' : 'OFF');
       svg += svgDiode(xD, op2Y, isL ? 'left' : 'right', stCol, isL ? 'D2' : 'D4', 'below', d2On ? 'ON' : 'OFF');
 
-      // Bus + junction
       svg += `<polyline points="${xD + 20},${op1Y} ${xBus},${op1Y} ${xBus},${op2Y} ${xD + 20},${op2Y}" fill="none" stroke="${stCol}" stroke-width="2.4"/>`;
       svg += `<circle cx="${xBus}" cy="${midY}" r="4" fill="${stCol}"/>`;
       svg += `<line x1="${xBus}" y1="${midY}" x2="${xPull + 46}" y2="${midY}" stroke="${stCol}" stroke-width="2.4"/>`;
@@ -1573,7 +1604,6 @@
         }
       }
 
-      // Final V_OUT pill
       svg += `<rect x="${xPull + 46}" y="${midY - 17}" width="102" height="34" rx="6" fill="${outHigh ? stCol : '#f1f5f9'}" stroke="${stCol}" stroke-width="1.5"/>`;
       svg += `<text x="${xPull + 97}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${outHigh ? '#fff' : stCol}" text-anchor="middle">${fmtV(voutVal, cfg.isDual)}</text>`;
       svg += `<text x="${xPull + 97}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="${outHigh ? '#fff' : '#64748b'}" text-anchor="middle">${outHigh ? 'ALTO (1)' : 'BASSO (0)'}</text>`;
@@ -1662,7 +1692,7 @@
     // =========================================================================
     function getDualCfg() {
       const vcc = parseFloat(document.getElementById('dual-vcc').value);
-      const vee = parseFloat(document.getElementById('dual-vee').value); // negative
+      const vee = parseFloat(document.getElementById('dual-vee').value);
       const r1 = parseFloat(document.getElementById('dual-r1').value);
       const r2 = parseFloat(document.getElementById('dual-r2').value);
       const r3 = parseFloat(document.getElementById('dual-r3').value);
@@ -1700,7 +1730,6 @@
         document.getElementById('dual-r3').value = 10;
         document.getElementById('dual-vin').value = 0.0;
       } else if (type === 'neg') {
-        // ±15V, R1=20k, R2=5k, R3=5k -> Ip=1mA -> V_TL = -10V, V_TH = -5V
         document.getElementById('dual-vcc').value = 15;
         document.getElementById('dual-vee').value = -15;
         document.getElementById('dual-r1').value = 20;
@@ -1784,17 +1813,14 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Shaded window band
       const xL = xOf(p.vtl), xH = xOf(p.vth);
       ctx.fillStyle = 'rgba(15, 118, 110, 0.08)';
       ctx.fillRect(xL, pad.t, xH - xL, ph);
 
-      // Frame axes
       ctx.strokeStyle = '#cbd5e1';
       ctx.lineWidth = 1;
       ctx.strokeRect(pad.l, pad.t, pw, ph);
 
-      // 0V Crosshair axes in Dual mode
       if (p.isDual) {
         ctx.setLineDash([4, 4]);
         ctx.strokeStyle = '#94a3b8';
@@ -1805,7 +1831,6 @@
         ctx.setLineDash([]);
       }
 
-      // Threshold vertical lines
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = C.thresh;
       [p.vtl, p.vth].forEach(v => {
@@ -1814,7 +1839,6 @@
       });
       ctx.setLineDash([]);
 
-      // AND curve
       const andLow = (p.isDual ? p.vee : 0) + p.vGamma;
       const andHigh = p.vcc;
       ctx.strokeStyle = C.and;
@@ -1828,7 +1852,6 @@
       ctx.lineTo(xOf(xMax), yOf(andLow));
       ctx.stroke();
 
-      // OR curve
       const orLow = (p.isDual && p.rpdToVee) ? p.vee : 0;
       const orHigh = p.vcc - p.vGamma;
       ctx.strokeStyle = C.or;
@@ -1842,7 +1865,6 @@
       ctx.lineTo(xOf(xMax), yOf(orHigh) + 2);
       ctx.stroke();
 
-      // Live operating point
       const xCur = xOf(p.vin);
       const inside = p.vin >= p.vtl && p.vin <= p.vth;
       ctx.setLineDash([3, 3]);
@@ -1856,7 +1878,6 @@
       ctx.fillStyle = C.or;
       ctx.beginPath(); ctx.arc(xCur, yOf(inside ? orLow : orHigh), 4.5, 0, Math.PI * 2); ctx.fill();
 
-      // Labels
       ctx.font = '10.5px JetBrains Mono, monospace';
       ctx.fillStyle = '#475569';
       ctx.textAlign = 'center';
@@ -1890,7 +1911,6 @@
       ctx.lineWidth = 1;
       ctx.strokeRect(pad.l, pad.t, pw, ph);
 
-      // 0V line
       if (p.isDual) {
         ctx.strokeStyle = '#94a3b8';
         ctx.setLineDash([4, 4]);
@@ -1898,7 +1918,6 @@
         ctx.setLineDash([]);
       }
 
-      // Threshold lines
       ctx.setLineDash([4, 4]);
       ctx.strokeStyle = C.thresh;
       ctx.beginPath();
