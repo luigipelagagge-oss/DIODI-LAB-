@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparatore a Singola Soglia — DIODI-LAB</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --opamp: #dc2626;
+      --opamp-bg: #fef2f2;
+      --vin: #2563eb;
+      --vin-bg: #eff6ff;
+      --vref: #7e22ce;
+      --vref-bg: #faf5ff;
+      --thresh: #ea580c;
+      --thresh-bg: #fff7ed;
+      --test: #0891b2;
+      --test-bg: #ecfeff;
+      --vout: #db2777;
+      --vout-bg: #fdf2f8;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      transition: background 0.15s, color 0.15s;
+    }
+    .back-link:hover { background: var(--border); color: var(--ink); }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--opamp);
+      display: inline-block;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      margin: 1px 0 0;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-pad { padding: 16px 20px; }
+    .card-header {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--vin);
+      border-color: var(--vin);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .badge-dark { background: var(--ink); color: #fff; }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
+    .badge-green { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+    .badge-amber { background: #fff7ed; color: #ea580c; border-color: #fed7aa; }
+    .badge-cyan { background: #ecfeff; color: #0891b2; border-color: #a5f3fc; }
+    .badge-indigo { background: #eef2ff; color: #4338ca; border-color: #c7d2fe; }
+
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--ink);
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+
+    .theory-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      background: var(--surface);
+    }
+    .theory-card h3 {
+      font-size: 14px;
+      margin: 0 0 8px;
+    }
+    .theory-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0 0 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      margin: 10px 0;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .stage-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+    }
+
+    .note {
+      border-left: 3px solid #8eacbf;
+      padding: 8px 12px;
+      background: #f4f7f9;
+      font-size: 13px;
+      margin: 12px 0;
+    }
+
+    .example {
+      background: #f6fafc;
+      border: 1px solid #ccdfe9;
+      border-radius: 8px;
+      padding: 13px 15px;
+      margin: 15px 0;
+    }
+    .example h4 {
+      color: #164e70;
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    svg text { user-select: none; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <a href="https://luigipelagagge-oss.github.io/DIODI-LAB-/" target="_blank" rel="noopener noreferrer" class="back-link">&larr; DIODI-LAB</a>
+        <div>
+          <h1 class="brand-title"><span class="brand-dot"></span>DIODI-LAB &middot; Comparatore a Singola Soglia</h1>
+          <p class="brand-sub">Elettronica 5&deg; ITIS &middot; Teoria del comparatore ad anello aperto</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-stack">
+
+      <!-- Introduzione -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-dark mono">INTRODUZIONE</span>
+          <h2 style="margin:0; font-size:18px;">Il Comparatore ad Anello Aperto</h2>
+        </div>
+        <p style="font-size:14px; color:var(--muted); line-height:1.6; margin:0;">
+          Il comparatore a singola soglia è un circuito fondamentale che utilizza l'amplificatore operazionale <strong>ad anello aperto</strong> (senza retroazione negativa) per confrontare una tensione di ingresso \(V_{in}\) con una tensione di riferimento \(V_{ref}\). L'uscita commuta tra i due livelli di saturazione (\(+V_{SAT}\) e \(-V_{SAT}\)) in base al risultato del confronto.
+        </p>
+      </div>
+
+      <!-- Principio di Funzionamento -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-green mono">01</span>
+          <h2 style="margin:0; font-size:15px;">Principio di Funzionamento</h2>
+        </div>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 10px;">
+          L'amplificatore operazionale ideale ha guadagno ad anello aperto \(A_{OL} \to \infty\). In configurazione ad anello aperto, la tensione di uscita è:
+        </p>
+        <div class="formula-box">
+          \(V_{out} = A_{OL} \cdot (V_+ - V_-)\)
+        </div>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5; margin:0;">
+          Poiché \(A_{OL}\) è teoricamente infinito, anche una differenza infinitesima tra gli ingressi porta l'uscita in saturazione:
+        </p>
+        <div class="formula-box">
+          Se \(V_+ > V_-\) \(\Rightarrow\) \(V_{out} = +V_{SAT}\)<br/>
+          Se \(V_+ < V_-\) \(\Rightarrow\) \(V_{out} = -V_{SAT}\)
+        </div>
+        <div class="note">
+          <strong>Nota:</strong> Nella pratica, \(V_{SAT}\) è leggermente inferiore alla tensione di alimentazione (tipicamente 1-2 V in meno) a causa delle limitazioni dei transistori interni.
+        </div>
+      </div>
+
+      <!-- Schema Circuitale -->
+      <div class="card">
+        <div class="card-header">
+          <strong style="font-size:13px; color:var(--opamp);">Schema Circuitale del Comparatore a Singola Soglia</strong>
+        </div>
+        <div class="stage-grid">
+          <svg viewBox="0 0 600 300" style="width:100%; height:auto; display:block;" role="img" aria-label="Schema comparatore a singola soglia">
+            <!-- Op-Amp -->
+            <polygon points="200,100 200,200 320,150" fill="#fef2f2" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round"/>
+            <text x="260" y="90" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">Op-Amp</text>
+
+            <!-- Ingressi -->
+            <text x="170" y="130" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#dc2626" text-anchor="middle">+</text>
+            <text x="170" y="180" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#dc2626" text-anchor="middle">−</text>
+
+            <!-- V_in -->
+            <line x1="80" y1="130" x2="200" y2="130" stroke="#2563eb" stroke-width="2.2"/>
+            <text x="80" y="120" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#2563eb">V_in</text>
+
+            <!-- V_ref -->
+            <line x1="80" y1="180" x2="200" y2="180" stroke="#7e22ce" stroke-width="2.2"/>
+            <text x="80" y="170" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#7e22ce">V_ref</text>
+
+            <!-- Uscita -->
+            <line x1="320" y1="150" x2="420" y2="150" stroke="#db2777" stroke-width="2.2"/>
+            <text x="430" y="155" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">V_out</text>
+
+            <!-- Alimentazione -->
+            <line x1="260" y1="100" x2="260" y2="60" stroke="#ea580c" stroke-width="2.2"/>
+            <text x="260" y="50" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#ea580c" text-anchor="middle">+Vcc</text>
+            <line x1="260" y1="200" x2="260" y2="240" stroke="#ea580c" stroke-width="2.2"/>
+            <text x="260" y="260" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#ea580c" text-anchor="middle">−Vee</text>
+          </svg>
+        </div>
+        <div class="card-pad" style="font-size:12.5px; color:var(--muted); border-top:1px solid var(--border); background:#f8fafc;">
+          <strong>Configurazione:</strong> \(V_{in}\) applicata all'ingresso non invertente (+), \(V_{ref}\) all'ingresso invertente (−). L'uscita commuta in base al confronto tra le due tensioni.
+        </div>
+      </div>
+
+      <!-- Analisi dei Casi -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-amber mono">02</span>
+          <h2 style="margin:0; font-size:15px;">Analisi dei Casi di Funzionamento</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="theory-card" style="background:#f0fdf4; border-color:#bbf7d0;">
+            <h3 style="color:#15803d;">Caso 1: \(V_{in} > V_{ref}\)</h3>
+            <p style="color:#166534;">
+              L'ingresso non invertente (+) è a potenziale maggiore dell'invertente (−). L'uscita va in <strong>saturazione positiva</strong>:
+            </p>
+            <div class="formula-box" style="background:#dcfce7; border-color:#86efac;">
+              \(V_{out} = +V_{SAT}\)
+            </div>
+          </div>
+
+          <div class="theory-card" style="background:#fef2f2; border-color:#fecaca;">
+            <h3 style="color:#dc2626;">Caso 2: \(V_{in} < V_{ref}\)</h3>
+            <p style="color:#991b1b;">
+              L'ingresso non invertente (+) è a potenziale minore dell'invertente (−). L'uscita va in <strong>saturazione negativa</strong>:
+            </p>
+            <div class="formula-box" style="background:#fee2e2; border-color:#fca5a5;">
+              \(V_{out} = -V_{SAT}\)
+            </div>
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Condizione</th>
+              <th>Differenza Ingressi</th>
+              <th>Stato Uscita</th>
+              <th>Valore \(V_{out}\)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>\(V_{in} > V_{ref}\)</td>
+              <td>\(V_+ - V_- > 0\)</td>
+              <td>Saturazione positiva</td>
+              <td>\(+V_{SAT}\)</td>
+            </tr>
+            <tr>
+              <td>\(V_{in} = V_{ref}\)</td>
+              <td>\(V_+ - V_- = 0\)</td>
+              <td>Punto di commutazione</td>
+              <td>Indeterminato</td>
+            </tr>
+            <tr>
+              <td>\(V_{in} < V_{ref}\)</td>
+              <td>\(V_+ - V_- < 0\)</td>
+              <td>Saturazione negativa</td>
+              <td>\(-V_{SAT}\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Caratteristica di Trasferimento -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-cyan mono">03</span>
+          <h2 style="margin:0; font-size:15px;">Caratteristica di Trasferimento \(V_{out}(V_{in})\)</h2>
+        </div>
+        <p style="font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 10px;">
+          La caratteristica di trasferimento mostra la relazione tra tensione di ingresso e tensione di uscita. È una funzione a gradino con commutazione in corrispondenza di \(V_{ref}\):
+        </p>
+        <div class="stage-grid" style="min-height:280px;">
+          <svg viewBox="0 0 500 250" style="width:100%; height:auto; display:block;" role="img" aria-label="Caratteristica di trasferimento comparatore">
+            <!-- Assi -->
+            <line x1="50" y1="200" x2="450" y2="200" stroke="#0f172a" stroke-width="2"/>
+            <line x1="250" y1="30" x2="250" y2="220" stroke="#0f172a" stroke-width="2"/>
+
+            <!-- Etichette assi -->
+            <text x="460" y="205" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0f172a">V_in</text>
+            <text x="255" y="25" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0f172a">V_out</text>
+
+            <!-- Livelli di saturazione -->
+            <line x1="50" y1="80" x2="450" y2="80" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="40" y="85" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#dc2626" text-anchor="end">+V_SAT</text>
+
+            <line x1="50" y1="180" x2="450" y2="180" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="40" y="185" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#dc2626" text-anchor="end">−V_SAT</text>
+
+            <!-- V_ref -->
+            <line x1="250" y1="30" x2="250" y2="220" stroke="#7e22ce" stroke-width="1.5" stroke-dasharray="5 3"/>
+            <text x="250" y="235" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#7e22ce" text-anchor="middle">V_ref</text>
+
+            <!-- Curva di trasferimento -->
+            <path d="M 50 180 L 248 180 L 248 80 L 450 80" fill="none" stroke="#2563eb" stroke-width="3"/>
+
+            <!-- Punto di commutazione -->
+            <circle cx="250" cy="130" r="5" fill="#db2777"/>
+          </svg>
+        </div>
+        <div class="note">
+          <strong>Interpretazione:</strong> Per \(V_{in} < V_{ref}\) l'uscita è a \(-V_{SAT}\). In corrispondenza di \(V_{ref}\) avviene la commutazione. Per \(V_{in} > V_{ref}\) l'uscita è a \(+V_{SAT}\).
+        </div>
+      </div>
+
+      <!-- Esempio Numerico -->
+      <div class="example">
+        <h4>Esempio Numerico</h4>
+        <p style="margin:0 0 8px; font-size:13px; color:var(--muted);">
+          Consideriamo un comparatore con alimentazione \(\pm 15\text{ V}\) e \(V_{ref} = 3\text{ V}\).
+        </p>
+        <ul style="margin:0; padding-left:20px; font-size:13px; color:var(--muted); line-height:1.6;">
+          <li><strong>Alimentazione:</strong> \(+V_{CC} = +15\text{ V}\), \(-V_{EE} = -15\text{ V}\)</li>
+          <li><strong>Tensione di saturazione:</strong> \(V_{SAT} \approx 13\text{ V}\) (tipicamente 2 V in meno dell'alimentazione)</li>
+          <li><strong>Soglia di commutazione:</strong> \(V_{ref} = 3\text{ V}\)</li>
+        </ul>
+        <div class="formula-box" style="margin-top:10px;">
+          Se \(V_{in} = 5\text{ V} > V_{ref}\) \(\Rightarrow\) \(V_{out} = +13\text{ V}\)<br/>
+          Se \(V_{in} = 1\text{ V} < V_{ref}\) \(\Rightarrow\) \(V_{out} = -13\text{ V}\)
+        </div>
+      </div>
+
+      <!-- Configurazioni Alternative -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-muted mono">04</span>
+          <h2 style="margin:0; font-size:15px;">Configurazioni Alternative</h2>
+        </div>
+
+        <div class="grid-2">
+          <div class="theory-card">
+            <h3>Ingressi Scambiati</h3>
+            <p>
+              Se \(V_{in}\) è applicata all'ingresso invertente (−) e \(V_{ref}\) al non invertente (+), la logica si inverte:
+            </p>
+            <div class="formula-box">
+              \(V_{in} > V_{ref}\) \(\Rightarrow\) \(V_{out} = -V_{SAT}\)<br/>
+              \(V_{in} < V_{ref}\) \(\Rightarrow\) \(V_{out} = +V_{SAT}\)
+            </div>
+          </div>
+
+          <div class="theory-card">
+            <h3>Riferimento a Massa</h3>
+            <p>
+              Con \(V_{ref} = 0\text{ V}\) (massa), il comparatore diventa uno <strong>zero-crossing detector</strong> (rivelatore di passaggio per zero):
+            </p>
+            <div class="formula-box">
+              \(V_{in} > 0\) \(\Rightarrow\) \(V_{out} = +V_{SAT}\)<br/>
+              \(V_{in} < 0\) \(\Rightarrow\) \(V_{out} = -V_{SAT}\)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Limiti e Considerazioni Pratiche -->
+      <div class="card card-pad">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-dark mono">05</span>
+          <h2 style="margin:0; font-size:15px;">Limiti e Considerazioni Pratiche</h2>
+        </div>
+
+        <ul style="font-size:13px; color:var(--muted); line-height:1.6; margin:0; padding-left:20px;">
+          <li><strong>Rumore:</strong> In assenza di isteresi, il comparatore è sensibile al rumore. Piccole fluttuazioni attorno a \(V_{ref}\) possono causare commutazioni multiple indesiderate.</li>
+          <li><strong>Velocità di risposta:</strong> Il tempo di commutazione dipende dallo slew rate dell'Op-Amp. Comparatori dedicati (es. LM311) sono ottimizzati per velocità.</li>
+          <li><strong>Tensione di offset:</strong> Gli Op-Amp reali presentano una tensione di offset di ingresso che sposta leggermente la soglia di commutazione.</li>
+          <li><strong>Corrente di ingresso:</strong> Gli ingressi dell'Op-Amp assorbono una piccola corrente (nA per FET, μA per BJT) che può influenzare circuiti ad alta impedenza.</li>
+        </ul>
+
+        <div class="note" style="margin-top:12px;">
+          <strong>Applicazioni tipiche:</strong> Rivelazione di soglia, conversione analogico-digitale, generazione di onde quadre, protezione di circuiti, rivelatore di zero.
+        </div>
+      </div>
+
+      <!-- Link al Comparatore a Finestra -->
+      <div class="card card-pad" style="background:#eff6ff; border-color:#bfdbfe;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="flex:1;">
+            <h3 style="margin:0 0 6px; font-size:14px; color:#1e40af;">Prossimo Argomento: Comparatore a Finestra</h3>
+            <p style="margin:0; font-size:13px; color:#1e3a8a; line-height:1.5;">
+              Il comparatore a finestra utilizza due comparatori a singola soglia per determinare se un segnale è compreso tra due valori. Esplora il modulo completo con sequenza animata, teoria e simulatori interattivi.
+            </p>
+          </div>
+          <a href="https://luigipelagagge-oss.github.io/DIODI-LAB-/comparatori-a-finestra.html" class="btn btn-primary" style="white-space:nowrap;">
+            Vai al Comparatore a Finestra →
+          </a>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>DIODI-LAB</strong> &middot; Comparatore a Singola Soglia &middot; Elettronica 5&deg; ITIS</div>
+      <div class="mono">Teoria · Anello Aperto · Saturazione ±V_SAT</div>
+    </div>
+  </footer>
+
+</body>
+</html>
