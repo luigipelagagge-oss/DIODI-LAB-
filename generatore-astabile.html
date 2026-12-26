@@ -679,6 +679,33 @@ table.memo-table{
   touch-action:none;
   cursor:crosshair;
 }
+.tb-ctrl{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:#f4f8fb;
+  border:1px solid #c7d7e1;
+  border-radius:7px;
+  padding:2px 4px;
+}
+.tb-ctrl .btn.sm{
+  padding:3px 7px;
+  min-width:26px;
+  line-height:1.2;
+}
+.tb-ctrl .btn.sm:disabled{
+  opacity:.42;
+  cursor:not-allowed;
+}
+.tb-read{
+  font-size:12px;
+  font-weight:750;
+  color:var(--head);
+  min-width:74px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
 .scope-legend{
   display:flex;
   gap:12px;
@@ -1493,12 +1520,12 @@ table.memo-table{
               <button type="button" id="viewWaveBtn" class="active">Forme d’onda v(t)</button>
               <button type="button" id="viewHystBtn">Isteresi V<sub>out</sub>(v<sub>C</sub>)</button>
             </div>
-            <select id="zoomPeriods" aria-label="Numero di periodi" style="font-size:12px;padding:4px 6px;border:1px solid #c7d7e1;border-radius:6px;background:#fff">
-              <option value="1">1 periodo</option>
-              <option value="2" selected>2 periodi</option>
-              <option value="3">3 periodi</option>
-              <option value="5">5 periodi</option>
-            </select>
+            <div class="tb-ctrl" id="timebaseCtrl" role="group" aria-label="Base dei tempi oscilloscopio (Time/div)">
+              <button type="button" class="btn sm" id="tbDecBtn" title="Riduci Time/div (allarga l’onda nel tempo)">−</button>
+              <span class="tb-read" id="tbRead">500 µs/div</span>
+              <button type="button" class="btn sm" id="tbIncBtn" title="Aumenta Time/div (comprimi il tempo, più periodi)">+</button>
+              <button type="button" class="btn sm primary" id="tbAutoBtn" title="AutoSet: centra automaticamente 3–4 periodi">AUTO</button>
+            </div>
           </div>
         </div>
 
@@ -2147,6 +2174,17 @@ table.memo-table{
   }
 
   /* ========== MOTORE DI SIMULAZIONE ASTABILE ========== */
+  const TIMEBASE_DIVS = 10; // 10 divisioni orizzontali come su un oscilloscopio da banco
+  const TIMEBASE_STEPS = [
+    1e-6, 2e-6, 5e-6,
+    10e-6, 20e-6, 50e-6,
+    100e-6, 200e-6, 500e-6,
+    1e-3, 2e-3, 5e-3,
+    10e-3, 20e-3, 50e-3,
+    100e-3, 200e-3, 500e-3,
+    1
+  ];
+
   const sim = {
     top: 'base',       // 'base' | 'duty'
     real: false,       // ideale vs reale
@@ -2168,7 +2206,7 @@ table.memo-table{
     vd: 0.7,           // caduta diretta diodi (V)
     focus: 'all',
     viewMode: 'wave',  // 'wave' | 'hyst'
-    zoom: 2,
+    tbIndex: 8,        // 500 µs/div (10 div = 5 ms)
     cursorFrac: 0.18,
     playing: false,
     speed: 1,
@@ -2178,6 +2216,49 @@ table.memo-table{
     showVplus: false,
     showIdeal: true
   };
+
+  function currentTimeDiv() {
+    return TIMEBASE_STEPS[sim.tbIndex];
+  }
+
+  function currentTimeWin() {
+    return TIMEBASE_DIVS * TIMEBASE_STEPS[sim.tbIndex];
+  }
+
+  function fmtTimeDiv(sec) {
+    if (sec >= 1) return `${Math.round(sec)} s/div`;
+    if (sec >= 1e-3) return `${Math.round(sec * 1e3)} ms/div`;
+    return `${Math.round(sec * 1e6)} µs/div`;
+  }
+
+  function fmtTimeAxis(sec) {
+    if (sec <= 0) return '0';
+    if (sec >= 1) {
+      const v = Number(sec.toFixed(2));
+      return `${String(v).replace('.', ',')} s`;
+    }
+    if (sec >= 1e-3) {
+      const v = Number((sec * 1e3).toFixed(2));
+      return `${String(v).replace('.', ',')} ms`;
+    }
+    const v = Number((sec * 1e6).toFixed(1));
+    return `${String(v).replace('.', ',')} µs`;
+  }
+
+  function autoTimebase(T) {
+    if (!Number.isFinite(T) || T <= 0) return;
+    // Punta a inquadrare circa 3,5 periodi su 10 divisioni
+    const targetDiv = (3.5 * T) / TIMEBASE_DIVS;
+    let best = 0, bestErr = Infinity;
+    for (let i = 0; i < TIMEBASE_STEPS.length; i++) {
+      const err = Math.abs(Math.log(TIMEBASE_STEPS[i] / targetDiv));
+      if (err < bestErr) {
+        bestErr = err;
+        best = i;
+      }
+    }
+    sim.tbIndex = best;
+  }
 
   function effectiveRes() {
     if (sim.top === 'base') {
@@ -2389,9 +2470,12 @@ table.memo-table{
     const vMax = Math.max(m.vsp, m.vsn, 6) * 1.16;
     const yOf = v => pT + ((vMax - v) / (2 * vMax)) * gh;
 
+    const tDiv = currentTimeDiv();
+    const tWin = currentTimeWin();
+
     if (m.stalled) {
       const s = sampleWaveform(m, 0);
-      lastScopeGeom = { pL, gw, tWin: 1e-3 };
+      lastScopeGeom = { pL, gw, tWin };
       svg.innerHTML = `
         <line x1="${pL}" y1="${yOf(0).toFixed(1)}" x2="${W-pR}" y2="${yOf(0).toFixed(1)}" stroke="#94a3b8" stroke-width="1.2"/>
         <line x1="${pL}" y1="${pT}" x2="${pL}" y2="${H-pB}" stroke="#334155" stroke-width="1.3"/>
@@ -2407,7 +2491,6 @@ table.memo-table{
       return;
     }
 
-    const tWin = sim.zoom * m.T;
     const xOf = t => pL + (t / tWin) * gw;
     lastScopeGeom = { pL, gw, tWin };
 
@@ -2421,74 +2504,142 @@ table.memo-table{
       gridH += `<text x="${pL-7}" y="${(yy+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#526878">${v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.abs(v)} V</text>`;
     }
 
-    // Griglia verticale temporale
+    // Griglia verticale temporale fissa (10 divisioni come oscilloscopio reale)
     let gridV = '';
-    const vDivs = sim.zoom * 2;
-    for (let i = 0; i <= vDivs; i++) {
-      const tt = (tWin * i) / vDivs;
+    for (let i = 0; i <= TIMEBASE_DIVS; i++) {
+      const tt = i * tDiv;
       const xx = xOf(tt);
-      gridV += `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${H-pB}" stroke="#e2e8f0" stroke-width="1"/>`;
-      if (i % (sim.zoom >= 4 ? 2 : 1) === 0) {
-        gridV += `<text x="${xx.toFixed(1)}" y="${H-pB+16}" text-anchor="middle" font-size="10.5" fill="#526878">${i === 0 ? '0' : fmtTime(tt)}</text>`;
+      const isMid = i === TIMEBASE_DIVS / 2;
+      gridV += `<line x1="${xx.toFixed(1)}" y1="${pT}" x2="${xx.toFixed(1)}" y2="${H-pB}" stroke="${isMid ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${isMid ? 1.2 : 1}"/>`;
+      if (i % 2 === 0) {
+        gridV += `<text x="${xx.toFixed(1)}" y="${H-pB+16}" text-anchor="middle" font-size="10.5" fill="#526878">${fmtTimeAxis(tt)}</text>`;
       }
     }
 
-    // Bande fase (solo 1° periodo per pulizia)
-    const bands = `<rect x="${xOf(0).toFixed(1)}" y="${pT}" width="${(xOf(m.T1) - xOf(0)).toFixed(1)}" height="${gh}" fill="#ebf4fc" opacity=".38"/>
-                   <rect x="${xOf(m.T1).toFixed(1)}" y="${pT}" width="${(xOf(m.T) - xOf(m.T1)).toFixed(1)}" height="${gh}" fill="#e9f7ee" opacity=".42"/>`;
+    const periodsInWin = tWin / m.T;
+    const highDensity = periodsInWin > 40;
 
-    // Campiona tracce con alta densità anche nei fronti ripidi
-    const N = 420;
-    const ptsOut = [], ptsPlus = [], ptsIdealOut = [];
-    const vcSegs = [];
-    let curSeg = null;
-
-    const pushSample = tt => {
-      const s = sampleWaveform(m, tt);
-      const px = xOf(tt).toFixed(1);
-      ptsOut.push(`${px},${yOf(s.vOut).toFixed(1)}`);
-      ptsPlus.push(`${px},${yOf(s.vPlus).toFixed(1)}`);
-      if (mIdeal && !mIdeal.stalled) {
-        const si = sampleWaveform(mIdeal, tt);
-        ptsIdealOut.push(`${px},${yOf(si.vOut).toFixed(1)}`);
+    // Bande fase (solo 1° periodo, ritagliate entro la finestra visibile)
+    const x0 = pL;
+    const x1Raw = xOf(m.T1);
+    const x2Raw = xOf(m.T);
+    const x1Clip = Math.min(W - pR, x1Raw);
+    const x2Clip = Math.min(W - pR, x2Raw);
+    let bands = '';
+    if (!highDensity) {
+      if (x1Clip > x0) {
+        bands += `<rect x="${x0.toFixed(1)}" y="${pT}" width="${(x1Clip - x0).toFixed(1)}" height="${gh}" fill="#ebf4fc" opacity=".38"/>`;
       }
-      const segColor = (s.phase === 'charge' || s.phase === 'rise') ? '#126aab' : '#15803d';
-      if (!curSeg || curSeg.color !== segColor) {
-        const prev = curSeg ? curSeg.pts[curSeg.pts.length - 1] : null;
-        curSeg = { color: segColor, pts: prev ? [prev] : [] };
-        vcSegs.push(curSeg);
-      }
-      curSeg.pts.push(`${px},${yOf(s.vC).toFixed(1)}`);
-    };
-
-    const ts = [];
-    for (let i = 0; i <= N; i++) ts.push((tWin * i) / N);
-    // Aggiungi punti esatti attorno alle commutazioni così gli spigoli restano nitidissimi
-    for (let k = 0; k < sim.zoom; k++) {
-      const base = k * m.T;
-      const eps = m.T * 1e-4;
-      const events = m.tTr > 0
-        ? [base + m.T1_rc, base + m.T1_rc + m.tTr, base + m.T1 + m.T2_rc, base + m.T]
-        : [base + m.T1, base + m.T];
-      for (const ev of events) {
-        if (ev > eps && ev < tWin - eps) ts.push(ev - eps, ev, ev + eps);
+      if (x2Clip > x1Clip) {
+        bands += `<rect x="${x1Clip.toFixed(1)}" y="${pT}" width="${(x2Clip - x1Clip).toFixed(1)}" height="${gh}" fill="#e9f7ee" opacity=".42"/>`;
       }
     }
-    ts.sort((a, b) => a - b);
-    ts.forEach(pushSample);
 
-    // Quote del 1° periodo
-    const x0 = xOf(0), x1 = xOf(m.T1), x2 = xOf(m.T);
-    const quotes = `
-      <line x1="${x0.toFixed(1)}" y1="${pT-12}" x2="${x1.toFixed(1)}" y2="${pT-12}" stroke="#126aab" stroke-width="2.2"/>
-      <text x="${((x0+x1)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#126aab">T₁ ${fmtTime(m.T1)}</text>
-      <line x1="${x1.toFixed(1)}" y1="${pT-12}" x2="${x2.toFixed(1)}" y2="${pT-12}" stroke="#15803d" stroke-width="2.2"/>
-      <text x="${((x1+x2)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#15803d">T₂ ${fmtTime(m.T2)}</text>`;
+    // Generazione tracce: campionamento dettagliato fino a 40 periodi, inviluppo alta densità oltre
+    let traceMarkup = '';
+    if (highDensity) {
+      const yVsp = yOf(m.vsp), yVsn = yOf(-m.vsn);
+      const yVth = yOf(m.vth), yVtl = yOf(m.vtl);
+      traceMarkup = `
+        ${sim.showVout ? `
+          <rect x="${pL}" y="${yVsp.toFixed(1)}" width="${gw}" height="${Math.max(1, yVsn - yVsp).toFixed(1)}" fill="#142c40" opacity=".16"/>
+          <line x1="${pL}" y1="${yVsp.toFixed(1)}" x2="${W-pR}" y2="${yVsp.toFixed(1)}" stroke="#142c40" stroke-width="2"/>
+          <line x1="${pL}" y1="${yVsn.toFixed(1)}" x2="${W-pR}" y2="${yVsn.toFixed(1)}" stroke="#142c40" stroke-width="2"/>
+        ` : ''}
+        ${sim.showVc ? `
+          <rect x="${pL}" y="${yVth.toFixed(1)}" width="${gw}" height="${Math.max(1, yVtl - yVth).toFixed(1)}" fill="#126aab" opacity=".24"/>
+          <line x1="${pL}" y1="${yVth.toFixed(1)}" x2="${W-pR}" y2="${yVth.toFixed(1)}" stroke="#126aab" stroke-width="2"/>
+          <line x1="${pL}" y1="${yVtl.toFixed(1)}" x2="${W-pR}" y2="${yVtl.toFixed(1)}" stroke="#15803d" stroke-width="2"/>
+        ` : ''}
+        <rect x="${pL+42}" y="${pT+8}" width="${gw-84}" height="24" rx="6" fill="#fff8e6" stroke="#e4b956" stroke-width="1.2"/>
+        <text x="${pL+gw/2}" y="${pT+24}" text-anchor="middle" font-size="11" font-weight="750" fill="#6b4b00">Alta densità (~${Math.round(periodsInWin)} periodi in finestra) · Riduci Time/div (−) o premi AUTO</text>`;
+    } else {
+      const N = Math.min(1600, Math.max(420, Math.ceil(periodsInWin * 36)));
+      const ptsOut = [], ptsPlus = [], ptsIdealOut = [];
+      const vcSegs = [];
+      let curSeg = null;
+
+      const pushSample = tt => {
+        const s = sampleWaveform(m, tt);
+        const px = xOf(tt).toFixed(1);
+        ptsOut.push(`${px},${yOf(s.vOut).toFixed(1)}`);
+        ptsPlus.push(`${px},${yOf(s.vPlus).toFixed(1)}`);
+        if (mIdeal && !mIdeal.stalled && (tWin / mIdeal.T) <= 45) {
+          const si = sampleWaveform(mIdeal, tt);
+          ptsIdealOut.push(`${px},${yOf(si.vOut).toFixed(1)}`);
+        }
+        const segColor = (s.phase === 'charge' || s.phase === 'rise') ? '#126aab' : '#15803d';
+        if (!curSeg || curSeg.color !== segColor) {
+          const prev = curSeg ? curSeg.pts[curSeg.pts.length - 1] : null;
+          curSeg = { color: segColor, pts: prev ? [prev] : [] };
+          vcSegs.push(curSeg);
+        }
+        curSeg.pts.push(`${px},${yOf(s.vC).toFixed(1)}`);
+      };
+
+      const ts = [];
+      for (let i = 0; i <= N; i++) ts.push((tWin * i) / N);
+      // Aggiungi punti esatti attorno alle commutazioni così gli spigoli restano nitidissimi
+      const nCycles = Math.ceil(periodsInWin);
+      const eps = Math.min(m.T * 1e-4, tWin * 1e-5);
+      for (let k = 0; k < nCycles; k++) {
+        const base = k * m.T;
+        const events = m.tTr > 0
+          ? [base + m.T1_rc, base + m.T1_rc + m.tTr, base + m.T1 + m.T2_rc, base + m.T]
+          : [base + m.T1, base + m.T];
+        for (const ev of events) {
+          if (ev > eps && ev < tWin - eps) ts.push(ev - eps, ev, ev + eps);
+        }
+      }
+      if (sim.real && sim.showIdeal && mIdeal && !mIdeal.stalled && (tWin / mIdeal.T) <= 45) {
+        const nId = Math.ceil(tWin / mIdeal.T);
+        const epsI = Math.min(mIdeal.T * 1e-4, tWin * 1e-5);
+        for (let k = 0; k < nId; k++) {
+          const base = k * mIdeal.T;
+          for (const ev of [base + mIdeal.T1, base + mIdeal.T]) {
+            if (ev > epsI && ev < tWin - epsI) ts.push(ev - epsI, ev, ev + epsI);
+          }
+        }
+      }
+      ts.sort((a, b) => a - b);
+      ts.forEach(pushSample);
+
+      traceMarkup = `
+        ${(sim.real && sim.showIdeal && ptsIdealOut.length) ? `<polyline points="${ptsIdealOut.join(' ')}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>` : ''}
+        ${sim.showVplus ? `<polyline points="${ptsPlus.join(' ')}" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
+        ${sim.showVout ? `<polyline points="${ptsOut.join(' ')}" fill="none" stroke="#142c40" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
+        ${sim.showVc ? vcSegs.map(s => `<polyline points="${s.pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.7" stroke-linejoin="round"/>`).join('') : ''}`;
+    }
+
+    // Quote del 1° periodo (mostrate solo se leggibili e dentro la finestra)
+    let quotes = '';
+    if (!highDensity) {
+      const wT1 = x1Clip - x0;
+      const wT2 = x2Clip - x1Clip;
+      if (wT1 >= 52 && x1Raw <= W - pR + 1) {
+        quotes += `<line x1="${x0.toFixed(1)}" y1="${pT-12}" x2="${x1Clip.toFixed(1)}" y2="${pT-12}" stroke="#126aab" stroke-width="2.2"/>
+                   <text x="${((x0+x1Clip)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#126aab">T₁ ${fmtTime(m.T1)}</text>`;
+      }
+      if (wT2 >= 52 && x1Raw < W - pR && x2Raw <= W - pR + 1) {
+        quotes += `<line x1="${x1Clip.toFixed(1)}" y1="${pT-12}" x2="${x2Clip.toFixed(1)}" y2="${pT-12}" stroke="#15803d" stroke-width="2.2"/>
+                   <text x="${((x1Clip+x2Clip)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#15803d">T₂ ${fmtTime(m.T2)}</text>`;
+      }
+      if (!quotes && (x2Clip - x0) >= 48 && x2Raw <= W - pR + 1) {
+        quotes = `<line x1="${x0.toFixed(1)}" y1="${pT-12}" x2="${x2Clip.toFixed(1)}" y2="${pT-12}" stroke="#142c40" stroke-width="2"/>
+                  <text x="${((x0+x2Clip)/2).toFixed(1)}" y="${pT-17}" text-anchor="middle" font-size="10.5" font-weight="750" fill="#142c40">T ${fmtTime(m.T)}</text>`;
+      }
+      if (!quotes && x2Raw > W - pR + 1) {
+        quotes = `<text x="${pL+4}" y="${pT-12}" text-anchor="start" font-size="10.5" font-weight="700" fill="#526878">Periodo T = ${fmtTime(m.T)} (&gt; finestra ${fmtTimeAxis(tWin)}: aumenta Time/div con + o premi AUTO)</text>`;
+      }
+    }
 
     // Cursore temporale
     const tCur = sim.cursorFrac * tWin;
     const xCur = xOf(tCur);
     const sc = sampleWaveform(m, tCur);
+    const cycLabel = periodsInWin >= 10
+      ? `${Math.round(periodsInWin)} cicli`
+      : `${fmtIT(periodsInWin, 1)} cicli`;
 
     svg.innerHTML = `
       ${bands}
@@ -2504,17 +2655,15 @@ table.memo-table{
         <text x="${W-pR-4}" y="${(yOf(m.vtl)+12).toFixed(1)}" text-anchor="end" font-size="10" font-weight="750" fill="#c62828">VTL ${fmtV(m.vtl, 1)}</text>
       ` : ''}
 
-      ${(sim.real && sim.showIdeal && ptsIdealOut.length) ? `<polyline points="${ptsIdealOut.join(' ')}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="5 4" opacity=".8"/>` : ''}
-      ${sim.showVplus ? `<polyline points="${ptsPlus.join(' ')}" fill="none" stroke="#c62828" stroke-width="2" stroke-dasharray="3 3"/>` : ''}
-      ${sim.showVout ? `<polyline points="${ptsOut.join(' ')}" fill="none" stroke="#142c40" stroke-width="2.6" stroke-linejoin="round"/>` : ''}
-      ${sim.showVc ? vcSegs.map(s => `<polyline points="${s.pts.join(' ')}" fill="none" stroke="${s.color}" stroke-width="2.9" stroke-linejoin="round"/>`).join('') : ''}
+      ${traceMarkup}
 
       <!-- Cursore verticale interattivo -->
       <line x1="${xCur.toFixed(1)}" y1="${pT}" x2="${xCur.toFixed(1)}" y2="${H-pB}" stroke="#e6a538" stroke-width="2" stroke-dasharray="4 3"/>
-      ${sim.showVout ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vOut).toFixed(1)}" r="4.8" fill="#142c40" stroke="#fff" stroke-width="1.5"/>` : ''}
-      ${sim.showVc ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vC).toFixed(1)}" r="5" fill="${sc.phase === 'discharge' ? '#15803d' : '#126aab'}" stroke="#fff" stroke-width="1.5"/>` : ''}
-      ${sim.showVplus ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vPlus).toFixed(1)}" r="4.2" fill="#c62828" stroke="#fff" stroke-width="1.4"/>` : ''}
-      <text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="10.5" font-weight="650" fill="#526878">Tempo t · Trascina sul grafico per spostare il cursore</text>`;
+      ${!highDensity && sim.showVout ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vOut).toFixed(1)}" r="4.8" fill="#142c40" stroke="#fff" stroke-width="1.5"/>` : ''}
+      ${!highDensity && sim.showVc ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vC).toFixed(1)}" r="5" fill="${sc.phase === 'discharge' ? '#15803d' : '#126aab'}" stroke="#fff" stroke-width="1.5"/>` : ''}
+      ${!highDensity && sim.showVplus ? `<circle cx="${xCur.toFixed(1)}" cy="${yOf(sc.vPlus).toFixed(1)}" r="4.2" fill="#c62828" stroke="#fff" stroke-width="1.4"/>` : ''}
+      <text x="${pL}" y="${H-6}" text-anchor="start" font-size="10.5" font-weight="700" fill="#142c40">${fmtTimeDiv(tDiv)} · ${cycLabel} su 10 div</text>
+      <text x="${W-pR}" y="${H-6}" text-anchor="end" font-size="10.5" font-weight="650" fill="#526878">Trascina sul grafico per spostare il cursore</text>`;
   }
 
   /* Grafico di isteresi del Trigger di Schmitt Vout vs vC */
@@ -2525,7 +2674,7 @@ table.memo-table{
     const xOf = v => pL + ((v + vMax) / (2 * vMax)) * gw;
     const yOf = v => pT + ((vMax - v) / (2 * vMax)) * gh;
 
-    const sc = m.stalled ? sampleWaveform(m, 0) : sampleWaveform(m, sim.cursorFrac * sim.zoom * m.T);
+    const sc = m.stalled ? sampleWaveform(m, 0) : sampleWaveform(m, sim.cursorFrac * currentTimeWin());
     const xTL = xOf(m.vtl), xTH = xOf(m.vth);
     const yH = yOf(m.vsp), yL = yOf(-m.vsn);
 
@@ -2613,7 +2762,10 @@ table.memo-table{
     $('viewHystBtn').classList.toggle('active', sim.viewMode === 'hyst');
     $('scopeLegend').classList.toggle('hidden', sim.viewMode === 'hyst');
     $('scopeHeading').textContent = sim.viewMode === 'wave' ? 'Oscilloscopio virtuale' : 'Caratteristica di isteresi del Trigger';
-    $('zoomPeriods').value = String(sim.zoom);
+    $('timebaseCtrl').classList.toggle('hidden', sim.viewMode === 'hyst');
+    $('tbRead').textContent = fmtTimeDiv(currentTimeDiv());
+    $('tbDecBtn').disabled = sim.tbIndex <= 0;
+    $('tbIncBtn').disabled = sim.tbIndex >= TIMEBASE_STEPS.length - 1;
     $('simCursor').value = Math.round(sim.cursorFrac * 1000);
     $('animSpeed').value = String(sim.speed);
     $('btnPlayPause').textContent = sim.playing ? '⏸ Pausa' : '▶ Avvia';
@@ -2626,7 +2778,7 @@ table.memo-table{
   function updateSimulator() {
     const m = solveModel(sim.real);
     const mIdeal = sim.real ? solveModel(false) : m;
-    const tWin = m.stalled ? 1e-3 : sim.zoom * m.T;
+    const tWin = currentTimeWin();
     const tCur = sim.cursorFrac * tWin;
     const sc = sampleWaveform(m, tCur);
 
@@ -2741,16 +2893,18 @@ table.memo-table{
 
   function applyPreset(name) {
     if (name === 'base1k') {
-      Object.assign(sim, { top: 'base', real: false, R1k: 10, R2k: 10, Rk: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+      Object.assign(sim, { top: 'base', real: false, R1k: 10, R2k: 10, Rk: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, focus: 'all' });
     } else if (name === 'duty75') {
-      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 15, R3k: 5, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 15, R3k: 5, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, focus: 'all' });
     } else if (name === 'duty25') {
-      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 5, R3k: 15, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, zoom: 2, focus: 'all' });
+      Object.assign(sim, { top: 'duty', real: false, potMode: false, R1k: 10, R2k: 10, R4k: 5, R3k: 15, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, focus: 'all' });
     } else if (name === 'slew741') {
-      Object.assign(sim, { top: 'base', real: true, R1k: 10, R2k: 10, Rk: 3.3, C: 10e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, sr: 0.5, zoom: 2, focus: 'all', showIdeal: true });
+      Object.assign(sim, { top: 'base', real: true, R1k: 10, R2k: 10, Rk: 3.3, C: 10e-9, cUnit: 'nF', symSat: true, vSatPos: 12, vSatNeg: 12, sr: 0.5, focus: 'all', showIdeal: true });
     } else if (name === 'stallVd') {
-      Object.assign(sim, { top: 'duty', real: true, potMode: false, R1k: 47, R2k: 2, R4k: 10, R3k: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 10, vSatNeg: 10, sr: 13, vd: 0.7, zoom: 2, focus: 'all' });
+      Object.assign(sim, { top: 'duty', real: true, potMode: false, R1k: 47, R2k: 2, R4k: 10, R3k: 10, C: 47e-9, cUnit: 'nF', symSat: true, vSatPos: 10, vSatNeg: 10, sr: 13, vd: 0.7, focus: 'all' });
     }
+    const mPreset = solveModel(sim.real);
+    if (!mPreset.stalled) autoTimebase(mPreset.T);
     syncControlsFromState();
     updateSimulator();
   }
@@ -2831,7 +2985,18 @@ table.memo-table{
 
     $('viewWaveBtn').onclick = () => { sim.viewMode = 'wave'; syncControlsFromState(); updateSimulator(); };
     $('viewHystBtn').onclick = () => { sim.viewMode = 'hyst'; syncControlsFromState(); updateSimulator(); };
-    $('zoomPeriods').onchange = e => { sim.zoom = parseInt(e.target.value, 10); updateSimulator(); };
+    $('tbDecBtn').onclick = () => {
+      if (sim.tbIndex > 0) { sim.tbIndex--; syncControlsFromState(); updateSimulator(); }
+    };
+    $('tbIncBtn').onclick = () => {
+      if (sim.tbIndex < TIMEBASE_STEPS.length - 1) { sim.tbIndex++; syncControlsFromState(); updateSimulator(); }
+    };
+    $('tbAutoBtn').onclick = () => {
+      const m = solveModel(sim.real);
+      if (!m.stalled) autoTimebase(m.T);
+      syncControlsFromState();
+      updateSimulator();
+    };
 
     $('trVout').onchange = e => { sim.showVout = e.target.checked; updateSimulator(); };
     $('trVc').onchange = e => { sim.showVc = e.target.checked; updateSimulator(); };
@@ -2865,6 +3030,8 @@ table.memo-table{
     scopeEl.addEventListener('pointerup', () => { dragging = false; });
     scopeEl.addEventListener('pointercancel', () => { dragging = false; });
 
+    const mInit = solveModel(sim.real);
+    if (!mInit.stalled) autoTimebase(mInit.T);
     syncControlsFromState();
     updateSimulator();
   }
@@ -2921,11 +3088,13 @@ table.memo-table{
         </div>`;
 
       $('desLoadCom').onclick = () => {
-        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rcom / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rcom / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', focus: 'all' });
+        const mDes = solveModel(sim.real); if (!mDes.stalled) autoTimebase(mDes.T);
         switchTab('sim'); syncControlsFromState(); updateSimulator();
       };
       $('desLoadTh').onclick = () => {
-        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rth / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        Object.assign(sim, { top: 'base', real: false, R1k: r1k, R2k: r2k, Rk: Math.max(0.5, Number((Rth / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', focus: 'all' });
+        const mDes = solveModel(sim.real); if (!mDes.stalled) autoTimebase(mDes.T);
         switchTab('sim'); syncControlsFromState(); updateSimulator();
       };
     } else {
@@ -2961,11 +3130,13 @@ table.memo-table{
         </div>`;
 
       $('desLoadCom').onclick = () => {
-        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4com / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3com / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4com / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3com / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', focus: 'all' });
+        const mDes = solveModel(sim.real); if (!mDes.stalled) autoTimebase(mDes.T);
         switchTab('sim'); syncControlsFromState(); updateSimulator();
       };
       $('desLoadTh').onclick = () => {
-        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4th / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3th / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', zoom: 2, focus: 'all' });
+        Object.assign(sim, { top: 'duty', potMode: false, real: false, R1k: r1k, R2k: r2k, R4k: Math.max(0.5, Number((R4th / 1000).toFixed(2))), R3k: Math.max(0.5, Number((R3th / 1000).toFixed(2))), C, cUnit: C >= 1e-6 ? 'uF' : 'nF', focus: 'all' });
+        const mDes = solveModel(sim.real); if (!mDes.stalled) autoTimebase(mDes.T);
         switchTab('sim'); syncControlsFromState(); updateSimulator();
       };
     }
@@ -3145,3 +3316,4 @@ table.memo-table{
 </script>
 </body>
 </html>
+
