@@ -1,123 +1,2009 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Comparatori a finestra — DIODI-LAB</title>
-<style>
-:root{--bg:#f8fafc;--surface:#fff;--line:#dfe7ed;--ink:#172b3b;--muted:#526878;--blue:#2563eb;--green:#15803d;--teal:#0f766e;--indigo:#4338ca;--orange:#ea580c;--pink:#db2777}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}
-.top{position:sticky;top:0;z-index:5;background:#ffffffef;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}.topin{max-width:1320px;margin:auto;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:10px}.back{border:1px solid var(--line);border-radius:7px;padding:6px 9px;text-decoration:none;color:var(--muted);background:#f1f5f9;font-size:12px}.brand h1{margin:0;font-size:15px}.brand p{margin:1px 0 0;color:var(--muted);font-size:11px}.tabs{display:flex;flex-wrap:wrap;gap:3px;background:#eef2f5;border:1px solid var(--line);border-radius:9px;padding:3px}.tab{border:0;background:transparent;border-radius:6px;padding:7px 9px;color:var(--muted);font-weight:700;font-size:12px}.tab.active{background:#fff;color:var(--ink);box-shadow:0 1px 3px #172b3b20}
-main{max-width:1320px;margin:auto;padding:16px}.section{display:flex;flex-direction:column;gap:12px}.hidden{display:none!important}.card{background:var(--surface);border:1px solid var(--line);border-radius:11px}.pad{padding:14px}.head{padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.grid5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}@media(max-width:900px){.grid2,.grid4,.grid5{grid-template-columns:1fr 1fr}}@media(max-width:560px){main{padding:8px}.grid2,.grid4,.grid5{grid-template-columns:1fr}.topin{align-items:flex-start}.tabs{width:100%}.tab{flex:1}}
-.badge{display:inline-flex;align-items:center;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:800;border:1px solid var(--line);background:#f1f5f9}.badge.dark{background:#172b3b;color:#fff}.badge.green{color:var(--green);background:#f0fdf4;border-color:#bbf7d0}.badge.orange{color:var(--orange);background:#fff7ed;border-color:#fed7aa}.badge.teal{color:var(--teal);background:#f0fdfa;border-color:#99f6e4}.badge.indigo{color:var(--indigo);background:#eef2ff;border-color:#c7d2fe}.btn{border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:6px 9px;font-size:12px;font-weight:700}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.amber{background:var(--orange);border-color:var(--orange);color:#fff}.seg{display:inline-flex;padding:2px;border:1px solid var(--line);background:#edf2f5;border-radius:7px;gap:2px}.seg button{border:0;background:transparent;border-radius:5px;padding:5px 8px;font-size:11px;font-weight:700;color:var(--muted)}.seg button.active{background:#fff;color:var(--ink);box-shadow:0 1px 2px #172b3b20}
-.timeline{display:flex;gap:6px;padding:9px;overflow-x:auto}.step{border:1px solid var(--line);background:#f8fafc;border-radius:7px;padding:6px 9px;font-size:11px;font-weight:700;white-space:nowrap}.step.active{background:#172b3b;color:#fff;border-color:#172b3b}.stage{min-height:330px;padding:12px;display:flex;align-items:center;justify-content:center;background-image:linear-gradient(#edf2f7 1px,transparent 1px),linear-gradient(90deg,#edf2f7 1px,transparent 1px);background-size:24px 24px}.stage svg{width:100%;height:auto}.caption{display:grid;grid-template-columns:7fr 5fr;gap:12px}.formula{background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:9px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700}@media(max-width:850px){.caption{grid-template-columns:1fr}}
-.mind{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.mind button{text-align:left;border:1px solid var(--line);border-radius:9px;background:#fff;padding:10px}.mind button.active{border-color:var(--blue);box-shadow:0 0 0 2px #2563eb22}.mind small{color:var(--blue);font-family:ui-monospace,monospace;font-weight:800}.mind b{display:block;font-size:13px}.mind span{display:block;color:var(--muted);font-size:11px}@media(max-width:850px){.mind{grid-template-columns:1fr 1fr}}.theory h2{font-size:15px;margin:0}.theory p{color:var(--muted);font-size:13px}.formula.big{line-height:1.8}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left}th{background:#f8fafc;color:var(--muted);font-size:11px;text-transform:uppercase}.win{background:#ecfeff}
-.slider{display:flex;flex-direction:column;gap:4px}.slider label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:700}input[type=range]{width:100%;accent-color:var(--blue)}.telemetry{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.canvas{width:100%;height:260px;border:1px solid var(--line);border-radius:8px;background:#fff}.canvas canvas{width:100%;height:100%;display:block}.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.simgrid{grid-template-columns:1fr}}
-.foot{text-align:center;color:var(--muted);font-size:11px;padding:10px}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comparatori a Finestra — DIODI-LAB</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+
+      --opamp: #dc2626;
+      --opamp-bg: #fef2f2;
+      --divider: #15803d;
+      --divider-bg: #f0fdf4;
+      --vin: #2563eb;
+      --vin-bg: #eff6ff;
+      --vref: #7e22ce;
+      --vref-bg: #faf5ff;
+      --thresh: #ea580c;
+      --thresh-bg: #fff7ed;
+      --test: #0891b2;
+      --test-bg: #ecfeff;
+      --vout: #db2777;
+      --vout-bg: #fdf2f8;
+      --and: #0f766e;
+      --and-bg: #f0fdfa;
+      --or: #4338ca;
+      --or-bg: #eef2ff;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    /* HEADER */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 10px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .back-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      transition: background 0.15s, color 0.15s;
+    }
+    .back-link:hover { background: var(--border); color: var(--ink); }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--opamp);
+      display: inline-block;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--subtle);
+      margin: 1px 0 0;
+    }
+
+    /* NAV TABS */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* MAIN CONTAINER */
+    main {
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .section-stack { display: flex; flex-direction: column; gap: 16px; }
+
+    /* CARDS & GRIDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-pad { padding: 16px 20px; }
+    .card-header {
+      padding: 10px 16px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1024px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .grid-4 { grid-template-columns: 1fr; }
+      main { padding: 12px; }
+    }
+
+    /* STAGE TECHNICAL GRID */
+    .stage-grid {
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* BUTTONS & CONTROLS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--vin);
+      border-color: var(--vin);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-amber {
+      background: var(--thresh);
+      border-color: var(--thresh);
+      color: #ffffff;
+    }
+    .btn-amber:hover { background: #c2410c; }
+    .btn-teal {
+      background: var(--and);
+      border-color: var(--and);
+      color: #ffffff;
+    }
+    .btn-indigo {
+      background: var(--or);
+      border-color: var(--or);
+      color: #ffffff;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    select, input[type="number"] {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--vin);
+      cursor: pointer;
+    }
+
+    /* BADGES & PILLS */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .badge-dark { background: var(--ink); color: #fff; }
+    .badge-muted { background: var(--surface-alt); color: var(--muted); border-color: var(--border); }
+    .badge-green { background: var(--divider-bg); color: var(--divider); border-color: #bbf7d0; }
+    .badge-amber { background: var(--thresh-bg); color: var(--thresh); border-color: #fed7aa; }
+    .badge-cyan { background: var(--test-bg); color: var(--test); border-color: #a5f3fc; }
+    .badge-teal { background: var(--and-bg); color: var(--and); border-color: #99f6e4; }
+    .badge-teal-solid { background: var(--and); color: #fff; }
+    .badge-indigo { background: var(--or-bg); color: var(--or); border-color: #c7d2fe; }
+    .badge-indigo-solid { background: var(--or); color: #fff; }
+
+    /* TIMELINE PILLS */
+    .timeline {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 12px;
+    }
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .step-pill:hover { background: var(--surface-alt); color: var(--ink); }
+    .step-pill.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    /* FLIPBOOK CAPTION */
+    .caption-grid {
+      display: grid;
+      grid-template-columns: 7fr 5fr;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 900px) { .caption-grid { grid-template-columns: 1fr; } }
+    .formula-box {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+    }
+    .legend-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* MIND MAP */
+    .mindmap {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 900px) { .mindmap { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mm-node {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mm-node:hover { border-color: var(--vin); background: var(--vin-bg); }
+    .mm-node.active {
+      border-color: var(--ink);
+      background: #f8fafc;
+      box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+    }
+    .mm-step { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--vin); }
+    .mm-title { font-size: 13px; font-weight: 700; margin: 3px 0; color: var(--ink); }
+    .mm-sub { font-size: 11.5px; color: var(--subtle); margin: 0; }
+    .theory-card.highlight {
+      border-color: var(--vin);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    /* TABLES */
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--muted); font-weight: 700; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.02em; }
+    tr.row-win { background: rgba(8, 145, 178, 0.06); }
+
+    /* SIMULATOR CONTROLS */
+    .sim-ctrl-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .sim-ctrl-grid { grid-template-columns: 1fr; } }
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .canvas-wrap {
+      width: 100%;
+      height: 250px;
+      position: relative;
+    }
+    .canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    svg text { user-select: none; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      margin-top: 24px;
+    }
+    .footer-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+  </style>
 </head>
 <body>
-<header class="top"><div class="topin">
-<div class="brand"><a class="back" href="index.html">← DIODI-LAB</a><div><h1>DIODI-LAB · Comparatori a Finestra</h1><p>Elettronica 5° ITIS · Sequenza, teoria e simulatori</p></div></div>
-<nav class="tabs"><button class="tab active" data-tab="seq">1. Sequenza animata</button><button class="tab" data-tab="theory">2. Teoria e mappa</button><button class="tab" data-tab="uni">3. Simulatore unipolare</button><button class="tab" data-tab="dual">4. Simulatore duale</button></nav>
-</div></header>
-<main>
-<section id="seq" class="section">
-<div class="card pad" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div class="seg"><button id="svgMode" class="active">SVG vettoriale</button><button id="imgMode">Immagini IMMAGINE1…12</button><input id="frameFiles" type="file" accept="image/*" multiple hidden></div><div><button class="btn" id="prev">← Prec</button><button class="btn primary" id="play">▶ Play</button><button class="btn" id="next">Succ →</button></div></div>
-<div class="card"><div id="timeline" class="timeline"></div></div>
-<div class="card"><div class="head"><div><span id="frameBadge" class="badge dark">TAVOLA 1 / 12</span> <strong id="frameTitle"></strong></div><span id="renderSource" class="badge">SVG vettoriale</span></div><div class="stage" id="stage"></div></div>
-<div class="card pad caption"><div><small style="color:var(--muted);font-weight:800">SPIEGAZIONE DIDATTICA</small><p id="caption" style="margin:5px 0"></p></div><div><div class="formula" id="formula"></div></div></div>
-</section>
-<section id="theory" class="section hidden">
-<div class="card pad"><div style="font-weight:800;color:var(--muted);font-size:11px;margin-bottom:8px">MAPPA MENTALE</div><div class="mind"><button class="active" data-card="c1"><small>FASE 01</small><b>Partitore e soglie</b><span>VTH e VTL con R1, R2, R3</span></button><button data-card="c2"><small>FASE 02</small><b>Confronto Op-Amp</b><span>+−+− contro −+−+</span></button><button data-card="c3"><small>FASE 03</small><b>Logica a diodi</b><span>AND dentro, OR fuori</span></button><button data-card="c4"><small>FASE 04</small><b>Alimentazione duale</b><span>Estensione con −VEE</span></button></div></div>
-<div class="grid2 theory"><article id="c1" class="card pad"><h2>Partitore unipolare (+VCC / GND)</h2><p>Con ingressi ideali, la stessa corrente attraversa R1, R2 e R3.</p><div class="formula big">Ip = VCC / (R1 + R2 + R3)<br>VTL = Ip·R3<br>VTH = Ip·(R2 + R3)</div><p class="badge orange">Caso base: R1=R2=R3, VCC=15 V → VTL=5 V, VTH=10 V</p></article><article id="c4" class="card pad"><h2>Partitore duale (+VCC / −VEE)</h2><p>La base del partitore viene collegata a −VEE.</p><div class="formula big">Ip = (VCC + |VEE|)/(R1+R2+R3)<br>VTL = −VEE + Ip·R3<br>VTH = −VEE + Ip·(R2+R3)</div><p class="badge indigo">Con ±15 V e resistori uguali: finestra simmetrica −5 V / +5 V</p></article></div>
-<div class="grid2"><article id="c3" class="card"><div class="head" style="background:#f0fdfa;color:var(--teal)"><strong>Diodi-AND — dentro finestra</strong></div><div class="pad"><svg viewBox="0 0 500 180"><g fill="none" stroke="#0f766e" stroke-width="3"><path d="M20 50h100l50 0M20 130h100l50 0"/><path d="M170 50h200v80H170"/><path d="M370 90h70"/></g><g fill="#0f766e"><rect x="410" y="70" width="70" height="40" rx="6"/><text x="445" y="95" fill="#fff" font-weight="700" text-anchor="middle">VOUT</text></g><text x="20" y="42" fill="#db2777" font-weight="700">Vout1</text><text x="20" y="122" fill="#db2777" font-weight="700">Vout2</text></svg></div></article><article class="card"><div class="head" style="background:#eef2ff;color:var(--indigo)"><strong>Diodi-OR — fuori finestra</strong></div><div class="pad"><svg viewBox="0 0 500 180"><g fill="none" stroke="#4338ca" stroke-width="3"><path d="M20 50h100l50 0M20 130h100l50 0"/><path d="M170 50h200v80H170"/><path d="M370 90h70"/></g><g fill="#4338ca"><rect x="410" y="70" width="70" height="40" rx="6"/><text x="445" y="95" fill="#fff" font-weight="700" text-anchor="middle">VOUT</text></g><text x="20" y="42" fill="#db2777" font-weight="700">Vout3</text><text x="20" y="122" fill="#db2777" font-weight="700">Vout4</text></svg></div></article></div>
-<article id="c2" class="card pad table-wrap"><h2 style="margin-bottom:8px">Tabella di verità sulle tre regioni</h2><table><thead><tr><th>Regione</th><th>OP-1, OP-2</th><th style="color:var(--teal)">Diode-AND</th><th>OP-3, OP-4</th><th style="color:var(--indigo)">Diode-OR</th></tr></thead><tbody><tr><td>Sotto finestra</td><td>[1,0]</td><td><strong>0</strong></td><td>[0,1]</td><td style="color:var(--indigo);font-weight:800">1</td></tr><tr class="win"><td><strong>Dentro finestra</strong></td><td>[1,1]</td><td style="color:var(--teal);font-weight:800">1</td><td>[0,0]</td><td><strong>0</strong></td></tr><tr><td>Sopra finestra</td><td>[0,1]</td><td><strong>0</strong></td><td>[1,0]</td><td style="color:var(--indigo);font-weight:800">1</td></tr></tbody></table></article>
-</section>
-<section id="uni" class="section hidden">
-<div class="card pad"><div class="grid2"><div class="slider"><label><span>Vin</span><b id="uniVinLabel">7.5 V</b></label><input id="uniVin" type="range" min="0" max="15" step=".1" value="7.5"></div><div class="grid4"><div class="slider"><label><span>VCC</span><b id="uniVccLabel">15 V</b></label><input id="uniVcc" type="range" min="5" max="24" step="1" value="15"></div><div class="slider"><label><span>R1</span><b id="uniR1Label">10 kΩ</b></label><input id="uniR1" type="range" min="1" max="50" value="10"></div><div class="slider"><label><span>R2</span><b id="uniR2Label">10 kΩ</b></label><input id="uniR2" type="range" min="1" max="50" value="10"></div><div class="slider"><label><span>R3</span><b id="uniR3Label">10 kΩ</b></label><input id="uniR3" type="range" min="1" max="50" value="10"></div></div></div><div class="telemetry"><div><span class="badge green" id="uniIp">Ip</span> <span class="badge orange" id="uniVtl"></span> <span class="badge orange" id="uniVth"></span> <span class="badge teal" id="uniZone"></span></div><div class="seg"><button id="uniIdeal" class="active">Ideale</button><button id="uniReal">Silicio 0.7 V</button></div></div></div>
-<div class="simgrid"><article class="card"><div class="head" style="color:var(--teal)"><strong>Diode-AND — dentro finestra</strong><span id="uniAndOut" class="badge">15 V</span></div><div class="pad"><svg id="uniAndSvg" viewBox="0 0 460 220"></svg></div></article><article class="card"><div class="head" style="color:var(--indigo)"><strong>Diode-OR — fuori finestra</strong><span id="uniOrOut" class="badge">0 V</span></div><div class="pad"><svg id="uniOrSvg" viewBox="0 0 460 220"></svg></div></article></div>
-<article class="card pad"><strong>Caratteristica statica</strong><div class="canvas"><canvas id="uniCanvas"></canvas></div></article>
-</section>
-<section id="dual" class="section hidden">
-<div class="card pad"><div class="grid2"><div class="slider"><label><span>Vin bipolare</span><b id="dualVinLabel">0.0 V</b></label><input id="dualVin" type="range" min="-15" max="15" step=".1" value="0"></div><div class="grid5"><div class="slider"><label><span>+VCC</span><b id="dualVccLabel">+15 V</b></label><input id="dualVcc" type="range" min="5" max="24" value="15"></div><div class="slider"><label><span>-VEE</span><b id="dualVeeLabel">-15 V</b></label><input id="dualVee" type="range" min="-24" max="-5" value="-15"></div><div class="slider"><label><span>R1</span><b id="dualR1Label">10 kΩ</b></label><input id="dualR1" type="range" min="1" max="50" value="10"></div><div class="slider"><label><span>R2</span><b id="dualR2Label">10 kΩ</b></label><input id="dualR2" type="range" min="1" max="50" value="10"></div><div class="slider"><label><span>R3</span><b id="dualR3Label">10 kΩ</b></label><input id="dualR3" type="range" min="1" max="50" value="10"></div></div></div><div class="telemetry"><div><span class="badge green" id="dualIp">Ip</span> <span class="badge orange" id="dualVtl"></span> <span class="badge orange" id="dualVth"></span> <span class="badge teal" id="dualZone"></span></div><div class="seg"><button id="dualIdeal" class="active">Ideale</button><button id="dualReal">Silicio 0.7 V</button></div></div></div>
-<div class="simgrid"><article class="card"><div class="head" style="color:var(--teal)"><strong>Diode-AND duale</strong><span id="dualAndOut" class="badge">+15 V</span></div><div class="pad"><svg id="dualAndSvg" viewBox="0 0 460 220"></svg></div></article><article class="card"><div class="head" style="color:var(--indigo)"><strong>Diode-OR duale</strong><span id="dualOrOut" class="badge">-15 V</span></div><div class="pad"><svg id="dualOrSvg" viewBox="0 0 460 220"></svg></div></article></div>
-<article class="card pad"><strong>Caratteristica statica bipolare</strong><div class="canvas"><canvas id="dualCanvas"></canvas></div></article>
-</section>
-</main>
-<div class="foot">DIODI-LAB · Comparatori a finestra · alimentazione unipolare e duale</div>
-<script>
-const frames=[
-["Struttura base","Partiamo da quattro Op-Amp ad anello aperto disposti in due coppie simmetriche.","4 Op-Amp Open-Loop → Coppia sinistra | Coppia destra"],
-["Orientamento delle polarità","A sinistra si usa +−+−; a destra −+−+.","Sinistra [ + − + − ] | Destra [ − + − + ]"],
-["Segnale di ingresso Vin","Il segnale Vin collega gli ingressi interni delle due coppie.","Vin sui ingressi interni | Soglie sugli ingressi esterni"],
-["Partitore resistivo","Inseriamo R1, R2, R3 tra +VCC e GND.","Ip = VCC /(R1+R2+R3)"],
-["Collegamento delle soglie","Il nodo R1–R2 genera VTH e il nodo R2–R3 genera VTL.","Nodo R1-R2 → VTH | Nodo R2-R3 → VTL"],
-["Corrente del partitore","Gli ingressi ideali non assorbono corrente: Ip attraversa tutte le resistenze.","Ip → R1 | R2 | R3"],
-["Soglie 5 V e 10 V","Con tre resistori uguali e VCC=15 V si ottiene una finestra 5 V / 10 V.","VTL=5 V | VTH=10 V"],
-["Test al centro finestra","Con Vin=7.5 V la coppia sinistra è [1,1] e quella destra [0,0].","Vin=7.5 V → AND=1 | OR=0"],
-["Porta AND","La coppia sinistra produce ALTO soltanto dentro la finestra.","AND = Vout1 AND Vout2"],
-["Diode-AND","D1 e D2 con RPU verso +VCC realizzano l’AND a diodi.","D1, D2 (catodi a sinistra) + RPU"],
-["Diode-OR","D3 e D4 con RPD verso massa realizzano l’OR a diodi.","D3, D4 (catodi a destra) + RPD"],
-["Alimentazione duale","Con −VEE si ottengono soglie negative e una finestra bipolare.","±15 V → VTL=-5 V | VTH=+5 V"]
-];
-let frame=0,timer=null,frameMode='svg';
-const frameImages={};
-function svgFrame(n){
- const left=n>=9, right=n>=11, and=n>=9, or=n>=11, thresholds=n>=5;
- let s=`<svg viewBox="0 0 1000 360" role="img" aria-label="Tavola ${n+1}"><defs><marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6Z" fill="#334155"/></marker></defs>`;
- for(const ox of [40,540]){
-  const x=ox;
-  s+=`<rect x="${x}" y="20" width="420" height="320" rx="12" fill="#fff" stroke="#cbd5e1" stroke-dasharray="6 4"/>`;
-  s+=`<polygon points="${x+130},100 ${x+130},220 ${x+220},160" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>`;
-  s+=`<text x="${x+145}" y="${n>=1?130:180}" fill="#dc2626" font-size="18" font-weight="700">${ox===40?"+":"−"}</text>`;
-  s+=`<polygon points="${x+130},230 ${x+130},310 ${x+220},270" fill="#fef2f2" stroke="#dc2626" stroke-width="3"/>`;
-  s+=`<text x="${x+145}" y="${n>=1?260:288}" fill="#dc2626" font-size="18" font-weight="700">${ox===40?"−":"+"}</text>`;
-  s+=`<line x1="${x+220}" y1="160" x2="${x+300}" y2="160" stroke="#334155" stroke-width="3"/><line x1="${x+220}" y1="270" x2="${x+300}" y2="270" stroke="#334155" stroke-width="3"/>`;
-  s+=`<text x="${x+300}" y="154" fill="#db2777" font-size="12" font-weight="700">${ox===40?"Vout1 / Vout2":"Vout3 / Vout4"}</text>`;
-  if(n>=3){s+=`<line x1="${x+45}" y1="55" x2="${x+45}" y2="290" stroke="#15803d" stroke-width="3"/><rect x="${x+35}" y="80" width="20" height="55" fill="#fff" stroke="#15803d"/><rect x="${x+35}" y="145" width="20" height="55" fill="#fff" stroke="#15803d"/><rect x="${x+35}" y="210" width="20" height="55" fill="#fff" stroke="#15803d"/>`;}
-  if(thresholds){s+=`<text x="${x+70}" y="108" fill="#7e22ce" font-weight="700">VTH</text><text x="${x+70}" y="238" fill="#7e22ce" font-weight="700">VTL</text>`;}
- }
- s+=`<line x1="500" y1="180" x2="500" y2="180" stroke="#2563eb" stroke-width="4"/><text x="500" y="175" text-anchor="middle" fill="#2563eb" font-weight="700">Vin</text>`;
- if(n>=8){s+=`<rect x="260" y="320" width="110" height="28" rx="6" fill="#0f766e"/><text x="315" y="339" text-anchor="middle" fill="#fff" font-weight="700">Diode-AND</text>`;}
- if(n>=10){s+=`<rect x="630" y="320" width="110" height="28" rx="6" fill="#4338ca"/><text x="685" y="339" text-anchor="middle" fill="#fff" font-weight="700">Diode-OR</text>`;}
- s+=`</svg>`;
- return s;
-}
-function renderFrame(){document.querySelectorAll('.step').forEach((b,i)=>b.classList.toggle('active',i===frame));document.getElementById('frameBadge').textContent=`TAVOLA ${frame+1} / 12`;document.getElementById('frameTitle').textContent=frames[frame][0];document.getElementById('caption').textContent=frames[frame][1];document.getElementById('formula').textContent=frames[frame][2];const stage=document.getElementById('stage'),image=frameMode==='images'&&frameImages[frame+1];stage.innerHTML=image?`<img src="${image}" alt="Tavola ${frame+1}" style="max-width:100%;max-height:520px;object-fit:contain">`:svgFrame(frame);document.getElementById('renderSource').textContent=image?`Immagine locale ${frame+1}`:frameMode==='images'?'SVG (immagine non disponibile)':'SVG vettoriale';}
-document.getElementById('timeline').innerHTML=frames.map((f,i)=>`<button class="step ${i===0?'active':''}" data-frame="${i}">${i+1}. ${f[0]}</button>`).join('');
-document.getElementById('timeline').onclick=e=>{const b=e.target.closest('[data-frame]');if(b){frame=+b.dataset.frame;renderFrame();}};
-document.getElementById('svgMode').onclick=()=>{frameMode='svg';document.getElementById('svgMode').classList.add('active');document.getElementById('imgMode').classList.remove('active');renderFrame()};
-document.getElementById('imgMode').onclick=()=>document.getElementById('frameFiles').click();
-document.getElementById('frameFiles').onchange=e=>{for(const file of Array.from(e.target.files||[])){const match=file.name.match(/(\d+)/);const n=match?Number(match[1]):NaN;if(n<1||n>12||!Number.isInteger(n))continue;if(frameImages[n])URL.revokeObjectURL(frameImages[n]);frameImages[n]=URL.createObjectURL(file)}frameMode='images';document.getElementById('imgMode').classList.add('active');document.getElementById('svgMode').classList.remove('active');renderFrame();e.target.value=''};
-document.getElementById('prev').onclick=()=>{frame=(frame+11)%12;renderFrame()};
-document.getElementById('next').onclick=()=>{frame=(frame+1)%12;renderFrame()};
-document.getElementById('play').onclick=e=>{if(timer){clearInterval(timer);timer=null;e.target.textContent='▶ Play'}else{timer=setInterval(()=>{frame=(frame+1)%12;renderFrame()},2200);e.target.textContent='Ⅱ Pausa'}};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));document.getElementById(b.dataset.tab).classList.remove('hidden');if(b.dataset.tab==='uni')updateUni();if(b.dataset.tab==='dual')updateDual();});
-document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-card]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById(b.dataset.card).scrollIntoView({behavior:'smooth',block:'center'})});
-renderFrame();
 
-let uniReal=false,dualReal=false;
-function bind(id,fn){document.getElementById(id).addEventListener('input',fn)}
-function sign(v){return (v>=0?'+':'−')+Math.abs(v).toFixed(1)+' V'}
-function uniCfg(){const vcc=+document.getElementById('uniVcc').value,r1=+document.getElementById('uniR1').value,r2=+document.getElementById('uniR2').value,r3=+document.getElementById('uniR3').value,input=document.getElementById('uniVin');input.max=vcc;const vin=Math.min(vcc,Math.max(0,+input.value));input.value=vin;const ip=vcc/(r1+r2+r3),vtl=ip*r3,vth=ip*(r2+r3),g=uniReal?.7:0;return{vcc,vin,ip,vtl,vth,g}}
-function drawGateSvg(id,cfg,side){
- const left=side==='and',inside=cfg.vin>=cfg.vtl&&cfg.vin<=cfg.vth,color=left?'#0f766e':'#4338ca';
- const high=left?inside:(cfg.vin<cfg.vtl||cfg.vin>cfg.vth),low=left?(0+cfg.g):(0),out=left?(high?cfg.vcc:low):(high?cfg.vcc-cfg.g:low);
- let s=`<svg viewBox="0 0 460 220"><line x1="30" y1="65" x2="160" y2="65" stroke="${color}" stroke-width="3"/><line x1="30" y1="155" x2="160" y2="155" stroke="${color}" stroke-width="3"/><path d="M160 65h150v90H160" fill="none" stroke="${color}" stroke-width="3"/><line x1="310" y1="110" x2="420" y2="110" stroke="${color}" stroke-width="3"/><rect x="300" y="90" width="20" height="40" fill="#fff" stroke="${color}"/><rect x="350" y="90" width="70" height="40" rx="7" fill="${high?color:'#f1f5f9'}" stroke="${color}"/><text x="385" y="115" text-anchor="middle" fill="${high?'#fff':color}" font-weight="700">${out.toFixed(1)} V</text><text x="28" y="55" fill="#db2777" font-size="12" font-weight="700">Op-Amp uscita</text><text x="28" y="145" fill="#db2777" font-size="12" font-weight="700">Op-Amp uscita</text></svg>`;
- document.getElementById(id).innerHTML=s;
- return{out,high};
-}
-function updateUni(){const c=uniCfg();document.getElementById('uniVinLabel').textContent=c.vin.toFixed(1)+' V';document.getElementById('uniVccLabel').textContent=c.vcc+' V';document.getElementById('uniR1Label').textContent=uniR1.value+' kΩ';document.getElementById('uniR2Label').textContent=uniR2.value+' kΩ';document.getElementById('uniR3Label').textContent=uniR3.value+' kΩ';document.getElementById('uniIp').textContent='Ip = '+c.ip.toFixed(2)+' mA';document.getElementById('uniVtl').textContent='VTL = '+c.vtl.toFixed(2)+' V';document.getElementById('uniVth').textContent='VTH = '+c.vth.toFixed(2)+' V';document.getElementById('uniZone').textContent=c.vin<c.vtl?'SOTTO FINESTRA':c.vin>c.vth?'SOPRA FINESTRA':'DENTRO FINESTRA';const a=drawGateSvg('uniAndSvg',c,'and'),o=drawGateSvg('uniOrSvg',c,'or');document.getElementById('uniAndOut').textContent=a.out.toFixed(1)+' V';document.getElementById('uniOrOut').textContent=o.out.toFixed(1)+' V';drawChart('uniCanvas',c,false)}
-function dualCfg(){const vcc=+document.getElementById('dualVcc').value,vee=+document.getElementById('dualVee').value,r1=+document.getElementById('dualR1').value,r2=+document.getElementById('dualR2').value,r3=+document.getElementById('dualR3').value,input=document.getElementById('dualVin');input.min=vee;input.max=vcc;const vin=Math.min(vcc,Math.max(vee,+input.value));input.value=vin;const ip=(vcc-vee)/(r1+r2+r3),vtl=vee+ip*r3,vth=vee+ip*(r2+r3),g=dualReal?.7:0;return{vcc,vee,vin,ip,vtl,vth,g}}
-function drawDualGate(id,cfg,side){const left=side==='and',inside=cfg.vin>=cfg.vtl&&cfg.vin<=cfg.vth,color=left?'#0f766e':'#4338ca',high=left?inside:(cfg.vin<cfg.vtl||cfg.vin>cfg.vth),out=left?(high?cfg.vcc:cfg.vee+cfg.g):(high?cfg.vcc-cfg.g:cfg.vee);document.getElementById(id).innerHTML=`<svg viewBox="0 0 460 220"><line x1="30" y1="65" x2="160" y2="65" stroke="${color}" stroke-width="3"/><line x1="30" y1="155" x2="160" y2="155" stroke="${color}" stroke-width="3"/><path d="M160 65h150v90H160" fill="none" stroke="${color}" stroke-width="3"/><line x1="310" y1="110" x2="420" y2="110" stroke="${color}" stroke-width="3"/><rect x="300" y="90" width="20" height="40" fill="#fff" stroke="${color}"/><rect x="350" y="90" width="70" height="40" rx="7" fill="${high?color:'#f1f5f9'}" stroke="${color}"/><text x="385" y="115" text-anchor="middle" fill="${high?'#fff':color}" font-weight="700">${sign(out)}</text></svg>`;return{out,high}}
-function updateDual(){const c=dualCfg();dualVin.min=c.vee;dualVin.max=c.vcc;document.getElementById('dualVinLabel').textContent=sign(c.vin);document.getElementById('dualVccLabel').textContent='+'+c.vcc+' V';document.getElementById('dualVeeLabel').textContent=c.vee+' V';['R1','R2','R3'].forEach(k=>document.getElementById('dual'+k+'Label').textContent=document.getElementById('dual'+k).value+' kΩ');document.getElementById('dualIp').textContent='Ip = '+c.ip.toFixed(2)+' mA';document.getElementById('dualVtl').textContent='VTL = '+sign(c.vtl);document.getElementById('dualVth').textContent='VTH = '+sign(c.vth);document.getElementById('dualZone').textContent=c.vin<c.vtl?'SOTTO FINESTRA':c.vin>c.vth?'SOPRA FINESTRA':'DENTRO FINESTRA';const a=drawDualGate('dualAndSvg',c,'and'),o=drawDualGate('dualOrSvg',c,'or');document.getElementById('dualAndOut').textContent=sign(a.out);document.getElementById('dualOrOut').textContent=sign(o.out);drawChart('dualCanvas',c,true)}
-function drawChart(id,c,dual){const canvas=document.getElementById(id),r=canvas.getBoundingClientRect();if(!r.width)return;canvas.width=r.width*devicePixelRatio;canvas.height=r.height*devicePixelRatio;const ctx=canvas.getContext('2d');ctx.scale(devicePixelRatio,devicePixelRatio);const w=r.width,h=r.height,p=36,xmin=dual?c.vee:0,xmax=c.vcc,ymin=dual?c.vee:c.vee||0,ymax=c.vcc;const X=v=>p+(v-xmin)/(xmax-xmin)*(w-p*2),Y=v=>h-p-(v-ymin)/(ymax-ymin)*(h-p*2);ctx.clearRect(0,0,w,h);ctx.strokeStyle='#cbd5e1';ctx.strokeRect(p,p,w-p*2,h-p*2);ctx.fillStyle='#ecfeff';ctx.fillRect(X(c.vtl),p,Math.max(0,X(c.vth)-X(c.vtl)),h-p*2);ctx.setLineDash([4,4]);ctx.strokeStyle='#ea580c';[c.vtl,c.vth].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),p);ctx.lineTo(X(v),h-p);ctx.stroke()});ctx.setLineDash([]);ctx.strokeStyle='#0f766e';ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=200;i++){const v=xmin+(xmax-xmin)*i/200,inside=v>=c.vtl&&v<=c.vth,out=inside?c.vcc:(dual?c.vee+c.g:c.g);const x=X(v),y=Y(out);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.strokeStyle='#4338ca';ctx.beginPath();for(let i=0;i<=200;i++){const v=xmin+(xmax-xmin)*i/200,outside=v<c.vtl||v>c.vth,out=outside?(c.vcc-c.g):(dual?c.vee:0);const x=X(v),y=Y(out);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();ctx.fillStyle='#2563eb';ctx.beginPath();ctx.arc(X(c.vin),Y(c.vin>=c.vtl&&c.vin<=c.vth?(c.vcc):(c.vee+c.g)),5,0,7);ctx.fill()}
-['uniVcc','uniR1','uniR2','uniR3','uniVin'].forEach(id=>bind(id,updateUni));['dualVcc','dualVee','dualR1','dualR2','dualR3','dualVin'].forEach(id=>bind(id,updateDual));
-['uniIdeal','uniReal'].forEach(id=>document.getElementById(id).onclick=()=>{uniReal=id==='uniReal';document.getElementById('uniIdeal').classList.toggle('active',!uniReal);document.getElementById('uniReal').classList.toggle('active',uniReal);updateUni()});
-['dualIdeal','dualReal'].forEach(id=>document.getElementById(id).onclick=()=>{dualReal=id==='dualReal';document.getElementById('dualIdeal').classList.toggle('active',!dualReal);document.getElementById('dualReal').classList.toggle('active',dualReal);updateDual()});
-window.addEventListener('resize',()=>{if(!document.getElementById('uni').classList.contains('hidden'))updateUni();if(!document.getElementById('dual').classList.contains('hidden'))updateDual()});
-updateUni();updateDual();
-</script>
+  <!-- STICKY HEADER -->
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <a href="https://luigipelagagge-oss.github.io/DIODI-LAB-/" target="_blank" rel="noopener noreferrer" class="back-link">&larr; DIODI-LAB</a>
+        <div>
+          <h1 class="brand-title"><span class="brand-dot"></span>DIODI-LAB &middot; Comparatori a Finestra</h1>
+          <p class="brand-sub">Elettronica 5&deg; ITIS &middot; Sequenza Animata, Teoria, Simulatore Unipolare &amp; Duale</p>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Sezioni del modulo">
+        <button id="tab-btn-anim" class="nav-btn active" onclick="switchTab('anim')">1. Sequenza Animata (12 Tavole)</button>
+        <button id="tab-btn-theory" class="nav-btn" onclick="switchTab('theory')">2. Teoria &amp; Mappa</button>
+        <button id="tab-btn-uni" class="nav-btn" onclick="switchTab('uni')">3. Simulatore Unipolare (+V<sub>CC</sub> / GND)</button>
+        <button id="tab-btn-dual" class="nav-btn" onclick="switchTab('dual')">4. Simulatore Duale (+V<sub>CC</sub> / &minus;V<sub>EE</sub>)</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- =================================================================== -->
+    <!-- TAB 1: SEQUENZA ANIMATA (12 TAVOLE)                                 -->
+    <!-- =================================================================== -->
+    <section id="tab-anim" class="section-stack">
+      <!-- Toolbar -->
+      <div class="card card-pad" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <span style="font-size:12px; font-weight:700; color:var(--muted);">Sorgente:</span>
+          <div class="seg-group">
+            <button id="mode-svg-btn" class="seg-btn active" onclick="setRenderMode('svg')">SVG Vettoriale</button>
+            <button id="mode-img-btn" class="seg-btn" onclick="setRenderMode('auto')">Immagini (IMMAGINE1..12)</button>
+          </div>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Carica immagini locali IMMAGINE1..12
+            <input type="file" multiple accept="image/*" class="hidden" onchange="handleLocalImages(event)" />
+          </label>
+          <span id="upload-status" class="badge badge-green hidden"></span>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+          <button class="btn btn-sm" onclick="prevFrame()" title="Freccia Sinistra">&larr; Prec</button>
+          <button id="play-btn" class="btn btn-sm btn-primary" onclick="togglePlay()" style="min-width:86px;">&#9654; Play</button>
+          <button class="btn btn-sm" onclick="nextFrame()" title="Freccia Destra">Succ &rarr;</button>
+          <select id="speed-select" onchange="updatePlaySpeed()" aria-label="Velocità animazione">
+            <option value="1200">Veloce (1.2s)</option>
+            <option value="2200" selected>Normale (2.2s)</option>
+            <option value="3500">Lento (3.5s)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 1..12 Timeline -->
+      <div class="card">
+        <div id="timeline-pills" class="timeline" aria-label="Selezione tavola"></div>
+      </div>
+
+      <!-- Stage -->
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span id="stage-badge" class="badge badge-dark mono">TAVOLA 1 / 12</span>
+            <strong id="stage-title" style="font-size:14px;"></strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button id="goto-dual-cta" class="btn btn-sm btn-indigo hidden" onclick="switchTab('dual')">Prova nel Simulatore Duale &rarr;</button>
+            <span id="render-source-badge" class="badge badge-muted mono">SVG Vettoriale</span>
+          </div>
+        </div>
+        <div class="stage-grid" style="padding:14px; display:flex; align-items:center; justify-content:center; min-height:360px;">
+          <img id="frame-real-img" alt="Tavola comparatore a finestra" class="hidden" style="max-width:100%; max-height:520px; border-radius:8px; border:1px solid var(--border); object-fit:contain;" />
+          <div id="frame-svg-wrap" style="width:100%; max-width:1240px;"></div>
+        </div>
+      </div>
+
+      <!-- Caption -->
+      <div class="card card-pad caption-grid">
+        <div>
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--subtle); margin-bottom:4px;">Spiegazione didattica</div>
+          <p id="frame-caption" style="margin:0; font-size:13.5px; line-height:1.55; color:var(--muted);"></p>
+        </div>
+        <div>
+          <div id="frame-formula" class="formula-box"></div>
+          <div id="frame-colors" class="legend-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TEORIA ESSENZIALE & MAPPA                                    -->
+    <!-- =================================================================== -->
+    <section id="tab-theory" class="section-stack hidden">
+      <!-- Interactive 4-stage Mind Map -->
+      <div class="card card-pad">
+        <div style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.04em; color:var(--subtle); margin-bottom:10px;">
+          Mappa Mentale Interattiva (clicca una fase per evidenziare la scheda)
+        </div>
+        <div class="mindmap">
+          <button class="mm-node active" id="mm-1" onclick="highlightTheory(1)">
+            <div class="mm-step">FASE 01</div>
+            <div class="mm-title">Partitore &amp; Soglie</div>
+            <p class="mm-sub">Generazione V<sub>TH</sub> e V<sub>TL</sub> con R<sub>1</sub>, R<sub>2</sub>, R<sub>3</sub></p>
+          </button>
+          <button class="mm-node" id="mm-2" onclick="highlightTheory(2)">
+            <div class="mm-step">FASE 02</div>
+            <div class="mm-title">Confronto Op-Amp</div>
+            <p class="mm-sub">Anello aperto: (+ &minus; + &minus;) vs (&minus; + &minus; +)</p>
+          </button>
+          <button class="mm-node" id="mm-3" onclick="highlightTheory(3)">
+            <div class="mm-step">FASE 03</div>
+            <div class="mm-title">Logica a Diodi AND/OR</div>
+            <p class="mm-sub">Diode-AND dentro finestra, Diode-OR fuori</p>
+          </button>
+          <button class="mm-node" id="mm-4" onclick="highlightTheory(4)">
+            <div class="mm-step">FASE 04</div>
+            <div class="mm-title">Singola vs Duale</div>
+            <p class="mm-sub">Estensione a +V<sub>CC</sub> / &minus;V<sub>EE</sub> per soglie negative</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Theory Cards 1 & 2 -->
+      <div class="grid-2">
+        <article id="tcard-1" class="card card-pad theory-card highlight">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="badge badge-green mono">01</span>
+            <h2 style="margin:0; font-size:15px;">Partitore Unipolare (+V<sub>CC</sub> / GND)</h2>
+          </div>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 10px;">
+            Con ingressi Op-Amp ideali (<span class="mono">I<sub>in</sub> &approx; 0</span>), la corrente <strong style="color:var(--divider);">I<sub>p</sub></strong> scorre uniforme in R<sub>1</sub>, R<sub>2</sub>, R<sub>3</sub> tra +V<sub>CC</sub> e massa:
+          </p>
+          <div class="formula-box">
+            I<sub>p</sub> = V<sub>CC</sub> / (R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>)<br/>
+            V<sub>TL</sub> = I<sub>p</sub> &middot; R<sub>3</sub> = V<sub>CC</sub> &middot; R<sub>3</sub> / (R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>)<br/>
+            V<sub>TH</sub> = I<sub>p</sub> &middot; (R<sub>2</sub> + R<sub>3</sub>) = V<sub>CC</sub> &middot; (R<sub>2</sub> + R<sub>3</sub>) / (R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>)
+          </div>
+          <p style="font-size:12px; color:var(--thresh); background:var(--thresh-bg); border:1px solid #fed7aa; border-radius:8px; padding:8px 10px; margin:10px 0 0;">
+            <strong>Caso base:</strong> R<sub>1</sub> = R<sub>2</sub> = R<sub>3</sub> e V<sub>CC</sub> = 15 V &rArr; <strong>V<sub>TL</sub> = 5 V</strong>, <strong>V<sub>TH</sub> = 10 V</strong>.
+          </p>
+        </article>
+
+        <article id="tcard-4" class="card card-pad theory-card">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <span class="badge badge-indigo mono">04</span>
+            <h2 style="margin:0; font-size:15px;">Partitore Duale (+V<sub>CC</sub> / &minus;V<sub>EE</sub>) per Soglie Negative</h2>
+          </div>
+          <p style="font-size:13px; color:var(--muted); line-height:1.5; margin:0 0 10px;">
+            Collegando la base del partitore a <strong style="color:var(--thresh);">&minus;V<sub>EE</sub></strong> anzich&eacute; a massa, la differenza di potenziale totale diventa <span class="mono">V<sub>CC</sub> &minus; (&minus;V<sub>EE</sub>) = V<sub>CC</sub> + |V<sub>EE</sub>|</span>:
+          </p>
+          <div class="formula-box">
+            I<sub>p</sub> = (V<sub>CC</sub> + |V<sub>EE</sub>|) / (R<sub>1</sub> + R<sub>2</sub> + R<sub>3</sub>)<br/>
+            V<sub>TL</sub> = &minus;V<sub>EE</sub> + I<sub>p</sub> &middot; R<sub>3</sub><br/>
+            V<sub>TH</sub> = &minus;V<sub>EE</sub> + I<sub>p</sub> &middot; (R<sub>2</sub> + R<sub>3</sub>)
+          </div>
+          <p style="font-size:12px; color:var(--or); background:var(--or-bg); border:1px solid #c7d2fe; border-radius:8px; padding:8px 10px; margin:10px 0 0;">
+            <strong>Nota didattica:</strong> permette di fissare una o entrambe le soglie negative (es. con &plusmn;15 V e R<sub>1</sub>=R<sub>2</sub>=R<sub>3</sub> &rArr; finestra simmetrica <strong>&minus;5 V &divide; +5 V</strong>).
+          </p>
+        </article>
+      </div>
+
+      <!-- Theory Cards 3 & 4: Enlarged Diode-AND & Diode-OR Mini-Schematics -->
+      <div class="grid-2" id="tcard-3">
+        <article class="card theory-card">
+          <div class="card-header" style="background:var(--and-bg); border-bottom-color:#99f6e4;">
+            <strong style="font-size:13px; color:var(--and);">PORTA AND A DIODI (Wired-AND &mdash; Attiva DENTRO finestra)</strong>
+            <span class="mono" style="font-size:11px; font-weight:700; color:var(--and);">Catodi a sinistra (|&#9664;) + R_PU</span>
+          </div>
+          <div class="stage-grid" style="padding:12px;">
+            <svg viewBox="0 0 460 215" style="width:100%; height:auto; display:block;" role="img" aria-label="Schema Porta AND a diodi">
+              <text x="14" y="70" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout1</text>
+              <text x="14" y="158" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout2</text>
+              <line x1="62" y1="66" x2="128" y2="66" stroke="#0f766e" stroke-width="2.4"/>
+              <line x1="62" y1="154" x2="128" y2="154" stroke="#0f766e" stroke-width="2.4"/>
+              <!-- D1 left-pointing -->
+              <line x1="128" y1="54" x2="128" y2="78" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="128,66 150,54 150,78" fill="#ffffff" stroke="#0f766e" stroke-width="2.3" stroke-linejoin="round"/>
+              <text x="139" y="45" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">D1</text>
+              <text x="122" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
+              <text x="156" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
+              <!-- D2 left-pointing -->
+              <line x1="128" y1="142" x2="128" y2="166" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round"/>
+              <polygon points="128,154 150,142 150,166" fill="#0f766e" stroke="#0f766e" stroke-width="2.3" stroke-linejoin="round"/>
+              <text x="139" y="185" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#0f766e" text-anchor="middle">D2</text>
+              <text x="122" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
+              <text x="156" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
+              <!-- Bus + Pull-up -->
+              <polyline points="150,66 206,66 206,154 150,154" fill="none" stroke="#0f766e" stroke-width="2.4"/>
+              <circle cx="206" cy="110" r="4" fill="#0f766e"/>
+              <line x1="206" y1="110" x2="344" y2="110" stroke="#0f766e" stroke-width="2.4"/>
+              <circle cx="268" cy="110" r="4" fill="#0f766e"/>
+              <polyline points="268,110 268,90 261,85 275,77 261,69 275,61 261,53 275,45 268,40 268,24" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="254" y1="24" x2="282" y2="24" stroke="#ea580c" stroke-width="2.8" stroke-linecap="round"/>
+              <text x="268" y="16" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#ea580c" text-anchor="middle">+Vcc</text>
+              <text x="282" y="68" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#0f766e">R_PU</text>
+              <rect x="344" y="94" width="100" height="32" rx="6" fill="#0f766e"/>
+              <text x="394" y="114" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">V_OUT</text>
+            </svg>
+          </div>
+          <div class="card-pad" style="font-size:12.5px; color:var(--muted); border-top:1px solid var(--border); background:#f8fafc;">
+            Se entrambi gli Op-Amp sono ALTI (+V<sub>CC</sub>), D1 e D2 sono interdetti (OFF) e R<sub>PU</sub> porta V<sub>OUT</sub> a <strong>+V<sub>CC</sub></strong>. Se almeno uno va BASSO, il suo diodo conduce e trascina V<sub>OUT</sub> a <strong>V<sub>LOW</sub> + V<sub>&gamma;</sub></strong>.
+          </div>
+        </article>
+
+        <article class="card theory-card">
+          <div class="card-header" style="background:var(--or-bg); border-bottom-color:#c7d2fe;">
+            <strong style="font-size:13px; color:var(--or);">PORTA OR A DIODI (Wired-OR &mdash; Attiva FUORI finestra)</strong>
+            <span class="mono" style="font-size:11px; font-weight:700; color:var(--or);">Catodi a destra (&#9654;|) + R_PD</span>
+          </div>
+          <div class="stage-grid" style="padding:12px;">
+            <svg viewBox="0 0 460 215" style="width:100%; height:auto; display:block;" role="img" aria-label="Schema Porta OR a diodi">
+              <text x="14" y="70" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout3</text>
+              <text x="14" y="158" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#db2777">Vout4</text>
+              <line x1="62" y1="66" x2="128" y2="66" stroke="#4338ca" stroke-width="2.4"/>
+              <line x1="62" y1="154" x2="128" y2="154" stroke="#4338ca" stroke-width="2.4"/>
+              <!-- D3 right-pointing -->
+              <polygon points="128,54 128,78 150,66" fill="#ffffff" stroke="#4338ca" stroke-width="2.3" stroke-linejoin="round"/>
+              <line x1="150" y1="54" x2="150" y2="78" stroke="#4338ca" stroke-width="3.2" stroke-linecap="round"/>
+              <text x="139" y="45" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#4338ca" text-anchor="middle">D3</text>
+              <text x="122" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
+              <text x="156" y="92" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
+              <!-- D4 right-pointing -->
+              <polygon points="128,142 128,166 150,154" fill="#4338ca" stroke="#4338ca" stroke-width="2.3" stroke-linejoin="round"/>
+              <line x1="150" y1="142" x2="150" y2="166" stroke="#4338ca" stroke-width="3.2" stroke-linecap="round"/>
+              <text x="139" y="185" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#4338ca" text-anchor="middle">D4</text>
+              <text x="122" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
+              <text x="156" y="136" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
+              <!-- Bus + Pull-down -->
+              <polyline points="150,66 206,66 206,154 150,154" fill="none" stroke="#4338ca" stroke-width="2.4"/>
+              <circle cx="206" cy="110" r="4" fill="#4338ca"/>
+              <line x1="206" y1="110" x2="344" y2="110" stroke="#4338ca" stroke-width="2.4"/>
+              <circle cx="268" cy="110" r="4" fill="#4338ca"/>
+              <polyline points="268,110 268,128 261,133 275,141 261,149 275,157 261,165 275,173 268,178 268,190" fill="none" stroke="#4338ca" stroke-width="2.2" stroke-linejoin="round"/>
+              <line x1="256" y1="190" x2="280" y2="190" stroke="#4338ca" stroke-width="2.4"/>
+              <line x1="260" y1="196" x2="276" y2="196" stroke="#4338ca" stroke-width="2.2"/>
+              <line x1="264" y1="202" x2="272" y2="202" stroke="#4338ca" stroke-width="2"/>
+              <text x="282" y="158" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#4338ca">R_PD</text>
+              <rect x="344" y="94" width="100" height="32" rx="6" fill="#4338ca"/>
+              <text x="394" y="114" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">V_OUT</text>
+            </svg>
+          </div>
+          <div class="card-pad" style="font-size:12.5px; color:var(--muted); border-top:1px solid var(--border); background:#f8fafc;">
+            Se entrambi gli Op-Amp sono BASSI, D3 e D4 sono interdetti (OFF) e R<sub>PD</sub> fissa V<sub>OUT</sub> a <strong>GND</strong> (o <strong>&minus;V<sub>EE</sub></strong> in duale). Se almeno uno va ALTO, il suo diodo conduce e porta V<sub>OUT</sub> a <strong>+V<sub>CC</sub> &minus; V<sub>&gamma;</sub></strong>.
+          </div>
+        </article>
+      </div>
+
+      <!-- Truth Table -->
+      <div id="tcard-2" class="card card-pad theory-card" style="overflow-x:auto;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px;">
+          <span class="badge badge-dark mono">02</span>
+          <h2 style="margin:0; font-size:15px;">Tabella di Verit&agrave; Completa sulle 3 Regioni (Unipolare &amp; Duale)</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Regione di V<sub>in</sub></th>
+              <th>OP-1, OP-2 (+&minus;+&minus;)</th>
+              <th style="color:var(--and);">Diode-AND (Unipolare / Duale)</th>
+              <th>OP-3, OP-4 (&minus;+&minus;+)</th>
+              <th style="color:var(--or);">Diode-OR (Unipolare / Duale)</th>
+            </tr>
+          </thead>
+          <tbody class="mono">
+            <tr>
+              <td style="font-family:var(--font-sans); font-weight:600;">Sotto finestra (V<sub>in</sub> &lt; V<sub>TL</sub>)</td>
+              <td>[1, 0] (D2 ON)</td>
+              <td><strong>0</strong> &nbsp;(0V / &minus;V<sub>EE</sub>)</td>
+              <td>[0, 1] (D4 ON)</td>
+              <td style="color:var(--or); font-weight:700;">1 &nbsp;(+V<sub>CC</sub> / +V<sub>CC</sub>)</td>
+            </tr>
+            <tr class="row-win">
+              <td style="font-family:var(--font-sans); font-weight:700;">Dentro finestra (V<sub>TL</sub> &lt; V<sub>in</sub> &lt; V<sub>TH</sub>)</td>
+              <td>[1, 1] (D1, D2 OFF)</td>
+              <td style="color:var(--and); font-weight:700;">1 &nbsp;(+V<sub>CC</sub> / +V<sub>CC</sub>)</td>
+              <td>[0, 0] (D3, D4 OFF)</td>
+              <td><strong>0</strong> &nbsp;(0V / &minus;V<sub>EE</sub> o 0V)</td>
+            </tr>
+            <tr>
+              <td style="font-family:var(--font-sans); font-weight:600;">Sopra finestra (V<sub>in</sub> &gt; V<sub>TH</sub>)</td>
+              <td>[0, 1] (D1 ON)</td>
+              <td><strong>0</strong> &nbsp;(0V / &minus;V<sub>EE</sub>)</td>
+              <td>[1, 0] (D3 ON)</td>
+              <td style="color:var(--or); font-weight:700;">1 &nbsp;(+V<sub>CC</sub> / +V<sub>CC</sub>)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: SIMULATORE UNIPOLARE (+Vcc / GND)                            -->
+    <!-- =================================================================== -->
+    <section id="tab-uni" class="section-stack hidden">
+      <div class="card card-pad">
+        <div class="sim-ctrl-grid">
+          <!-- Left: Vin + Presets -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Segnale d'ingresso <strong style="color:var(--vin);" class="mono">V<sub>in</sub></strong></span>
+                <span id="uni-vin-val" class="badge badge-cyan mono">7.5 V</span>
+              </div>
+              <input id="uni-vin" type="range" min="0" max="15" step="0.1" value="7.5" oninput="updateUniSim()" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn btn-sm" onclick="setUniPreset('low')">Sotto finestra 2.5V</button>
+              <button class="btn btn-sm" onclick="setUniPreset('mid')">Centro finestra 7.5V</button>
+              <button class="btn btn-sm" onclick="setUniPreset('high')">Sopra finestra 12.5V</button>
+              <button class="btn btn-sm" onclick="setUniPreset('reset')">Reset R1=R2=R3</button>
+            </div>
+          </div>
+
+          <!-- Right: Vcc, R1, R2, R3 + Diode Model -->
+          <div class="grid-4">
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--thresh);">+V<sub>CC</sub></span><span id="uni-vcc-val" class="mono">15 V</span></div>
+              <input id="uni-vcc" type="range" min="5" max="24" step="1" value="15" oninput="updateUniSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>1</sub></span><span id="uni-r1-val" class="mono">10 k&Omega;</span></div>
+              <input id="uni-r1" type="range" min="1" max="50" step="1" value="10" oninput="updateUniSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>2</sub></span><span id="uni-r2-val" class="mono">10 k&Omega;</span></div>
+              <input id="uni-r2" type="range" min="1" max="50" step="1" value="10" oninput="updateUniSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>3</sub></span><span id="uni-r3-val" class="mono">10 k&Omega;</span></div>
+              <input id="uni-r3" type="range" min="1" max="50" step="1" value="10" oninput="updateUniSim()" />
+            </div>
+          </div>
+        </div>
+
+        <div class="telemetry-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" class="mono">
+            <span class="badge badge-green">I<sub>p</sub> = <strong id="uni-ip">0.50 mA</strong></span>
+            <span class="badge badge-amber">V<sub>TH</sub> = <strong id="uni-vth">10.00 V</strong></span>
+            <span class="badge badge-amber">V<sub>TL</sub> = <strong id="uni-vtl">5.00 V</strong></span>
+            <span id="uni-zone" class="badge badge-teal">DENTRO FINESTRA</span>
+            <span id="uni-out-and" class="badge badge-teal-solid">AND: 15.0 V</span>
+            <span id="uni-out-or" class="badge badge-muted">OR: 0.0 V</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-size:11.5px; font-weight:600; color:var(--muted);">Diodi:</span>
+            <div class="seg-group">
+              <button id="uni-d-ideal" class="seg-btn active" onclick="setUniDiode(false)">Ideale (0V)</button>
+              <button id="uni-d-real" class="seg-btn" onclick="setUniDiode(true)">Silicio (0.7V)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-side Live SVGs -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="background:var(--and-bg); border-bottom-color:#99f6e4;">
+            <strong style="font-size:13px; color:var(--and);">Sinistra: Diode-AND (+V<sub>CC</sub> / GND) &mdash; Attiva DENTRO</strong>
+            <span id="uni-and-pill" class="badge badge-teal-solid mono">15.0 V (1)</span>
+          </div>
+          <div id="uni-svg-and" class="stage-grid" style="padding:8px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="background:var(--or-bg); border-bottom-color:#c7d2fe;">
+            <strong style="font-size:13px; color:var(--or);">Destra: Diode-OR (+V<sub>CC</sub> / GND) &mdash; Attiva FUORI</strong>
+            <span id="uni-or-pill" class="badge badge-muted mono">0.0 V (0)</span>
+          </div>
+          <div id="uni-svg-or" class="stage-grid" style="padding:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Synchronized Canvases -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Caratteristica Statica V<sub>out</sub>(V<sub>in</sub>)</strong>
+            <div style="display:flex; gap:10px; font-size:11px; font-weight:600;">
+              <span style="color:var(--and);">&#9632; Diode-AND</span>
+              <span style="color:var(--or);">&#9632; Diode-OR</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="uni-canvas-transfer"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Oscilloscopio Temporale v(t)</strong>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px;">
+              <select id="uni-wave" onchange="updateUniSim()">
+                <option value="tri" selected>Triangolare</option>
+                <option value="sin">Sinusoide</option>
+                <option value="ramp">Rampa</option>
+                <option value="dc">Manuale DC</option>
+              </select>
+              <button id="uni-scope-play" class="btn btn-sm btn-primary" onclick="toggleScope('uni')">&#9646;&#9646; Pausa</button>
+              <label><input type="checkbox" id="uni-tr-vin" checked onchange="updateUniSim()"> V<sub>in</sub></label>
+              <label><input type="checkbox" id="uni-tr-and" checked onchange="updateUniSim()"> AND</label>
+              <label><input type="checkbox" id="uni-tr-or" checked onchange="updateUniSim()"> OR</label>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="uni-canvas-scope"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: SIMULATORE DUALE (+Vcc / -Vee)                               -->
+    <!-- =================================================================== -->
+    <section id="tab-dual" class="section-stack hidden">
+      <div class="card card-pad">
+        <div class="sim-ctrl-grid">
+          <!-- Left: Bipolar Vin + Pedagogical Presets -->
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <div class="slider-row">
+              <div class="slider-label">
+                <span>Segnale bipolare <strong style="color:var(--vin);" class="mono">V<sub>in</sub></strong> (&minus;V<sub>EE</sub> &divide; +V<sub>CC</sub>)</span>
+                <span id="dual-vin-val" class="badge badge-cyan mono">0.0 V</span>
+              </div>
+              <input id="dual-vin" type="range" min="-15" max="15" step="0.1" value="0.0" oninput="updateDualSim()" />
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              <button class="btn btn-sm btn-indigo" onclick="setDualPreset('sym')">Finestra Simmetrica (&plusmn;5V)</button>
+              <button class="btn btn-sm btn-amber" onclick="setDualPreset('neg')">Finestra Negativa (&minus;10V &divide; &minus;5V)</button>
+              <button class="btn btn-sm" onclick="setDualPreset('below')">Sotto soglia (&lt; V<sub>TL</sub>)</button>
+              <button class="btn btn-sm" onclick="setDualPreset('center')">Centro finestra</button>
+              <button class="btn btn-sm" onclick="setDualPreset('above')">Sopra soglia (&gt; V<sub>TH</sub>)</button>
+            </div>
+          </div>
+
+          <!-- Right: +Vcc, -Vee, R1, R2, R3 -->
+          <div style="display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:10px;">
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--thresh);">+V<sub>CC</sub></span><span id="dual-vcc-val" class="mono">+15V</span></div>
+              <input id="dual-vcc" type="range" min="5" max="24" step="1" value="15" oninput="updateDualSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--thresh);">&minus;V<sub>EE</sub></span><span id="dual-vee-val" class="mono">&minus;15V</span></div>
+              <input id="dual-vee" type="range" min="-24" max="-5" step="1" value="-15" oninput="updateDualSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>1</sub></span><span id="dual-r1-val" class="mono">10k</span></div>
+              <input id="dual-r1" type="range" min="1" max="50" step="1" value="10" oninput="updateDualSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>2</sub></span><span id="dual-r2-val" class="mono">10k</span></div>
+              <input id="dual-r2" type="range" min="1" max="50" step="1" value="10" oninput="updateDualSim()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-label"><span style="color:var(--divider);">R<sub>3</sub></span><span id="dual-r3-val" class="mono">10k</span></div>
+              <input id="dual-r3" type="range" min="1" max="50" step="1" value="10" oninput="updateDualSim()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Formula & Telemetry Bar -->
+        <div class="telemetry-bar">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;" class="mono">
+            <span class="badge badge-green">I<sub>p</sub> = (V<sub>CC</sub>&minus;(&minus;V<sub>EE</sub>))/R<sub>tot</sub> = <strong id="dual-ip">1.00 mA</strong></span>
+            <span class="badge badge-amber">V<sub>TH</sub> = <strong id="dual-vth">+5.00 V</strong></span>
+            <span class="badge badge-amber">V<sub>TL</sub> = <strong id="dual-vtl">&minus;5.00 V</strong></span>
+            <span id="dual-zone" class="badge badge-teal">DENTRO FINESTRA</span>
+            <span id="dual-out-and" class="badge badge-teal-solid">AND: +15.0 V</span>
+            <span id="dual-out-or" class="badge badge-muted">OR: &minus;15.0 V</span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:11.5px; font-weight:600; color:var(--muted);">R<sub>PD</sub> (OR):</span>
+              <div class="seg-group">
+                <button id="dual-rpd-vee" class="seg-btn active" onclick="setDualRpd('vee')">R_PD &rarr; &minus;Vee</button>
+                <button id="dual-rpd-gnd" class="seg-btn" onclick="setDualRpd('gnd')">R_PD &rarr; GND</button>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span style="font-size:11.5px; font-weight:600; color:var(--muted);">Diodi:</span>
+              <div class="seg-group">
+                <button id="dual-d-ideal" class="seg-btn active" onclick="setDualDiode(false)">Ideale (0V)</button>
+                <button id="dual-d-real" class="seg-btn" onclick="setDualDiode(true)">Silicio (0.7V)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Live Dual-Supply SVG Schematics -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header" style="background:var(--and-bg); border-bottom-color:#99f6e4;">
+            <strong style="font-size:13px; color:var(--and);">Sinistra: Diode-AND Duale (+V<sub>CC</sub> / &minus;V<sub>EE</sub>)</strong>
+            <span id="dual-and-pill" class="badge badge-teal-solid mono">+15.0 V (1)</span>
+          </div>
+          <div id="dual-svg-and" class="stage-grid" style="padding:8px;"></div>
+        </div>
+        <div class="card">
+          <div class="card-header" style="background:var(--or-bg); border-bottom-color:#c7d2fe;">
+            <strong style="font-size:13px; color:var(--or);">Destra: Diode-OR Duale (+V<sub>CC</sub> / &minus;V<sub>EE</sub>)</strong>
+            <span id="dual-or-pill" class="badge badge-muted mono">&minus;15.0 V (0)</span>
+          </div>
+          <div id="dual-svg-or" class="stage-grid" style="padding:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Synchronized Bipolar Canvases -->
+      <div class="grid-2">
+        <div class="card card-pad">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Caratteristica Statica Bipolare V<sub>out</sub>(V<sub>in</sub>)</strong>
+            <div style="display:flex; gap:10px; font-size:11px; font-weight:600;">
+              <span style="color:var(--and);">&#9632; Diode-AND</span>
+              <span style="color:var(--or);">&#9632; Diode-OR</span>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="dual-canvas-transfer"></canvas></div>
+        </div>
+
+        <div class="card card-pad">
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <strong style="font-size:13.5px;">Oscilloscopio Temporale Bipolare v(t)</strong>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px;">
+              <select id="dual-wave" onchange="updateDualSim()">
+                <option value="sin" selected>Sinusoide bipolare</option>
+                <option value="tri">Triangolare bipolare</option>
+                <option value="ramp">Rampa bipolare</option>
+                <option value="dc">Manuale DC</option>
+              </select>
+              <button id="dual-scope-play" class="btn btn-sm btn-primary" onclick="toggleScope('dual')">&#9646;&#9646; Pausa</button>
+              <label><input type="checkbox" id="dual-tr-vin" checked onchange="updateDualSim()"> V<sub>in</sub></label>
+              <label><input type="checkbox" id="dual-tr-and" checked onchange="updateDualSim()"> AND</label>
+              <label><input type="checkbox" id="dual-tr-or" checked onchange="updateDualSim()"> OR</label>
+            </div>
+          </div>
+          <div class="canvas-wrap"><canvas id="dual-canvas-scope"></canvas></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><strong>DIODI-LAB</strong> &middot; Comparatori a Finestra (Unipolare &amp; Duale) &middot; Elettronica 5&deg; ITIS</div>
+      <div class="mono">IEEE/IEC: D1, D2 (|&#9664;) + R_PU | D3, D4 (&#9654;|) + R_PD</div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // PALETTE & DATA
+    // =========================================================================
+    const C = {
+      opamp: '#dc2626',
+      divider: '#15803d',
+      vin: '#2563eb',
+      vref: '#7e22ce',
+      thresh: '#ea580c',
+      test: '#0891b2',
+      vout: '#db2777',
+      and: '#0f766e',
+      or: '#4338ca',
+      ink: '#0f172a',
+      muted: '#64748b',
+      wire: '#334155'
+    };
+
+    const FRAMES = [
+      { n: 1, short: '1. Struttura', title: 'Tavola 1 — Coppie di Op-Amp simmetriche (struttura base)', caption: 'Partiamo da quattro amplificatori operazionali ad anello aperto disposti in due coppie simmetriche (Coppia 1 a sinistra, Coppia 2 a destra).', formula: '4 Op-Amp Open-Loop -> Coppia 1 (Sinistra) | Coppia 2 (Destra)', legend: [{ l: 'Op-Amp', c: C.opamp }] },
+      { n: 2, short: '2. Polarità', title: 'Tavola 2 — Orientamento delle polarità (+ − + − a sinistra, − + − + a destra)', caption: 'Assegniamo le polarità dall\'alto verso il basso: + − + − a sinistra (entrambe con + in alto) e − + − + a destra (con − in alto).', formula: 'Sinistra: [ + − + − ]  |  Destra: [ − + − + ]', legend: [{ l: 'Op-Amp & Polarità', c: C.opamp }] },
+      { n: 3, short: '3. Vin', title: 'Tavola 3 — Collegamento del segnale d\'ingresso Vin', caption: 'Il segnale variabile Vin (blu) collega gli ingressi interni di ciascuna coppia: (−, +) a sinistra e (+, −) a destra.', formula: 'Vin sugli ingressi interni | Ingressi esterni liberi per le soglie', legend: [{ l: 'Op-Amp', c: C.opamp }, { l: 'Segnale Vin', c: C.vin }] },
+      { n: 4, short: '4. Partitore', title: 'Tavola 4 — Aggiunta dei partitori resistivi R1, R2, R3 (+Vcc = 15V, GND)', caption: 'Inseriamo a fianco di ciascuna coppia il partitore resistivo R1, R2, R3 (verde) tra +Vcc e massa GND, ancora scollegato.', formula: 'Partitore R1, R2, R3 in serie tra +Vcc e GND', legend: [{ l: 'Segnale Vin', c: C.vin }, { l: 'Partitore R1-R2-R3', c: C.divider }] },
+      { n: 5, short: '5. Soglie', title: 'Tavola 5 — Collegamento delle soglie di riferimento V_TH e V_TL', caption: 'Colleghiamo in viola i nodi intermedi del partitore agli ingressi esterni: nodo R1-R2 per V_TH (soglia alta), nodo R2-R3 per V_TL (soglia bassa).', formula: 'Nodo(R1,R2) -> V_TH  |  Nodo(R2,R3) -> V_TL', legend: [{ l: 'Partitore', c: C.divider }, { l: 'Soglie V_TH / V_TL', c: C.vref }] },
+      { n: 6, short: '6. Corrente Ip', title: 'Tavola 6 — Calcolo della corrente di partitore Ip', caption: 'Gli ingressi degli operazionali ideali non assorbono corrente (I_in ≈ 0): la stessa corrente Ip attraversa R1, R2 e R3.', formula: 'Ip = Vcc / (R1 + R2 + R3)  |  V_TL = Ip·R3  |  V_TH = Ip·(R2 + R3)', legend: [{ l: 'Partitore & Ip', c: C.divider }, { l: 'Soglie', c: C.vref }] },
+      { n: 7, short: '7. 5V / 10V', title: 'Tavola 7 — Calcolo delle soglie (R1=R2=R3, Vcc=15V → V_TH=10V, V_TL=5V)', caption: 'Con resistori uguali e Vcc = 15 V, la tensione si ripartisce in tre tratti da 5 V: V_TL = 5 V e V_TH = 10 V (in arancio).', formula: 'R1 = R2 = R3, Vcc = 15 V  =>  V_TL = 5 V,  V_TH = 10 V', legend: [{ l: 'Partitore', c: C.divider }, { l: 'Soglie 5V / 10V', c: C.thresh }] },
+      { n: 8, short: '8. Test 7.5V', title: 'Tavola 8 — Caso test al centro finestra (Vin = 7.5 V)', caption: 'Con Vin = 7.5 V (dentro la finestra 5V ÷ 10V), a sinistra entrambi gli Op-Amp sono ALTI [1, 1], a destra entrambi BASSI [0, 0].', formula: 'Vin = 7.5 V -> Sinistra [1, 1] | Destra [0, 0]', legend: [{ l: 'Test Vin = 7.5V', c: C.test }, { l: 'Uscite Op-Amp', c: C.vout }] },
+      { n: 9, short: '9. Porta AND', title: 'Tavola 9 — Sintesi logica sinistra: Porta AND (Wired-AND)', caption: 'Poiché a sinistra le uscite sono entrambe ALTE solo dentro la finestra, una porta AND (verde petrolio) fornisce V_OUT = 1 dentro la finestra.', formula: 'Sinistra: V_OUT = Vout1 AND Vout2 = 1 AND 1 = 1 (ALTO)', legend: [{ l: 'Uscite Op-Amp', c: C.vout }, { l: 'Porta AND', c: C.and }] },
+      { n: 10, short: '10. Diode-AND', title: 'Tavola 10 — Realizzazione fisica sinistra: Porta AND a diodi (D1, D2, R_PU)', caption: 'Sostituiamo la porta AND con i diodi D1, D2 (catodi a sinistra |◀) e il resistore di pull-up R_PU verso +Vcc. Con Vin = 2.5V (fuori finestra), D2 conduce e porta V_OUT a 0V.', formula: 'Sinistra Diode-AND: D1, D2 (|◀) + R_PU -> +Vcc', legend: [{ l: 'Diode-AND (Sinistra)', c: C.and }, { l: 'Porta OR (Destra)', c: C.or }] },
+      { n: 11, short: '11. Diode-OR', title: 'Tavola 11 — Realizzazione fisica destra: Porta OR a diodi (D3, D4, R_PD)', caption: 'Fuori finestra (Vin = 2.5V o 12.5V) a destra una sola uscita è ALTA: i diodi D3, D4 (catodi a destra ▶|) con R_PD a massa realizzano la porta OR (V_OUT = ALTO fuori finestra).', formula: 'Destra Diode-OR: D3, D4 (▶|) + R_PD -> GND', legend: [{ l: 'Diode-AND', c: C.and }, { l: 'Diode-OR', c: C.or }] },
+      { n: 12, short: '12. Duale ±15V', title: 'Tavola 12 — Estensione ad Alimentazione Duale (+Vcc = +15V / −Vee = −15V)', caption: 'Collegando la base del partitore a −Vee = −15V anziché a massa, otteniamo soglie negative (es. V_TL = −5V, V_TH = +5V con R1=R2=R3). Le strutture Diode-AND e Diode-OR restano invariate.', formula: 'Ip = (+15V − (−15V)) / 3R = 10V/R  =>  V_TL = −5 V,  V_TH = +5 V', legend: [{ l: 'Alimentazione ±15V', c: C.thresh }, { l: 'Diode-AND', c: C.and }, { l: 'Diode-OR', c: C.or }] }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let activeTab = 'anim';
+    let currentFrame = 1;
+    let renderMode = 'svg';
+    let playTimer = null;
+    const localImages = {};
+
+    let uniRealDiode = false;
+    let dualRealDiode = false;
+    let dualRpdTarget = 'vee'; // 'vee' | 'gnd'
+
+    const scopeState = {
+      uni: { running: true, phase: 0 },
+      dual: { running: true, phase: 0 }
+    };
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      ['anim', 'theory', 'uni', 'dual'].forEach(id => {
+        document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+        document.getElementById('tab-btn-' + id).classList.toggle('active', id === tab);
+      });
+      if (tab === 'uni') requestAnimationFrame(() => updateUniSim());
+      if (tab === 'dual') requestAnimationFrame(() => updateDualSim());
+    }
+
+    function highlightTheory(idx) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('mm-' + i).classList.toggle('active', i === idx);
+        const card = document.getElementById('tcard-' + i);
+        if (card) card.classList.toggle('highlight', i === idx);
+      }
+      const target = document.getElementById('tcard-' + idx);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // =========================================================================
+    // IEEE/IEC SVG PRIMITIVES
+    // =========================================================================
+    function svgResistorV(x, yTop, yBot, color, label, side = 'right') {
+      const zs = yTop + 7, ze = yBot - 7, st = (ze - zs) / 6, w = 6;
+      const pts = [
+        `${x},${yTop}`, `${x},${zs}`,
+        `${x - w},${zs + st * 0.5}`, `${x + w},${zs + st * 1.5}`,
+        `${x - w},${zs + st * 2.5}`, `${x + w},${zs + st * 3.5}`,
+        `${x - w},${zs + st * 4.5}`, `${x + w},${zs + st * 5.5}`,
+        `${x},${ze}`, `${x},${yBot}`
+      ].join(' ');
+      const lx = side === 'right' ? x + 10 : x - 10;
+      const anc = side === 'right' ? 'start' : 'end';
+      return `
+        <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>
+        <text x="${lx}" y="${(yTop + yBot) / 2 + 4}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${color}" text-anchor="${anc}">${label}</text>
+      `;
+    }
+
+    function svgGround(x, y, color) {
+      return `
+        <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 7}" stroke="${color}" stroke-width="2.2"/>
+        <line x1="${x - 10}" y1="${y + 7}" x2="${x + 10}" y2="${y + 7}" stroke="${color}" stroke-width="2.3" stroke-linecap="round"/>
+        <line x1="${x - 6}" y1="${y + 12}" x2="${x + 6}" y2="${y + 12}" stroke="${color}" stroke-width="2.1" stroke-linecap="round"/>
+        <line x1="${x - 2.5}" y1="${y + 17}" x2="${x + 2.5}" y2="${y + 17}" stroke="${color}" stroke-width="2" stroke-linecap="round"/>
+      `;
+    }
+
+    function svgSupplyBar(x, y, color, text, above = true) {
+      return `
+        <line x1="${x - 11}" y1="${y}" x2="${x + 11}" y2="${y}" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="${x}" y="${above ? y - 7 : y + 14}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${color}" text-anchor="middle">${text}</text>
+      `;
+    }
+
+    function svgOpAmp(x, yMid, name, topSign, botSign, showSigns) {
+      const yT = yMid - 42, yB = yMid + 42, tipX = x + 76;
+      const signs = showSigns ? `
+        <text x="${x + 12}" y="${yMid - 16}" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="${C.opamp}" text-anchor="middle">${topSign}</text>
+        <text x="${x + 12}" y="${yMid + 26}" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="${C.opamp}" text-anchor="middle">${botSign}</text>
+      ` : '';
+      return `
+        <polygon points="${x},${yT} ${x},${yB} ${tipX},${yMid}" fill="#fef2f2" stroke="${C.opamp}" stroke-width="2.4" stroke-linejoin="round"/>
+        <text x="${x + 38}" y="${yT - 6}" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="${C.ink}" text-anchor="middle">${name}</text>
+        ${signs}
+      `;
+    }
+
+    function svgDiode(xLeft, y, dir, color, label, labelPos = 'above', state = '') {
+      const xRight = xLeft + 20, cx = xLeft + 10, isOn = state === 'ON';
+      const fill = isOn ? color : '#ffffff';
+      let geom = '', kX, aX;
+      if (dir === 'left') {
+        kX = xLeft; aX = xRight;
+        geom = `
+          <polygon points="${xLeft},${y} ${xRight},${y - 10} ${xRight},${y + 10}" fill="${fill}" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="${xLeft}" y1="${y - 10}" x2="${xLeft}" y2="${y + 10}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+        `;
+      } else {
+        aX = xLeft; kX = xRight;
+        geom = `
+          <polygon points="${xLeft},${y - 10} ${xLeft},${y + 10} ${xRight},${y}" fill="${fill}" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>
+          <line x1="${xRight}" y1="${y - 10}" x2="${xRight}" y2="${y + 10}" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+        `;
+      }
+      const ly = labelPos === 'above' ? y - 15 : y + 22;
+      const kay = labelPos === 'above' ? y + 19 : y - 13;
+      const badge = state ? `
+        <rect x="${cx - 14}" y="${labelPos === 'above' ? y - 36 : y + 26}" width="28" height="14" rx="4" fill="${isOn ? color : '#f1f5f9'}" stroke="${color}" stroke-width="1"/>
+        <text x="${cx}" y="${labelPos === 'above' ? y - 26 : y + 36}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="${isOn ? '#fff' : '#64748b'}" text-anchor="middle">${state}</text>
+      ` : '';
+      return `
+        ${geom}
+        <text x="${cx}" y="${ly}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${color}" text-anchor="middle">${label}</text>
+        <text x="${kX}" y="${kay}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#64748b" text-anchor="middle">K</text>
+        <text x="${aX}" y="${kay}" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#64748b" text-anchor="middle">A</text>
+        ${badge}
+      `;
+    }
+
+    // =========================================================================
+    // TAB 1: 12-FRAME PROGRESSIVE SVG ENGINE (viewBox="0 0 1240 460")
+    // =========================================================================
+    function buildProgressiveSVG(n) {
+      const showSigns = n >= 2;
+      const showVin = n >= 3;
+      const showDiv = n >= 4;
+      const showVref = n >= 5;
+      const showIp = n >= 6;
+      const showThresh = n >= 7;
+      const showTest = n >= 8;
+      const isDualFrame = n === 12;
+
+      const showLeftAndGate = n === 9;
+      const showLeftDiodeAnd = n >= 10;
+      const showRightOrGate = n === 10;
+      const showRightDiodeOr = n >= 11;
+
+      const isOutsideTest = n === 10 || n === 11;
+      const vinLabel = isDualFrame ? '2.5 V' : (isOutsideTest ? '2.5 V' : '7.5 V');
+      const vthLabel = isDualFrame ? '+5 V' : '10 V';
+      const vtlLabel = isDualFrame ? '−5 V' : '5 V';
+
+      function buildPair(ox, side) {
+        const isL = side === 'left';
+        const divX = ox + 64, opX = ox + 186, opTipX = opX + 76;
+        const op1Y = 148, op2Y = 308, midY = 228;
+        const tS = isL ? '+' : '−', bS = isL ? '−' : '+';
+        let g = '';
+
+        g += `<rect x="${ox + 14}" y="18" width="592" height="424" rx="14" fill="#fff" fill-opacity="0.8" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+        g += `<text x="${ox + 310}" y="39" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#475569" text-anchor="middle">${isL ? 'COPPIA 1 (Sinistra) — Wired-AND (Finestra ALTA)' : 'COPPIA 2 (Destra) — Wired-OR (Fuori Finestra ALTA)'}</text>`;
+
+        if (!showVref) {
+          g += `<line x1="${opX - 26}" y1="${op1Y - 21}" x2="${opX}" y2="${op1Y - 21}" stroke="${C.wire}" stroke-width="2"/>`;
+          g += `<line x1="${opX - 26}" y1="${op2Y + 21}" x2="${opX}" y2="${op2Y + 21}" stroke="${C.wire}" stroke-width="2"/>`;
+        }
+        if (!showVin) {
+          g += `<line x1="${opX - 26}" y1="${op1Y + 21}" x2="${opX}" y2="${op1Y + 21}" stroke="${C.wire}" stroke-width="2"/>`;
+          g += `<line x1="${opX - 26}" y1="${op2Y - 21}" x2="${opX}" y2="${op2Y - 21}" stroke="${C.wire}" stroke-width="2"/>`;
+        }
+
+        if (showDiv) {
+          g += `<line x1="${divX}" y1="68" x2="${divX}" y2="86" stroke="${C.divider}" stroke-width="2.2"/>`;
+          g += `<polygon points="${divX},60 ${divX - 5},70 ${divX + 5},70" fill="${C.divider}"/>`;
+          g += `<text x="${divX + 10}" y="68" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${showThresh ? C.thresh : C.divider}">${showThresh ? '+Vcc = +15V' : '+Vcc'}</text>`;
+          g += svgResistorV(divX, 86, 152, C.divider, 'R1', 'right');
+          g += `<line x1="${divX}" y1="152" x2="${divX}" y2="194" stroke="${C.divider}" stroke-width="2.2"/>`;
+          g += svgResistorV(divX, 194, 260, C.divider, 'R2', 'right');
+          g += `<line x1="${divX}" y1="260" x2="${divX}" y2="302" stroke="${C.divider}" stroke-width="2.2"/>`;
+          g += svgResistorV(divX, 302, 368, C.divider, 'R3', 'right');
+          if (isDualFrame) {
+            g += `<line x1="${divX}" y1="368" x2="${divX}" y2="384" stroke="${C.divider}" stroke-width="2.2"/>`;
+            g += svgSupplyBar(divX, 384, C.thresh, '−Vee = −15V', false);
+          } else {
+            g += svgGround(divX, 368, C.divider);
+          }
+          g += `<circle cx="${divX}" cy="173" r="3.5" fill="${showVref ? C.vref : C.divider}"/>`;
+          g += `<circle cx="${divX}" cy="281" r="3.5" fill="${showVref ? C.vref : C.divider}"/>`;
+        }
+
+        if (showIp) {
+          g += `<line x1="${divX - 18}" y1="94" x2="${divX - 18}" y2="144" stroke="${C.divider}" stroke-width="2"/>`;
+          g += `<polygon points="${divX - 18},150 ${divX - 22},140 ${divX - 14},140" fill="${C.divider}"/>`;
+          g += `<text x="${divX - 24}" y="124" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${C.divider}" text-anchor="end">Ip</text>`;
+        }
+
+        if (showVref) {
+          g += `<polyline points="${divX},173 ${divX + 40},173 ${divX + 40},${op1Y - 21} ${opX},${op1Y - 21}" fill="none" stroke="${C.vref}" stroke-width="2.3" stroke-linejoin="round"/>`;
+          g += `<polyline points="${divX},281 ${divX + 40},281 ${divX + 40},${op2Y + 21} ${opX},${op2Y + 21}" fill="none" stroke="${C.vref}" stroke-width="2.3" stroke-linejoin="round"/>`;
+          if (showThresh) {
+            g += `<rect x="${divX + 46}" y="${op1Y - 44}" width="72" height="18" rx="4" fill="#fff7ed" stroke="${C.thresh}" stroke-width="1.2"/>`;
+            g += `<text x="${divX + 82}" y="${op1Y - 31}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${C.thresh}" text-anchor="middle">VTH=${vthLabel}</text>`;
+            g += `<rect x="${divX + 46}" y="${op2Y + 28}" width="72" height="18" rx="4" fill="#fff7ed" stroke="${C.thresh}" stroke-width="1.2"/>`;
+            g += `<text x="${divX + 82}" y="${op2Y + 41}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${C.thresh}" text-anchor="middle">VTL=${vtlLabel}</text>`;
+          } else {
+            g += `<text x="${divX + 48}" y="${op1Y - 28}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${C.vref}">V_TH</text>`;
+            g += `<text x="${divX + 48}" y="${op2Y + 38}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${C.vref}">V_TL</text>`;
+          }
+        }
+
+        if (showVin) {
+          const busX = opX - 34;
+          g += `<polyline points="${opX},${op1Y + 21} ${busX},${op1Y + 21} ${busX},${op2Y - 21} ${opX},${op2Y - 21}" fill="none" stroke="${C.vin}" stroke-width="2.3" stroke-linejoin="round"/>`;
+          g += `<line x1="${busX - 20}" y1="${midY}" x2="${busX}" y2="${midY}" stroke="${C.vin}" stroke-width="2.3"/>`;
+          g += `<circle cx="${busX}" cy="${midY}" r="3.4" fill="${C.vin}"/>`;
+          g += `<circle cx="${busX - 22}" cy="${midY}" r="3" fill="#fff" stroke="${C.vin}" stroke-width="2"/>`;
+          if (showTest) {
+            g += `<rect x="${busX + 6}" y="${midY - 12}" width="76" height="24" rx="5" fill="#ecfeff" stroke="${C.test}" stroke-width="1.3"/>`;
+            g += `<text x="${busX + 44}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${C.test}" text-anchor="middle">Vin=${vinLabel}</text>`;
+          } else {
+            g += `<text x="${busX + 10}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${C.vin}">Vin</text>`;
+          }
+        }
+
+        g += svgOpAmp(opX, op1Y, isL ? 'OP-AMP 1' : 'OP-AMP 3', tS, bS, showSigns);
+        g += svgOpAmp(opX, op2Y, isL ? 'OP-AMP 2' : 'OP-AMP 4', tS, bS, showSigns);
+
+        const stubX = opTipX + 66;
+        g += `<line x1="${opTipX}" y1="${op1Y}" x2="${stubX}" y2="${op1Y}" stroke="${C.wire}" stroke-width="2.2"/>`;
+        g += `<line x1="${opTipX}" y1="${op2Y}" x2="${stubX}" y2="${op2Y}" stroke="${C.wire}" stroke-width="2.2"/>`;
+
+        let s1H = false, s2H = false;
+        if (!showTest) {
+          g += `<text x="${stubX + 8}" y="${op1Y + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${C.ink}">${isL ? 'Vout1' : 'Vout3'}</text>`;
+          g += `<text x="${stubX + 8}" y="${op2Y + 4}" font-family="JetBrains Mono, monospace" font-size="12" font-weight="700" fill="${C.ink}">${isL ? 'Vout2' : 'Vout4'}</text>`;
+        } else {
+          if (isDualFrame) {
+            // Vin=2.5V inside -5V..+5V: Left [1,1], Right [0,0]
+            s1H = isL; s2H = isL;
+          } else if (isOutsideTest) {
+            // Vin=2.5V < 5V: Left [1,0], Right [0,1]
+            s1H = isL; s2H = !isL;
+          } else {
+            // Vin=7.5V inside 5V..10V: Left [1,1], Right [0,0]
+            s1H = isL; s2H = isL;
+          }
+          const lowTxt = isDualFrame ? '−15V' : '0V (0)';
+          g += `<rect x="${opTipX + 6}" y="${op1Y - 25}" width="56" height="18" rx="4" fill="${s1H ? C.vout : '#fdf2f8'}" stroke="${C.vout}" stroke-width="1.2"/>`;
+          g += `<text x="${opTipX + 34}" y="${op1Y - 13}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${s1H ? '#fff' : C.vout}" text-anchor="middle">${s1H ? '+15V' : lowTxt}</text>`;
+          g += `<rect x="${opTipX + 6}" y="${op2Y + 8}" width="56" height="18" rx="4" fill="${s2H ? C.vout : '#fdf2f8'}" stroke="${C.vout}" stroke-width="1.2"/>`;
+          g += `<text x="${opTipX + 34}" y="${op2Y + 20}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${s2H ? '#fff' : C.vout}" text-anchor="middle">${s2H ? '+15V' : lowTxt}</text>`;
+        }
+
+        // Frame 9: Left AND gate
+        if (isL && showLeftAndGate) {
+          const gx = ox + 368;
+          g += `<polyline points="${stubX},${op1Y} ${gx - 18},${op1Y} ${gx - 18},${midY - 14} ${gx},${midY - 14}" fill="none" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<polyline points="${stubX},${op2Y} ${gx - 18},${op2Y} ${gx - 18},${midY + 14} ${gx},${midY + 14}" fill="none" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<path d="M ${gx},${midY - 28} L ${gx + 28},${midY - 28} A 28,28 0 0,1 ${gx + 28},${midY + 28} L ${gx},${midY + 28} Z" fill="#f0fdfa" stroke="${C.and}" stroke-width="2.5"/>`;
+          g += `<text x="${gx + 24}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="${C.and}" text-anchor="middle">AND</text>`;
+          g += `<line x1="${gx + 56}" y1="${midY}" x2="${gx + 104}" y2="${midY}" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<rect x="${gx + 104}" y="${midY - 17}" width="100" height="34" rx="6" fill="${C.and}"/>`;
+          g += `<text x="${gx + 154}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">V_OUT = 1</text>`;
+          g += `<text x="${gx + 154}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="#ccfbf1" text-anchor="middle">ALTO (+15V)</text>`;
+        }
+
+        // Frame 10-12: Left Diode-AND
+        if (isL && showLeftDiodeAnd) {
+          const xK = ox + 348, xA = xK + 20, xBus = ox + 400, xPull = ox + 442;
+          const outH = s1H && s2H;
+          g += `<line x1="${stubX}" y1="${op1Y}" x2="${xK}" y2="${op1Y}" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<line x1="${stubX}" y1="${op2Y}" x2="${xK}" y2="${op2Y}" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += svgDiode(xK, op1Y, 'left', C.and, 'D1', 'above', s1H ? 'OFF' : 'ON');
+          g += svgDiode(xK, op2Y, 'left', C.and, 'D2', 'below', s2H ? 'OFF' : 'ON');
+          g += `<polyline points="${xA},${op1Y} ${xBus},${op1Y} ${xBus},${op2Y} ${xA},${op2Y}" fill="none" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<circle cx="${xBus}" cy="${midY}" r="4" fill="${C.and}"/>`;
+          g += `<line x1="${xBus}" y1="${midY}" x2="${xPull + 44}" y2="${midY}" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += `<circle cx="${xPull}" cy="${midY}" r="4" fill="${C.and}"/>`;
+          g += `<line x1="${xPull}" y1="${midY}" x2="${xPull}" y2="162" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += svgResistorV(xPull, 96, 162, C.and, 'R_PU', 'right');
+          g += `<line x1="${xPull}" y1="96" x2="${xPull}" y2="80" stroke="${C.and}" stroke-width="2.4"/>`;
+          g += svgSupplyBar(xPull, 80, C.thresh, '+Vcc', true);
+          g += `<rect x="${xPull + 44}" y="${midY - 17}" width="102" height="34" rx="6" fill="${outH ? C.and : '#f1f5f9'}" stroke="${C.and}" stroke-width="1.5"/>`;
+          g += `<text x="${xPull + 95}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${outH ? '#fff' : C.and}" text-anchor="middle">${outH ? 'V_OUT = 1' : 'V_OUT = 0'}</text>`;
+          g += `<text x="${xPull + 95}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="${outH ? '#ccfbf1' : '#64748b'}" text-anchor="middle">${outH ? '+15V (ALTO)' : '0V (BASSO)'}</text>`;
+        }
+
+        // Frame 10: Right OR gate
+        if (!isL && showRightOrGate) {
+          const gx = ox + 368;
+          g += `<polyline points="${stubX},${op1Y} ${gx - 18},${op1Y} ${gx - 18},${midY - 14} ${gx + 6},${midY - 14}" fill="none" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<polyline points="${stubX},${op2Y} ${gx - 18},${op2Y} ${gx - 18},${midY + 14} ${gx + 6},${midY + 14}" fill="none" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<path d="M ${gx},${midY - 28} Q ${gx + 14},${midY} ${gx},${midY + 28} L ${gx + 22},${midY + 28} Q ${gx + 46},${midY + 28} ${gx + 58},${midY} Q ${gx + 46},${midY - 28} ${gx + 22},${midY - 28} Z" fill="#eef2ff" stroke="${C.or}" stroke-width="2.5" stroke-linejoin="round"/>`;
+          g += `<text x="${gx + 28}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="13" font-weight="700" fill="${C.or}" text-anchor="middle">OR</text>`;
+          g += `<line x1="${gx + 58}" y1="${midY}" x2="${gx + 104}" y2="${midY}" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<rect x="${gx + 104}" y="${midY - 17}" width="100" height="34" rx="6" fill="${C.or}"/>`;
+          g += `<text x="${gx + 154}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#fff" text-anchor="middle">V_OUT = 1</text>`;
+          g += `<text x="${gx + 154}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="#e0e7ff" text-anchor="middle">ALTO (OR)</text>`;
+        }
+
+        // Frame 11-12: Right Diode-OR
+        if (!isL && showRightDiodeOr) {
+          const xA = ox + 348, xK = xA + 20, xBus = ox + 400, xPull = ox + 442;
+          const outH = s1H || s2H;
+          g += `<line x1="${stubX}" y1="${op1Y}" x2="${xA}" y2="${op1Y}" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<line x1="${stubX}" y1="${op2Y}" x2="${xA}" y2="${op2Y}" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += svgDiode(xA, op1Y, 'right', C.or, 'D3', 'above', s1H ? 'ON' : 'OFF');
+          g += svgDiode(xA, op2Y, 'right', C.or, 'D4', 'below', s2H ? 'ON' : 'OFF');
+          g += `<polyline points="${xK},${op1Y} ${xBus},${op1Y} ${xBus},${op2Y} ${xK},${op2Y}" fill="none" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<circle cx="${xBus}" cy="${midY}" r="4" fill="${C.or}"/>`;
+          g += `<line x1="${xBus}" y1="${midY}" x2="${xPull + 44}" y2="${midY}" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += `<circle cx="${xPull}" cy="${midY}" r="4" fill="${C.or}"/>`;
+          g += `<line x1="${xPull}" y1="${midY}" x2="${xPull}" y2="294" stroke="${C.or}" stroke-width="2.4"/>`;
+          g += svgResistorV(xPull, 294, 360, C.or, 'R_PD', 'right');
+          g += svgGround(xPull, 360, C.or);
+          g += `<rect x="${xPull + 44}" y="${midY - 17}" width="102" height="34" rx="6" fill="${outH ? C.or : '#f1f5f9'}" stroke="${C.or}" stroke-width="1.5"/>`;
+          g += `<text x="${xPull + 95}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${outH ? '#fff' : C.or}" text-anchor="middle">${outH ? 'V_OUT = 1' : 'V_OUT = 0'}</text>`;
+          g += `<text x="${xPull + 95}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="${outH ? '#e0e7ff' : '#64748b'}" text-anchor="middle">${outH ? '+15V (ALTO)' : '0V (BASSO)'}</text>`;
+        }
+
+        if (showSigns) {
+          g += `<text x="${ox + 310}" y="428" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" fill="#64748b" text-anchor="middle">${isL ? 'Polarità: + − + −' : 'Polarità: − + − +'}</text>`;
+        }
+        return g;
+      }
+
+      return `<svg viewBox="0 0 1240 460" style="width:100%; height:auto; display:block;" role="img" aria-label="Tavola ${n}">${buildPair(0, 'left')}${buildPair(620, 'right')}</svg>`;
+    }
+
+    // =========================================================================
+    // FLIPBOOK CONTROLS
+    // =========================================================================
+    function initTimeline() {
+      document.getElementById('timeline-pills').innerHTML = FRAMES.map(f =>
+        `<button id="pill-${f.n}" class="step-pill" onclick="goToFrame(${f.n})">${f.short}</button>`
+      ).join('');
+    }
+
+    function goToFrame(n) {
+      currentFrame = Math.max(1, Math.min(12, n));
+      const f = FRAMES[currentFrame - 1];
+      FRAMES.forEach(item => document.getElementById('pill-' + item.n).classList.toggle('active', item.n === currentFrame));
+      document.getElementById('stage-badge').textContent = `TAVOLA ${f.n} / 12`;
+      document.getElementById('stage-title').textContent = f.title;
+      document.getElementById('frame-caption').textContent = f.caption;
+      document.getElementById('frame-formula').textContent = f.formula;
+      document.getElementById('frame-colors').innerHTML = f.legend.map(c =>
+        `<span class="legend-chip"><span class="legend-dot" style="background:${c.c};"></span>${c.l}</span>`
+      ).join('');
+      document.getElementById('goto-dual-cta').classList.toggle('hidden', currentFrame !== 12);
+      renderFrameVisual(f.n);
+    }
+
+    function renderFrameVisual(n) {
+      const img = document.getElementById('frame-real-img');
+      const wrap = document.getElementById('frame-svg-wrap');
+      const badge = document.getElementById('render-source-badge');
+      const showSvg = () => {
+        img.classList.add('hidden');
+        wrap.classList.remove('hidden');
+        wrap.innerHTML = buildProgressiveSVG(n);
+        badge.textContent = 'SVG Vettoriale';
+      };
+      if (renderMode === 'svg') { showSvg(); return; }
+      const src = localImages[n] || `img/IMMAGINE${n}.jpeg`;
+      img.onload = () => {
+        wrap.classList.add('hidden');
+        img.classList.remove('hidden');
+        badge.textContent = localImages[n] ? `JPEG Locale (${n})` : `img/IMMAGINE${n}.jpeg`;
+      };
+      img.onerror = showSvg;
+      img.src = src;
+    }
+
+    function setRenderMode(m) {
+      renderMode = m;
+      document.getElementById('mode-svg-btn').classList.toggle('active', m === 'svg');
+      document.getElementById('mode-img-btn').classList.toggle('active', m === 'auto');
+      renderFrameVisual(currentFrame);
+    }
+
+    function handleLocalImages(ev) {
+      let count = 0;
+      Array.from(ev.target.files || []).forEach(file => {
+        const m = file.name.match(/(\d+)/);
+        if (m) {
+          const num = parseInt(m[1], 10);
+          if (num >= 1 && num <= 12) {
+            if (localImages[num]) URL.revokeObjectURL(localImages[num]);
+            localImages[num] = URL.createObjectURL(file);
+            count++;
+          }
+        }
+      });
+      if (count > 0) {
+        const st = document.getElementById('upload-status');
+        st.textContent = `${count} tavole caricate`;
+        st.classList.remove('hidden');
+        setRenderMode('auto');
+      }
+    }
+
+    function prevFrame() { goToFrame(currentFrame > 1 ? currentFrame - 1 : 12); }
+    function nextFrame() { goToFrame(currentFrame < 12 ? currentFrame + 1 : 1); }
+
+    function togglePlay() {
+      const btn = document.getElementById('play-btn');
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+        btn.innerHTML = '&#9654; Play';
+        btn.className = 'btn btn-sm btn-primary';
+      } else {
+        const ms = parseInt(document.getElementById('speed-select').value, 10);
+        playTimer = setInterval(nextFrame, ms);
+        btn.innerHTML = '&#9646;&#9646; Pausa';
+        btn.className = 'btn btn-sm btn-amber';
+      }
+    }
+    function updatePlaySpeed() { if (playTimer) { togglePlay(); togglePlay(); } }
+
+    document.addEventListener('keydown', e => {
+      if (activeTab !== 'anim' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); nextFrame(); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); prevFrame(); }
+      else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    });
+
+    // =========================================================================
+    // SHARED LIVE SIMULATOR SVG BUILDER (SUPPORTS BOTH UNIPOLAR & DUAL)
+    // =========================================================================
+    function fmtV(v, forceSign = false) {
+      const s = v.toFixed(1);
+      if (forceSign && v > 0) return '+' + s + 'V';
+      return s.replace('-', '−') + 'V';
+    }
+
+    function buildSimSVG(side, cfg) {
+      // cfg: { vcc, vee, vth, vtl, vin, vGamma, isDual, rpdToVee }
+      const isL = side === 'left';
+      const divX = 56, opX = 176, opTipX = opX + 76;
+      const op1Y = 128, op2Y = 278, midY = 203;
+      const stCol = isL ? C.and : C.or;
+
+      const op1High = isL ? (cfg.vth > cfg.vin) : (cfg.vin > cfg.vth);
+      const op2High = isL ? (cfg.vin > cfg.vtl) : (cfg.vtl > cfg.vin);
+      const opLowV = cfg.isDual ? cfg.vee : 0;
+
+      let d1On, d2On, outHigh, voutVal;
+      if (isL) {
+        d1On = !op1High;
+        d2On = !op2High;
+        outHigh = op1High && op2High;
+        voutVal = outHigh ? cfg.vcc : (opLowV + cfg.vGamma);
+      } else {
+        d1On = op1High;
+        d2On = op2High;
+        outHigh = op1High || op2High;
+        const rpdRef = (cfg.isDual && cfg.rpdToVee) ? cfg.vee : 0;
+        voutVal = outHigh ? (cfg.vcc - cfg.vGamma) : rpdRef;
+      }
+
+      const xD = 334, xBus = 388, xPull = 432;
+      let svg = `<svg viewBox="0 0 600 420" style="width:100%; height:auto; display:block;">`;
+
+      // Divider
+      svg += `<line x1="${divX}" y1="48" x2="${divX}" y2="66" stroke="${C.divider}" stroke-width="2.2"/>`;
+      svg += `<polygon points="${divX},40 ${divX - 4.5},50 ${divX + 4.5},50" fill="${C.divider}"/>`;
+      svg += `<text x="${divX + 9}" y="48" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vcc, true)}</text>`;
+      svg += svgResistorV(divX, 66, 128, C.divider, 'R1', 'right');
+      svg += `<line x1="${divX}" y1="128" x2="${divX}" y2="168" stroke="${C.divider}" stroke-width="2.2"/>`;
+      svg += svgResistorV(divX, 168, 230, C.divider, 'R2', 'right');
+      svg += `<line x1="${divX}" y1="230" x2="${divX}" y2="270" stroke="${C.divider}" stroke-width="2.2"/>`;
+      svg += svgResistorV(divX, 270, 332, C.divider, 'R3', 'right');
+      if (cfg.isDual) {
+        svg += `<line x1="${divX}" y1="332" x2="${divX}" y2="350" stroke="${C.divider}" stroke-width="2.2"/>`;
+        svg += svgSupplyBar(divX, 350, C.thresh, fmtV(cfg.vee, true), false);
+      } else {
+        svg += svgGround(divX, 332, C.divider);
+      }
+
+      // Vref wires
+      svg += `<polyline points="${divX},148 ${divX + 38},148 ${divX + 38},${op1Y - 21} ${opX},${op1Y - 21}" fill="none" stroke="${C.vref}" stroke-width="2.2"/>`;
+      svg += `<polyline points="${divX},250 ${divX + 38},250 ${divX + 38},${op2Y + 21} ${opX},${op2Y + 21}" fill="none" stroke="${C.vref}" stroke-width="2.2"/>`;
+      svg += `<circle cx="${divX}" cy="148" r="3.4" fill="${C.vref}"/>`;
+      svg += `<circle cx="${divX}" cy="250" r="3.4" fill="${C.vref}"/>`;
+      svg += `<text x="${divX + 44}" y="${op1Y - 28}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vth, cfg.isDual)}</text>`;
+      svg += `<text x="${divX + 44}" y="${op2Y + 37}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${C.thresh}">${fmtV(cfg.vtl, cfg.isDual)}</text>`;
+
+      // Vin bus
+      const busX = opX - 32;
+      svg += `<polyline points="${opX},${op1Y + 21} ${busX},${op1Y + 21} ${busX},${op2Y - 21} ${opX},${op2Y - 21}" fill="none" stroke="${C.vin}" stroke-width="2.2"/>`;
+      svg += `<line x1="${busX - 18}" y1="${midY}" x2="${busX}" y2="${midY}" stroke="${C.vin}" stroke-width="2.2"/>`;
+      svg += `<circle cx="${busX}" cy="${midY}" r="3.4" fill="${C.vin}"/>`;
+      svg += `<rect x="${busX + 6}" y="${midY - 11}" width="68" height="22" rx="5" fill="#ecfeff" stroke="${C.test}" stroke-width="1.3"/>`;
+      svg += `<text x="${busX + 40}" y="${midY + 4}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${C.test}" text-anchor="middle">${fmtV(cfg.vin, cfg.isDual)}</text>`;
+
+      // Op-Amps
+      svg += svgOpAmp(opX, op1Y, isL ? 'OP-AMP 1' : 'OP-AMP 3', isL ? '+' : '−', isL ? '−' : '+', true);
+      svg += svgOpAmp(opX, op2Y, isL ? 'OP-AMP 2' : 'OP-AMP 4', isL ? '+' : '−', isL ? '−' : '+', true);
+
+      // Output wires + op-amp state badges
+      svg += `<line x1="${opTipX}" y1="${op1Y}" x2="${xD}" y2="${op1Y}" stroke="${stCol}" stroke-width="2.4"/>`;
+      svg += `<line x1="${opTipX}" y1="${op2Y}" x2="${xD}" y2="${op2Y}" stroke="${stCol}" stroke-width="2.4"/>`;
+
+      svg += `<rect x="${opTipX + 8}" y="${op1Y - 25}" width="56" height="17" rx="4" fill="${op1High ? C.vout : '#fdf2f8'}" stroke="${C.vout}" stroke-width="1.1"/>`;
+      svg += `<text x="${opTipX + 36}" y="${op1Y - 13}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${op1High ? '#fff' : C.vout}" text-anchor="middle">${fmtV(op1High ? cfg.vcc : opLowV, cfg.isDual)}</text>`;
+
+      svg += `<rect x="${opTipX + 8}" y="${op2Y + 8}" width="56" height="17" rx="4" fill="${op2High ? C.vout : '#fdf2f8'}" stroke="${C.vout}" stroke-width="1.1"/>`;
+      svg += `<text x="${opTipX + 36}" y="${op2Y + 20}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${op2High ? '#fff' : C.vout}" text-anchor="middle">${fmtV(op2High ? cfg.vcc : opLowV, cfg.isDual)}</text>`;
+
+      // Diodes
+      svg += svgDiode(xD, op1Y, isL ? 'left' : 'right', stCol, isL ? 'D1' : 'D3', 'above', d1On ? 'ON' : 'OFF');
+      svg += svgDiode(xD, op2Y, isL ? 'left' : 'right', stCol, isL ? 'D2' : 'D4', 'below', d2On ? 'ON' : 'OFF');
+
+      // Bus + junction
+      svg += `<polyline points="${xD + 20},${op1Y} ${xBus},${op1Y} ${xBus},${op2Y} ${xD + 20},${op2Y}" fill="none" stroke="${stCol}" stroke-width="2.4"/>`;
+      svg += `<circle cx="${xBus}" cy="${midY}" r="4" fill="${stCol}"/>`;
+      svg += `<line x1="${xBus}" y1="${midY}" x2="${xPull + 46}" y2="${midY}" stroke="${stCol}" stroke-width="2.4"/>`;
+      svg += `<circle cx="${xPull}" cy="${midY}" r="4" fill="${stCol}"/>`;
+
+      if (isL) {
+        svg += `<line x1="${xPull}" y1="${midY}" x2="${xPull}" y2="140" stroke="${stCol}" stroke-width="2.4"/>`;
+        svg += svgResistorV(xPull, 76, 140, stCol, 'R_PU', 'right');
+        svg += `<line x1="${xPull}" y1="76" x2="${xPull}" y2="60" stroke="${stCol}" stroke-width="2.4"/>`;
+        svg += svgSupplyBar(xPull, 60, C.thresh, fmtV(cfg.vcc, true), true);
+        if (d1On || d2On) {
+          svg += `<line x1="${xPull - 14}" y1="80" x2="${xPull - 14}" y2="134" stroke="${stCol}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+          svg += `<polygon points="${xPull - 14},140 ${xPull - 18},131 ${xPull - 10},131" fill="${stCol}"/>`;
+        }
+      } else {
+        svg += `<line x1="${xPull}" y1="${midY}" x2="${xPull}" y2="266" stroke="${stCol}" stroke-width="2.4"/>`;
+        svg += svgResistorV(xPull, 266, 330, stCol, 'R_PD', 'right');
+        if (cfg.isDual && cfg.rpdToVee) {
+          svg += `<line x1="${xPull}" y1="330" x2="${xPull}" y2="348" stroke="${stCol}" stroke-width="2.4"/>`;
+          svg += svgSupplyBar(xPull, 348, C.thresh, fmtV(cfg.vee, true), false);
+        } else {
+          svg += svgGround(xPull, 330, stCol);
+        }
+        if (d1On || d2On) {
+          svg += `<line x1="${xPull - 14}" y1="270" x2="${xPull - 14}" y2="324" stroke="${stCol}" stroke-width="1.8" stroke-dasharray="3 2"/>`;
+          svg += `<polygon points="${xPull - 14},330 ${xPull - 18},321 ${xPull - 10},321" fill="${stCol}"/>`;
+        }
+      }
+
+      // Final V_OUT pill
+      svg += `<rect x="${xPull + 46}" y="${midY - 17}" width="102" height="34" rx="6" fill="${outHigh ? stCol : '#f1f5f9'}" stroke="${stCol}" stroke-width="1.5"/>`;
+      svg += `<text x="${xPull + 97}" y="${midY - 2}" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="${outHigh ? '#fff' : stCol}" text-anchor="middle">${fmtV(voutVal, cfg.isDual)}</text>`;
+      svg += `<text x="${xPull + 97}" y="${midY + 11}" font-family="JetBrains Mono, monospace" font-size="9" fill="${outHigh ? '#fff' : '#64748b'}" text-anchor="middle">${outHigh ? 'ALTO (1)' : 'BASSO (0)'}</text>`;
+      svg += `</svg>`;
+
+      return { svg, voutVal, outHigh };
+    }
+
+    // =========================================================================
+    // TAB 3: UNIPOLAR SIMULATOR
+    // =========================================================================
+    function getUniCfg() {
+      const vcc = parseFloat(document.getElementById('uni-vcc').value);
+      const r1 = parseFloat(document.getElementById('uni-r1').value);
+      const r2 = parseFloat(document.getElementById('uni-r2').value);
+      const r3 = parseFloat(document.getElementById('uni-r3').value);
+      const vinEl = document.getElementById('uni-vin');
+      vinEl.max = vcc;
+      const vin = Math.min(vcc, Math.max(0, parseFloat(vinEl.value)));
+      const rTot = r1 + r2 + r3;
+      const ip = vcc / rTot;
+      const vtl = ip * r3;
+      const vth = ip * (r2 + r3);
+      return { vcc, vee: 0, r1, r2, r3, vin, ip, vtl, vth, vGamma: uniRealDiode ? 0.7 : 0, isDual: false, rpdToVee: false };
+    }
+
+    function setUniDiode(real) {
+      uniRealDiode = real;
+      document.getElementById('uni-d-ideal').classList.toggle('active', !real);
+      document.getElementById('uni-d-real').classList.toggle('active', real);
+      updateUniSim();
+    }
+
+    function setUniPreset(type) {
+      if (type === 'reset') {
+        document.getElementById('uni-vcc').value = 15;
+        document.getElementById('uni-r1').value = 10;
+        document.getElementById('uni-r2').value = 10;
+        document.getElementById('uni-r3').value = 10;
+        document.getElementById('uni-vin').value = 7.5;
+      } else if (type === 'low') document.getElementById('uni-vin').value = 2.5;
+      else if (type === 'mid') document.getElementById('uni-vin').value = 7.5;
+      else if (type === 'high') document.getElementById('uni-vin').value = 12.5;
+      updateUniSim();
+    }
+
+    function updateUniSim() {
+      const p = getUniCfg();
+      document.getElementById('uni-vin-val').textContent = `${p.vin.toFixed(1)} V`;
+      document.getElementById('uni-vcc-val').textContent = `${p.vcc} V`;
+      document.getElementById('uni-r1-val').textContent = `${p.r1} kΩ`;
+      document.getElementById('uni-r2-val').textContent = `${p.r2} kΩ`;
+      document.getElementById('uni-r3-val').textContent = `${p.r3} kΩ`;
+      document.getElementById('uni-ip').textContent = `${p.ip.toFixed(2)} mA`;
+      document.getElementById('uni-vth').textContent = `${p.vth.toFixed(2)} V`;
+      document.getElementById('uni-vtl').textContent = `${p.vtl.toFixed(2)} V`;
+
+      const zEl = document.getElementById('uni-zone');
+      if (p.vin < p.vtl) { zEl.textContent = 'SOTTO FINESTRA'; zEl.className = 'badge badge-indigo'; }
+      else if (p.vin > p.vth) { zEl.textContent = 'SOPRA FINESTRA'; zEl.className = 'badge badge-indigo'; }
+      else { zEl.textContent = 'DENTRO FINESTRA'; zEl.className = 'badge badge-teal'; }
+
+      const lRes = buildSimSVG('left', p);
+      const rRes = buildSimSVG('right', p);
+      document.getElementById('uni-svg-and').innerHTML = lRes.svg;
+      document.getElementById('uni-svg-or').innerHTML = rRes.svg;
+
+      const andP = document.getElementById('uni-and-pill');
+      andP.textContent = `${lRes.voutVal.toFixed(1)} V (${lRes.outHigh ? 1 : 0})`;
+      andP.className = lRes.outHigh ? 'badge badge-teal-solid mono' : 'badge badge-muted mono';
+      document.getElementById('uni-out-and').textContent = `AND: ${lRes.voutVal.toFixed(1)} V`;
+      document.getElementById('uni-out-and').className = lRes.outHigh ? 'badge badge-teal-solid' : 'badge badge-muted';
+
+      const orP = document.getElementById('uni-or-pill');
+      orP.textContent = `${rRes.voutVal.toFixed(1)} V (${rRes.outHigh ? 1 : 0})`;
+      orP.className = rRes.outHigh ? 'badge badge-indigo-solid mono' : 'badge badge-muted mono';
+      document.getElementById('uni-out-or').textContent = `OR: ${rRes.voutVal.toFixed(1)} V`;
+      document.getElementById('uni-out-or').className = rRes.outHigh ? 'badge badge-indigo-solid' : 'badge badge-muted';
+
+      drawTransfer('uni-canvas-transfer', p);
+      drawScope('uni-canvas-scope', p, 'uni');
+    }
+
+    // =========================================================================
+    // TAB 4: DUAL-SUPPLY SIMULATOR (+Vcc / -Vee)
+    // =========================================================================
+    function getDualCfg() {
+      const vcc = parseFloat(document.getElementById('dual-vcc').value);
+      const vee = parseFloat(document.getElementById('dual-vee').value); // negative
+      const r1 = parseFloat(document.getElementById('dual-r1').value);
+      const r2 = parseFloat(document.getElementById('dual-r2').value);
+      const r3 = parseFloat(document.getElementById('dual-r3').value);
+      const vinEl = document.getElementById('dual-vin');
+      vinEl.min = vee;
+      vinEl.max = vcc;
+      const vin = Math.min(vcc, Math.max(vee, parseFloat(vinEl.value)));
+      const rTot = r1 + r2 + r3;
+      const ip = (vcc - vee) / rTot;
+      const vtl = vee + ip * r3;
+      const vth = vee + ip * (r2 + r3);
+      return { vcc, vee, r1, r2, r3, vin, ip, vtl, vth, vGamma: dualRealDiode ? 0.7 : 0, isDual: true, rpdToVee: dualRpdTarget === 'vee' };
+    }
+
+    function setDualDiode(real) {
+      dualRealDiode = real;
+      document.getElementById('dual-d-ideal').classList.toggle('active', !real);
+      document.getElementById('dual-d-real').classList.toggle('active', real);
+      updateDualSim();
+    }
+
+    function setDualRpd(target) {
+      dualRpdTarget = target;
+      document.getElementById('dual-rpd-vee').classList.toggle('active', target === 'vee');
+      document.getElementById('dual-rpd-gnd').classList.toggle('active', target === 'gnd');
+      updateDualSim();
+    }
+
+    function setDualPreset(type) {
+      if (type === 'sym') {
+        document.getElementById('dual-vcc').value = 15;
+        document.getElementById('dual-vee').value = -15;
+        document.getElementById('dual-r1').value = 10;
+        document.getElementById('dual-r2').value = 10;
+        document.getElementById('dual-r3').value = 10;
+        document.getElementById('dual-vin').value = 0.0;
+      } else if (type === 'neg') {
+        // ±15V, R1=20k, R2=5k, R3=5k -> Ip=1mA -> V_TL = -10V, V_TH = -5V
+        document.getElementById('dual-vcc').value = 15;
+        document.getElementById('dual-vee').value = -15;
+        document.getElementById('dual-r1').value = 20;
+        document.getElementById('dual-r2').value = 5;
+        document.getElementById('dual-r3').value = 5;
+        document.getElementById('dual-vin').value = -7.5;
+      } else {
+        const p = getDualCfg();
+        if (type === 'below') document.getElementById('dual-vin').value = Math.max(p.vee, (p.vtl - 3)).toFixed(1);
+        else if (type === 'center') document.getElementById('dual-vin').value = ((p.vth + p.vtl) / 2).toFixed(1);
+        else if (type === 'above') document.getElementById('dual-vin').value = Math.min(p.vcc, (p.vth + 3)).toFixed(1);
+      }
+      updateDualSim();
+    }
+
+    function updateDualSim() {
+      const p = getDualCfg();
+      document.getElementById('dual-vin-val').textContent = fmtV(p.vin, true);
+      document.getElementById('dual-vcc-val').textContent = `+${p.vcc}V`;
+      document.getElementById('dual-vee-val').textContent = `−${Math.abs(p.vee)}V`;
+      document.getElementById('dual-r1-val').textContent = `${p.r1}k`;
+      document.getElementById('dual-r2-val').textContent = `${p.r2}k`;
+      document.getElementById('dual-r3-val').textContent = `${p.r3}k`;
+      document.getElementById('dual-ip').textContent = `${p.ip.toFixed(2)} mA`;
+      document.getElementById('dual-vth').textContent = fmtV(p.vth, true);
+      document.getElementById('dual-vtl').textContent = fmtV(p.vtl, true);
+
+      const zEl = document.getElementById('dual-zone');
+      if (p.vin < p.vtl) { zEl.textContent = 'SOTTO FINESTRA'; zEl.className = 'badge badge-indigo'; }
+      else if (p.vin > p.vth) { zEl.textContent = 'SOPRA FINESTRA'; zEl.className = 'badge badge-indigo'; }
+      else { zEl.textContent = 'DENTRO FINESTRA'; zEl.className = 'badge badge-teal'; }
+
+      const lRes = buildSimSVG('left', p);
+      const rRes = buildSimSVG('right', p);
+      document.getElementById('dual-svg-and').innerHTML = lRes.svg;
+      document.getElementById('dual-svg-or').innerHTML = rRes.svg;
+
+      const andP = document.getElementById('dual-and-pill');
+      andP.textContent = `${fmtV(lRes.voutVal, true)} (${lRes.outHigh ? 1 : 0})`;
+      andP.className = lRes.outHigh ? 'badge badge-teal-solid mono' : 'badge badge-muted mono';
+      document.getElementById('dual-out-and').textContent = `AND: ${fmtV(lRes.voutVal, true)}`;
+      document.getElementById('dual-out-and').className = lRes.outHigh ? 'badge badge-teal-solid' : 'badge badge-muted';
+
+      const orP = document.getElementById('dual-or-pill');
+      orP.textContent = `${fmtV(rRes.voutVal, true)} (${rRes.outHigh ? 1 : 0})`;
+      orP.className = rRes.outHigh ? 'badge badge-indigo-solid mono' : 'badge badge-muted mono';
+      document.getElementById('dual-out-or').textContent = `OR: ${fmtV(rRes.voutVal, true)}`;
+      document.getElementById('dual-out-or').className = rRes.outHigh ? 'badge badge-indigo-solid' : 'badge badge-muted';
+
+      drawTransfer('dual-canvas-transfer', p);
+      drawScope('dual-canvas-scope', p, 'dual');
+    }
+
+    // =========================================================================
+    // CANVAS GRAPHING (DPI-AWARE, UNIPOLAR & BIPOLAR)
+    // =========================================================================
+    function prepCanvas(id) {
+      const c = document.getElementById(id);
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return null;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = Math.round(r.width * dpr);
+      c.height = Math.round(r.height * dpr);
+      const ctx = c.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, w: r.width, h: r.height };
+    }
+
+    function drawTransfer(canvasId, p) {
+      const c = prepCanvas(canvasId);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const pad = { l: 46, r: 16, t: 16, b: 28 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+      const xMin = p.isDual ? p.vee : 0, xMax = p.vcc;
+      const yMin = p.isDual ? p.vee * 1.08 : -p.vcc * 0.05;
+      const yMax = p.vcc * 1.08;
+      const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const yOf = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Shaded window band
+      const xL = xOf(p.vtl), xH = xOf(p.vth);
+      ctx.fillStyle = 'rgba(15, 118, 110, 0.08)';
+      ctx.fillRect(xL, pad.t, xH - xL, ph);
+
+      // Frame axes
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      // 0V Crosshair axes in Dual mode
+      if (p.isDual) {
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), pad.t); ctx.lineTo(xOf(0), pad.t + ph);
+        ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Threshold vertical lines
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = C.thresh;
+      [p.vtl, p.vth].forEach(v => {
+        const x = xOf(v);
+        ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+      });
+      ctx.setLineDash([]);
+
+      // AND curve
+      const andLow = (p.isDual ? p.vee : 0) + p.vGamma;
+      const andHigh = p.vcc;
+      ctx.strokeStyle = C.and;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(xOf(xMin), yOf(andLow));
+      ctx.lineTo(xL, yOf(andLow));
+      ctx.lineTo(xL, yOf(andHigh));
+      ctx.lineTo(xH, yOf(andHigh));
+      ctx.lineTo(xH, yOf(andLow));
+      ctx.lineTo(xOf(xMax), yOf(andLow));
+      ctx.stroke();
+
+      // OR curve
+      const orLow = (p.isDual && p.rpdToVee) ? p.vee : 0;
+      const orHigh = p.vcc - p.vGamma;
+      ctx.strokeStyle = C.or;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(xOf(xMin), yOf(orHigh) + 2);
+      ctx.lineTo(xL, yOf(orHigh) + 2);
+      ctx.lineTo(xL, yOf(orLow) - 2);
+      ctx.lineTo(xH, yOf(orLow) - 2);
+      ctx.lineTo(xH, yOf(orHigh) + 2);
+      ctx.lineTo(xOf(xMax), yOf(orHigh) + 2);
+      ctx.stroke();
+
+      // Live operating point
+      const xCur = xOf(p.vin);
+      const inside = p.vin >= p.vtl && p.vin <= p.vth;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = C.test;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(xCur, pad.t); ctx.lineTo(xCur, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = C.and;
+      ctx.beginPath(); ctx.arc(xCur, yOf(inside ? andHigh : andLow), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = C.or;
+      ctx.beginPath(); ctx.arc(xCur, yOf(inside ? orLow : orHigh), 4.5, 0, Math.PI * 2); ctx.fill();
+
+      // Labels
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.fillText(fmtV(xMin, p.isDual), xOf(xMin) + 8, h - 8);
+      if (p.isDual) ctx.fillText('0V', xOf(0), h - 8);
+      ctx.fillText(fmtV(xMax, p.isDual), xOf(xMax) - 10, h - 8);
+      ctx.fillStyle = C.thresh;
+      ctx.fillText('VTL', xL, pad.t + 11);
+      ctx.fillText('VTH', xH, pad.t + 11);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#475569';
+      ctx.fillText(fmtV(p.vcc, p.isDual), pad.l - 6, yOf(p.vcc) + 4);
+      ctx.fillText('0V', pad.l - 6, yOf(0) + 4);
+      if (p.isDual) ctx.fillText(fmtV(p.vee, true), pad.l - 6, yOf(p.vee) + 4);
+    }
+
+    function drawScope(canvasId, p, key) {
+      const c = prepCanvas(canvasId);
+      if (!c) return;
+      const { ctx, w, h } = c;
+      const pad = { l: 46, r: 16, t: 16, b: 26 };
+      const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+      const yMin = p.isDual ? p.vee * 1.08 : -p.vcc * 0.05;
+      const yMax = p.vcc * 1.08;
+      const yOf = v => pad.t + ph - ((v - yMin) / (yMax - yMin)) * ph;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+      // 0V line
+      if (p.isDual) {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(pad.l + pw, yOf(0)); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Threshold lines
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = C.thresh;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yOf(p.vth)); ctx.lineTo(pad.l + pw, yOf(p.vth));
+      ctx.moveTo(pad.l, yOf(p.vtl)); ctx.lineTo(pad.l + pw, yOf(p.vtl));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const wave = document.getElementById(key + '-wave').value;
+      const showVin = document.getElementById(key + '-tr-vin').checked;
+      const showAnd = document.getElementById(key + '-tr-and').checked;
+      const showOr = document.getElementById(key + '-tr-or').checked;
+      const ph0 = scopeState[key].phase;
+
+      const minV = p.isDual ? p.vee : 0;
+      const midV = (p.vcc + minV) / 2;
+      const amp = (p.vcc - minV) / 2;
+
+      const sampleVin = t => {
+        if (wave === 'dc') return p.vin;
+        const u = (t * 2 + ph0) % 1;
+        if (wave === 'sin') return midV + amp * Math.sin(u * Math.PI * 2);
+        if (wave === 'tri') return u < 0.5 ? (minV + (u * 2) * (p.vcc - minV)) : (p.vcc - ((u - 0.5) * 2) * (p.vcc - minV));
+        return minV + u * (p.vcc - minV);
+      };
+
+      const N = 240;
+      const andLow = (p.isDual ? p.vee : 0) + p.vGamma;
+      const orLow = (p.isDual && p.rpdToVee) ? p.vee : 0;
+
+      if (showVin) {
+        ctx.strokeStyle = C.vin;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const x = pad.l + (i / N) * pw, y = yOf(sampleVin(i / N));
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      if (showAnd) {
+        ctx.strokeStyle = C.and;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const v = sampleVin(i / N);
+          const inside = v >= p.vtl && v <= p.vth;
+          const x = pad.l + (i / N) * pw, y = yOf(inside ? p.vcc : andLow);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      if (showOr) {
+        ctx.strokeStyle = C.or;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const v = sampleVin(i / N);
+          const outside = v < p.vtl || v > p.vth;
+          const x = pad.l + (i / N) * pw, y = yOf(outside ? (p.vcc - p.vGamma) : orLow) + 2;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      ctx.font = '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#475569';
+      ctx.fillText(fmtV(p.vcc, p.isDual), pad.l - 6, yOf(p.vcc) + 4);
+      ctx.fillText('0V', pad.l - 6, yOf(0) + 4);
+      if (p.isDual) ctx.fillText(fmtV(p.vee, true), pad.l - 6, yOf(p.vee) + 4);
+      ctx.fillStyle = C.thresh;
+      ctx.textAlign = 'left';
+      ctx.fillText('VTH', pad.l + 4, yOf(p.vth) - 4);
+      ctx.fillText('VTL', pad.l + 4, yOf(p.vtl) - 4);
+    }
+
+    function toggleScope(key) {
+      scopeState[key].running = !scopeState[key].running;
+      const btn = document.getElementById(key + '-scope-play');
+      btn.innerHTML = scopeState[key].running ? '&#9646;&#9646; Pausa' : '&#9654; Play';
+      btn.className = scopeState[key].running ? 'btn btn-sm btn-primary' : 'btn btn-sm btn-amber';
+    }
+
+    function animateScopes() {
+      if (activeTab === 'uni' && scopeState.uni.running) {
+        scopeState.uni.phase = (scopeState.uni.phase + 0.004) % 1;
+        drawScope('uni-canvas-scope', getUniCfg(), 'uni');
+      } else if (activeTab === 'dual' && scopeState.dual.running) {
+        scopeState.dual.phase = (scopeState.dual.phase + 0.004) % 1;
+        drawScope('dual-canvas-scope', getDualCfg(), 'dual');
+      }
+      requestAnimationFrame(animateScopes);
+    }
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'uni') updateUniSim();
+      if (activeTab === 'dual') updateDualSim();
+    });
+
+    window.onload = function () {
+      initTimeline();
+      goToFrame(1);
+      requestAnimationFrame(animateScopes);
+    };
+  </script>
 </body>
 </html>
