@@ -1,0 +1,1832 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trigger di Schmitt · DIODI-LAB</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --navy:#142c40;
+  --accent:#2498b2;
+  --blue:#126aab;
+  --teal:#087f76;
+  --orange:#b65a19;
+  --violet:#7c3aed;
+  --op-red:#c81e1e;
+  --op-fill:#fef2f2;
+  --mag:#c0266a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+sub,sup{font-size:.74em;line-height:0}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid #c7d7e1;
+  background:#fff;
+  color:var(--ink);
+  border-radius:7px;
+  padding:6px 11px;
+  font-weight:600;
+  font-size:12px;
+  transition:background .15s,border-color .15s;
+}
+button:hover{background:#eaf4fb;border-color:#82b5d8}
+button.active,button.primary{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#82b5d8;
+}
+button.teal-btn{
+  background:var(--teal);
+  color:#fff;
+  border-color:var(--teal);
+}
+button.teal-btn:hover{background:#066860}
+
+.page-head{
+  background:var(--navy);
+  color:#fff;
+  padding:16px 24px;
+  border-bottom:3px solid var(--accent);
+}
+.page-head-inner{
+  max-width:1320px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#b5dce7;
+  font-weight:750;
+  display:block;
+  margin-bottom:3px;
+}
+.page-head h1{font-size:24px;letter-spacing:-.01em}
+.page-head p{color:#d2e6f0;font-size:13px;margin-top:3px}
+.head-nav{display:flex;gap:6px;flex-wrap:wrap}
+.head-nav a{
+  text-decoration:none;
+  color:#fff;
+  background:#234359;
+  border:1px solid #4d6f85;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+}
+.head-nav a:hover{background:#345970}
+.head-nav a.doc-link{
+  background:#0f5a55;
+  border-color:#2d9e95;
+}
+.head-nav a.doc-link:hover{background:#12716a}
+
+.wrap{
+  max-width:1320px;
+  margin:0 auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:18px 20px;
+}
+.card-eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--blue);
+  font-weight:750;
+  margin-bottom:4px;
+}
+.sec-title{
+  font-size:18px;
+  color:var(--navy);
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* Formula & fractions */
+.v{font-style:italic;font-family:Cambria,"Times New Roman",Georgia,serif}
+.eq{
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:17.5px;
+  color:var(--navy);
+  font-weight:600;
+  line-height:1.5;
+}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  vertical-align:middle;
+  text-align:center;
+  line-height:1.15;
+  margin:0 3px;
+  font-size:.9em;
+}
+.frac>span:first-child{
+  border-bottom:1.5px solid currentColor;
+  padding:0 4px 2px;
+}
+.frac>span:last-child{
+  padding:2px 4px 0;
+}
+.formula-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--orange);
+  border-radius:8px;
+  padding:12px 16px;
+  margin-top:12px;
+}
+.theory-links{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+.theory-links a{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  text-decoration:none;
+  font-size:12.5px;
+  font-weight:650;
+  color:#064e84;
+  background:#eef6fc;
+  border:1px solid #b6d6ec;
+  border-radius:7px;
+  padding:6px 11px;
+}
+.theory-links a:hover{background:#dceefa}
+
+/* Grids & subcards */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+}
+.subcard{
+  background:#fbfdff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.subcard-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.subcard h3{font-size:15px;color:var(--navy)}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.badge-teal{background:#e3f5f2;color:#0b5e57;border:1px solid #a7dfd7}
+.badge-orange{background:#fff3e6;color:#9a4412;border:1px solid #f4caa2}
+.badge-blue{background:#e5f1fb;color:#064e84;border:1px solid #b3d4ee}
+.badge-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+
+.schem-box{
+  background-color:#fafcfe;
+  background-image:
+    linear-gradient(to right,#e6eef4 1px,transparent 1px),
+    linear-gradient(to bottom,#e6eef4 1px,transparent 1px);
+  background-size:18px 18px;
+  border:1px solid #d5e2eb;
+  border-radius:8px;
+  padding:8px;
+  overflow:hidden;
+}
+.schem-box svg{display:block;width:100%;height:auto}
+
+.formula-list{
+  display:grid;
+  gap:7px;
+}
+.formula-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:7px 11px;
+  border-radius:7px;
+  font-size:13px;
+  border:1px solid var(--line);
+  background:#fff;
+}
+.fi-high{border-left:4px solid var(--teal);background:#f3fbf9}
+.fi-low{border-left:4px solid var(--mag);background:#fdf4f8}
+.fi-hyst{border-left:4px solid var(--orange);background:#fff9f2}
+
+.pillar{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-top:3px solid var(--blue);
+  border-radius:9px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.pillar.p-orange{border-top-color:var(--orange)}
+.pillar.p-teal{border-top-color:var(--teal)}
+.pillar h3{font-size:14px;color:var(--navy)}
+.pillar p{font-size:12.8px;color:#334e61}
+
+/* Simulator Layout */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(330px,0.95fr) minmax(0,1.28fr);
+  gap:14px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctrl-box{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ctrl-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.seg{
+  display:inline-flex;
+  background:#e6eef4;
+  padding:3px;
+  border-radius:8px;
+  gap:3px;
+  flex-wrap:wrap;
+}
+.seg button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:12px;
+}
+.seg button.active{
+  background:#fff;
+  color:var(--blue);
+  box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap}
+.preset-bar button{font-size:11.5px;padding:4px 9px}
+
+.slider-field{display:flex;flex-direction:column;gap:3px}
+.slider-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:8px;
+  font-size:12.5px;
+  font-weight:600;
+}
+.slider-val{
+  font-weight:750;
+  color:var(--blue);
+  font-variant-numeric:tabular-nums;
+}
+.slider-val.orange{color:var(--orange)}
+.slider-val.teal{color:var(--teal)}
+.slider-val.red{color:var(--op-red)}
+input[type=range]{
+  width:100%;
+  accent-color:var(--blue);
+  margin:0;
+  cursor:pointer;
+}
+.sliders-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+}
+.chk-row{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+  font-size:12.5px;
+  padding-top:4px;
+  border-top:1px dashed var(--line);
+}
+.chk-row label{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  font-weight:600;
+  color:var(--navy);
+}
+.chk-row input{accent-color:var(--blue);cursor:pointer}
+
+/* Scope & Transfer */
+.scope-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.scope-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.legend{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:11.8px;
+  color:var(--muted);
+}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:0;vertical-align:middle}
+.sw-in{border-top:2.5px solid var(--blue)}
+.sw-th{border-top:2px dashed var(--orange)}
+.sw-out{border-top:3px solid var(--teal)}
+.sw-comp{border-top:2px dashed var(--op-red)}
+.sw-cur{border-top:2px dotted var(--mag)}
+
+.canvas-wrap{
+  position:relative;
+  width:100%;
+  background:#fafcfe;
+  border:1px solid #d5e2eb;
+  border-radius:7px;
+  overflow:hidden;
+}
+canvas{display:block;width:100%;height:auto}
+#scopeCanvas{cursor:ew-resize;touch-action:none}
+
+.dual-plots{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  gap:12px;
+}
+
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  min-width:0;
+}
+.metric small{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.metric strong{
+  display:block;
+  font-size:15.5px;
+  font-variant-numeric:tabular-nums;
+  color:var(--navy);
+}
+.metric.m-high{background:#eefaf7;border-color:#9bd9cf}
+.metric.m-high strong{color:var(--teal)}
+.metric.m-low{background:#fdf2f7;border-color:#eab5ce}
+.metric.m-low strong{color:var(--mag)}
+.metric.m-warn{background:#fff4e5;border-color:#f4caa2}
+.metric.m-warn strong{color:#9a4412}
+
+.immunity-banner{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  padding:9px 12px;
+  border-radius:8px;
+  font-size:12.5px;
+  border:1px solid var(--line);
+}
+.imm-ok{background:#edf9f6;border-color:#9bd9cf;color:#0b5e57}
+.imm-bad{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.imm-warn{background:#fff8eb;border-color:#f4caa2;color:#9a4412}
+
+.note-box{
+  background:#f4f8fb;
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:9px 12px;
+  font-size:12.5px;
+  color:#334e61;
+}
+.warn-box{
+  background:#fff4e5;
+  border-left:3px solid var(--orange);
+  border-radius:6px;
+  padding:8px 11px;
+  font-size:12px;
+  color:#8b4b12;
+  display:none;
+}
+
+/* Summary table */
+.tbl-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+th,td{
+  padding:9px 11px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+}
+th{
+  background:#eaf3f8;
+  color:var(--navy);
+  font-weight:700;
+}
+
+@media(max-width:1020px){
+  .sim-grid,.dual-plots{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .grid-2,.grid-3,.sliders-2{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:10px}
+  .card{padding:14px}
+  .page-head{padding:12px 14px}
+  .page-head h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div>
+      <span class="eyebrow">DIODI-LAB · Elettronica Analogica</span>
+      <h1>Trigger di Schmitt (Comparatore con Isteresi)</h1>
+      <p>Reazione positiva, doppia soglia di commutazione, ciclo di isteresi e immunità ai disturbi sul segnale di ingresso</p>
+    </div>
+    <nav class="head-nav" aria-label="Navigazione pagina">
+      <a href="#perche">1. Perché introdurlo</a>
+      <a href="#configurazioni">2. Schemi &amp; Formule</a>
+      <a href="#laboratorio">3. Oscilloscopio &amp; Rumore</a>
+      <a href="comparatore-singola-soglia.html">&larr; Singola Soglia</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SEZIONE 1: PERCHE INTRODURLO + REAZIONE POSITIVA + DISPENSE OVERLEAF -->
+  <section class="card" id="perche">
+    <div class="card-eyebrow">Richiami di teoria &amp; motivazione progettuale</div>
+    <h2 class="sec-title">1. Perché si introduce il Trigger di Schmitt: Reazione Positiva e Immunità ai Disturbi</h2>
+
+    <div class="grid-3">
+      <div class="pillar">
+        <h3>Il limite della singola soglia</h3>
+        <p>
+          In un comparatore a singola soglia (anello aperto), se il segnale <span class="v">v</span><sub>in</sub>(t) varia lentamente o contiene
+          <strong>disturbi sovrapposti</strong>, nell'intorno di <span class="v">V</span><sub>ref</sub> il rumore attraversa più volte la soglia,
+          generando <strong>commutazioni spurie (rimbalzi)</strong> in uscita.
+        </p>
+      </div>
+      <div class="pillar p-orange">
+        <h3>Il ruolo della Reazione Positiva</h3>
+        <p>
+          Riportando una frazione dell'uscita <span class="v">V</span><sub>out</sub> sull'ingresso <strong>non invertente (+)</strong> tramite il
+          partitore <span class="v">R</span><sub>1</sub>&ndash;<span class="v">R</span><sub>2</sub>, si realizza una <strong>reazione positiva</strong>:
+          l'uscita "rinforza" il proprio stato e sposta la soglia in funzione dello stato logico attuale.
+        </p>
+      </div>
+      <div class="pillar p-teal">
+        <h3>Doppia soglia e banda di isteresi</h3>
+        <p>
+          La singola soglia si sdoppia in una <strong>soglia superiore <span class="v">V</span><sub>TH</sub></strong> e una
+          <strong>soglia inferiore <span class="v">V</span><sub>TL</sub></strong>. Qualunque disturbo di ampiezza picco-picco inferiore all'isteresi
+          <span class="v">V</span><sub>H</sub> = <span class="v">V</span><sub>TH</sub> &minus; <span class="v">V</span><sub>TL</sub> viene ignorato.
+        </p>
+      </div>
+    </div>
+
+    <div class="formula-strip">
+      <div class="eq">
+        Condizione di immunità ai disturbi: &nbsp;
+        <span style="color:var(--teal)"><span class="v">V</span><sub>H</sub> = <span class="v">V</span><sub>TH</sub> &minus; <span class="v">V</span><sub>TL</sub> &gt; <span class="v">V</span><sub>disturbo, pp</sub></span>
+      </div>
+      <div class="muted">
+        Una volta commutato, il circuito presenta <strong>memoria</strong>: tra <span class="v">V</span><sub>TL</sub> e <span class="v">V</span><sub>TH</sub>
+        mantiene l'ultimo stato assunto, rendendo netti i fronti di salita e discesa.
+      </div>
+    </div>
+
+    <div class="theory-links" aria-label="Collegamenti alle dispense di teoria su Overleaf">
+      <a href="https://www.overleaf.com/read/kjtwrmyvqbpm#7c8705" target="_blank" rel="noopener noreferrer">
+        &#128214; Dispensa Teoria Overleaf — Trigger di Schmitt (Parte 1)
+      </a>
+      <a href="https://www.overleaf.com/read/rmbzkfsjjrss#25f028" target="_blank" rel="noopener noreferrer">
+        &#128214; Dispensa Teoria Overleaf — Reazione Positiva &amp; Immunità ai Disturbi (Parte 2)
+      </a>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: LE DUE CONFIGURAZIONI -->
+  <section class="card" id="configurazioni">
+    <div class="card-eyebrow">Analisi circuitale</div>
+    <h2 class="sec-title">2. Le Due Configurazioni in Reazione Positiva (con <span class="v">V</span><sub>ref</sub> = 0 V, alimentazione &plusmn;<span class="v">V</span><sub>sat</sub>)</h2>
+
+    <div class="grid-2">
+      <!-- TRIGGER INVERTENTE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>Trigger di Schmitt Invertente</h3>
+          <span class="badge badge-teal"><span class="v">V</span><sub>in</sub> su (&minus;) &middot; Ciclo ORARIO</span>
+        </div>
+
+        <div class="schem-box">
+          <svg viewBox="0 0 460 220" role="img" aria-label="Schema Trigger di Schmitt Invertente">
+            <!-- Ramo Reazione Positiva (Ambra) -->
+            <polyline points="318,128 318,28 274,28" fill="none" stroke="#b65a19" stroke-width="2.6"/>
+            <polyline points="214,28 144,28 144,104 186,104" fill="none" stroke="#b65a19" stroke-width="2.6"/>
+            <!-- Resistore R2 -->
+            <polyline points="214,28 219,28 224,20 232,36 240,20 248,36 256,20 264,36 269,28 274,28" fill="none" stroke="#b65a19" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="244" y="15" text-anchor="middle" font-size="12" font-weight="750" fill="#9a4412">R2 (reazione positiva)</text>
+
+            <!-- Resistore R1 verso massa -->
+            <line x1="144" y1="104" x2="124" y2="104" stroke="#b65a19" stroke-width="2.6"/>
+            <polyline points="124,104 119,104 114,96 106,112 98,96 90,112 82,96 74,112 69,104 64,104" fill="none" stroke="#b65a19" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="64" y1="104" x2="46" y2="104" stroke="#b65a19" stroke-width="2.6"/>
+            <line x1="46" y1="104" x2="46" y2="122" stroke="#526878" stroke-width="2.4"/>
+            <line x1="34" y1="122" x2="58" y2="122" stroke="#526878" stroke-width="2.4"/>
+            <line x1="38" y1="127" x2="54" y2="127" stroke="#526878" stroke-width="2"/>
+            <line x1="42" y1="132" x2="50" y2="132" stroke="#526878" stroke-width="1.8"/>
+            <text x="94" y="90" text-anchor="middle" font-size="12" font-weight="750" fill="#9a4412">R1</text>
+            <circle cx="144" cy="104" r="4.5" fill="#b65a19"/>
+            <text x="155" y="94" font-size="11" font-weight="700" fill="#9a4412">V+</text>
+
+            <!-- Ingresso Vin sul pin (-) -->
+            <line x1="60" y1="154" x2="186" y2="154" stroke="#126aab" stroke-width="3"/>
+            <circle cx="60" cy="154" r="4.5" fill="#fff" stroke="#126aab" stroke-width="2.5"/>
+            <rect x="10" y="140" width="42" height="28" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+            <text x="31" y="158" text-anchor="middle" font-size="13" font-weight="750" fill="#064e84">Vin</text>
+
+            <!-- Alimentazioni -->
+            <line x1="234" y1="62" x2="234" y2="97" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <text x="234" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#526878">+Vsat</text>
+            <line x1="234" y1="160" x2="234" y2="194" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <text x="234" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#526878">&minus;Vsat</text>
+
+            <!-- Op-Amp DIODI-LAB -->
+            <polygon points="186,74 186,182 292,128" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+            <text x="200" y="111" font-size="19" font-weight="800" fill="#b65a19">+</text>
+            <text x="201" y="161" font-size="21" font-weight="800" fill="#126aab">&minus;</text>
+            <text x="225" y="132" font-size="10.5" font-weight="750" fill="#991b1b">OP-AMP</text>
+
+            <!-- Uscita -->
+            <line x1="292" y1="128" x2="364" y2="128" stroke="#087f76" stroke-width="3"/>
+            <circle cx="318" cy="128" r="4.5" fill="#b65a19"/>
+            <circle cx="364" cy="128" r="4.5" fill="#fff" stroke="#087f76" stroke-width="2.5"/>
+            <rect x="374" y="112" width="74" height="32" rx="6" fill="#087f76"/>
+            <text x="411" y="132" text-anchor="middle" font-size="13" font-weight="750" fill="#fff">Vout</text>
+          </svg>
+        </div>
+
+        <div class="formula-list">
+          <div class="formula-item fi-high">
+            <span><strong>Soglia superiore</strong> (da +<span class="v">V</span><sub>sat</sub> &rarr; &minus;<span class="v">V</span><sub>sat</sub>)</span>
+            <span class="eq"><span class="v">V</span><sub>TH</sub> = +<span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+          <div class="formula-item fi-low">
+            <span><strong>Soglia inferiore</strong> (da &minus;<span class="v">V</span><sub>sat</sub> &rarr; +<span class="v">V</span><sub>sat</sub>)</span>
+            <span class="eq"><span class="v">V</span><sub>TL</sub> = &minus;<span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+          <div class="formula-item fi-hyst">
+            <span><strong>Ampiezza isteresi</strong> (&beta; = <span class="v">R</span><sub>1</sub>/(<span class="v">R</span><sub>1</sub>+<span class="v">R</span><sub>2</sub>))</span>
+            <span class="eq"><span class="v">V</span><sub>H</sub> = 2 &middot; <span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+        </div>
+        <p class="muted">
+          Il partitore <span class="v">R</span><sub>1</sub>&ndash;<span class="v">R</span><sub>2</sub> riporta sul pin (+) la tensione <span class="v">V</span><sup>+</sup> = &beta;&middot;<span class="v">V</span><sub>out</sub>:
+          l'uscita si inverte quando <span class="v">V</span><sub>in</sub> scavalca la soglia attiva.
+        </p>
+      </article>
+
+      <!-- TRIGGER NON INVERTENTE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>Trigger di Schmitt Non Invertente</h3>
+          <span class="badge badge-orange"><span class="v">V</span><sub>in</sub> su <span class="v">R</span><sub>1</sub> &rarr; (+) &middot; Ciclo ANTIORARIO</span>
+        </div>
+
+        <div class="schem-box">
+          <svg viewBox="0 0 460 220" role="img" aria-label="Schema Trigger di Schmitt Non Invertente">
+            <!-- Ramo Reazione Positiva (Ambra) -->
+            <polyline points="318,128 318,28 274,28" fill="none" stroke="#b65a19" stroke-width="2.6"/>
+            <polyline points="214,28 144,28 144,104 186,104" fill="none" stroke="#b65a19" stroke-width="2.6"/>
+            <!-- Resistore R2 -->
+            <polyline points="214,28 219,28 224,20 232,36 240,20 248,36 256,20 264,36 269,28 274,28" fill="none" stroke="#b65a19" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="244" y="15" text-anchor="middle" font-size="12" font-weight="750" fill="#9a4412">R2 (reazione positiva)</text>
+
+            <!-- Resistore R1 da Vin al nodo (+) -->
+            <line x1="144" y1="104" x2="124" y2="104" stroke="#b65a19" stroke-width="2.6"/>
+            <polyline points="124,104 119,104 114,96 106,112 98,96 90,112 82,96 74,112 69,104 64,104" fill="none" stroke="#126aab" stroke-width="2.6" stroke-linejoin="round"/>
+            <line x1="64" y1="104" x2="54" y2="104" stroke="#126aab" stroke-width="2.6"/>
+            <circle cx="56" cy="104" r="4.5" fill="#fff" stroke="#126aab" stroke-width="2.5"/>
+            <rect x="8" y="90" width="42" height="28" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+            <text x="29" y="108" text-anchor="middle" font-size="13" font-weight="750" fill="#064e84">Vin</text>
+            <text x="94" y="90" text-anchor="middle" font-size="12" font-weight="750" fill="#064e84">R1</text>
+            <circle cx="144" cy="104" r="4.5" fill="#b65a19"/>
+            <text x="155" y="94" font-size="11" font-weight="700" fill="#9a4412">V+</text>
+
+            <!-- Pin (-) a massa -->
+            <polyline points="186,154 110,154 110,174" fill="none" stroke="#526878" stroke-width="2.5"/>
+            <line x1="98" y1="174" x2="122" y2="174" stroke="#526878" stroke-width="2.4"/>
+            <line x1="102" y1="179" x2="118" y2="179" stroke="#526878" stroke-width="2"/>
+            <line x1="106" y1="184" x2="114" y2="184" stroke="#526878" stroke-width="1.8"/>
+            <text x="148" y="170" text-anchor="middle" font-size="11" font-weight="700" fill="#526878">GND (0 V)</text>
+
+            <!-- Alimentazioni -->
+            <line x1="234" y1="62" x2="234" y2="97" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <text x="234" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#526878">+Vsat</text>
+            <line x1="234" y1="160" x2="234" y2="194" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+            <text x="234" y="207" text-anchor="middle" font-size="11" font-weight="700" fill="#526878">&minus;Vsat</text>
+
+            <!-- Op-Amp DIODI-LAB -->
+            <polygon points="186,74 186,182 292,128" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+            <text x="200" y="111" font-size="19" font-weight="800" fill="#b65a19">+</text>
+            <text x="201" y="161" font-size="21" font-weight="800" fill="#526878">&minus;</text>
+            <text x="225" y="132" font-size="10.5" font-weight="750" fill="#991b1b">OP-AMP</text>
+
+            <!-- Uscita -->
+            <line x1="292" y1="128" x2="364" y2="128" stroke="#c0266a" stroke-width="3"/>
+            <circle cx="318" cy="128" r="4.5" fill="#b65a19"/>
+            <circle cx="364" cy="128" r="4.5" fill="#fff" stroke="#c0266a" stroke-width="2.5"/>
+            <rect x="374" y="112" width="74" height="32" rx="6" fill="#c0266a"/>
+            <text x="411" y="132" text-anchor="middle" font-size="13" font-weight="750" fill="#fff">Vout</text>
+          </svg>
+        </div>
+
+        <div class="formula-list">
+          <div class="formula-item fi-high">
+            <span><strong>Soglia superiore</strong> (da &minus;<span class="v">V</span><sub>sat</sub> &rarr; +<span class="v">V</span><sub>sat</sub>)</span>
+            <span class="eq"><span class="v">V</span><sub>TH</sub> = +<span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+          <div class="formula-item fi-low">
+            <span><strong>Soglia inferiore</strong> (da +<span class="v">V</span><sub>sat</sub> &rarr; &minus;<span class="v">V</span><sub>sat</sub>)</span>
+            <span class="eq"><span class="v">V</span><sub>TL</sub> = &minus;<span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+          <div class="formula-item fi-hyst">
+            <span><strong>Ampiezza isteresi</strong> (richiede <span class="v">R</span><sub>1</sub> &lt; <span class="v">R</span><sub>2</sub>)</span>
+            <span class="eq"><span class="v">V</span><sub>H</sub> = 2 &middot; <span class="frac"><span><span class="v">R</span><sub>1</sub></span><span><span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>sat</sub></span>
+          </div>
+        </div>
+        <p class="muted">
+          Per sovrapposizione degli effetti, la commutazione avviene quando <span class="v">V</span><sup>+</sup> = 0 V, ossia quando le correnti in
+          <span class="v">R</span><sub>1</sub> e <span class="v">R</span><sub>2</sub> si bilanciano.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- SEZIONE 3: SIMULATORE LIVE + OSCILLOSCOPIO + RUMORE -->
+  <section class="card" id="laboratorio">
+    <div class="card-eyebrow">Simulazione interattiva in tempo reale</div>
+    <h2 class="sec-title">
+      <span>3. Laboratorio Virtuale: Reazione Positiva, Isteresi e Immunità ai Disturbi</span>
+      <div class="preset-bar" aria-label="Preset didattici">
+        <button type="button" data-preset="clean">Segnale Pulito</button>
+        <button type="button" data-preset="immune">Rumore Filtrato (Immune)</button>
+        <button type="button" data-preset="exceed">Rumore Eccessivo</button>
+        <button type="button" data-preset="noninv">Non Invertente</button>
+        <button type="button" data-preset="manual">Test Ciclo Manuale</button>
+      </div>
+    </h2>
+
+    <div class="sim-grid">
+      <!-- COLONNA SINISTRA: CONTROLLI + SCHEMA LIVE -->
+      <div class="sim-col">
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <span class="muted" style="font-weight:700;color:var(--navy)">Configurazione:</span>
+            <div class="seg" role="group" aria-label="Configurazione Trigger">
+              <button type="button" id="btnInv" class="active">Invertente</button>
+              <button type="button" id="btnNonInv">Non Invertente</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="muted" style="font-weight:700;color:var(--navy)">Segnale <span class="v">v</span><sub>in</sub>(t):</span>
+            <div class="seg" role="group" aria-label="Forma d'onda ingresso">
+              <button type="button" class="wf-btn active" data-wf="sine">Sinusoide</button>
+              <button type="button" class="wf-btn" data-wf="tri">Triangolare</button>
+              <button type="button" class="wf-btn" data-wf="dc">DC Manuale</button>
+            </div>
+          </div>
+
+          <div class="sliders-2">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR1">Resistore <span class="v">R</span><sub>1</sub></label>
+                <span id="outR1" class="slider-val orange">2.0 k&Omega;</span>
+              </div>
+              <input id="slR1" type="range" min="0.5" max="15" step="0.5" value="2">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR2">Reazione <span class="v">R</span><sub>2</sub></label>
+                <span id="outR2" class="slider-val orange">8.0 k&Omega;</span>
+              </div>
+              <input id="slR2" type="range" min="2" max="40" step="1" value="8">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slVsat">Saturazione &plusmn;<span class="v">V</span><sub>sat</sub></label>
+                <span id="outVsat" class="slider-val teal">&plusmn;12.0 V</span>
+              </div>
+              <input id="slVsat" type="range" min="5" max="15" step="1" value="12">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slVref">Riferimento <span class="v">V</span><sub>ref</sub></label>
+                <span id="outVref" class="slider-val">0.0 V</span>
+              </div>
+              <input id="slVref" type="range" min="-5" max="5" step="0.5" value="0">
+            </div>
+
+            <div class="slider-field" id="boxAmp">
+              <div class="slider-head">
+                <label for="slAmp">Ampiezza <span class="v">V</span><sub>pk</sub></label>
+                <span id="outAmp" class="slider-val">8.5 V</span>
+              </div>
+              <input id="slAmp" type="range" min="2" max="14" step="0.5" value="8.5">
+            </div>
+
+            <div class="slider-field" id="boxNoise">
+              <div class="slider-head">
+                <label for="slNoise">Disturbo <span class="v">V</span><sub>n,pp</sub></label>
+                <span id="outNoise" class="slider-val red">3.0 Vpp</span>
+              </div>
+              <input id="slNoise" type="range" min="0" max="9" step="0.2" value="3.0">
+            </div>
+
+            <div class="slider-field" id="boxDc" style="display:none;grid-column:1/-1">
+              <div class="slider-head">
+                <label for="slDc">Tensione continua <span class="v">V</span><sub>in</sub> (muovi avanti e indietro per vedere l'isteresi!)</label>
+                <span id="outDc" class="slider-val">0.0 V</span>
+              </div>
+              <input id="slDc" type="range" min="-14" max="14" step="0.2" value="0">
+            </div>
+          </div>
+
+          <div class="chk-row">
+            <label>
+              <input type="checkbox" id="chkComp" checked>
+              Confronta con Comparatore a Singola Soglia (mostra commutazioni spurie)
+            </label>
+          </div>
+          <div id="warnBox" class="warn-box"></div>
+        </div>
+
+        <!-- SCHEMA LIVE UNIFORME DIODI-LAB -->
+        <div class="scope-card">
+          <div class="scope-head">
+            <h3 style="font-size:14px;color:var(--navy)">Schema Elettrico Live (Reazione Positiva)</h3>
+            <span id="liveBadge" class="badge badge-teal">V+ = +2.40 V</span>
+          </div>
+          <div class="schem-box">
+            <svg viewBox="0 0 500 265" role="img" aria-label="Schema elettrico live Trigger di Schmitt">
+              <!-- Ramo di reazione positiva (Ambra) -->
+              <polyline points="338,146 338,28 295,28" fill="none" stroke="#b65a19" stroke-width="2.8"/>
+              <polyline points="225,28 150,28 150,118 192,118" fill="none" stroke="#b65a19" stroke-width="2.8"/>
+              <!-- R2 -->
+              <polyline points="225,28 231,28 236,20 245,36 254,20 263,36 272,20 281,36 287,28 295,28" fill="none" stroke="#b65a19" stroke-width="2.8" stroke-linejoin="round"/>
+              <text id="svgR2Lbl" x="260" y="14" text-anchor="middle" font-size="11.5" font-weight="750" fill="#9a4412">R2 = 8.0 k&Omega; (Reazione +)</text>
+
+              <!-- Ramo R1 -->
+              <line x1="150" y1="118" x2="132" y2="118" stroke="#b65a19" stroke-width="2.8"/>
+              <polyline id="svgR1Poly" points="132,118 127,118 122,110 114,126 106,110 98,126 90,110 82,126 77,118 72,118" fill="none" stroke="#b65a19" stroke-width="2.8" stroke-linejoin="round"/>
+              <line id="svgWireTop" x1="72" y1="118" x2="62" y2="118" stroke="#b65a19" stroke-width="2.8"/>
+              <text id="svgR1Lbl" x="102" y="102" text-anchor="middle" font-size="11.5" font-weight="750" fill="#9a4412">R1 = 2.0 k&Omega;</text>
+
+              <!-- Nodo V+ con lettura live -->
+              <circle cx="150" cy="118" r="5" fill="#b65a19"/>
+              <rect x="92" y="132" width="90" height="24" rx="5" fill="#fff3e6" stroke="#e2a86b"/>
+              <text id="svgVplusVal" x="137" y="148" text-anchor="middle" font-size="11" font-weight="800" fill="#9a4412">V+ = +2.40 V</text>
+
+              <!-- Terminale superiore (Vref/GND in Inv, Vin in NonInv) -->
+              <rect id="svgTopBox" x="6" y="99" width="56" height="38" rx="6" fill="#f3edff" stroke="#c4b5fd"/>
+              <text id="svgTopLbl" x="34" y="114" text-anchor="middle" font-size="10.5" font-weight="750" fill="#5b21b6">Vref</text>
+              <text id="svgTopVal" x="34" y="130" text-anchor="middle" font-size="11.5" font-weight="800" fill="#5b21b6">0.0 V</text>
+
+              <!-- Terminale inferiore verso pin (-) -->
+              <line id="svgWireBot" x1="62" y1="174" x2="192" y2="174" stroke="#126aab" stroke-width="3"/>
+              <rect id="svgBotBox" x="6" y="155" width="56" height="38" rx="6" fill="#e5f1fb" stroke="#82b5d8"/>
+              <text id="svgBotLbl" x="34" y="170" text-anchor="middle" font-size="10.5" font-weight="750" fill="#064e84">Vin</text>
+              <text id="svgBotVal" x="34" y="186" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">+0.0 V</text>
+
+              <!-- Alimentazioni -->
+              <line x1="240" y1="74" x2="240" y2="113" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+              <rect x="200" y="54" width="80" height="20" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text id="svgSupHi" x="240" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">+12.0 V</text>
+
+              <line x1="240" y1="179" x2="240" y2="218" stroke="#64748b" stroke-width="1.8" stroke-dasharray="3 3"/>
+              <rect x="200" y="218" width="80" height="20" rx="4" fill="#f8fafc" stroke="#cbd5e1"/>
+              <text id="svgSupLo" x="240" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">&minus;12.0 V</text>
+
+              <!-- Op-Amp -->
+              <polygon points="192,88 192,204 302,146" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+              <text x="206" y="125" font-size="20" font-weight="800" fill="#b65a19">+</text>
+              <text x="207" y="181" font-size="22" font-weight="800" fill="#126aab">&minus;</text>
+              <text x="234" y="150" font-size="10.5" font-weight="750" fill="#991b1b">OP-AMP</text>
+
+              <!-- Uscita -->
+              <line id="svgWireOut" x1="302" y1="146" x2="384" y2="146" stroke="#087f76" stroke-width="3.2"/>
+              <circle cx="338" cy="146" r="5" fill="#b65a19"/>
+              <circle id="svgLedGlow" cx="366" cy="146" r="10" fill="#10b981" opacity="0.3"/>
+              <circle id="svgLed" cx="366" cy="146" r="5.5" fill="#087f76" stroke="#fff" stroke-width="1.5"/>
+
+              <rect id="svgOutBox" x="386" y="120" width="106" height="52" rx="7" fill="#087f76"/>
+              <text x="439" y="137" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d7f7f3">USCITA Vout</text>
+              <text id="svgOutVal" x="439" y="154" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">+12.0 V</text>
+              <text id="svgOutState" x="439" y="166" text-anchor="middle" font-size="9.5" font-weight="700" fill="#e6fffa">STATO ALTO</text>
+            </svg>
+          </div>
+          <div class="note-box">
+            <strong>Osserva <span class="v">V</span><sup>+</sup> nello schema:</strong> quando l'uscita commuta da +<span class="v">V</span><sub>sat</sub> a &minus;<span class="v">V</span><sub>sat</sub>,
+            il potenziale del nodo (+) cambia istantaneamente, spostando la soglia attiva da <span class="v">V</span><sub>TH</sub> a <span class="v">V</span><sub>TL</sub>.
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNA DESTRA: OSCILLOSCOPIO DOPPIO CANALE + CICLO DI ISTERESI + TELEMETRIA -->
+      <div class="sim-col">
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <h3 style="font-size:15px;color:var(--navy)">Oscilloscopio Virtuale (CH1 Ingresso + CH2 Uscite) &amp; Ciclo di Isteresi</h3>
+              <div class="legend" style="margin-top:4px">
+                <span><i class="sw sw-in"></i><span class="v">v</span><sub>in</sub>(t) + rumore</span>
+                <span><i class="sw sw-th"></i>Soglie <span class="v">V</span><sub>TH</sub> / <span class="v">V</span><sub>TL</sub></span>
+                <span><i class="sw sw-out"></i>Schmitt <span class="v">v</span><sub>out</sub>(t)</span>
+                <span><i class="sw sw-comp"></i>Comparatore semplice</span>
+                <span><i class="sw sw-cur"></i>Istante attuale</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button type="button" id="btnPlay" class="teal-btn">&#10074;&#10074; Pausa</button>
+              <button type="button" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <!-- Banner stato immunità ai disturbi -->
+          <div id="immBanner" class="immunity-banner imm-ok">
+            <span id="immText"><strong>IMMUNE AI DISTURBI:</strong> l'isteresi <span class="v">V</span><sub>H</sub> è maggiore del rumore picco-picco.</span>
+            <span id="immCounts" style="font-weight:750">Commutazioni (2T): Schmitt 4 &middot; Singola soglia 18</span>
+          </div>
+
+          <div class="dual-plots">
+            <div>
+              <div class="canvas-wrap">
+                <canvas id="scopeCanvas" width="580" height="360"></canvas>
+              </div>
+            </div>
+            <div>
+              <div class="canvas-wrap">
+                <canvas id="hystCanvas" width="320" height="360"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <small>Soglia Superiore <span class="v">V</span><sub>TH</sub></small>
+              <strong id="mVth" style="color:var(--orange)">+2.40 V</strong>
+            </div>
+            <div class="metric">
+              <small>Soglia Inferiore <span class="v">V</span><sub>TL</sub></small>
+              <strong id="mVtl" style="color:var(--orange)">&minus;2.40 V</strong>
+            </div>
+            <div class="metric">
+              <small>Isteresi <span class="v">V</span><sub>H</sub> = <span class="v">V</span><sub>TH</sub>&minus;<span class="v">V</span><sub>TL</sub></small>
+              <strong id="mVh" style="color:var(--blue)">4.80 V</strong>
+            </div>
+            <div class="metric m-high" id="cardVout">
+              <small>Uscita Schmitt <span class="v">v</span><sub>out</sub></small>
+              <strong id="mVout">+12.0 V</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- TABELLA DI CONFRONTO -->
+        <div class="scope-card">
+          <h3 style="font-size:14px;color:var(--navy)">Confronto Rapido: Comparatore Semplice vs Trigger di Schmitt</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Caratteristica</th>
+                  <th>Comparatore a Singola Soglia</th>
+                  <th>Trigger di Schmitt (Invertente / Non Inv.)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Retroazione</strong></td>
+                  <td>Assente (anello aperto)</td>
+                  <td><strong>Reazione positiva</strong> tramite <span class="v">R</span><sub>1</sub>, <span class="v">R</span><sub>2</sub> su (+)</td>
+                </tr>
+                <tr>
+                  <td><strong>Soglie di commutazione</strong></td>
+                  <td>Una sola soglia fissa (<span class="v">V</span><sub>ref</sub>)</td>
+                  <td>Due soglie distinte (<span class="v">V</span><sub>TH</sub> &gt; <span class="v">V</span><sub>TL</sub>)</td>
+                </tr>
+                <tr>
+                  <td><strong>Comportamento con rumore</strong></td>
+                  <td style="color:var(--op-red);font-weight:650">Commutazioni multiple spurie (rimbalzi)</td>
+                  <td style="color:var(--teal);font-weight:650">Uscita pulita se <span class="v">V</span><sub>n,pp</sub> &lt; <span class="v">V</span><sub>H</sub></td>
+                </tr>
+                <tr>
+                  <td><strong>Caratteristica statica</strong></td>
+                  <td>Gradino verticale unico</td>
+                  <td><strong>Ciclo di isteresi</strong> (orario se Inv., antiorario se Non Inv.)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const state = {
+    cfg: 'inv',        // 'inv' | 'noninv'
+    wf: 'sine',        // 'sine' | 'tri' | 'dc'
+    r1: 2.0,           // kOhm
+    r2: 8.0,           // kOhm
+    vsat: 12.0,        // V (+/-)
+    vref: 0.0,         // V
+    amp: 8.5,          // Vpk
+    noisePP: 3.0,      // Vpp
+    vinDc: 0.0,        // V (modalità DC manuale)
+    dcIsHigh: true,    // memoria stato per DC manuale
+    showComp: true,
+    playing: true,
+    cursorT: 0.35      // [0..2] due periodi visualizzati
+  };
+
+  const el = {
+    btnInv: document.getElementById('btnInv'),
+    btnNonInv: document.getElementById('btnNonInv'),
+    wfBtns: Array.from(document.querySelectorAll('.wf-btn')),
+    presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+    slR1: document.getElementById('slR1'),
+    slR2: document.getElementById('slR2'),
+    slVsat: document.getElementById('slVsat'),
+    slVref: document.getElementById('slVref'),
+    slAmp: document.getElementById('slAmp'),
+    slNoise: document.getElementById('slNoise'),
+    slDc: document.getElementById('slDc'),
+    outR1: document.getElementById('outR1'),
+    outR2: document.getElementById('outR2'),
+    outVsat: document.getElementById('outVsat'),
+    outVref: document.getElementById('outVref'),
+    outAmp: document.getElementById('outAmp'),
+    outNoise: document.getElementById('outNoise'),
+    outDc: document.getElementById('outDc'),
+    boxAmp: document.getElementById('boxAmp'),
+    boxNoise: document.getElementById('boxNoise'),
+    boxDc: document.getElementById('boxDc'),
+    chkComp: document.getElementById('chkComp'),
+    warnBox: document.getElementById('warnBox'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnReset: document.getElementById('btnReset'),
+    scope: document.getElementById('scopeCanvas'),
+    hyst: document.getElementById('hystCanvas'),
+    immBanner: document.getElementById('immBanner'),
+    immText: document.getElementById('immText'),
+    immCounts: document.getElementById('immCounts'),
+    mVth: document.getElementById('mVth'),
+    mVtl: document.getElementById('mVtl'),
+    mVh: document.getElementById('mVh'),
+    mVout: document.getElementById('mVout'),
+    cardVout: document.getElementById('cardVout'),
+    liveBadge: document.getElementById('liveBadge'),
+    svgR1Lbl: document.getElementById('svgR1Lbl'),
+    svgR2Lbl: document.getElementById('svgR2Lbl'),
+    svgR1Poly: document.getElementById('svgR1Poly'),
+    svgWireTop: document.getElementById('svgWireTop'),
+    svgTopBox: document.getElementById('svgTopBox'),
+    svgTopLbl: document.getElementById('svgTopLbl'),
+    svgTopVal: document.getElementById('svgTopVal'),
+    svgWireBot: document.getElementById('svgWireBot'),
+    svgBotBox: document.getElementById('svgBotBox'),
+    svgBotLbl: document.getElementById('svgBotLbl'),
+    svgBotVal: document.getElementById('svgBotVal'),
+    svgVplusVal: document.getElementById('svgVplusVal'),
+    svgSupHi: document.getElementById('svgSupHi'),
+    svgSupLo: document.getElementById('svgSupLo'),
+    svgWireOut: document.getElementById('svgWireOut'),
+    svgLedGlow: document.getElementById('svgLedGlow'),
+    svgLed: document.getElementById('svgLed'),
+    svgOutBox: document.getElementById('svgOutBox'),
+    svgOutVal: document.getElementById('svgOutVal'),
+    svgOutState: document.getElementById('svgOutState')
+  };
+
+  function fmtV(v, d = 2){
+    const s = Math.abs(v) < 0.005 ? 0 : v;
+    const sign = s > 0 ? '+' : (s < 0 ? '−' : '');
+    return sign + Math.abs(s).toFixed(d) + ' V';
+  }
+
+  function getThresholds(){
+    const { cfg, r1, r2, vsat, vref } = state;
+    if(cfg === 'inv'){
+      const beta = r1 / (r1 + r2);
+      const vth = beta * vsat + (1 - beta) * vref;
+      const vtl = -beta * vsat + (1 - beta) * vref;
+      return { vth, vtl, vh: vth - vtl, vm: (vth + vtl) / 2, beta };
+    } else {
+      const k = r1 / r2;
+      const center = vref * (1 + k);
+      const vth = center + k * vsat;
+      const vtl = center - k * vsat;
+      return { vth, vtl, vh: vth - vtl, vm: center, beta: r1 / (r1 + r2) };
+    }
+  }
+
+  function evalClean(t){
+    if(state.wf === 'dc') return state.vinDc;
+    const p = ((t % 1) + 1) % 1;
+    if(state.wf === 'sine') return state.amp * Math.sin(2 * Math.PI * p);
+    return state.amp * (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * p));
+  }
+
+  // Disturbo deterministico multi-armonica normalizzato esattamente a [-0.5, +0.5] * noisePP
+  function evalNoise(t){
+    if(state.wf === 'dc' || state.noisePP <= 0) return 0;
+    const raw = 0.56 * Math.sin(2 * Math.PI * 19 * t + 0.3)
+              + 0.29 * Math.sin(2 * Math.PI * 31 * t + 1.4)
+              + 0.15 * Math.sin(2 * Math.PI * 47 * t + 2.5);
+    return raw * (state.noisePP * 0.5);
+  }
+
+  function stepSchmitt(prevHigh, vin, th){
+    if(state.cfg === 'inv'){
+      if(prevHigh && vin >= th.vth) return false;
+      if(!prevHigh && vin <= th.vtl) return true;
+      return prevHigh;
+    } else {
+      if(!prevHigh && vin >= th.vth) return true;
+      if(prevHigh && vin <= th.vtl) return false;
+      return prevHigh;
+    }
+  }
+
+  function evalSimpleComp(vin, th){
+    return state.cfg === 'inv' ? (vin < th.vm) : (vin >= th.vm);
+  }
+
+  function computeWaveforms(){
+    const th = getThresholds();
+    const warmup = 220;   // 1 periodo di assestamento [-1, 0]
+    const shown = 440;    // 2 periodi mostrati [0, 2]
+    const total = warmup + shown;
+
+    const ts = new Array(shown + 1);
+    const vClean = new Array(shown + 1);
+    const vIn = new Array(shown + 1);
+    const vSchmitt = new Array(shown + 1);
+    const schmittHighArr = new Array(shown + 1);
+    const vComp = new Array(shown + 1);
+
+    let sHigh = state.cfg === 'inv' ? (evalClean(-1) < th.vm) : (evalClean(-1) >= th.vm);
+    if(state.wf === 'dc'){
+      state.dcIsHigh = stepSchmitt(state.dcIsHigh, state.vinDc, th);
+      sHigh = state.dcIsHigh;
+    }
+
+    let schmittEdges = 0;
+    let compEdges = 0;
+    let prevS = null;
+    let prevC = null;
+
+    for(let i = 0; i <= total; i++){
+      const t = -1 + (i / total) * 3;
+      const vc = evalClean(t);
+      const vi = vc + evalNoise(t);
+      if(state.wf !== 'dc'){
+        sHigh = stepSchmitt(sHigh, vi, th);
+      }
+      const cHigh = evalSimpleComp(vi, th);
+
+      if(i >= warmup){
+        const k = i - warmup;
+        ts[k] = t;
+        vClean[k] = vc;
+        vIn[k] = vi;
+        schmittHighArr[k] = sHigh;
+        vSchmitt[k] = sHigh ? state.vsat : -state.vsat;
+        vComp[k] = cHigh ? state.vsat : -state.vsat;
+        if(prevS !== null && prevS !== sHigh) schmittEdges++;
+        if(prevC !== null && prevC !== cHigh) compEdges++;
+        prevS = sHigh;
+        prevC = cHigh;
+      }
+    }
+
+    return { th, ts, vClean, vIn, vSchmitt, schmittHighArr, vComp, schmittEdges, compEdges };
+  }
+
+  function evalVplus(vin, vout){
+    const { cfg, r1, r2, vref } = state;
+    if(cfg === 'inv'){
+      return (vout * r1 + vref * r2) / (r1 + r2);
+    } else {
+      return (vin * r2 + vout * r1) / (r1 + r2);
+    }
+  }
+
+  function updateControlsUI(){
+    el.btnInv.classList.toggle('active', state.cfg === 'inv');
+    el.btnNonInv.classList.toggle('active', state.cfg === 'noninv');
+    el.wfBtns.forEach(b => b.classList.toggle('active', b.dataset.wf === state.wf));
+
+    const isDc = state.wf === 'dc';
+    el.boxAmp.style.display = isDc ? 'none' : '';
+    el.boxNoise.style.display = isDc ? 'none' : '';
+    el.boxDc.style.display = isDc ? '' : 'none';
+
+    el.slR1.value = state.r1;
+    el.slR2.value = state.r2;
+    el.slVsat.value = state.vsat;
+    el.slVref.value = state.vref;
+    el.slAmp.value = state.amp;
+    el.slNoise.value = state.noisePP;
+    el.slDc.value = state.vinDc;
+    el.chkComp.checked = state.showComp;
+
+    el.outR1.textContent = state.r1.toFixed(1) + ' kΩ';
+    el.outR2.textContent = state.r2.toFixed(1) + ' kΩ';
+    el.outVsat.textContent = '±' + state.vsat.toFixed(1) + ' V';
+    el.outVref.textContent = fmtV(state.vref, 1);
+    el.outAmp.textContent = state.amp.toFixed(1) + ' V';
+    el.outNoise.textContent = state.noisePP.toFixed(1) + ' Vpp';
+    el.outDc.textContent = fmtV(state.vinDc, 1);
+    el.btnPlay.innerHTML = state.playing && !isDc ? '&#10074;&#10074; Pausa' : '&#9654; Avvia';
+  }
+
+  function updateSchematicAndMetrics(sim, curIdx){
+    const { th, vIn, vSchmitt, schmittHighArr, schmittEdges, compEdges } = sim;
+    const vinNow = vIn[curIdx];
+    const voutNow = vSchmitt[curIdx];
+    const isHigh = schmittHighArr[curIdx];
+    const vPlusNow = evalVplus(vinNow, voutNow);
+
+    // Controllo avviso soglie fuori escursione
+    const maxSwing = state.wf === 'dc' ? 14 : (state.amp + state.noisePP * 0.5);
+    if(state.cfg === 'noninv' && state.r1 >= state.r2){
+      el.warnBox.style.display = 'block';
+      el.warnBox.innerHTML = '<strong>Attenzione:</strong> nel Trigger Non Invertente con R<sub>1</sub> &ge; R<sub>2</sub> le soglie raggiungono o superano &plusmn;V<sub>sat</sub>; riduci R<sub>1</sub> o aumenta R<sub>2</sub>.';
+    } else if(state.wf !== 'dc' && (th.vth > maxSwing || th.vtl < -maxSwing)){
+      el.warnBox.style.display = 'block';
+      el.warnBox.innerHTML = '<strong>Segnale insufficiente:</strong> il segnale di ingresso non supera entrambe le soglie V<sub>TH</sub> e V<sub>TL</sub>, quindi l\'uscita resta bloccata in uno stato.';
+    } else {
+      el.warnBox.style.display = 'none';
+    }
+
+    // Schema live
+    el.svgR1Lbl.textContent = 'R1 = ' + state.r1.toFixed(1) + ' kΩ';
+    el.svgR2Lbl.textContent = 'R2 = ' + state.r2.toFixed(1) + ' kΩ (Reazione +)';
+    el.svgSupHi.textContent = '+' + state.vsat.toFixed(1) + ' V';
+    el.svgSupLo.textContent = '−' + state.vsat.toFixed(1) + ' V';
+    el.svgVplusVal.textContent = 'V+ = ' + fmtV(vPlusNow, 2);
+
+    if(state.cfg === 'inv'){
+      el.svgTopLbl.textContent = state.vref === 0 ? 'GND' : 'Vref';
+      el.svgTopVal.textContent = fmtV(state.vref, 1);
+      el.svgTopBox.setAttribute('fill', '#f3edff');
+      el.svgTopBox.setAttribute('stroke', '#c4b5fd');
+      el.svgTopLbl.setAttribute('fill', '#5b21b6');
+      el.svgTopVal.setAttribute('fill', '#5b21b6');
+      el.svgR1Poly.setAttribute('stroke', '#b65a19');
+      el.svgWireTop.setAttribute('stroke', '#b65a19');
+
+      el.svgBotLbl.textContent = 'Vin';
+      el.svgBotVal.textContent = fmtV(vinNow, 1);
+      el.svgBotBox.setAttribute('fill', '#e5f1fb');
+      el.svgBotBox.setAttribute('stroke', '#82b5d8');
+      el.svgBotLbl.setAttribute('fill', '#064e84');
+      el.svgBotVal.setAttribute('fill', '#126aab');
+      el.svgWireBot.setAttribute('stroke', '#126aab');
+    } else {
+      el.svgTopLbl.textContent = 'Vin';
+      el.svgTopVal.textContent = fmtV(vinNow, 1);
+      el.svgTopBox.setAttribute('fill', '#e5f1fb');
+      el.svgTopBox.setAttribute('stroke', '#82b5d8');
+      el.svgTopLbl.setAttribute('fill', '#064e84');
+      el.svgTopVal.setAttribute('fill', '#126aab');
+      el.svgR1Poly.setAttribute('stroke', '#126aab');
+      el.svgWireTop.setAttribute('stroke', '#126aab');
+
+      el.svgBotLbl.textContent = state.vref === 0 ? 'GND' : 'Vref';
+      el.svgBotVal.textContent = fmtV(state.vref, 1);
+      el.svgBotBox.setAttribute('fill', '#f3edff');
+      el.svgBotBox.setAttribute('stroke', '#c4b5fd');
+      el.svgBotLbl.setAttribute('fill', '#5b21b6');
+      el.svgBotVal.setAttribute('fill', '#5b21b6');
+      el.svgWireBot.setAttribute('stroke', '#7c3aed');
+    }
+
+    const outCol = isHigh ? '#087f76' : '#c0266a';
+    el.svgWireOut.setAttribute('stroke', outCol);
+    el.svgOutBox.setAttribute('fill', outCol);
+    el.svgLed.setAttribute('fill', isHigh ? '#10b981' : '#94a3b8');
+    el.svgLedGlow.setAttribute('opacity', isHigh ? '0.35' : '0');
+    el.svgOutVal.textContent = fmtV(voutNow, 1);
+    el.svgOutState.textContent = isHigh ? 'STATO ALTO' : 'STATO BASSO';
+
+    el.liveBadge.textContent = 'V+ = ' + fmtV(vPlusNow, 2) + ' · ' + (isHigh ? 'ALTO' : 'BASSO');
+    el.liveBadge.className = 'badge ' + (isHigh ? 'badge-teal' : 'badge-orange');
+
+    // Metriche
+    el.mVth.textContent = fmtV(th.vth, 2);
+    el.mVtl.textContent = fmtV(th.vtl, 2);
+    el.mVh.textContent = th.vh.toFixed(2) + ' V';
+    el.mVout.textContent = fmtV(voutNow, 1);
+    el.cardVout.className = 'metric ' + (isHigh ? 'm-high' : 'm-low');
+
+    // Banner immunità ai disturbi
+    if(state.wf === 'dc'){
+      el.immBanner.className = 'immunity-banner imm-ok';
+      el.immText.innerHTML = '<strong>MODALITÀ DC MANUALE:</strong> muovi lo slider V<sub>in</sub> tra V<sub>TL</sub> e V<sub>TH</sub> per osservare la memoria di stato sul ciclo di isteresi.';
+      el.immCounts.textContent = 'Vin = ' + fmtV(vinNow, 2);
+    } else if(state.noisePP === 0){
+      el.immBanner.className = 'immunity-banner imm-ok';
+      el.immText.innerHTML = '<strong>SEGNALE PULITO:</strong> alza lo slider <em>Disturbo V<sub>n,pp</sub></em> per vedere come il comparatore semplice fallisce mentre lo Schmitt resta stabile.';
+      el.immCounts.textContent = 'Commutazioni (2T): Schmitt ' + schmittEdges + ' · Singola soglia ' + compEdges;
+    } else if(state.noisePP < th.vh && schmittEdges <= 4){
+      el.immBanner.className = 'immunity-banner imm-ok';
+      el.immText.innerHTML = '<strong>IMMUNE AI DISTURBI (V<sub>n,pp</sub> &lt; V<sub>H</sub>):</strong> il Trigger di Schmitt elimina tutti i rimbalzi del rumore!';
+      el.immCounts.textContent = 'Commutazioni (2T): Schmitt ' + schmittEdges + ' · Singola soglia ' + compEdges;
+    } else {
+      el.immBanner.className = 'immunity-banner imm-bad';
+      el.immText.innerHTML = '<strong>DISTURBO ECCESSIVO (V<sub>n,pp</sub> &ge; V<sub>H</sub>):</strong> il rumore supera la banda di isteresi! Aumenta R<sub>1</sub> o riduci R<sub>2</sub>.';
+      el.immCounts.textContent = 'Commutazioni (2T): Schmitt ' + schmittEdges + ' · Singola soglia ' + compEdges;
+    }
+  }
+
+  function setupHiDPI(canvas, targetH){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(canvas.parentElement.clientWidth));
+    const h = targetH;
+    if(canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)){
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.height = h + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawScope(sim, curIdx){
+    const { ctx, w, h } = setupHiDPI(el.scope, 350);
+    const { th, ts, vClean, vIn, vSchmitt, vComp } = sim;
+
+    const padL = 44, padR = 14;
+    const ch1Top = 22, ch1H = 150;
+    const ch2Top = 194, ch2H = 132;
+    const pw = w - padL - padR;
+
+    const xOf = t => padL + (t / 2) * pw;
+    const yMin = -16, yMax = 16;
+    const y1Of = v => ch1Top + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ch1H;
+    const y2Of = v => ch2Top + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ch2H;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    // Funzione helper griglia canale
+    function drawChannelGrid(top, chH, yFn, title){
+      ctx.fillStyle = '#172b3b';
+      ctx.font = 'bold 11px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(title, padL, top - 4);
+
+      ctx.strokeStyle = '#d5e2eb';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL, top, pw, chH);
+
+      ctx.font = '10px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for(let v = -15; v <= 15; v += 5){
+        const y = yFn(v);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(w - padR, y);
+        ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e6eef4';
+        ctx.lineWidth = v === 0 ? 1.3 : 1;
+        ctx.stroke();
+        if(v % 10 === 0 || v === 0){
+          ctx.fillStyle = '#526878';
+          ctx.fillText(v + 'V', padL - 5, y);
+        }
+      }
+      for(let i = 1; i < 8; i++){
+        const x = xOf(i * 0.25);
+        ctx.beginPath();
+        ctx.moveTo(x, top);
+        ctx.lineTo(x, top + chH);
+        ctx.strokeStyle = i === 4 ? '#cbd5e1' : '#edf3f7';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // --- CH1: INGRESSO + BANDA DI ISTERESI ---
+    drawChannelGrid(ch1Top, ch1H, y1Of, 'CH1 · Segnale di Ingresso vin(t) e Fascia di Isteresi [VTL, VTH]');
+
+    // Fascia ombreggiata tra VTL e VTH
+    const yTh = y1Of(th.vth);
+    const yTl = y1Of(th.vtl);
+    ctx.fillStyle = 'rgba(182, 90, 25, 0.11)';
+    ctx.fillRect(padL, Math.min(yTh, yTl), pw, Math.abs(yTl - yTh));
+
+    // Linee VTH e VTL
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#b65a19';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(padL, yTh); ctx.lineTo(w - padR, yTh);
+    ctx.moveTo(padL, yTl); ctx.lineTo(w - padR, yTl);
+    ctx.stroke();
+    ctx.restore();
+
+    // Etichette VTH / VTL
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.fillStyle = '#9a4412';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('VTH ' + fmtV(th.vth, 1), w - padR - 4, yTh - 2);
+    ctx.textBaseline = 'top';
+    ctx.fillText('VTL ' + fmtV(th.vtl, 1), w - padR - 4, yTl + 2);
+
+    // Segnale pulito sottile (se c'è rumore)
+    if(state.noisePP > 0 && state.wf !== 'dc'){
+      ctx.beginPath();
+      for(let i = 0; i < ts.length; i++){
+        const x = xOf(ts[i]), y = y1Of(vClean[i]);
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = 'rgba(18, 106, 171, 0.30)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Segnale ingresso effettivo (con rumore)
+    ctx.beginPath();
+    for(let i = 0; i < ts.length; i++){
+      const x = xOf(ts[i]), y = y1Of(vIn[i]);
+      if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = '#126aab';
+    ctx.lineWidth = 2.1;
+    ctx.stroke();
+
+    // --- CH2: USCITA SCHMITT VS COMPARATORE SEMPLICE ---
+    drawChannelGrid(ch2Top, ch2H, y2Of, 'CH2 · Uscita Trigger di Schmitt (verde) vs Comparatore Singola Soglia (rosso tratteggiato)');
+
+    // Comparatore a singola soglia (sovrapposto, tratteggiato rosso)
+    if(state.showComp){
+      ctx.save();
+      ctx.beginPath();
+      for(let i = 0; i < ts.length; i++){
+        const x = xOf(ts[i]), y = y2Of(vComp[i]);
+        if(i === 0) ctx.moveTo(x, y);
+        else {
+          if(vComp[i] !== vComp[i - 1]) ctx.lineTo(x, y2Of(vComp[i - 1]));
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.strokeStyle = 'rgba(200, 30, 30, 0.72)';
+      ctx.lineWidth = 1.7;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Uscita pulita Trigger di Schmitt
+    ctx.beginPath();
+    for(let i = 0; i < ts.length; i++){
+      const x = xOf(ts[i]), y = y2Of(vSchmitt[i]);
+      if(i === 0) ctx.moveTo(x, y);
+      else {
+        if(vSchmitt[i] !== vSchmitt[i - 1]) ctx.lineTo(x, y2Of(vSchmitt[i - 1]));
+        ctx.lineTo(x, y);
+      }
+    }
+    ctx.strokeStyle = '#087f76';
+    ctx.lineWidth = 2.8;
+    ctx.stroke();
+
+    // Etichette asse tempi in basso
+    ctx.font = '10.5px system-ui, sans-serif';
+    ctx.fillStyle = '#526878';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    [0, 0.5, 1, 1.5, 2].forEach(t => {
+      const lbl = t === 0 ? '0' : (t === 1 ? 'T' : (t === 2 ? '2T' : t + 'T'));
+      ctx.fillText(lbl, xOf(t), ch2Top + ch2H + 6);
+    });
+
+    // Cursore temporale comune ai due canali
+    const xCur = xOf(ts[curIdx]);
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = '#c0266a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(xCur, ch1Top); ctx.lineTo(xCur, ch1Top + ch1H);
+    ctx.moveTo(xCur, ch2Top); ctx.lineTo(xCur, ch2Top + ch2H);
+    ctx.stroke();
+    ctx.restore();
+
+    // Punti sul cursore
+    ctx.beginPath();
+    ctx.arc(xCur, y1Of(vIn[curIdx]), 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = '#126aab';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(xCur, y2Of(vSchmitt[curIdx]), 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = vSchmitt[curIdx] > 0 ? '#087f76' : '#c0266a';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  }
+
+  function drawArrowHead(ctx, x, y, angle, color){
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(6, 0);
+    ctx.lineTo(-4, -4.5);
+    ctx.lineTo(-4, 4.5);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHysteresis(sim, curIdx){
+    const { ctx, w, h } = setupHiDPI(el.hyst, 350);
+    const { th, vIn, vSchmitt } = sim;
+    const pad = { l: 42, r: 16, t: 28, b: 34 };
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+
+    const xMin = -15, xMax = 15, yMin = -16, yMax = 16;
+    const xOf = v => pad.l + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * pw;
+    const yOf = v => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    // Titolo
+    ctx.fillStyle = '#172b3b';
+    ctx.font = 'bold 11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('Ciclo di Isteresi Vout(Vin) · ' + (state.cfg === 'inv' ? 'Orario' : 'Antiorario'), pad.l, 7);
+
+    // Griglia
+    ctx.font = '10px system-ui, sans-serif';
+    for(let v = -15; v <= 15; v += 5){
+      const x = xOf(v);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b);
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e6eef4';
+      ctx.lineWidth = v === 0 ? 1.4 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#526878';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(v + 'V', x, h - pad.b + 5);
+    }
+    for(let v = -15; v <= 15; v += 5){
+      const y = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y);
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e6eef4';
+      ctx.lineWidth = v === 0 ? 1.4 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#526878';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(v + 'V', pad.l - 5, y);
+    }
+
+    const xTl = xOf(th.vtl);
+    const xTh = xOf(th.vth);
+    const yHi = yOf(state.vsat);
+    const yLo = yOf(-state.vsat);
+
+    // Zona isteresi evidenziata
+    ctx.fillStyle = 'rgba(182, 90, 25, 0.10)';
+    ctx.fillRect(xTl, yHi, Math.max(0, xTh - xTl), yLo - yHi);
+
+    // Linee tratteggiate verticali soglie
+    ctx.save();
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#b65a19';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(xTl, pad.t); ctx.lineTo(xTl, h - pad.b);
+    ctx.moveTo(xTh, pad.t); ctx.lineTo(xTh, h - pad.b);
+    ctx.stroke();
+    ctx.restore();
+
+    // Disegno curva ciclo di isteresi
+    const colLoop = state.cfg === 'inv' ? '#087f76' : '#c0266a';
+    ctx.strokeStyle = colLoop;
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+
+    if(state.cfg === 'inv'){
+      // Ramo alto: da sinistra fino a VTH, poi scende a -Vsat
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yHi);
+      ctx.lineTo(xTh, yHi);
+      ctx.lineTo(xTh, yLo);
+      ctx.lineTo(w - pad.r, yLo);
+      ctx.stroke();
+
+      // Ramo di ritorno: da destra fino a VTL, poi risale a +Vsat
+      ctx.beginPath();
+      ctx.moveTo(xTh, yLo);
+      ctx.lineTo(xTl, yLo);
+      ctx.lineTo(xTl, yHi);
+      ctx.stroke();
+
+      // Frecce senso ORARIO
+      const xMid = (xTl + xTh) / 2;
+      const yMid = (yHi + yLo) / 2;
+      drawArrowHead(ctx, xMid, yHi, 0, colLoop);                 // destra in alto
+      drawArrowHead(ctx, xTh, yMid, Math.PI / 2, colLoop);       // giù su VTH
+      drawArrowHead(ctx, xMid, yLo, Math.PI, colLoop);           // sinistra in basso
+      drawArrowHead(ctx, xTl, yMid, -Math.PI / 2, colLoop);      // su su VTL
+    } else {
+      // Non invertente: da sinistra su -Vsat fino a VTH, poi sale a +Vsat
+      ctx.beginPath();
+      ctx.moveTo(pad.l, yLo);
+      ctx.lineTo(xTh, yLo);
+      ctx.lineTo(xTh, yHi);
+      ctx.lineTo(w - pad.r, yHi);
+      ctx.stroke();
+
+      // Ritorno su +Vsat fino a VTL, poi scende a -Vsat
+      ctx.beginPath();
+      ctx.moveTo(xTh, yHi);
+      ctx.lineTo(xTl, yHi);
+      ctx.lineTo(xTl, yLo);
+      ctx.stroke();
+
+      // Frecce senso ANTIORARIO
+      const xMid = (xTl + xTh) / 2;
+      const yMid = (yHi + yLo) / 2;
+      drawArrowHead(ctx, xMid, yLo, 0, colLoop);                 // destra in basso
+      drawArrowHead(ctx, xTh, yMid, -Math.PI / 2, colLoop);      // su su VTH
+      drawArrowHead(ctx, xMid, yHi, Math.PI, colLoop);           // sinistra in alto
+      drawArrowHead(ctx, xTl, yMid, Math.PI / 2, colLoop);       // giù su VTL
+    }
+
+    // Quota ampiezza isteresi VH
+    if(xTh - xTl > 18){
+      const yQ = yOf(0);
+      ctx.strokeStyle = '#9a4412';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(xTl + 2, yQ);
+      ctx.lineTo(xTh - 2, yQ);
+      ctx.stroke();
+      ctx.fillStyle = '#9a4412';
+      ctx.font = 'bold 10.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('VH = ' + th.vh.toFixed(1) + 'V', (xTl + xTh) / 2, yQ - 4);
+    }
+
+    // Punto di lavoro istantaneo
+    const px = xOf(vIn[curIdx]);
+    const py = yOf(vSchmitt[curIdx]);
+    const isHi = vSchmitt[curIdx] > 0;
+
+    ctx.beginPath();
+    ctx.arc(px, py, 9.5, 0, Math.PI * 2);
+    ctx.fillStyle = isHi ? 'rgba(8,127,118,0.22)' : 'rgba(192,38,106,0.22)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(px, py, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = isHi ? '#087f76' : '#c0266a';
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Etichetta asse X
+    ctx.fillStyle = '#172b3b';
+    ctx.font = 'bold 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('Tensione di ingresso Vin [V]', pad.l + pw / 2, h - 4);
+  }
+
+  function render(){
+    const sim = computeWaveforms();
+    const curIdx = Math.min(
+      sim.ts.length - 1,
+      Math.max(0, Math.round((state.cursorT / 2) * (sim.ts.length - 1)))
+    );
+    updateSchematicAndMetrics(sim, curIdx);
+    drawScope(sim, curIdx);
+    drawHysteresis(sim, curIdx);
+  }
+
+  // Eventi UI
+  el.btnInv.addEventListener('click', () => { state.cfg = 'inv'; updateControlsUI(); render(); });
+  el.btnNonInv.addEventListener('click', () => { state.cfg = 'noninv'; updateControlsUI(); render(); });
+
+  el.wfBtns.forEach(b => b.addEventListener('click', () => {
+    state.wf = b.dataset.wf;
+    updateControlsUI();
+    render();
+  }));
+
+  el.slR1.addEventListener('input', e => { state.r1 = +e.target.value; updateControlsUI(); render(); });
+  el.slR2.addEventListener('input', e => { state.r2 = +e.target.value; updateControlsUI(); render(); });
+  el.slVsat.addEventListener('input', e => { state.vsat = +e.target.value; updateControlsUI(); render(); });
+  el.slVref.addEventListener('input', e => { state.vref = +e.target.value; updateControlsUI(); render(); });
+  el.slAmp.addEventListener('input', e => { state.amp = +e.target.value; updateControlsUI(); render(); });
+  el.slNoise.addEventListener('input', e => { state.noisePP = +e.target.value; updateControlsUI(); render(); });
+  el.slDc.addEventListener('input', e => { state.vinDc = +e.target.value; updateControlsUI(); render(); });
+  el.chkComp.addEventListener('change', e => { state.showComp = e.target.checked; render(); });
+
+  el.btnPlay.addEventListener('click', () => {
+    if(state.wf === 'dc') return;
+    state.playing = !state.playing;
+    updateControlsUI();
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    Object.assign(state, {
+      cfg:'inv', wf:'sine', r1:2.0, r2:8.0, vsat:12.0, vref:0.0,
+      amp:8.5, noisePP:3.0, vinDc:0.0, showComp:true, playing:true, cursorT:0.35
+    });
+    updateControlsUI();
+    render();
+  });
+
+  el.presetBtns.forEach(btn => btn.addEventListener('click', () => {
+    const p = btn.dataset.preset;
+    state.showComp = true;
+    if(p === 'clean'){
+      Object.assign(state, { cfg:'inv', wf:'sine', r1:2.0, r2:8.0, vsat:12, vref:0, amp:8.5, noisePP:0, playing:true });
+    } else if(p === 'immune'){
+      Object.assign(state, { cfg:'inv', wf:'sine', r1:2.5, r2:7.5, vsat:12, vref:0, amp:8.5, noisePP:3.6, playing:true });
+    } else if(p === 'exceed'){
+      Object.assign(state, { cfg:'inv', wf:'sine', r1:1.0, r2:12.0, vsat:12, vref:0, amp:8.0, noisePP:5.6, playing:true });
+    } else if(p === 'noninv'){
+      Object.assign(state, { cfg:'noninv', wf:'tri', r1:2.5, r2:10.0, vsat:12, vref:0, amp:9.0, noisePP:2.8, playing:true });
+    } else if(p === 'manual'){
+      Object.assign(state, { cfg:'inv', wf:'dc', r1:3.0, r2:7.0, vsat:12, vref:0, vinDc:-8.0, dcIsHigh:true, playing:false });
+    }
+    updateControlsUI();
+    render();
+  }));
+
+  // Scrubbing diretto sull'oscilloscopio
+  let dragging = false;
+  function scrubFromEvent(e){
+    const rect = el.scope.getBoundingClientRect();
+    const padL = 44, padR = 14;
+    const rel = (e.clientX - rect.left - padL) / Math.max(1, rect.width - padL - padR);
+    state.cursorT = Math.min(2, Math.max(0, rel * 2));
+    state.playing = false;
+    updateControlsUI();
+    render();
+  }
+  el.scope.addEventListener('pointerdown', e => {
+    dragging = true;
+    el.scope.setPointerCapture(e.pointerId);
+    scrubFromEvent(e);
+  });
+  el.scope.addEventListener('pointermove', e => { if(dragging) scrubFromEvent(e); });
+  el.scope.addEventListener('pointerup',   () => { dragging = false; });
+  el.scope.addEventListener('pointercancel', () => { dragging = false; });
+
+  let lastTs = performance.now();
+  function tick(ts){
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if(state.playing && state.wf !== 'dc'){
+      state.cursorT = (state.cursorT + dt * 0.30) % 2;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', render);
+  updateControlsUI();
+  render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
