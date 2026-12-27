@@ -474,7 +474,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
 .sch-svg[data-focus="clamp"] .sch-zone:not(.z-clamp){opacity:.18}
 .sch-svg[data-focus="deriv"] .sch-zone:not(.z-deriv){opacity:.18}
 .sch-svg[data-focus="rect"] .sch-zone:not(.z-rect){opacity:.18}
-.sch-svg[data-focus="pull"] .sch-zone:not(.z-pull){opacity:.18}
+.sch-svg[data-focus="pullup"] .sch-zone:not(.z-pull),.sch-svg[data-focus="pulldown"] .sch-zone:not(.z-pull){opacity:.18}
 @keyframes flowDash{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
 .current-flow{stroke-dasharray:6 6;animation:flowDash .85s linear infinite}
 
@@ -726,14 +726,6 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
   .panel,.fig-box,.bcard,.step-card{box-shadow:none;break-inside:avoid}
 }
 </style>
-<style>
-.pull-mini-card{border:2px solid #c8d7ea;border-radius:12px;background:#fff;padding:12px;margin:0 0 14px}
-.pull-mini-card h3{margin:0 0 6px;font-size:15px;color:#174d75}
-.pull-mini-card svg{width:100%;height:auto;display:block;max-height:160px}
-#pullModeBar [data-pullmode="pullup"]{background:#f1eaff;border:2px solid #7c3aed;color:#5420a4;font-weight:800}
-#pullModeBar [data-pullmode="pulldown"]{background:#e7f8f5;border:2px solid #008c80;color:#006a60;font-weight:800}
-#pullModeBar [data-pullmode].is-on{box-shadow:0 0 0 3px #fbbf24}
-</style>
 </head>
 <body>
 
@@ -846,7 +838,8 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
               <button type="button" class="fbtn" data-focus="clamp">Diodo D</button>
               <button type="button" class="fbtn" data-focus="deriv">Derivatore</button>
               <button type="button" class="fbtn" data-focus="rect">Diodo Dᵢ</button>
-              <button type="button" class="fbtn" data-focus="pull">Pulsante</button>
+              <button type="button" class="fbtn" data-focus="pullup">Pulsante Pull-Up</button>
+              <button type="button" class="fbtn" data-focus="pulldown">Pulsante Pull-Down</button>
             </div>
           </div>
           <div class="fig-body">
@@ -1325,11 +1318,10 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
   <div class="sim-grid">
     <!-- COLONNA SINISTRA: CONTROLLI PARAMETRI -->
     <div class="sim-col">
-      <div class="pull-mini-card" aria-live="polite">
-        <h3 id="miniPullTitle">Schema pulsante: Pull-Up · innesco alla pressione</h3>
-        <svg id="miniPullSvg" viewBox="0 0 740 190" role="img" aria-label="Miniatura dello schema elettrico del pulsante selezionato"></svg>
-        <div id="miniPullHint" class="muted">A riposo Vᵢ = +VCC; premendo Vᵢ scende a 0 V.</div>
-      </div>
+<div class="panel" style="padding:12px;margin-bottom:12px;border:2px solid #a9c9d6;border-radius:12px">
+<h3 id="miniTitle" style="margin:0 0 8px">Pulsante Pull-Up</h3>
+<svg id="miniCircuit" viewBox="0 0 250 185" style="width:100%;max-height:235px" role="img" aria-label="Schema elettrico pulsante selezionato"></svg>
+<div id="miniExplanation" class="muted"></div></div>
       <div class="panel">
         <div class="ctrl-group trig">
           <div class="ctrl-group-head">
@@ -1338,14 +1330,14 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
           </div>
           <div class="param">
             <div class="param-top">
-              <label for="sR1">Resistore R₁ (retroazione)</label>
+              <label for="sR1">Resistore R₁ (verso GND)</label>
               <span class="param-input-wrap"><input type="number" id="nR1" class="num-in" min="0.5" max="100" step="0.5" value="10"><span class="unit-tag">kΩ</span></span>
             </div>
             <input type="range" id="sR1" min="0.5" max="100" step="0.5" value="10">
           </div>
           <div class="param">
             <div class="param-top">
-              <label for="sR2">Resistore R₂ (verso GND)</label>
+              <label for="sR2">Resistore R₂ (retroazione)</label>
               <span class="param-input-wrap"><input type="number" id="nR2" class="num-in" min="0.5" max="100" step="0.5" value="10"><span class="unit-tag">kΩ</span></span>
             </div>
             <input type="range" id="sR2" min="0.5" max="100" step="0.5" value="10">
@@ -1768,7 +1760,8 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     clamp: '<b>Limitatore D (Ciano):</b> a riposo (V<sub>o</sub> = +V<sub>sat</sub>) conduce e fissa v<sub>C</sub> = +V<sub>γ</sub> ≈ 0,7 V. Durante l\'impulso negativo è polarizzato inversamente (aperto).',
     deriv: '<b>Derivatore (Arancio):</b> C<sub>i</sub> e R<sub>s</sub> trasformano i gradini di V<sub>i</sub> in impulsi stretti (τ<sub>i</sub> = R<sub>s</sub>C<sub>i</sub> ≪ T), rendendo T indipendente dalla durata della pressione.',
     rect:  '<b>Filtro fronte D<sub>i</sub> (Magenta):</b> col catodo verso il derivatore, conduce solo sullo spillo negativo (↓) trascinando v⁺ sotto V<sub>γ</sub>, e isola v⁺ sullo spillo positivo (↑).',
-    pull:  '<b>Stadio pulsante (Viola):</b> garantisce livelli definiti 0 V / +V<sub>CC</sub>. In configurazione Pull-Up genera un fronte di discesa (↓) nell\'istante esatto della pressione.'
+    pullup: '<b>Stadio pulsante (Viola):</b> garantisce livelli definiti 0 V / +V<sub>CC</sub>. In configurazione Pull-Up genera un fronte di discesa (↓) nell\'istante esatto della pressione.'
+    ,pulldown: '<b>Pulsante Pull-Down:</b> resistenza verso massa; il fronte negativo che innesca il monostabile avviene al rilascio.'
   };
   $('schFocusBar').addEventListener('click', e => {
     const b = e.target.closest('button[data-focus]');
@@ -1777,7 +1770,34 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     $('mainSchematic').setAttribute('data-focus', f);
     $('schFocusBar').querySelectorAll('.fbtn').forEach(x => x.classList.toggle('is-on', x === b));
     $('schFocusCaption').innerHTML = FOCUS_TEXT[f] || FOCUS_TEXT.all;
+    if(f === 'pullup' || f === 'pulldown'){ showMainPull(f); renderPullSvg(f); $('pullModeBar').querySelectorAll('[data-pullmode]').forEach(x=>x.classList.toggle('is-on',x.dataset.pullmode===f)); sim.pullMode=f; syncInputsFromState(); updateSim(false); }
   });
+
+  // Two genuinely distinct circuit drawings in the main theory schematic.
+  const pullZone = $('mainSchematic').querySelector('.z-pull');
+  const pullUpDrawing = pullZone.innerHTML;
+  const pullDownDrawing = `<rect x="12" y="185" width="118" height="168" rx="9" fill="#e5f7f4" stroke="#008577" stroke-dasharray="4 3"/>
+    <text x="20" y="203" font-size="11" font-weight="700" fill="#00675d">PULL-DOWN</text>
+    <text x="18" y="221" font-size="10" fill="#00675d">+VCC</text>
+    <line x1="65" y1="225" x2="65" y2="242" stroke="#008577" stroke-width="2"/>
+    <circle cx="65" cy="244" r="3" fill="white" stroke="#008577" stroke-width="2"/>
+    <line x1="65" y1="244" x2="54" y2="265" stroke="#008577" stroke-width="2.5"/>
+    <circle cx="65" cy="270" r="3" fill="white" stroke="#008577" stroke-width="2"/>
+    <line x1="65" y1="273" x2="65" y2="282" stroke="#008577" stroke-width="2"/>
+    <circle cx="65" cy="282" r="4" fill="#008577"/>
+    <line x1="65" y1="282" x2="138" y2="282" stroke="#008577" stroke-width="2.5"/>
+    <text x="90" y="275" font-size="11" fill="#00675d">Vᵢ</text>
+    <line x1="65" y1="282" x2="65" y2="297" stroke="#008577" stroke-width="2"/>
+    <rect x="57" y="297" width="16" height="32" rx="2" fill="white" stroke="#008577" stroke-width="2"/>
+    <text x="80" y="315" font-size="11" fill="#00675d">Rₚ</text>
+    <line x1="65" y1="329" x2="65" y2="339" stroke="#008577" stroke-width="2"/>
+    <path d="M54 339 H76 M58 344 H72 M62 349 H68" stroke="#008577" stroke-width="2"/>
+    <text x="18" y="343" font-size="10" fill="#00675d">GND</text>`;
+  function showMainPull(mode){
+    pullZone.style.opacity='0';
+    window.setTimeout(()=>{pullZone.innerHTML = mode==='pulldown' ? pullDownDrawing : pullUpDrawing;pullZone.style.opacity='1';},130);
+  }
+  pullZone.style.transition='opacity 130ms ease';
 
   const PHASE_DATA = {
     rest:      {x:62,  w:138, fill:'#e6f7f5', cap:'<b>Fase 1 — Riposo (t &lt; t₀):</b> V<sub>o</sub> = +V<sub>sat</sub>, D conduce mantenendo v<sub>C</sub> = +V<sub>γ</sub> &lt; +βV<sub>sat</sub>. Il circuito attende un fronte di discesa.'},
@@ -1795,8 +1815,8 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     $('phaseCaption').innerHTML = p.cap;
   });
 
-  function renderPullSvg(mode){
-    const svg = $('pullSvg');
+  function renderPullSvg(mode, target, miniature=false){
+    const svg = target || $('pullSvg');
     let html = '<rect x="0" y="0" width="740" height="190" fill="#fff"/>';
     if(mode === 'pullup'){
       html += `
@@ -1827,7 +1847,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <text x="366" y="160" font-size="11" font-weight="700" fill="#087f76">★ INNESCO IMMEDIATO</text>
         <text x="536" y="55" font-size="11" fill="#526878">Rilascio ↑ (bloccato da Dᵢ)</text>
       `;
-      $('pullCaption').innerHTML = '<b>Pull-Up:</b> a riposo R<sub>p</sub> mantiene V<sub>i</sub> = +V<sub>CC</sub>. Alla pressione il pulsante chiude verso massa generando subito il fronte di discesa (↓) che innesca il monostabile.';
+      if(!miniature) $('pullCaption').innerHTML = '<b>Pull-Up:</b> a riposo R<sub>p</sub> mantiene V<sub>i</sub> = +V<sub>CC</sub>. Alla pressione il pulsante chiude verso massa generando subito il fronte di discesa (↓) che innesca il monostabile.';
     } else if(mode === 'pulldown'){
       html += `
         <rect x="16" y="16" width="230" height="158" rx="9" fill="#f3edff" stroke="#bfa4f5"/>
@@ -1857,7 +1877,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <text x="530" y="55" font-size="11" font-weight="700" fill="#c95d0c">RILASCIO ↓</text>
         <text x="515" y="160" font-size="11" font-weight="700" fill="#087f76">★ INNESCO AL RILASCIO</text>
       `;
-      $('pullCaption').innerHTML = '<b>Pull-Down:</b> a riposo R<sub>p</sub> tiene V<sub>i</sub> = 0 V. Alla pressione si ha un fronte di salita (↑) ignorato da D<sub>i</sub>; il monostabile si innesca solo al <b>rilascio</b> (fronte ↓).';
+      if(!miniature) $('pullCaption').innerHTML = '<b>Pull-Down:</b> a riposo R<sub>p</sub> tiene V<sub>i</sub> = 0 V. Alla pressione si ha un fronte di salita (↑) ignorato da D<sub>i</sub>; il monostabile si innesca solo al <b>rilascio</b> (fronte ↓).';
     } else {
       html += `
         <rect x="16" y="16" width="230" height="158" rx="9" fill="#fdeeee" stroke="#e6a3a3"/>
@@ -1878,29 +1898,21 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <path d="M 282 108 Q 296 78 310 118 T 342 92 T 376 126 T 412 72 T 448 134 T 488 86 T 532 122 T 576 74 T 624 132 T 670 90 T 710 112" fill="none" stroke="#c62828" stroke-width="2.4"/>
         <text x="372" y="164" font-size="11.5" font-weight="700" fill="#8e1b1b">⚠ Livello indefinito: scariche elettrostatiche e 50 Hz causano inneschi spuri!</text>
       `;
-      $('pullCaption').innerHTML = '<b>Errore tipico:</b> senza resistore di pull-up o pull-down, a pulsante aperto il filo verso C<sub>i</sub> è flottante, capta disturbi a 50 Hz / mano vicina e innesca falsi impulsi.';
+      if(!miniature) $('pullCaption').innerHTML = '<b>Errore tipico:</b> senza resistore di pull-up o pull-down, a pulsante aperto il filo verso C<sub>i</sub> è flottante, capta disturbi a 50 Hz / mano vicina e innesca falsi impulsi.';
     }
-    svg.innerHTML = html;
+    if(miniature){
+      // Original vector drawing, clipped to its circuit-only left panel.
+      svg.setAttribute('viewBox','10 10 242 170');
+      svg.innerHTML = html;
+    } else {svg.innerHTML = html;}
   }
   renderPullSvg('pullup');
-  function updateMiniPull(){
-    const mode = sim.pullMode;
-    // Riutilizza lo schema gia presente nella lezione, senza duplicare il disegno.
-    renderPullSvg(mode);
-    const source = $('pullSvg');
-    $('miniPullSvg').innerHTML = source.innerHTML;
-    $('miniPullTitle').textContent = mode === 'pullup' ? 'Schema pulsante: Pull-Up · pressione ↓' : 'Schema pulsante: Pull-Down · rilascio ↓';
-    $('miniPullHint').textContent = mode === 'pullup'
-      ? 'Rₚ verso +VCC; premendo il pulsante Vᵢ passa da +VCC a 0 V.'
-      : 'Rₚ verso massa; rilasciando il pulsante Vᵢ passa da +VCC a 0 V.';
-  }
-
   $('pullModeBar').addEventListener('click', e => {
     const b = e.target.closest('button[data-pullmode]');
     if(!b) return;
     $('pullModeBar').querySelectorAll('.fbtn').forEach(x => x.classList.toggle('is-on', x === b));
     renderPullSvg(b.dataset.pullmode);
-    if(b.dataset.pullmode !== "floating"){ sim.pullMode = b.dataset.pullmode; syncInputsFromState(); updateSim(false); }
+    if(b.dataset.pullmode !== 'floating'){showMainPull(b.dataset.pullmode);sim.pullMode=b.dataset.pullmode;syncInputsFromState();updateSim(false);}
   });
 
   /* ========================================================================
@@ -1976,6 +1988,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     const b = e.target.closest('button[data-mode]');
     if(!b) return;
     sim.pullMode = b.dataset.mode;
+    showMainPull(sim.pullMode);
     syncInputsFromState();
     updateSim(false);
   });
@@ -2026,7 +2039,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
 
   // Calcolo analitico + simulazione discreta ad alta risoluzione
   function computeAnalytics(){
-    const beta = sim.R2 / (sim.R1 + sim.R2);
+    const beta = sim.R1 / (sim.R1 + sim.R2);
     const Vth = beta * sim.Vsat;
     const Vtl = -beta * sim.Vsat;
     const tau = (sim.Rf * 1e3) * (sim.C * 1e-6);      // s
@@ -2043,7 +2056,6 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
   }
 
   let pulseArmed = false;
-  let buttonHeld = false;
   function runSimulation(an){
     if(sim.autoTb){
       const refMs = an.stable
@@ -2088,7 +2100,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
       tArr[i] = t;
 
       // Segnale pulsante Vi
-      const pressed = buttonHeld || (pulseArmed && t >= tPress && t < tRel);
+      const pressed = (t >= tPress && t < tRel);
       const vi = sim.pullMode === 'pullup'
         ? (pressed ? 0 : sim.Vcc)
         : (pressed ? sim.Vcc : 0);
@@ -2117,7 +2129,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
       // Commutazione Op-Amp (con isteresi)
       if(vo > 0 && vp < vc){
         vo = -Vsat;
-        vp = (vDeriv < -Vd_di) ? Math.min(beta * vo, vDeriv + Vd_di) : beta * vo;
+        vp = vDeriv < -Vd_di ? Math.min(beta * vo, vDeriv + Vd_di) : beta * vo;
         inRecovery = false;
       } else if(vo < 0 && vc <= vp){
         vo = +Vsat;
@@ -2170,7 +2182,10 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     if(resetTb) sim.autoTb = true;
     const an = computeAnalytics();
     sim.trace = runSimulation(an);
-    updateMiniPull();
+    const up = sim.pullMode === 'pullup';
+    $('miniTitle').textContent = up ? 'Pulsante Pull-Up (pressione ↓)' : 'Pulsante Pull-Down (rilascio ↓)';
+    renderPullSvg(sim.pullMode, $('miniCircuit'), true);
+    $('miniExplanation').textContent = up ? 'Premendo: Vᵢ scende da +VCC a 0 V.' : 'Rilasciando: Vᵢ scende da +VCC a 0 V.';
 
     // Aggiorna badge e letture pannelli sinistra
     $('bBeta').textContent = 'β = ' + fmtNum(an.beta, 3);
@@ -2400,7 +2415,7 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     pressStartMs = performance.now();
     pushBtn.classList.add('is-pressed');
     $('pushBtnLabel').textContent = 'PREMUTO... RILASCIA';
-    if(sim.pullMode === 'pullup'){ pulseArmed = true; buttonHeld = false; updateSim(false); triggerVisualLed(); }
+    if(sim.pullMode === 'pullup'){pulseArmed=true;updateSim(false);triggerVisualLed();}
   }
   function onPushUp(){
     if(!pressStartMs) return;
@@ -2414,16 +2429,14 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
     $('sHold').value = mapped;
     $('nHold').value = mapped;
     $('consoleHoldRead').innerHTML = `Durata pressione registrata sul grafico: <b>${fmtNum(mapped, 1)} ms</b> (pressione reale: ${Math.round(heldReal)} ms).`;
-    pulseArmed = true;
-    if(sim.pullMode === 'pulldown') triggerVisualLed();
+    if(sim.pullMode === 'pulldown'){pulseArmed=true;triggerVisualLed();}
     updateSim(false);
   }
   pushBtn.addEventListener('pointerdown', onPushDown);
   window.addEventListener('pointerup', onPushUp);
 
   $('btnReplayAnim').addEventListener('click', () => {
-    pulseArmed = true;
-    updateSim(false);
+    pulseArmed=true;updateSim(false);
     triggerVisualLed();
     // Anima il cursore lungo l'impulso
     let f = 0.08;
@@ -2454,9 +2467,9 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
 
     // Trigger R1, R2 in serie E12 (fissiamo R2 = 10 kOhm e calcoliamo R1)
     const R2 = 10000;
-    const R1_ideal = R2 * ((1 - betaT) / betaT);
+    const R1_ideal = R2 * (betaT / (1 - betaT));
     const R1 = nearestE12(Math.max(1000, Math.min(100000, R1_ideal)));
-    const beta = R2 / (R1 + R2);
+    const beta = R1 / (R1 + R2);
     const Vth = beta * Vsat;
     const kLog = Math.log((1 + Vg / Vsat) / (1 - beta));
     const tauTarget = Ttarget / kLog;
