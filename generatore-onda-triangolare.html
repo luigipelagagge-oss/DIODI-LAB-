@@ -1376,34 +1376,33 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <polygon points="564,90 552,96 564,102" fill="${CG}"/>`;
     }
 
-    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 356" role="img" aria-label="Schema generatore di onda triangolare simmetrico">
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 374" role="img" aria-label="Schema generatore di onda triangolare simmetrico">
       <!-- ZONA ROSSA: TRIGGER DI SCHMITT NON INVERTENTE A1 -->
       <g class="sch-zone z-trig">
-        <rect x="20" y="28" width="292" height="298" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="20" y="28" width="292" height="284" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
         <rect x="34" y="18" width="256" height="20" rx="5" fill="${CR}"/>
         <text x="162" y="32" text-anchor="middle" font-size="10.4" font-weight="750" letter-spacing=".03em" fill="#fff">A₁ · TRIGGER NON INVERTENTE</text>
 
         <!-- R2 feedback (alto) -->
-        <polyline points="122,164 122,88 152,88" fill="none" stroke="${CR}" stroke-width="2.4"/>
-        ${resH(152, 266, 88, CR, 'R₂', vR2)}
-        <polyline points="266,88 294,88 294,184" fill="none" stroke="${CR}" stroke-width="2.4"/>
+        <polyline points="154,164 154,88 168,88" fill="none" stroke="${CR}" stroke-width="2.4"/>
+        ${resH(168, 272, 88, CR, 'R₂', vR2)}
+        <polyline points="272,88 294,88 294,184" fill="none" stroke="${CR}" stroke-width="2.4"/>
 
-        <!-- R1 da anello vtri -->
-        <polyline points="622,204 622,306 54,306 54,164 66,164" fill="none" stroke="${CR}" stroke-width="2.4"/>
-        ${resH(66, 144, 164, CR, 'R₁', vR1)}
-        <line x1="144" y1="164" x2="178" y2="164" stroke="${CR}" stroke-width="2.4"/>
-        <circle cx="122" cy="164" r="4.2" fill="${CR}"/>
-        <text x="148" y="152" font-size="11.2" font-weight="750" fill="${CR}">${vpTxt}</text>
+        <!-- R1 e nodo v+ (pulito tra R1 e pin + di A1) -->
+        ${resH(56, 140, 164, CR, 'R₁', vR1)}
+        <line x1="140" y1="164" x2="182" y2="164" stroke="${CR}" stroke-width="2.4"/>
+        <circle cx="154" cy="164" r="4.2" fill="${CR}"/>
+        <text x="168" y="152" text-anchor="middle" font-size="11.2" font-weight="750" fill="${CR}">${vpTxt}</text>
 
         <!-- Pin - di A1 a GND -->
-        <polyline points="178,204 146,204 146,232" fill="none" stroke="${CO}" stroke-width="2.3"/>
-        ${gnd(146, 232, CO)}
+        <polyline points="182,204 152,204 152,232" fill="none" stroke="${CO}" stroke-width="2.3"/>
+        ${gnd(152, 232, CO)}
 
         <!-- Op-Amp A1 -->
-        <polygon points="178,140 178,228 268,184" fill="#fff" stroke="${CO}" stroke-width="2.7" stroke-linejoin="round"/>
-        <text x="193" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
-        <text x="193" y="210" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
-        <text x="220" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
+        <polygon points="182,140 182,228 268,184" fill="#fff" stroke="${CO}" stroke-width="2.7" stroke-linejoin="round"/>
+        <text x="196" y="170" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
+        <text x="196" y="210" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
+        <text x="222" y="188" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
 
         <!-- Uscita Vq -->
         <line x1="268" y1="184" x2="312" y2="184" stroke="${CO}" stroke-width="2.6"/>
@@ -1413,13 +1412,13 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <text x="282" y="266" text-anchor="middle" font-size="12" font-weight="800" fill="${CO}">V<tspan dy="3" font-size="9">q</tspan></text>
         <text x="282" y="281" text-anchor="middle" font-size="10.8" font-weight="700" fill="${CO}">${vqTxt}</text>
 
-        <rect x="38" y="264" width="194" height="22" rx="6" fill="#fff" stroke="#e6a3a3" stroke-width="1.2"/>
-        <text x="135" y="279" text-anchor="middle" font-size="10.8" font-weight="700" fill="${CR}">${thTxt}</text>
+        <rect x="38" y="268" width="194" height="22" rx="6" fill="#fff" stroke="#e6a3a3" stroke-width="1.2"/>
+        <text x="135" y="283" text-anchor="middle" font-size="10.8" font-weight="700" fill="${CR}">${thTxt}</text>
       </g>
 
       <!-- ZONA BLU/VERDE: INTEGRATORE INVERTENTE A2 -->
       <g class="sch-zone z-int">
-        <rect x="334" y="28" width="346" height="298" rx="12" fill="${phase === 'up' ? '#e9f7ee' : '#ebf4fc'}" stroke="${cInt}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="334" y="28" width="346" height="284" rx="12" fill="${phase === 'up' ? '#e9f7ee' : '#ebf4fc'}" stroke="${cInt}" stroke-width="1.6" stroke-dasharray="7 5"/>
         <rect x="360" y="18" width="290" height="20" rx="5" fill="${cInt}"/>
         <text x="505" y="32" text-anchor="middle" font-size="10.4" font-weight="750" letter-spacing=".03em" fill="#fff">A₂ · INTEGRATORE INVERTENTE (dv/dt = −V<tspan dy="2" font-size="8">q</tspan><tspan dy="-2">/RC)</tspan></text>
 
@@ -1448,16 +1447,19 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <!-- Uscita vtri -->
         <line x1="570" y1="204" x2="646" y2="204" stroke="${CO}" stroke-width="2.6"/>
         <circle cx="608" cy="204" r="4.5" fill="${cInt}"/>
-        <circle cx="622" cy="204" r="4.5" fill="${CR}"/>
         <circle cx="650" cy="204" r="4.8" fill="#fff" stroke="${cInt}" stroke-width="2.5"/>
         <text x="650" y="186" text-anchor="middle" font-size="13" font-weight="800" fill="${cInt}">v<tspan dy="3" font-size="9.5">tri</tspan></text>
         <text x="646" y="227" text-anchor="middle" font-size="10.5" font-weight="700" fill="${cInt}">${vtTxt}</text>
         ${flow}
       </g>
 
-      <!-- Etichetta anello di retroazione -->
-      <rect x="278" y="296" width="166" height="19" rx="5" fill="#fff" stroke="${CR}" stroke-width="1.2"/>
-      <text x="361" y="309" text-anchor="middle" font-size="10.2" font-weight="750" fill="${CR}">← Ritorno v<tspan dy="2" font-size="8">tri</tspan><tspan dy="-2"> verso R₁</tspan></text>
+      <!-- COLLEGAMENTO REALE: USCITA INTEGRATORE (vtri) -> INGRESSO NON INVERTENTE A1 (R1 -> v+) -->
+      <g class="sch-zone z-fb">
+        <polyline points="624,204 624,336 42,336 42,164 56,164" fill="none" stroke="${CR}" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="624" cy="204" r="4.6" fill="${CR}"/>
+        <polygon points="356,330 342,336 356,342" fill="${CR}"/>
+        <text x="350" y="358" text-anchor="middle" font-size="10.8" font-weight="750" fill="${CR}">Collegamento ad anello chiuso: uscita integratore v<tspan dy="2" font-size="8.5">tri</tspan><tspan dy="-2"> → R₁ → ingresso (+) di A₁</tspan></text>
+      </g>
     </svg>`;
   }
 
@@ -1485,37 +1487,41 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
       flowUp = `<path class="current-flow active-glow-dis" d="M618 214 L618 86 L474 86 L474 194 L456 194 L456 238 L292 238 L292 194 L272 194" fill="none" stroke="${CG}" stroke-width="3.2" opacity=".82"/>`;
     }
 
-    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 370" role="img" aria-label="Schema generatore triangolare asimmetrico a diodi">
+    return `<svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 700 386" role="img" aria-label="Schema generatore triangolare asimmetrico a diodi">
       <!-- TRIGGER ROSSO -->
       <g class="sch-zone z-trig">
-        <rect x="14" y="24" width="256" height="316" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <rect x="14" y="24" width="256" height="302" rx="12" fill="#fdeeee" stroke="${CR}" stroke-width="1.6" stroke-dasharray="7 5"/>
         <rect x="28" y="14" width="224" height="20" rx="5" fill="${CR}"/>
         <text x="140" y="28" text-anchor="middle" font-size="10.2" font-weight="750" fill="#fff">A₁ · TRIGGER NON INVERTENTE</text>
 
-        <polyline points="104,174 104,90 132,90" fill="none" stroke="${CR}" stroke-width="2.3"/>
-        ${resH(132, 232, 90, CR, 'R₂', vR2)}
-        <polyline points="232,90 256,90 256,194" fill="none" stroke="${CR}" stroke-width="2.3"/>
+        <!-- R2 feedback (alto) -->
+        <polyline points="132,174 132,90 146,90" fill="none" stroke="${CR}" stroke-width="2.3"/>
+        ${resH(146, 236, 90, CR, 'R₂', vR2)}
+        <polyline points="236,90 256,90 256,194" fill="none" stroke="${CR}" stroke-width="2.3"/>
 
-        <polyline points="632,214 632,324 38,324 38,174 50,174" fill="none" stroke="${CR}" stroke-width="2.3"/>
-        ${resH(50, 122, 174, CR, 'R₁', vR1)}
-        <line x1="122" y1="174" x2="152" y2="174" stroke="${CR}" stroke-width="2.3"/>
-        <circle cx="104" cy="174" r="4" fill="${CR}"/>
+        <!-- R1 e nodo v+ (pulito tra R1 e pin + di A1) -->
+        ${resH(42, 118, 174, CR, 'R₁', vR1)}
+        <line x1="118" y1="174" x2="158" y2="174" stroke="${CR}" stroke-width="2.3"/>
+        <circle cx="132" cy="174" r="4" fill="${CR}"/>
+        <text x="145" y="162" text-anchor="middle" font-size="10.5" font-weight="750" fill="${CR}">v+</text>
 
-        <polyline points="152,214 126,214 126,242" fill="none" stroke="${CO}" stroke-width="2.2"/>
-        ${gnd(126, 242, CO)}
+        <!-- Pin - di A1 a GND -->
+        <polyline points="158,214 132,214 132,242" fill="none" stroke="${CO}" stroke-width="2.2"/>
+        ${gnd(132, 242, CO)}
 
-        <polygon points="152,150 152,238 234,194" fill="#fff" stroke="${CO}" stroke-width="2.6" stroke-linejoin="round"/>
-        <text x="166" y="180" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
-        <text x="166" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
-        <text x="190" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
-        <line x1="234" y1="194" x2="292" y2="194" stroke="${CO}" stroke-width="2.5"/>
+        <!-- Op-Amp A1 -->
+        <polygon points="158,150 158,238 236,194" fill="#fff" stroke="${CO}" stroke-width="2.6" stroke-linejoin="round"/>
+        <text x="171" y="180" text-anchor="middle" font-size="14" font-weight="800" fill="${CR}">+</text>
+        <text x="171" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="${CO}">−</text>
+        <text x="194" y="198" text-anchor="middle" font-size="11" font-weight="800" fill="#526878">A₁</text>
+        <line x1="236" y1="194" x2="292" y2="194" stroke="${CO}" stroke-width="2.5"/>
         <circle cx="256" cy="194" r="4.2" fill="${CO}"/>
-        <text x="252" y="264" text-anchor="middle" font-size="11" font-weight="800" fill="${CO}">V<tspan dy="2" font-size="8.5">q</tspan> ${vqTxt}</text>
+        <text x="242" y="264" text-anchor="middle" font-size="11" font-weight="800" fill="${CO}">V<tspan dy="2" font-size="8.5">q</tspan> ${vqTxt}</text>
       </g>
 
       <!-- INTEGRATORE CON RAMI A DIODI -->
       <g class="sch-zone z-int">
-        <rect x="282" y="24" width="406" height="316" rx="12" fill="#f8fbfd" stroke="#b6cbd9" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <rect x="282" y="24" width="406" height="302" rx="12" fill="#f8fbfd" stroke="#b6cbd9" stroke-width="1.5" stroke-dasharray="6 4"/>
         <rect x="444" y="14" width="224" height="20" rx="5" fill="${cCap}"/>
         <text x="556" y="28" text-anchor="middle" font-size="10.2" font-weight="750" fill="#fff">A₂ · INTEGRATORE A RAMI SEPARATI</text>
 
@@ -1559,11 +1565,18 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
 
         <line x1="588" y1="214" x2="656" y2="214" stroke="${CO}" stroke-width="2.6"/>
         <circle cx="618" cy="214" r="4.2" fill="${cCap}"/>
-        <circle cx="632" cy="214" r="4.2" fill="${CR}"/>
         <circle cx="660" cy="214" r="4.8" fill="#fff" stroke="${cCap}" stroke-width="2.5"/>
         <text x="660" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="${cCap}">v<tspan dy="3" font-size="9.5">tri</tspan></text>
         <text x="656" y="236" text-anchor="middle" font-size="10.4" font-weight="700" fill="${cCap}">${vtTxt}</text>
         ${flowDown}${flowUp}
+      </g>
+
+      <!-- COLLEGAMENTO REALE: USCITA INTEGRATORE (vtri) -> INGRESSO NON INVERTENTE A1 (R1 -> v+) -->
+      <g class="sch-zone z-fb">
+        <polyline points="632,214 632,348 30,348 30,174 42,174" fill="none" stroke="${CR}" stroke-width="2.6" stroke-linejoin="round"/>
+        <circle cx="632" cy="214" r="4.6" fill="${CR}"/>
+        <polygon points="356,342 342,348 356,354" fill="${CR}"/>
+        <text x="350" y="370" text-anchor="middle" font-size="10.8" font-weight="750" fill="${CR}">Collegamento ad anello chiuso: uscita integratore v<tspan dy="2" font-size="8.5">tri</tspan><tspan dy="-2"> → R₁ → ingresso (+) di A₁</tspan></text>
       </g>
     </svg>`;
   }
