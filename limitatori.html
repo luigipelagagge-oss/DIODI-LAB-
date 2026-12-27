@@ -1,0 +1,102 @@
+<!doctype html><html lang="it"><head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Modulo 1 | Limitatori e raddrizzatori di precisione</title><style>
+:root{font-family:system-ui,Segoe UI,sans-serif;color:#17334d;background:#f2f6fb}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(110deg,#123a70,#087d95);color:white;padding:30px max(20px,calc((100% - 1160px)/2))}h1{margin:.3em 0}main{max-width:1160px;margin:auto;padding:16px}nav{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}button{border:1px solid #14729c;background:#fff;color:#12567c;border-radius:8px;padding:10px 16px;cursor:pointer;font:inherit}button.active,button:hover{background:#146c95;color:white}section.card{background:white;border-radius:14px;padding:22px;margin:15px 0;box-shadow:0 2px 10px #17334d14}h2{color:#164d80}h3{margin-bottom:8px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}label{display:block;font-weight:600;font-size:.93rem}input,select{display:block;width:100%;padding:9px;margin-top:5px;border:1px solid #9cb2c5;border-radius:7px;font:inherit}.box{background:#eaf4fc;border-left:4px solid #2175a5;padding:13px;margin:12px 0;border-radius:4px}.warn{background:#fff5dc;border-left-color:#cc8b12}.svg{width:100%;height:auto;border:1px solid #dce7f0;border-radius:9px;background:#fff}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#eaf4fc;padding:12px;border-radius:8px}.stat b{display:block;font-size:1.1rem}.small{font-size:.88rem;color:#52687b}.hidden{display:none}.key{color:#1264c5}.red{color:#c23945}summary{cursor:pointer;font-weight:650}ul,ol{line-height:1.6}footer{text-align:center;color:#52687b;padding:22px}@media(max-width:780px){.grid,.controls,.stats{grid-template-columns:1fr}header{padding:22px}}
+</style></head><body><header><small>ELETTRONICA · CLASSE QUINTA ITIS · MODULO 1</small><h1>Applicazioni non lineari degli Op-Amp</h1><p>Dal circuito al modello equivalente, dalla soglia al grafico: un laboratorio guidato</p></header><main><nav aria-label="Lezioni"><button class="active" data-tab="lim" type="button">Lezione A · Limitatori attivi</button><button data-tab="rect" type="button">Lezione B · Raddrizzatori a singola semionda</button></nav>
+<section class="card"><h2>Prima si semplifica, poi si calcola</h2><p>Il circuito reale contiene resistenze, diodi e operazionale. Per comprenderlo, si analizzano separatamente le regioni di funzionamento: <b>diodo OFF = ramo aperto</b>; <b>diodo ON = caduta di tensione fissata</b>; <b>Zener in breakdown = tensione inversa fissata</b>. La massa virtuale si usa solo quando la retroazione negativa è efficace.</p><div class="box warn">Modello didattico a tratti: Vγ = 0,7 V, Zener ideali, saturazione assunta ±14 V con alimentazione ±15 V. Le transizioni reali sono graduali. I grafici rappresentano il modello, non una simulazione SPICE del μA741.</div></section>
+<section id="lim" class="card"><h2>Lezione A · Limitatori attivi invertenti</h2><p>Seleziona un circuito. Lo <b>schema cambia</b>, come cambiano il modello equivalente e le soglie. R₂ è sempre la resistenza di retroazione, in parallelo al ramo non lineare.</p><div class="controls"><label>Tipo di limitatore<select id="kind"><option value="d">Diodo: limite inferiore</option><option value="dr">Diodo invertito: limite superiore</option><option value="z">Zener singolo</option><option value="zr">Zener invertito</option><option value="zd">Zener + diodo in antiserie</option><option value="pair">Due Zener in antiserie</option></select></label><label>R₁ (kΩ)<input id="r1" type="number" min="0.1" max="1000" step="0.1" value="10"></label><label>R₂ (kΩ)<input id="r2" type="number" min="0.1" max="1000" step="0.1" value="10"></label><label>Ampiezza triangolare (Vp)<input id="amp" type="number" min="0.1" max="20" step="0.1" value="5"></label><label>VZ₁ (V)<input id="vz1" type="number" min="1" max="13" step="0.1" value="5.1"></label><label>VZ₂ (V)<input id="vz2" type="number" min="1" max="13" step="0.1" value="4.7"></label></div><p><button id="reset" type="button">Ripristina l'esempio iniziale</button></p><div class="grid"><div><h3>1 · Schema elettrico</h3><svg id="circuit" class="svg" viewBox="0 0 600 330" role="img" aria-label="Schema elettrico del limitatore"></svg><p id="orientation" class="small"></p></div><div><h3>2 · Modello equivalente</h3><div id="model" class="box"></div><div class="stats"><div class="stat">Guadagno<b id="gain">−1</b></div><div class="stat">Limite basso<b id="lo">−0,7 V</b></div><div class="stat">Limite alto<b id="hi">+14 V</b></div></div><p id="thresholds" class="box"></p></div></div><h3>3 · Grafici con scala adeguata ai segnali</h3><div class="grid"><div><svg id="transfer" class="svg" viewBox="0 0 540 350" role="img" aria-label="Caratteristica di trasferimento"></svg><p class="small">Asse orizzontale: Vᵢ (V). Asse verticale: Vₒ (V). Linee verticali tratteggiate: soglie d'ingresso.</p></div><div><svg id="waves" class="svg" viewBox="0 0 540 350" role="img" aria-label="Forme d'onda"></svg><p class="small"><span class="key">Blu tratteggiato: Vᵢ</span> · <span class="red">Rosso: Vₒ</span>. Tempo in ms, frequenza 100 Hz.</p></div></div><p id="diagnostic" class="box" aria-live="polite"></p><details><summary>Verifica guidata: R₁ = R₂ = 10 kΩ, Vᵢ = ±5 V, diodo semplice</summary><p>Il guadagno in zona lineare è −1. Il diodo entra in conduzione per Vᵢ = +0,7 V. Per Vᵢ = +5 V si ha Vₒ = −0,7 V; per Vᵢ = −5 V si ha Vₒ = +5 V. Il grafico deve avere un tratto inclinato con pendenza −1 e un tratto orizzontale a −0,7 V.</p></details></section>
+<section id="rect" class="card hidden"><h2>Lezione B · Raddrizzatori di precisione a singola semionda</h2><div class="box warn"><b>Nota sulla fonte:</b> il testo del secondo collegamento Overleaf non è accessibile in questa sessione. Questa sezione propone un circuito standard a due diodi e retroazione negativa; non pretende di riprodurre esattamente figure e nomenclatura della tua seconda dispensa.</div><p>Confronta le <b>quattro configurazioni fondamentali</b>: superdiodo non invertente a un diodo (due polarità) e raddrizzatore invertente a due diodi (due polarità). La scelta aggiorna schema, conduzione, caratteristica e forme d’onda.</p><label style="max-width:580px">Configurazione del raddrizzatore<select id="rectKind"><option value="doublePos">1 · Due diodi, uscita positiva</option><option value="doubleNeg">2 · Due diodi invertiti, uscita negativa</option><option value="singlePos">3 · Un diodo, uscita positiva</option><option value="singleNeg">4 · Un diodo invertito, uscita negativa</option></select></label><div class="grid"><div><h3>Schema di principio</h3><svg id="rectCircuit" class="svg" viewBox="0 0 600 355" role="img" aria-label="Schema del raddrizzatore selezionato"></svg></div><div><h3>Semplificazione per semionde</h3><div id="rectExplanation" class="box"></div><p class="small">Nel circuito a un diodo l’operazionale può saturare durante la semionda bloccata; il modello ideale non descrive il ritardo di recupero.</p></div></div><div class="controls"><label>R₁ (kΩ)<input id="rr1" type="number" min="0.1" max="1000" value="10"></label><label>R₂ (kΩ)<input id="rr2" type="number" min="0.1" max="1000" value="10"></label><label>Ampiezza sinusoidale (Vp)<input id="ra" type="number" min="0.1" max="10" value="3"></label></div><div class="grid"><div><h3>Caratteristica di trasferimento</h3><svg id="rt" class="svg" viewBox="0 0 540 350"></svg></div><div><h3>Ingresso e uscita, 100 Hz</h3><svg id="rw" class="svg" viewBox="0 0 540 350"></svg></div></div><p id="rectInfo" class="box" aria-live="polite"></p></section>
+<section class="card"><h2>Attività per la classe</h2><ol><li>Per il limitatore semplice, aumenta R₂ da 10 kΩ a 28 kΩ: verifica che la soglia scenda da 0,7 V a 0,25 V.</li><li>Porta R₂ a 100 kΩ e mantieni 5 Vp: individua la saturazione positiva a +14 V per Vᵢ ≤ −1,4 V.</li><li>Con due Zener in antiserie, scegli VZ₁ = 3,3 V e VZ₂ = 5,1 V: prevedi i limiti +4,0 V e −5,8 V prima di leggere i grafici.</li><li>Passa alla lezione B e confronta il raddrizzamento di precisione con il clipping a −0,7 V: sono due funzioni differenti.</li></ol><details><summary>Riferimenti delle lezioni</summary><ul><li><a href="https://www.overleaf.com/read/ydqdzqpznjwd#3dd7c8">Lezione Overleaf 1</a></li><li><a href="https://www.overleaf.com/read/dbwgbxnghpqd#6952b5">Lezione Overleaf 2</a></li></ul></details></section></main><footer>Pagina didattica autonoma · Modulo 1 · A.S. 2026–27</footer>
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id),num=id=>Number($(id).value),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function diode(x,y,dir,z=false){const a=dir===1?x-13:x+13,c=dir===1?x+13:x-13;const base=dir===1?x-8:x+8,tip=dir===1?x+8:x-8;return `<path d="M${base} ${y-12}L${tip} ${y}L${base} ${y+12}Z" fill="#ffe9e9"/><path d="M${c} ${y-14}V${y+14}"/>${z?`<path d="M${c-5} ${y-14}h5 M${c} ${y+14}h5"/>`:''}`}
+function circuit(k){
+const single=['d','dr','z','zr'].includes(k);
+const symbol=single?diode(340,112,['d','z'].includes(k)?1:-1,['z','zr'].includes(k)):
+ diode(315,112,1,true)+diode(385,112,-1,k==='pair');
+const wires=single?'<path d="M225 112H327 M353 112H500"/>':'<path d="M225 112H302 M328 112H372 M398 112H500"/>';
+const labels={d:'D',dr:'D',z:'DZ',zr:'DZ',zd:'DZ + D',pair:'DZ₁ + DZ₂'};
+const s=`<g stroke="#234966" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M20 220H85"/><rect x="85" y="207" width="72" height="26" fill="#fff"/><path d="M157 220H225H280"/>
+<path d="M225 220V55H300"/><rect x="300" y="42" width="80" height="26" fill="#fff"/><path d="M380 55H500V220H575"/>
+${wires}
+<path d="M280 175L280 265L395 220Z" fill="#eaf4ff"/>
+<path d="M280 244H260V287"/><path d="M247 287H273 M252 294H268 M257 301H263"/>
+<path d="M395 220H500"/>
+<circle cx="225" cy="220" r="4.5" fill="#234966"/><circle cx="500" cy="220" r="4.5" fill="#234966"/>
+<circle cx="225" cy="112" r="4" fill="#234966"/><circle cx="500" cy="112" r="4" fill="#234966"/>
+<circle cx="225" cy="55" r="4" fill="#234966"/><circle cx="500" cy="55" r="4" fill="#234966"/>
+<g stroke="#bc3546" stroke-width="2.8">${symbol}</g></g>
+<g fill="#1b4367" font-family="system-ui" font-size="17">
+<text x="18" y="203">Vᵢ</text><text x="105" y="198">R₁</text><text x="322" y="35">R₂</text>
+<text x="540" y="204">Vₒ</text><text x="286" y="217">−</text><text x="286" y="249">+</text>
+<text x="206" y="247" font-size="14" font-weight="bold">A</text><text x="490" y="246" font-size="14" font-weight="bold">B</text>
+<text x="308" y="151" fill="#b33245" font-size="15">${labels[k]}</text>
+<text x="14" y="323" font-size="13">● A: nodo invertente (massa virtuale)     ● B: uscita del limitatore</text>
+</g>`;
+$('circuit').innerHTML=s;
+}
+function graph(id,fun,xmin,xmax,ymin,ymax,colors,marks=[],title=''){const W=540,H=350,L=58,R=16,T=25,B=42,X=x=>L+(x-xmin)/(xmax-xmin)*(W-L-R),Y=y=>H-B-(y-ymin)/(ymax-ymin)*(H-T-B);let s=`<text x="${L}" y="17" fill="#264b6d" font-size="14">${title}</text>`;for(let i=0;i<=8;i++){let x=xmin+(xmax-xmin)*i/8;s+=`<path d="M${X(x)} ${T}V${H-B}" stroke="#e2eaf2"/><text x="${X(x)}" y="${H-19}" text-anchor="middle" font-size="11" fill="#4f6478">${x.toFixed(1)}</text>`}for(let i=0;i<=6;i++){let y=ymin+(ymax-ymin)*i/6;s+=`<path d="M${L} ${Y(y)}H${W-R}" stroke="#e2eaf2"/><text x="${L-7}" y="${Y(y)+4}" text-anchor="end" font-size="11" fill="#4f6478">${y.toFixed(1)}</text>`}if(xmin<=0&&xmax>=0)s+=`<path d="M${X(0)} ${T}V${H-B}" stroke="#8fa4b8"/>`;if(ymin<=0&&ymax>=0)s+=`<path d="M${L} ${Y(0)}H${W-R}" stroke="#8fa4b8"/>`;marks.filter(x=>x>xmin&&x<xmax).forEach(x=>s+=`<path d="M${X(x)} ${T}V${H-B}" stroke="#d09c27" stroke-dasharray="5 5" stroke-width="1.5"/>`);colors.forEach((color,j)=>{let pts=[];for(let i=0;i<=800;i++){let x=xmin+(xmax-xmin)*i/800,y=fun(x)[j];pts.push(`${X(x).toFixed(2)},${Y(clamp(y,ymin,ymax)).toFixed(2)}`)}s+=`<polyline points="${pts.join(' ')}" stroke="${color}" fill="none" stroke-width="2.8" ${j===0&&colors.length>1?'stroke-dasharray="7 4"':''}/>`});$(id).innerHTML=s}
+function limits(k,z1,z2){switch(k){case'd':return[-.7,14];case'dr':return[-14,.7];case'z':return[-.7,z1];case'zr':return[-z1,.7];case'zd':return[-14,z1+.7];default:return[-(z2+.7),z1+.7]}}
+function update(){const ids=['r1','r2','amp','vz1','vz2'],v=ids.map(num);if(v.some((x,i)=>!Number.isFinite(x)||x<=0||x>(i<2?1000:i===2?20:13))){$('diagnostic').textContent='Valori non validi: usa numeri positivi entro gli intervalli indicati.';return}const [r1,r2,amp,z1,z2]=v,g=r2/r1,k=$('kind').value,[lo,hi]=limits(k,z1,z2),out=x=>clamp(-g*x,lo,hi),xlo=-hi/g,xhi=-lo/g;const maxY=Math.max(amp,Math.abs(out(-amp)),Math.abs(out(amp)),1)+1,yr=Math.ceil(maxY*2)/2;
+$('gain').textContent='−'+g.toFixed(2);$('lo').textContent=lo.toFixed(2)+' V';$('hi').textContent=hi.toFixed(2)+' V';$('thresholds').innerHTML=`<b>Soglie d'ingresso:</b> ${xlo.toFixed(3)} V (limite superiore), ${xhi.toFixed(3)} V (limite inferiore).<br><b>Legge lineare:</b> Vₒ = −${g.toFixed(2)} · Vᵢ.`;let explanations={d:'Diodo con anodo al nodo invertente, catodo all’uscita. Conduce quando Vₒ tenta di scendere sotto −0,7 V.',dr:'Diodo invertito: catodo al nodo invertente, anodo all’uscita.',z:'Zener con anodo al nodo invertente e catodo all’uscita: limitazione inferiore diretta e superiore Zener.',zr:'Zener invertito: limitazione inferiore Zener e superiore diretta.',zd:'Zener e diodo in antiserie: un solo verso di conduzione, limite superiore.',pair:'Due Zener in antiserie, catodi comuni: ciascuna polarità comporta uno Zener in breakdown e uno in conduzione diretta.'};$('orientation').textContent=explanations[k];$('model').innerHTML=`<b>Modello a tre regioni:</b><br>Se Vᵢ &lt; ${xlo.toFixed(3)} V, Vₒ = ${hi.toFixed(2)} V.<br>Se ${xlo.toFixed(3)} ≤ Vᵢ ≤ ${xhi.toFixed(3)} V, Vₒ = −${g.toFixed(2)}Vᵢ.<br>Se Vᵢ &gt; ${xhi.toFixed(3)} V, Vₒ = ${lo.toFixed(2)} V.<br><small>I limiti ±14 V rappresentano saturazione, non conduzione del diodo.</small>`;
+$('diagnostic').textContent=`Controllo: con Vᵢ = +${amp.toFixed(1)} V, Vₒ = ${out(amp).toFixed(2)} V; con Vᵢ = −${amp.toFixed(1)} V, Vₒ = ${out(-amp).toFixed(2)} V. ${g*amp>14?'Il guadagno lineare richiederebbe più di 14 V: controlla la saturazione nel ramo non limitato.':'La tensione lineare richiesta resta entro ±14 V.'}`;circuit(k);graph('transfer',x=>[out(x)],-amp,amp,-yr,yr,['#b72f76'],[xlo,xhi],'Vₒ (V)');graph('waves',t=>{let p=t%10,tri=p<=2.5?amp*p/2.5:p<=7.5?amp-(p-2.5)*amp/2.5:-amp+(p-7.5)*amp/2.5;return[tri,out(tri)]},0,20,-yr,yr,['#1264c5','#c23945'],[],'Tensione (V)')}
+function rectCircuit(){
+const kind=$('rectKind').value,single=kind.startsWith('single'),positive=kind.endsWith('Pos');
+let s='';
+if(single){
+const dir=positive?1:-1;
+s=`<g stroke="#234966" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M22 236H280"/>
+<path d="M280 171L280 259L390 215Z" fill="#eaf4ff"/>
+<!-- feedback diretto dall'uscita utile all'ingresso invertente -->
+<path d="M280 193H230V70H530V215H575"/>
+<path d="M390 215H432 M458 215H530"/>
+<path d="M530 215V256"/><rect x="517" y="256" width="26" height="38" fill="#fff"/>
+<path d="M530 294V305"/><path d="M517 305H543 M522 312H538 M527 319H533"/>
+<circle cx="530" cy="215" r="4.5" fill="#234966"/><circle cx="530" cy="70" r="4" fill="#234966"/>
+<g stroke="#bc3546" stroke-width="2.8">${diode(445,215,dir)}</g></g>
+<g fill="#1b4367" font-family="system-ui" font-size="16">
+<text x="18" y="221">Vᵢ</text><text x="287" y="211">−</text><text x="287" y="242">+</text>
+<text x="420" y="195" fill="#b33245">D</text><text x="542" y="198">Vₒ</text><text x="548" y="278">Rₗ</text>
+<text x="12" y="340" font-size="12">Superdiodo non invertente · feedback diretto da B a (−)</text></g>`;
+}else{
+const dir=positive?1:-1;
+s=`<g stroke="#234966" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 215H83"/><rect x="83" y="202" width="70" height="26" fill="#fff"/><path d="M153 215H220H280"/>
+<path d="M220 215V48H294"/><rect x="294" y="35" width="80" height="26" fill="#fff"/><path d="M374 48H530V215H575"/>
+<path d="M220 120H337 M363 120H420V215"/>
+<path d="M280 171L280 259L390 215Z" fill="#eaf4ff"/>
+<path d="M280 238H257V287"/><path d="M244 287H270 M249 294H265 M254 301H260"/>
+<path d="M390 215H432 M458 215H530"/>
+<path d="M530 215V256"/><rect x="517" y="256" width="26" height="38" fill="#fff"/>
+<path d="M530 294V305"/><path d="M517 305H543 M522 312H538 M527 319H533"/>
+<circle cx="220" cy="215" r="4.5" fill="#234966"/><circle cx="220" cy="120" r="4" fill="#234966"/><circle cx="220" cy="48" r="4" fill="#234966"/>
+<circle cx="420" cy="215" r="4.5" fill="#234966"/><circle cx="530" cy="215" r="4.5" fill="#234966"/><circle cx="530" cy="48" r="4" fill="#234966"/>
+<g stroke="#bc3546" stroke-width="2.8">${diode(350,120,dir)}${diode(445,215,dir)}</g></g>
+<g fill="#1b4367" font-family="system-ui" font-size="16">
+<text x="18" y="199">Vᵢ</text><text x="104" y="194">R₁</text><text x="316" y="29">R₂</text><text x="542" y="199">Vₒ</text>
+<text x="287" y="211">−</text><text x="287" y="242">+</text><text x="203" y="240" font-weight="bold">A</text><text x="408" y="239" font-weight="bold">C</text><text x="522" y="239" font-weight="bold">B</text>
+<text x="340" y="103" fill="#b33245">D₂</text><text x="435" y="194" fill="#b33245">D₁</text><text x="549" y="278">Rₗ</text>
+<text x="12" y="340" font-size="12">A: nodo invertente · C: uscita Op-Amp · B: uscita utile</text></g>`;
+}
+$('rectCircuit').innerHTML=s;
+}
+function rectUpdate(){
+const a=num('ra'),r1=num('rr1'),r2=num('rr2'),kind=$('rectKind').value;
+if(![a,r1,r2].every(Number.isFinite)||a<=0||a>10||r1<=0||r2<=0||r1>1000||r2>1000){$('rectInfo').textContent='Inserisci valori positivi: ampiezza ≤10 V e resistenze ≤1000 kΩ.';return}
+const single=kind.startsWith('single'),positive=kind.endsWith('Pos'),g=single?1:r2/r1;
+const out=x=>single?(positive?Math.max(0,x):Math.min(0,x)):(positive?Math.max(0,-g*x):Math.min(0,-g*x));
+const safe=x=>clamp(out(x),-14,14);
+const yr=Math.max(a,Math.min(14,g*a),1)+1;
+graph('rt',x=>[safe(x)],-a,a,-yr,yr,['#b72f76'],[0],'Vₒ (V)');
+graph('rw',t=>{let vi=a*Math.sin(2*Math.PI*t/10);return[vi,safe(vi)]},0,20,-yr,yr,['#1264c5','#c23945'],[],'Tensione (V)');
+const text={
+doublePos:'<b>Vᵢ &lt; 0:</b> D₁ ON, D₂ OFF; Vₒ = −(R₂/R₁)Vᵢ &gt; 0.<br><b>Vᵢ ≥ 0:</b> D₁ OFF, D₂ ON; Vₒ ≈ 0. La retroazione resta attiva.',
+doubleNeg:'<b>Vᵢ &gt; 0:</b> D₁ ON, D₂ OFF; Vₒ = −(R₂/R₁)Vᵢ &lt; 0.<br><b>Vᵢ ≤ 0:</b> D₁ OFF, D₂ ON; Vₒ ≈ 0. Entrambi i diodi hanno polarità invertita.',
+singlePos:'<b>Vᵢ &gt; 0:</b> D ON, il feedback mantiene Vₒ ≈ Vᵢ.<br><b>Vᵢ ≤ 0:</b> D OFF, Vₒ ≈ 0 grazie a Rₗ; l’operazionale può saturare.',
+singleNeg:'<b>Vᵢ &lt; 0:</b> D ON, il feedback mantiene Vₒ ≈ Vᵢ.<br><b>Vᵢ ≥ 0:</b> D OFF, Vₒ ≈ 0 grazie a Rₗ; l’operazionale può saturare.'};
+$('rectExplanation').innerHTML=text[kind];
+$('rectInfo').textContent=`${single?'Superdiodo non invertente, guadagno unitario':'Raddrizzatore invertente a due diodi, |guadagno| = '+g.toFixed(2)}. Picco utile ideale: ${Math.min(14,g*a).toFixed(2)} V in valore assoluto. Modello a tratti con limite di uscita ±14 V.`;
+rectCircuit();
+}
+['kind','r1','r2','amp','vz1','vz2'].forEach(id=>$(id).addEventListener('input',update));['rectKind','rr1','rr2','ra'].forEach(id=>$(id).addEventListener('input',rectUpdate));$('reset').addEventListener('click',()=>{Object.entries({kind:'d',r1:10,r2:10,amp:5,vz1:5.1,vz2:4.7}).forEach(([k,v])=>$(k).value=v);update()});document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['lim','rect'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))}));update();rectCircuit();rectUpdate();})();
+</script></body></html>
