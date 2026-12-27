@@ -1,0 +1,3055 @@
+ html_code = r'''<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Circuito Monostabile · Trigger di Schmitt, Rete RC e Innesco Pull-Down / Pull-Up</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --head:#142c40;
+  --accent:#2498b2;
+
+  /* Codice cromatico didattico fedele alla Lezione 9 (6 blocchi) */
+  --trig:#c62828;
+  --trig-dark:#8e1b1b;
+  --trig-bg:#fdeeee;
+  --trig-border:#e6a3a3;
+
+  --rc:#126aab;
+  --rc-dark:#0b4b7c;
+  --rc-bg:#ebf4fc;
+  --rc-border:#92bee0;
+
+  --clamp:#087f76;
+  --clamp-dark:#065d56;
+  --clamp-bg:#e6f7f5;
+  --clamp-border:#81cec7;
+
+  --deriv:#c95d0c;
+  --deriv-dark:#92400e;
+  --deriv-bg:#fff3e6;
+  --deriv-border:#edb985;
+
+  --rect:#a21caf;
+  --rect-dark:#701a75;
+  --rect-bg:#faeefd;
+  --rect-border:#dc9be6;
+
+  --pull:#6d28d9;
+  --pull-dark:#4c1d95;
+  --pull-bg:#f3edff;
+  --pull-border:#bfa4f5;
+
+  --out:#142c40;
+  --out-bg:#eef2f5;
+  --warn-bg:#fff8e6;
+  --warn-border:#e4b956;
+  --warn-ink:#6b4b00;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;color:var(--ink)}
+h1{font-size:21px;color:#fff}
+h2{font-size:18px}
+h3{font-size:15px}
+h4{font-size:13.5px}
+p{margin:0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.9em;
+  background:#eff4f8;
+  padding:1px 5px;
+  border-radius:4px;
+}
+
+.app-header{
+  background:var(--head);
+  color:#fff;
+  padding:12px 20px;
+  border-bottom:3px solid var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.header-brand small{
+  display:block;
+  color:#b5dce7;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-btn{
+  background:#234359;
+  color:#fff;
+  border:1px solid #527286;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+  transition:background .15s ease;
+}
+.header-btn:hover{background:#345970}
+
+.color-ribbon{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cpill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-size:11px;
+  font-weight:650;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#eef6fa;
+  border:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;
+}
+.cdot{width:8.5px;height:8.5px;border-radius:50%;display:inline-block;flex:none}
+.cdot.trig{background:#ef5350;box-shadow:0 0 0 2px rgba(239,83,80,.35)}
+.cdot.rc{background:#42a5f5;box-shadow:0 0 0 2px rgba(66,165,245,.35)}
+.cdot.clamp{background:#2dd4bf;box-shadow:0 0 0 2px rgba(45,212,191,.32)}
+.cdot.deriv{background:#fb923c;box-shadow:0 0 0 2px rgba(251,146,60,.35)}
+.cdot.rect{background:#e879f9;box-shadow:0 0 0 2px rgba(232,121,249,.32)}
+.cdot.pull{background:#a78bfa;box-shadow:0 0 0 2px rgba(167,139,250,.35)}
+
+.mod-nav{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:8px 20px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 1px 3px rgba(20,44,64,.05);
+}
+.mod-nav button{
+  border:1px solid #cfdce5;
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 13px;
+  font-size:13px;
+  font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.mod-nav button:hover{background:#eef6fc;border-color:#9dc4df;color:#064e84}
+.mod-nav button.active{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#78afd4;
+  box-shadow:0 1px 2px rgba(20,44,64,.08);
+}
+.mod-nav .nav-spacer{flex:1}
+.nav-note{font-size:12px;color:var(--muted)}
+
+.btn{
+  border:1px solid #c7d7e1;
+  background:#fff;
+  border-radius:7px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:#eaf4fb;border-color:#8cb8d8}
+.btn.primary{background:#126aab;color:#fff;border-color:#0e5890}
+.btn.primary:hover{background:#0e5890}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+.btn.active-out{background:#e6edf3;color:var(--head);border-color:#94a8b8}
+.btn.active-trig{background:var(--trig-bg);color:var(--trig-dark);border-color:var(--trig-border)}
+.btn.active-rc{background:var(--rc-bg);color:var(--rc-dark);border-color:var(--rc-border)}
+.btn.active-clamp{background:var(--clamp-bg);color:var(--clamp-dark);border-color:var(--clamp-border)}
+.btn.active-deriv{background:var(--deriv-bg);color:var(--deriv-dark);border-color:var(--deriv-border)}
+.btn.active-rect{background:var(--rect-bg);color:var(--rect-dark);border-color:var(--rect-border)}
+.btn.active-pull{background:var(--pull-bg);color:var(--pull-dark);border-color:var(--pull-border)}
+
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12.5px}
+.eyebrow{
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+
+.view{max-width:1460px;margin:0 auto;padding:14px 18px 28px}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:16px 18px;
+  box-shadow:0 1px 2px rgba(20,44,64,.03);
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.badge.trig{background:var(--trig-bg);color:var(--trig-dark);border:1px solid var(--trig-border)}
+.badge.rc{background:var(--rc-bg);color:var(--rc-dark);border:1px solid var(--rc-border)}
+.badge.clamp{background:var(--clamp-bg);color:var(--clamp-dark);border:1px solid var(--clamp-border)}
+.badge.deriv{background:var(--deriv-bg);color:var(--deriv-dark);border:1px solid var(--deriv-border)}
+.badge.rect{background:var(--rect-bg);color:var(--rect-dark);border:1px solid var(--rect-border)}
+.badge.pull{background:var(--pull-bg);color:var(--pull-dark);border:1px solid var(--pull-border)}
+.badge.out{background:#eaeff3;color:var(--head);border:1px solid #bac8d4}
+
+/* ============== TAB 1: TEORIA ============== */
+.theory-grid{display:grid;grid-template-columns:245px minmax(0,1fr);gap:16px;align-items:start}
+.toc-card{position:sticky;top:64px;padding:14px}
+.toc-card h3{margin:4px 0 10px;font-size:14px}
+.toc-nav{display:grid;gap:4px}
+.toc-nav a{
+  display:block;
+  padding:6px 9px;
+  border-radius:7px;
+  text-decoration:none;
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:550;
+  border:1px solid transparent;
+}
+.toc-nav a:hover{background:#eef6fc;color:var(--rc-dark);border-color:#c6deef}
+.toc-divider{height:1px;background:var(--line);margin:10px 0}
+.toc-legend{display:grid;gap:6px;font-size:11.5px}
+.toc-legend div{display:flex;align-items:flex-start;gap:7px}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none;margin-top:2px}
+.swatch.trig{background:var(--trig)}
+.swatch.rc{background:var(--rc)}
+.swatch.clamp{background:var(--clamp)}
+.swatch.deriv{background:var(--deriv)}
+.swatch.rect{background:var(--rect)}
+.swatch.pull{background:var(--pull)}
+
+.lesson-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lesson-hero{
+  background:linear-gradient(135deg,#ffffff 0%,#f4f9fc 48%,#f8f2ff 100%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px;
+}
+.lesson-hero h2{font-size:21px;margin:4px 0 6px}
+.lesson-hero p{max-width:76ch;color:#2c4354}
+
+.section-card{scroll-margin-top:68px}
+.section-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sec-num{
+  display:inline-grid;
+  place-items:center;
+  width:27px;height:27px;
+  border-radius:8px;
+  background:var(--head);
+  color:#fff;
+  font-weight:750;
+  font-size:13px;
+  flex:none;
+}
+.lesson-p{margin-bottom:10px;max-width:78ch}
+.lesson-p:last-child{margin-bottom:0}
+
+.block-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.block-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bcard{
+  border-radius:10px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-left-width:5px;
+}
+.bcard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.bcard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.bcard.clamp{background:var(--clamp-bg);border-color:var(--clamp-border);border-left-color:var(--clamp)}
+.bcard.deriv{background:var(--deriv-bg);border-color:var(--deriv-border);border-left-color:var(--deriv)}
+.bcard.rect{background:var(--rect-bg);border-color:var(--rect-border);border-left-color:var(--rect)}
+.bcard.pull{background:var(--pull-bg);border-color:var(--pull-border);border-left-color:var(--pull)}
+.bcard h4{margin-bottom:4px}
+.bcard.trig h4{color:var(--trig-dark)}
+.bcard.rc h4{color:var(--rc-dark)}
+.bcard.clamp h4{color:var(--clamp-dark)}
+.bcard.deriv h4{color:var(--deriv-dark)}
+.bcard.rect h4{color:var(--rect-dark)}
+.bcard.pull h4{color:var(--pull-dark)}
+.bcard p{font-size:13px;line-height:1.48}
+
+.fig-box{border:1px solid #cad6df;border-radius:11px;background:#fff;overflow:hidden;margin:12px 0}
+.fig-head{
+  background:#f5f8fa;
+  border-bottom:1px solid var(--line);
+  padding:8px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.fig-head b{font-size:13px;color:var(--ink)}
+.focus-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.focus-bar .fbtn{
+  border:1px solid #c9d6e0;
+  background:#fff;
+  border-radius:6px;
+  padding:3px 8px;
+  font-size:11.5px;
+  font-weight:650;
+  color:var(--ink);
+}
+.focus-bar .fbtn:hover{background:#f0f6fa}
+.focus-bar .fbtn.is-on[data-focus="all"],
+.focus-bar .fbtn.is-on[data-pstage="rest"]{background:var(--head);color:#fff;border-color:var(--head)}
+.focus-bar .fbtn.is-on[data-focus="trig"]{background:var(--trig);color:#fff;border-color:var(--trig)}
+.focus-bar .fbtn.is-on[data-focus="rc"],
+.focus-bar .fbtn.is-on[data-pstage="discharge"]{background:var(--rc);color:#fff;border-color:var(--rc)}
+.focus-bar .fbtn.is-on[data-focus="clamp"],
+.focus-bar .fbtn.is-on[data-pstage="recovery"]{background:var(--clamp);color:#fff;border-color:var(--clamp)}
+.focus-bar .fbtn.is-on[data-focus="deriv"],
+.focus-bar .fbtn.is-on[data-pstage="trigger"]{background:var(--deriv);color:#fff;border-color:var(--deriv)}
+.focus-bar .fbtn.is-on[data-focus="rect"]{background:var(--rect);color:#fff;border-color:var(--rect)}
+.focus-bar .fbtn.is-on[data-pullmode="pulldown"]{background:var(--pull);color:#fff;border-color:var(--pull)}
+.focus-bar .fbtn.is-on[data-pullmode="pullup"]{background:var(--rc);color:#fff;border-color:var(--rc)}
+.focus-bar .fbtn.is-on[data-pullmode="floating"]{background:var(--trig);color:#fff;border-color:var(--trig)}
+.fig-body{padding:10px 12px 6px}
+.fig-body svg{display:block;width:100%;height:auto;max-width:780px;margin:0 auto}
+.fig-caption{
+  border-top:1px solid #edf2f5;
+  padding:8px 13px;
+  font-size:12.2px;
+  color:var(--muted);
+  background:#fafcfd;
+}
+
+.eq-block{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:10px 0;
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:17px;
+  color:#112333;
+}
+.eq-inline{
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:1.05em;
+  white-space:nowrap;
+}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  margin:0 3px;
+  line-height:1.15;
+}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;text-align:center}
+.frac > .den{padding:2px 4px 0;text-align:center}
+.eq-trig{color:var(--trig-dark);font-weight:700}
+.eq-rc{color:var(--rc-dark);font-weight:700}
+.eq-clamp{color:var(--clamp-dark);font-weight:700}
+.eq-deriv{color:var(--deriv-dark);font-weight:700}
+.eq-rect{color:var(--rect-dark);font-weight:700}
+.eq-pull{color:var(--pull-dark);font-weight:700}
+
+.formula-callout{
+  border:1.5px solid var(--rc-border);
+  background:linear-gradient(180deg,#f2f8fd 0%,#ffffff 100%);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.formula-callout .fc-title{
+  background:var(--rc);
+  color:#fff;
+  padding:6px 13px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.formula-callout .fc-body{padding:11px 14px}
+.formula-callout .eq-block{background:#fff;border-color:#c6deef;margin:6px 0}
+
+.note-callout{
+  border:1px solid var(--clamp-border);
+  border-left:5px solid var(--clamp);
+  background:var(--clamp-bg);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:12px 0;
+  font-size:13.2px;
+}
+.note-callout b.title{display:block;color:var(--clamp-dark);margin-bottom:4px;font-size:13.5px}
+.warn-callout{
+  border:1px solid var(--warn-border);
+  border-left:5px solid #c98a12;
+  background:var(--warn-bg);
+  border-radius:9px;
+  padding:10px 13px;
+  margin:10px 0;
+  font-size:12.8px;
+  color:var(--warn-ink);
+}
+.warn-callout b{color:#533800}
+
+.steps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.step-card{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  background:#fff;
+  border-top:4px solid var(--line);
+}
+.step-card.st-clamp{border-top-color:var(--clamp)}
+.step-card.st-deriv{border-top-color:var(--deriv)}
+.step-card.st-rc{border-top-color:var(--rc)}
+.step-card.st-trig{border-top-color:var(--trig)}
+.step-card .st-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-weight:700;font-size:13.2px}
+.step-num{
+  width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:11.5px;color:#fff;font-weight:700;flex:none;
+}
+.st-clamp .step-num{background:var(--clamp)}
+.st-deriv .step-num{background:var(--deriv)}
+.st-rc .step-num{background:var(--rc)}
+.st-trig .step-num{background:var(--trig)}
+.step-card p{font-size:12.8px;line-height:1.45}
+
+.deriv-list{margin:8px 0;padding-left:18px;display:grid;gap:6px;font-size:13.5px}
+.ref-list{margin:8px 0;padding-left:18px;display:grid;gap:5px;font-size:13px}
+.ref-list a{color:var(--rc-dark);font-weight:600;text-decoration:none}
+.ref-list a:hover{text-decoration:underline}
+
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
+.memo-table th,.memo-table td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.memo-table th{background:#f1f5f8;font-weight:700;color:var(--head)}
+.memo-table tr.row-trig td:first-child{border-left:4px solid var(--trig);background:var(--trig-bg)}
+.memo-table tr.row-rc td:first-child{border-left:4px solid var(--rc);background:var(--rc-bg)}
+.memo-table tr.row-clamp td:first-child{border-left:4px solid var(--clamp);background:var(--clamp-bg)}
+.memo-table tr.row-deriv td:first-child{border-left:4px solid var(--deriv);background:var(--deriv-bg)}
+.memo-table tr.row-rect td:first-child{border-left:4px solid var(--rect);background:var(--rect-bg)}
+.memo-table tr.row-pull td:first-child{border-left:4px solid var(--pull);background:var(--pull-bg)}
+
+/* ============== STILI DINAMICI SVG ============== */
+.sch-zone{transition:opacity .2s ease}
+.sch-svg[data-focus="trig"] .sch-zone:not(.z-trig){opacity:.18}
+.sch-svg[data-focus="rc"] .sch-zone:not(.z-rc){opacity:.18}
+.sch-svg[data-focus="clamp"] .sch-zone:not(.z-clamp){opacity:.18}
+.sch-svg[data-focus="deriv"] .sch-zone:not(.z-deriv){opacity:.18}
+.sch-svg[data-focus="rect"] .sch-zone:not(.z-rect){opacity:.18}
+.sch-svg[data-focus="pull"] .sch-zone:not(.z-pull){opacity:.18}
+@keyframes flowDash{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.current-flow{stroke-dasharray:6 6;animation:flowDash .85s linear infinite}
+
+/* ============== TAB 2: SIMULATORE ============== */
+.sim-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.seg{display:inline-flex;background:#edf2f5;padding:3px;border-radius:8px;gap:3px;flex-wrap:wrap}
+.seg button{
+  border:0;background:transparent;padding:5px 10px;border-radius:6px;
+  font-size:12.2px;font-weight:650;color:var(--muted);
+}
+.seg button.active{background:#fff;color:var(--head);box-shadow:0 1px 3px rgba(20,44,64,.14)}
+.sim-grid{display:grid;grid-template-columns:minmax(360px,.95fr) minmax(0,1.2fr);gap:12px;align-items:start}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* Console pulsante fisico Pull-Down / Pull-Up */
+.btn-console{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  background:linear-gradient(135deg,#f8f4ff 0%,#ffffff 65%,#fff6ec 100%);
+  border:1.5px solid var(--pull-border);
+  border-radius:11px;
+  padding:11px 14px;
+  margin-bottom:12px;
+}
+.push-btn-live{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  background:linear-gradient(180deg,#7c3aed 0%,#5b21b6 100%);
+  color:#fff;
+  border:2px solid #4c1d95;
+  border-radius:10px;
+  padding:10px 18px;
+  font-size:13.5px;
+  font-weight:750;
+  box-shadow:0 4px 0 #3b0764,0 5px 12px rgba(91,33,182,.25);
+  transition:transform .07s ease,box-shadow .07s ease,background .12s ease;
+  user-select:none;
+  touch-action:none;
+}
+.push-btn-live:hover{background:linear-gradient(180deg,#8b5cf6 0%,#6d28d9 100%)}
+.push-btn-live:active,.push-btn-live.is-pressed{
+  transform:translateY(3px);
+  box-shadow:0 1px 0 #3b0764,0 2px 5px rgba(91,33,182,.2);
+  background:linear-gradient(180deg,#c95d0c 0%,#9a3412 100%);
+  border-color:#7c2d12;
+}
+.led-dot{
+  width:11px;height:11px;border-radius:50%;display:inline-block;
+  background:#94a3b8;border:1.5px solid rgba(0,0,0,.25);
+}
+.led-dot.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.led-dot.ready{background:#22c55e;box-shadow:0 0 7px #22c55e}
+
+.live-status-bar{
+  margin-top:8px;
+  border-radius:8px;
+  padding:7px 10px;
+  font-size:12.5px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  background:#f5f8fa;
+}
+.live-status-bar.is-rest{background:var(--clamp-bg);border-color:var(--clamp-border);color:var(--clamp-dark)}
+.live-status-bar.is-trig{background:var(--deriv-bg);border-color:var(--deriv-border);color:var(--deriv-dark)}
+.live-status-bar.is-pulse{background:var(--rc-bg);border-color:var(--rc-border);color:var(--rc-dark)}
+.live-status-bar.is-warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-ink)}
+
+.ctrl-group{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  margin-top:10px;
+  border-left-width:5px;
+}
+.ctrl-group:first-child{margin-top:0}
+.ctrl-group.trig{border-color:var(--trig-border);border-left-color:var(--trig);background:#fff9f9}
+.ctrl-group.rc{border-color:var(--rc-border);border-left-color:var(--rc);background:#f7fbff}
+.ctrl-group.clamp{border-color:var(--clamp-border);border-left-color:var(--clamp);background:#f3fbfa}
+.ctrl-group.deriv{border-color:var(--deriv-border);border-left-color:var(--deriv);background:#fffaf4}
+.ctrl-group.pull{border-color:var(--pull-border);border-left-color:var(--pull);background:#f9f6ff}
+.ctrl-group.out{border-color:#c6d3dc;border-left-color:var(--out);background:#f8fafb}
+.ctrl-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ctrl-group-head h4{font-size:13px}
+.ctrl-group.trig h4{color:var(--trig-dark)}
+.ctrl-group.rc h4{color:var(--rc-dark)}
+.ctrl-group.clamp h4{color:var(--clamp-dark)}
+.ctrl-group.deriv h4{color:var(--deriv-dark)}
+.ctrl-group.pull h4{color:var(--pull-dark)}
+
+.param{margin:7px 0}
+.param-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.3px;font-weight:600}
+.param-input-wrap{display:flex;align-items:center;gap:4px}
+.num-in{
+  width:72px;padding:2px 6px;border:1px solid #c3d1dc;border-radius:5px;
+  text-align:right;font-size:12.3px;font-variant-numeric:tabular-nums;background:#fff;
+}
+.unit-tag{font-size:11.5px;color:var(--muted);min-width:24px}
+.param input[type=range]{width:100%;margin:4px 0 0;cursor:pointer}
+.ctrl-group.trig input[type=range]{accent-color:var(--trig)}
+.ctrl-group.rc input[type=range]{accent-color:var(--rc)}
+.ctrl-group.clamp input[type=range]{accent-color:var(--clamp)}
+.ctrl-group.deriv input[type=range]{accent-color:var(--deriv)}
+.ctrl-group.pull input[type=range]{accent-color:var(--pull)}
+.ctrl-group.out input[type=range]{accent-color:var(--out)}
+
+.param-subrow{
+  display:flex;gap:10px;flex-wrap:wrap;font-size:11.8px;color:var(--muted);
+  margin-top:5px;padding-top:6px;border-top:1px dashed rgba(20,44,64,.14);
+}
+.param-subrow strong{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.scope-svg{
+  display:block;width:100%;height:auto;background:#ffffff;
+  border:1px solid #d5e0e8;border-radius:9px;touch-action:none;cursor:crosshair;
+}
+.tb-ctrl{
+  display:inline-flex;align-items:center;gap:4px;background:#f4f8fb;
+  border:1px solid #c7d7e1;border-radius:7px;padding:2px 4px;
+}
+.tb-ctrl .btn.sm{padding:3px 7px;min-width:26px;line-height:1.2}
+.tb-ctrl .btn.sm:disabled{opacity:.42;cursor:not-allowed}
+.tb-read{font-size:12px;font-weight:750;color:var(--head);min-width:74px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scope-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:8px 0 6px}
+.scope-legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.scope-legend input{margin:0;accent-color:var(--head)}
+.lchip{display:inline-block;width:18px;height:0;border-top:3px solid var(--out);vertical-align:middle}
+.lchip.vi{border-top-color:var(--pull)}
+.lchip.deriv{border-top-color:var(--deriv)}
+.lchip.vc{border-top-color:var(--rc)}
+.lchip.vo{border-top-color:var(--trig)}
+.lchip.vplus{border-top:2px dotted var(--rect)}
+.lchip.th{border-top:2px dashed var(--clamp)}
+
+.cursor-bar{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;
+  padding:8px 10px;background:#f4f7fa;border-radius:8px;border:1px solid var(--line);
+}
+.cursor-bar input[type=range]{flex:1;min-width:130px;accent-color:var(--head)}
+.cursor-read{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+
+.instant-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.icard{border-radius:9px;padding:8px 10px;border:1px solid var(--line);border-left-width:4px;font-size:12px}
+.icard.trig{background:var(--trig-bg);border-color:var(--trig-border);border-left-color:var(--trig)}
+.icard.rc{background:var(--rc-bg);border-color:var(--rc-border);border-left-color:var(--rc)}
+.icard.deriv{background:var(--deriv-bg);border-color:var(--deriv-border);border-left-color:var(--deriv)}
+.icard small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.85}
+.icard strong{display:block;font-size:14.2px;font-variant-numeric:tabular-nums;margin:2px 0}
+
+.metrics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.metric{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;min-width:0}
+.metric small{display:block;font-size:11px;color:var(--muted)}
+.metric strong{display:block;font-size:16.5px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.metric .sub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric.m-rc{border-top:3px solid var(--rc)}
+.metric.m-clamp{border-top:3px solid var(--clamp)}
+.metric.m-trig{border-top:3px solid var(--trig)}
+.metric.m-deriv{border-top:3px solid var(--deriv)}
+.metric.m-pull{border-top:3px solid var(--pull)}
+.metric.m-out{border-top:3px solid var(--out)}
+
+.preset-strip{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.preset-strip .btn{font-size:11.5px;padding:4px 8px}
+
+/* ============== TAB 3: PROGETTO GUIDATO ============== */
+.design-grid{display:grid;grid-template-columns:minmax(310px,.92fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.e12-box{border:1.5px solid var(--rc-border);border-radius:10px;padding:13px 15px;background:#f7fbff;margin-top:10px}
+.e12-box.pull-box{border-color:var(--pull-border);background:#f8f4ff}
+.e12-box.trig-box{border-color:var(--trig-border);background:#fff7f7}
+.res-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+.res-stat{border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:#fff}
+.res-stat small{display:block;font-size:11px;color:var(--muted)}
+.res-stat strong{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:var(--head)}
+.res-stat span{font-size:11.5px;color:var(--muted)}
+
+/* ============== TAB 4: QUIZ ============== */
+.quiz-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:11px;padding:14px 16px}
+.qcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:11.5px;font-weight:750;color:var(--rc-dark);text-transform:uppercase;letter-spacing:.08em}
+.qprompt{font-weight:650;font-size:14.5px;margin-bottom:10px}
+.qopts{display:grid;gap:6px}
+.qopt{
+  display:flex;align-items:flex-start;gap:8px;border:1px solid var(--line);border-radius:8px;
+  padding:8px 10px;background:#fff;text-align:left;font-size:13.2px;transition:background .12s,border-color .12s;
+}
+.qopt:hover:not(:disabled){background:#eef6fc;border-color:#9dc4df}
+.qopt.correct{background:#e7f6ec;border-color:#5eb880;color:#0e5026;font-weight:600}
+.qopt.wrong{background:#fdecec;border-color:#df8a8a;color:#8a1c1c}
+.qfeedback{
+  margin-top:9px;padding:9px 11px;border-radius:8px;font-size:12.8px;line-height:1.45;
+  background:#f4f8fb;border-left:4px solid var(--rc);
+}
+.qfeedback.ok{background:#edf9f1;border-left-color:var(--clamp)}
+.qfeedback.ko{background:#fef1f1;border-left-color:var(--trig)}
+.score-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:#fff;border:1px solid var(--line);border-radius:11px;padding:12px 16px;
+}
+
+@media(max-width:1040px){
+  .theory-grid{grid-template-columns:1fr}
+  .toc-card{position:static}
+  .toc-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .sim-grid,.design-grid{grid-template-columns:1fr}
+}
+@media(max-width:680px){
+  .app-header{padding:10px 12px}
+  h1{font-size:17.5px}
+  .mod-nav{padding:7px 10px;gap:5px}
+  .mod-nav button{padding:5px 9px;font-size:12px}
+  .nav-note{display:none}
+  .view{padding:10px 10px 22px}
+  .panel{padding:12px}
+  .block-cards,.block-cards.three,.steps-grid,.instant-grid,.res-grid{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .mod-nav,.header-actions,.focus-bar,.no-print{display:none!important}
+  .app-header{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:8px 0}
+  .app-header h1{color:#000!important}
+  .header-brand small{color:#333!important}
+  .cpill{background:#fff!important;color:#000!important;border:1px solid #999!important}
+  .view{max-width:none;padding:0}
+  #view-sim,#view-design,#view-quiz{display:none!important}
+  #view-theory{display:block!important}
+  .theory-grid{display:block}
+  .toc-card{display:none!important}
+  .panel,.fig-box,.bcard,.step-card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-brand">
+    <small>Modulo 1 · Lezione 9 · Applicazioni non lineari degli Op-Amp</small>
+    <h1>Multivibratore Monostabile · Trigger di Schmitt + Rete RC + Innesco</h1>
+  </div>
+  <div class="color-ribbon" aria-label="Legenda cromatica dei blocchi circuitali">
+    <span class="cpill"><i class="cdot trig"></i>Trigger (R₁, R₂)</span>
+    <span class="cpill"><i class="cdot rc"></i>Rete RC (R<sub>f</sub>, C)</span>
+    <span class="cpill"><i class="cdot clamp"></i>Limitatore (D)</span>
+    <span class="cpill"><i class="cdot deriv"></i>Derivatore (C<sub>i</sub>, R<sub>s</sub>)</span>
+    <span class="cpill"><i class="cdot rect"></i>Filtro fronte (D<sub>i</sub>)</span>
+    <span class="cpill"><i class="cdot pull"></i>Pulsante Pull-Down/Up</span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="header-btn" onclick="window.print()">Stampa / PDF teoria</button>
+  </div>
+</header>
+
+<nav class="mod-nav" aria-label="Sezioni del modulo">
+  <button type="button" id="tabTheory" class="active" aria-pressed="true">Teoria e schemi</button>
+  <button type="button" id="tabSim" aria-pressed="false">Simulatore interattivo</button>
+  <button type="button" id="tabDesign" aria-pressed="false">Progetto guidato</button>
+  <button type="button" id="tabQuiz" aria-pressed="false">Verifica (6 domande)</button>
+  <span class="nav-spacer"></span>
+  <span class="nav-note" id="navNote">Codice cromatico a 6 colori coerente con gli appunti di lezione.</span>
+</nav>
+
+<!-- ====================================================================== -->
+<!-- TAB 1: TEORIA E SCHEMI                                                 -->
+<!-- ====================================================================== -->
+<section id="view-theory" class="view" aria-label="Teoria e schemi">
+  <div class="theory-grid">
+    <aside class="panel toc-card">
+      <div class="eyebrow">Indice lezione</div>
+      <h3>Circuito Monostabile</h3>
+      <nav class="toc-nav">
+        <a href="#sec1">1. Sintesi di 5 blocchi</a>
+        <a href="#sec2">2. Stati operativi e onde</a>
+        <a href="#sec3">3. Durata dell'impulso T</a>
+        <a href="#sec4">4. Pull-Down vs Pull-Up</a>
+        <a href="#sec5">5. Mappa di memorizzazione</a>
+        <a href="#sec6">6. Laboratorio e sitografia</a>
+      </nav>
+      <div class="toc-divider"></div>
+      <div class="eyebrow" style="margin-bottom:6px">Codice cromatico</div>
+      <div class="toc-legend">
+        <div><i class="swatch trig"></i><span><b>Rosso:</b> Trigger di Schmitt (R₁, R₂, soglie ±βV<sub>sat</sub>)</span></div>
+        <div><i class="swatch rc"></i><span><b>Blu:</b> Rete temporizzatrice RC (R<sub>f</sub>, C, scarica v<sub>C</sub>)</span></div>
+        <div><i class="swatch clamp"></i><span><b>Ciano/Teal:</b> Limitatore D (blocca v<sub>C</sub> a V<sub>γ</sub>)</span></div>
+        <div><i class="swatch deriv"></i><span><b>Arancio:</b> Derivatore (C<sub>i</sub>, R<sub>s</sub>, spilli sui fronti)</span></div>
+        <div><i class="swatch rect"></i><span><b>Magenta:</b> Diodo D<sub>i</sub> (passa solo il fronte ↓)</span></div>
+        <div><i class="swatch pull"></i><span><b>Viola:</b> Pulsante Pull-Down / Pull-Up (V<sub>i</sub>)</span></div>
+      </div>
+      <div class="toc-divider"></div>
+      <button type="button" class="btn primary" style="width:100%" id="ctaGoSim">Apri simulatore →</button>
+    </aside>
+
+    <div class="lesson-stack">
+      <div class="lesson-hero">
+        <div class="eyebrow">Corso di Elettronica · Classe Quinta ITIS · Temporizzatore a singolo stato stabile</div>
+        <h2>Il Multivibratore Monostabile: sintesi di 5 blocchi circuitali</h2>
+        <p>Il multivibratore monostabile possiede <b>un solo stato stabile</b> (riposo, con V<sub>o</sub> = +V<sub>sat</sub>). Quando riceve un breve impulso esterno di innesco (<i>trigger</i>), commuta in uno <b>stato quasi-stabile</b> (V<sub>o</sub> = −V<sub>sat</sub>) e vi rimane per un tempo predeterminato <b>T</b> fissato dalla rete passiva R<sub>f</sub>C, per poi tornare autonomamente allo stato di riposo.</p>
+      </div>
+
+      <!-- SEZIONE 1 -->
+      <section id="sec1" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">1</span>
+          <h2>Schema elettrico a blocchi multicolori</h2>
+          <span class="badge trig">Trigger</span>
+          <span class="badge rc">RC</span>
+          <span class="badge clamp">Limitatore</span>
+          <span class="badge deriv">Derivatore</span>
+          <span class="badge rect">Raddrizzatore</span>
+        </div>
+        <p class="lesson-p">Lo schema integra cinque circuiti fondamentali studiati nel Modulo 1. Usa i pulsanti sopra lo schema per isolare ciascun blocco funzionale o per osservare le correnti attive nelle quattro fasi del ciclo.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 1 · Schema elettrico del Multivibratore Monostabile</b>
+            <div class="focus-bar" aria-label="Evidenziazione blocchi">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="trig">Trigger (R₁,R₂)</button>
+              <button type="button" class="fbtn" data-focus="rc">Rete RC (R<sub>f</sub>,C)</button>
+              <button type="button" class="fbtn" data-focus="clamp">Limitatore D</button>
+              <button type="button" class="fbtn" data-focus="deriv">Derivatore</button>
+              <button type="button" class="fbtn" data-focus="rect">Diodo D<sub>i</sub></button>
+            </div>
+          </div>
+          <div class="fig-head" style="background:#fafcfd;border-top:0;padding-top:6px;padding-bottom:6px">
+            <span class="muted">Osserva lo stato operativo sullo schema:</span>
+            <div class="focus-bar" aria-label="Fasi operative">
+              <button type="button" class="fbtn is-on" data-pstage="rest">1. Riposo (stabile)</button>
+              <button type="button" class="fbtn" data-pstage="trigger">2. Innesco (fronte ↓)</button>
+              <button type="button" class="fbtn" data-pstage="discharge">3. Temporizzazione T</button>
+              <button type="button" class="fbtn" data-pstage="recovery">4. Recupero</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig1Mount"></div>
+          <div class="fig-caption" id="fig1Caption">Nello stato stabile di riposo: V<sub>o</sub> = +V<sub>sat</sub>, V<sub>+</sub> = +βV<sub>sat</sub>, il diodo D conduce e blocca v<sub>C</sub> = V<sub>−</sub> = +V<sub>γ</sub> ≈ 0,7 V.</div>
+        </div>
+
+        <div class="block-cards three">
+          <div class="bcard trig">
+            <h4>1. Trigger di Schmitt (R₁, R₂)</h4>
+            <p>Stabilisce le soglie di scatto ±βV<sub>sat</sub> con β = R₂/(R₁ + R₂) e assicura transizioni nette dell'uscita tra +V<sub>sat</sub> e −V<sub>sat</sub>.</p>
+          </div>
+          <div class="bcard rc">
+            <h4>2. Rete RC Carica/Scarica (R<sub>f</sub>, C)</h4>
+            <p>Detta la costante di tempo τ = R<sub>f</sub>C durante lo stato quasi-stabile, controllando la pendenza esponenziale su V<sub>−</sub> e quindi la durata T.</p>
+          </div>
+          <div class="bcard clamp">
+            <h4>3. Limitatore di Tensione (D)</h4>
+            <p>In parallelo a C: appena v<sub>C</sub> supera V<sub>γ</sub> ≈ 0,7 V entra in conduzione diretta e fissa V<sub>−</sub> = 0,7 V, creando uno stato di riposo stabile e ripetibile.</p>
+          </div>
+          <div class="bcard deriv">
+            <h4>4. Derivatore Passivo (C<sub>i</sub>, R<sub>s</sub>)</h4>
+            <p>Trasforma i gradini del segnale di comando V<sub>i</sub> in brevi impulsi a spillo: positivi sui fronti di salita, negativi sui fronti di discesa.</p>
+          </div>
+          <div class="bcard rect">
+            <h4>5. Raddrizzatore di Comando (D<sub>i</sub>)</h4>
+            <p>Filtro direzionale: con il catodo verso il derivatore blocca gli spilli positivi e lascia passare solo lo spillo negativo che porta V<sub>+</sub> sotto V<sub>γ</sub>.</p>
+          </div>
+          <div class="bcard pull">
+            <h4>6. Stadio Pulsante (Pull-Down / Pull-Up)</h4>
+            <p>Precede il derivatore nei montaggi reali (Multisim e breadboard): impedisce l'ingresso flottante e definisce se lo scatto avviene al rilascio o alla pressione.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 2 -->
+      <section id="sec2" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">2</span>
+          <h2>Analisi degli stati operativi e forme d'onda</h2>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card st-clamp">
+            <div class="st-head"><span class="step-num">1</span>Stato Stabile (Riposo)</div>
+            <p>Con V<sub>o</sub> = +V<sub>sat</sub>, il partitore rosso fissa V<sub>+</sub> = +βV<sub>sat</sub>. Il condensatore C tenta di caricarsi tramite R<sub>f</sub>, ma appena v<sub>C</sub> raggiunge V<sub>γ</sub> ≈ 0,7 V il <b>diodo D conduce</b> e blocca V<sub>−</sub> = 0,7 V. Poiché βV<sub>sat</sub> &gt; 0,7 V, resta sempre V<sub>+</sub> &gt; V<sub>−</sub>: stato stabile.</p>
+          </div>
+          <div class="step-card st-deriv">
+            <div class="st-head"><span class="step-num">2</span>Innesco sul Fronte di Discesa</div>
+            <p>Un fronte in discesa su V<sub>i</sub> fa generare al <b>derivatore C<sub>i</sub>–R<sub>s</sub></b> uno spillo negativo. Il <b>diodo D<sub>i</sub></b> si polarizza direttamente e trascina V<sub>+</sub> al di sotto di 0,7 V. Non appena V<sub>+</sub> &lt; V<sub>−</sub>, l'Op-Amp commuta istantaneamente a V<sub>o</sub> = −V<sub>sat</sub>.</p>
+          </div>
+          <div class="step-card st-rc">
+            <div class="st-head"><span class="step-num">3</span>Stato Quasi-Stabile (Durata T)</div>
+            <p>Ora V<sub>+</sub> = −βV<sub>sat</sub>. Il diodo limitatore D risulta polarizzato inversamente (OFF) e libera C, che inizia una <b>scarica esponenziale</b> da +0,7 V verso il target asintotico −V<sub>sat</sub> tramite R<sub>f</sub>. Nel frattempo lo spillo di trigger si è già estinto.</p>
+          </div>
+          <div class="step-card st-trig">
+            <div class="st-head"><span class="step-num">4</span>Fine del Ciclo e Recupero (T<sub>rec</sub>)</div>
+            <p>Quando v<sub>C</sub>(t) scende sotto la soglia −βV<sub>sat</sub>, risulta V<sub>−</sub> &lt; V<sub>+</sub>: l'uscita torna subito a +V<sub>sat</sub>. C si ricarica rapidamente da −βV<sub>sat</sub> fino a +0,7 V (tempo di recupero T<sub>rec</sub>), poi D ri-interviene e il circuito è pronto per un nuovo impulso.</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 2 · Forme d'onda temporali sincronizzate</b>
+            <span class="muted">Un singolo fronte di discesa su V<sub>i</sub> genera un impulso d'uscita calibrato di durata T</span>
+          </div>
+          <div class="fig-body" id="fig2Mount"></div>
+          <div class="fig-caption">Notare come il fronte di salita su V<sub>i</sub> produca uno spillo positivo su v<sub>deriv</sub> completamente ignorato da D<sub>i</sub>. Durante la scarica esponenziale di v<sub>C</sub>(t) l'uscita resta fissa a −V<sub>sat</sub> esattamente per l'intervallo T.</div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 3 -->
+      <section id="sec3" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">3</span>
+          <h2>Calcolo della durata dell'impulso (T) e del recupero</h2>
+        </div>
+        <p class="lesson-p">Durante lo stato quasi-stabile (V<sub>o</sub> = −V<sub>sat</sub>), il condensatore C si scarica attraverso R<sub>f</sub> secondo l'equazione universale del transitorio RC:</p>
+        <ul class="deriv-list">
+          <li>Tensione di partenza (bloccata dal diodo D): <span class="eq-inline eq-clamp">V<sub>in</sub> = V<sub>γ</sub> ≈ 0,7 V</span></li>
+          <li>Tensione asintotica finale: <span class="eq-inline eq-trig">V<sub>fin</sub> = −V<sub>sat</sub></span></li>
+          <li>Tensione di scatto al termine dell'impulso (t = T): <span class="eq-inline eq-trig">v<sub>C</sub>(T) = −βV<sub>sat</sub></span> con <span class="eq-inline eq-trig">β = R₂ / (R₁ + R₂)</span></li>
+        </ul>
+
+        <div class="eq-block">
+          <span class="eq-trig">−βV<sub>sat</sub></span> = <span class="eq-trig">−V<sub>sat</sub></span> + (<span class="eq-clamp">V<sub>γ</sub></span> + <span class="eq-trig">V<sub>sat</sub></span>)·e<sup>−T / (<span class="eq-rc">R<sub>f</sub>C</span>)</sup>
+          &nbsp;&nbsp;⇒&nbsp;&nbsp;
+          e<sup>T / (<span class="eq-rc">R<sub>f</sub>C</span>)</sup> =
+          <span class="frac"><span class="num"><span class="eq-trig">V<sub>sat</sub></span> + <span class="eq-clamp">V<sub>γ</sub></span></span><span class="den"><span class="eq-trig">V<sub>sat</sub></span>·(1 − <span class="eq-trig">β</span>)</span></span>
+        </div>
+
+        <div class="formula-callout">
+          <div class="fc-title">Formula di progetto della durata dell'impulso T</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              T = <span class="eq-rc">R<sub>f</sub> · C</span> · ln
+              <span style="font-size:1.3em">(</span>
+              <span class="frac">
+                <span class="num"><span class="eq-trig">V<sub>sat</sub></span> + <span class="eq-clamp">V<sub>γ</sub></span></span>
+                <span class="den"><span class="eq-trig">V<sub>sat</sub></span> · (1 − <span class="eq-trig">β</span>)</span>
+              </span>
+              <span style="font-size:1.3em">)</span>
+              &nbsp;&nbsp;con&nbsp;&nbsp;
+              <span class="eq-trig">β</span> = <span class="frac"><span class="num eq-trig">R₂</span><span class="den eq-trig">R₁ + R₂</span></span>
+            </div>
+            <p class="muted" style="text-align:center;margin-top:4px">Se V<sub>sat</sub> è elevata (es. 12–15 V), la caduta V<sub>γ</sub> ≈ 0,7 V diventa trascurabile rispetto a V<sub>sat</sub> e la durata risulta indipendente dall'alimentazione:</p>
+            <div class="eq-block">
+              T ≈ <span class="eq-rc">R<sub>f</sub> · C</span> · ln
+              <span style="font-size:1.3em">(</span>
+              <span class="frac"><span class="num">1</span><span class="den">1 − <span class="eq-trig">β</span></span></span>
+              <span style="font-size:1.3em">)</span>
+              &nbsp;=&nbsp;
+              <span class="eq-rc">R<sub>f</sub> · C</span> · ln
+              <span style="font-size:1.3em">(</span>
+              1 + <span class="frac"><span class="num eq-trig">R₂</span><span class="den eq-trig">R₁</span></span>
+              <span style="font-size:1.3em">)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="note-callout">
+          <b class="title">Condizione di stabilità e Tempo di Recupero (T<sub>rec</sub>)</b>
+          Affinché lo stato di riposo a +V<sub>sat</sub> sia stabile, la soglia del trigger deve superare la caduta del diodo D: <b>β · V<sub>sat</sub> &gt; V<sub>γ</sub></b> (altrimenti il circuito oscilla come un astabile). Inoltre, al termine di T, il condensatore impiega un <b>tempo di recupero</b>
+          <span class="eq-inline">T<sub>rec</sub> = R<sub>f</sub>C · ln[(V<sub>sat</sub>(1 + β)) / (V<sub>sat</sub> − V<sub>γ</sub>)]</span>
+          per risalire da −βV<sub>sat</sub> a +V<sub>γ</sub>: se un nuovo impulso arriva prima che T<sub>rec</sub> sia concluso, l'impulso successivo risulterà più breve del previsto.
+        </div>
+      </section>
+
+      <!-- SEZIONE 4: PULL-DOWN VS PULL-UP -->
+      <section id="sec4" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">4</span>
+          <h2>Generazione pratica dell'impulso: ripasso Pull-Down e Pull-Up</h2>
+          <span class="badge pull">Stadio pulsante</span>
+          <span class="badge deriv">Derivatore</span>
+          <span class="badge rect">Diodo D<sub>i</sub></span>
+        </div>
+        <p class="lesson-p">Nel simulatore e in laboratorio (Multisim o breadboard), il segnale d'ingresso V<sub>i</sub> al condensatore derivatore C<sub>i</sub> viene spesso generato da un <b>pulsante meccanico</b>. <b>Attenzione:</b> un pulsante aperto <i>non fornisce 0 V</i>, ma lascia il filo scollegato (<b>stato flottante / alta impedenza</b>): il condensatore C<sub>i</sub> non può scaricarsi e i disturbi di rete innescano scatti casuali. Per avere fronti netti tra 0 V e +V<sub>cc</sub> occorre sempre una resistenza di <b>Pull-Down</b> oppure di <b>Pull-Up</b>.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 3 · Ripasso interattivo: collegamento del pulsante al derivatore C<sub>i</sub>–R<sub>s</sub></b>
+            <div class="focus-bar" aria-label="Modalità pulsante">
+              <button type="button" class="fbtn is-on" data-pullmode="pulldown">Pull-Down (scatta al RILASCIO)</button>
+              <button type="button" class="fbtn" data-pullmode="pullup">Pull-Up (scatta alla PRESSIONE)</button>
+              <button type="button" class="fbtn" data-pullmode="floating">Senza resistenza (Errore!)</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig3Mount"></div>
+          <div class="fig-caption" id="fig3Caption">Configurazione <b>Pull-Down</b> (usata a lezione): a riposo R<sub>pd</sub> mantiene V<sub>i</sub> = 0 V. Alla pressione V<sub>i</sub> sale a +V<sub>cc</sub> (spillo positivo bloccato da D<sub>i</sub>); al <b>rilascio</b> R<sub>pd</sub> riporta V<sub>i</sub> a 0 V generando il fronte di discesa utile all'innesco.</div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="memo-table">
+            <thead>
+              <tr>
+                <th>Caratteristica</th>
+                <th>Montaggio Pull-Down (innesco al rilascio)</th>
+                <th>Montaggio Pull-Up (innesco alla pressione)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-pull">
+                <td><b>Collegamento</b></td>
+                <td>Pulsante verso <b>+V<sub>cc</sub></b> · Resistenza <b>R<sub>pd</sub></b> verso <b>GND</b></td>
+                <td>Resistenza <b>R<sub>pu</sub></b> verso <b>+V<sub>cc</sub></b> · Pulsante verso <b>GND</b></td>
+              </tr>
+              <tr>
+                <td><b>Livello V<sub>i</sub> a riposo</b></td>
+                <td><b>0 V</b> (livello logico BASSO, tramite R<sub>pd</sub>)</td>
+                <td><b>+V<sub>cc</sub></b> (livello logico ALTO, tramite R<sub>pu</sub>)</td>
+              </tr>
+              <tr>
+                <td><b>Alla PRESSIONE del tasto</b></td>
+                <td>Fronte di salita (0 → +V<sub>cc</sub>) → spillo <b>positivo</b> → <b>bloccato da D<sub>i</sub></b></td>
+                <td>Fronte di discesa (+V<sub>cc</sub> → 0) → spillo <b>negativo</b> → <b>INNESCO IMMEDIATO!</b></td>
+              </tr>
+              <tr>
+                <td><b>Al RILASCIO del tasto</b></td>
+                <td>Fronte di discesa (+V<sub>cc</sub> → 0) → spillo <b>negativo</b> → <b>INNESCO AL RILASCIO!</b></td>
+                <td>Fronte di salita (0 → +V<sub>cc</sub>) → spillo <b>positivo</b> → <b>bloccato da D<sub>i</sub></b></td>
+              </tr>
+              <tr>
+                <td><b>Ampiezza dello spillo negativo</b></td>
+                <td>Attenuata dal partitore R<sub>s</sub>/(R<sub>s</sub> + R<sub>pd</sub>): scegliere <b>R<sub>pd</sub> ≪ R<sub>s</sub></b> (es. R<sub>pd</sub> = 1–2,2 kΩ, R<sub>s</sub> = 10–47 kΩ)</td>
+                <td>Massima (−V<sub>cc</sub> pieno!), perché il pulsante chiuso cortocircuita V<sub>i</sub> direttamente a massa</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="warn-callout">
+          <b>Regola pratica di laboratorio per il Pull-Down:</b> al rilascio del tasto, C<sub>i</sub> si scarica attraverso la serie R<sub>pd</sub> + R<sub>s</sub>. Se R<sub>pd</sub> è troppo grande rispetto a R<sub>s</sub> (ad esempio R<sub>pd</sub> = 47 kΩ e R<sub>s</sub> = 10 kΩ), lo spillo negativo su R<sub>s</sub> viene attenuato a meno di un quinto e <b>non riesce a portare V<sub>+</sub> sotto 0,7 V</b>! Nel simulatore puoi verificare direttamente questo fenomeno con il preset <i>"R<sub>pd</sub> troppo alta"</i>.
+        </div>
+      </section>
+
+      <!-- SEZIONE 5 -->
+      <section id="sec5" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">5</span>
+          <h2>Mappa rapida di memorizzazione</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="memo-table">
+            <thead>
+              <tr>
+                <th>Blocco (colore)</th>
+                <th>Componenti</th>
+                <th>Funzione chiave</th>
+                <th>Formula / Regola pratica</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-trig">
+                <td><b>Trigger di Schmitt</b></td>
+                <td>R₁ (retroaz.), R₂ (GND)</td>
+                <td>Fissa le soglie di commutazione e ripulisce i fronti</td>
+                <td>β = R₂/(R₁+R₂); V<sub>TH</sub> = ±βV<sub>sat</sub>; serve βV<sub>sat</sub> &gt; V<sub>γ</sub></td>
+              </tr>
+              <tr class="row-rc">
+                <td><b>Rete temporizzatrice</b></td>
+                <td>R<sub>f</sub>, C</td>
+                <td>Determina la durata T dello stato quasi-stabile</td>
+                <td>τ = R<sub>f</sub>C; T ≈ R<sub>f</sub>C·ln(1 + R₂/R₁)</td>
+              </tr>
+              <tr class="row-clamp">
+                <td><b>Limitatore di tensione</b></td>
+                <td>D (in parallelo a C)</td>
+                <td>Ancora v<sub>C</sub> a +0,7 V a riposo; interdetto durante T</td>
+                <td>Riposo: D ON (v<sub>C</sub> = V<sub>γ</sub>); Impulso: D OFF</td>
+              </tr>
+              <tr class="row-deriv">
+                <td><b>Derivatore passivo</b></td>
+                <td>C<sub>i</sub>, R<sub>s</sub></td>
+                <td>Genera impulsi a spillo dai fronti di V<sub>i</sub></td>
+                <td>τ<sub>i</sub> = R<sub>s</sub>C<sub>i</sub> ≪ T (tipicamente τ<sub>i</sub> ≤ T/10)</td>
+              </tr>
+              <tr class="row-rect">
+                <td><b>Raddrizzatore comando</b></td>
+                <td>D<sub>i</sub> (catodo su deriv.)</td>
+                <td>Fa passare solo lo spillo negativo (fronte di discesa)</td>
+                <td>Innesco se V<sub>+</sub> scende sotto V<sub>γ</sub> ≈ 0,7 V</td>
+              </tr>
+              <tr class="row-pull">
+                <td><b>Stadio pulsante</b></td>
+                <td>Pulsante + R<sub>pd</sub> / R<sub>pu</sub></td>
+                <td>Evita nodo flottante e genera il gradino netto 0 ↔ V<sub>cc</sub></td>
+                <td>Pull-Down → rilascio (R<sub>pd</sub> ≪ R<sub>s</sub>); Pull-Up → pressione</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZIONE 6 -->
+      <section id="sec6" class="panel section-card">
+        <div class="section-head">
+          <span class="sec-num">6</span>
+          <h2>Dal modello ideale al laboratorio (Multisim) e sitografia</h2>
+        </div>
+        <div class="block-cards">
+          <div class="bcard clamp">
+            <h4>Antirimbalzo naturale (Hardware Debouncing)</h4>
+            <p>I pulsanti meccanici reali generano rimbalzi per 5–20 ms. Se si sceglie T maggiore della durata dei rimbalzi (es. T = 50–100 ms), mentre il monostabile è nello stato quasi-stabile (V<sub>+</sub> = −βV<sub>sat</sub>) eventuali ulteriori spilli vengono ignorati: il circuito funge anche da <b>antirimbalzo</b>!</p>
+          </div>
+          <div class="bcard deriv">
+            <h4>Dimensionamento del derivatore</h4>
+            <p>La costante di tempo τ<sub>i</sub> = R<sub>s</sub>C<sub>i</sub> deve essere molto minore di T (altrimenti lo spillo negativo è ancora presente quando C completa la scarica), ma abbastanza larga da consentire la commutazione dell'Op-Amp (slew-rate): tipicamente <b>τ<sub>i</sub> ≈ T/20 … T/10</b>.</p>
+          </div>
+        </div>
+        <h3 style="margin:12px 0 6px">Sitografia e riferimenti della lezione</h3>
+        <ul class="ref-list">
+          <li><a href="https://books.bsmart.it/books/10576?page=153" target="_blank" rel="noopener">Libro di testo (bSmart) — Pagina 153 ↗</a></li>
+          <li><a href="https://www.itimonaco.it/documpdfvari/fiondapdf/Teoria/multivibmonostab.pdf" target="_blank" rel="noopener">Dispense: Multivibratore Monostabile (ITI Monaco — PDF) ↗</a></li>
+          <li><a href="https://it.wikipedia.org/wiki/Multivibratore" target="_blank" rel="noopener">Wikipedia: Multivibratore ↗</a></li>
+          <li><a href="http://www.die.ing.unibo.it/pers/mastri/didattica/fo_d2_18/T08-Amplificatori-operazionali-3.pdf" target="_blank" rel="noopener">Amplificatori Operazionali: Applicazioni Non Lineari (Università di Bologna — PDF) ↗</a></li>
+          <li><a href="https://www.edutecnica.it/elettronica/aonl/aonl.htm" target="_blank" rel="noopener">Edutecnica: Applicazioni non lineari con operazionali ↗</a></li>
+          <li><a href="https://www.vitobarone.it/elettronica/NE555_monostabile.htm" target="_blank" rel="noopener">Vito Barone: Multivibratore Monostabile (approfondimento NE555) ↗</a></li>
+          <li><a href="https://www.youtube.com/watch?v=eLmfZBOBSNE" target="_blank" rel="noopener">Video lezione illustrativa (YouTube) ↗</a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- TAB 2: SIMULATORE INTERATTIVO                                          -->
+<!-- ====================================================================== -->
+<section id="view-sim" class="view hidden" aria-label="Simulatore interattivo">
+  <div class="sim-toolbar">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Metodo di innesco">
+        <button type="button" id="srcPullDown" class="active">Pulsante Pull-Down (rilascio)</button>
+        <button type="button" id="srcPullUp">Pulsante Pull-Up (pressione)</button>
+        <button type="button" id="srcSquare">Onda quadra V<sub>i</sub></button>
+      </div>
+      <div class="seg" role="group" aria-label="Modello diodo">
+        <button type="button" id="modExact" class="active">Esatto (con V<sub>γ</sub>)</button>
+        <button type="button" id="modApprox">Semplificato (V<sub>γ</sub> = 0)</button>
+      </div>
+    </div>
+    <div class="preset-strip">
+      <span class="muted">Preset:</span>
+      <button type="button" class="btn" data-preset="std">Standard (T ≈ 7,5 ms)</button>
+      <button type="button" class="btn" data-preset="pullup">Pull-Up rapido (T ≈ 2 ms)</button>
+      <button type="button" class="btn" data-preset="long">Impulso lungo (T ≈ 75 ms)</button>
+      <button type="button" class="btn" data-preset="weakpd">R<sub>pd</sub> troppo alta!</button>
+      <button type="button" class="btn" data-preset="retrig">Onda quadra &amp; recupero</button>
+    </div>
+  </div>
+
+  <!-- CONSOLE PULSANTE INTERATTIVO -->
+  <div id="btnConsole" class="btn-console">
+    <div class="row">
+      <button type="button" id="livePushBtn" class="push-btn-live" aria-label="Premi e rilascia il pulsante di comando">
+        <i id="pushLed" class="led-dot ready"></i>
+        <span id="pushBtnText">PREMI E RILASCIA IL PULSANTE</span>
+      </button>
+      <button type="button" id="replayPulseBtn" class="btn">▶ Ripeti animazione ciclo</button>
+    </div>
+    <div style="flex:1;min-width:220px">
+      <div id="consoleExplain" style="font-size:12.8px;font-weight:600;color:var(--pull-dark)">
+        Modalità <b>Pull-Down</b>: alla pressione V<sub>i</sub> va a +V<sub>cc</sub> (spillo + bloccato da D<sub>i</sub>); al <b>rilascio</b> scatta il monostabile!
+      </div>
+      <div class="muted" id="consoleHint">Tieni premuto il pulsante viola e poi rilascialo per vedere sull'oscilloscopio il momento esatto dello scatto.</div>
+    </div>
+  </div>
+
+  <div class="sim-grid">
+    <!-- COLONNA SINISTRA -->
+    <div class="sim-col">
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3>Schema elettrico live (multicolore)</h3>
+          <div class="row">
+            <button type="button" class="btn sm active-out" data-sim-focus="all">Tutto</button>
+            <button type="button" class="btn sm" data-sim-focus="pull">Pulsante</button>
+            <button type="button" class="btn sm" data-sim-focus="deriv">Deriv.</button>
+            <button type="button" class="btn sm" data-sim-focus="trig">Trigger</button>
+            <button type="button" class="btn sm" data-sim-focus="rc">RC</button>
+            <button type="button" class="btn sm" data-sim-focus="clamp">D</button>
+          </div>
+        </div>
+        <div id="simSchMount"></div>
+        <div id="simStatusBar" class="live-status-bar is-rest"></div>
+      </section>
+
+      <section class="panel">
+        <!-- STADIO PULSANTE + DERIVATORE (VIOLA / ARANCIO) -->
+        <div class="ctrl-group pull">
+          <div class="ctrl-group-head">
+            <h4 id="srcGroupTitle">Stadio Pulsante Pull-Down &amp; Derivatore (C<sub>i</sub>, R<sub>s</sub>)</h4>
+            <span class="badge pull" id="srcBadge">V<sub>i</sub>: 0 ↔ 12 V</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inVcc">Tensione comando V<sub>cc</sub> (gradino V<sub>i</sub>)</label>
+              <div class="param-input-wrap"><input id="numVcc" class="num-in" type="number" min="3" max="15" step="0.5" value="12"><span class="unit-tag">V</span></div>
+            </div>
+            <input id="inVcc" type="range" min="3" max="15" step="0.5" value="12">
+          </div>
+          <div class="param" id="rowRpull">
+            <div class="param-top">
+              <label for="inRpull" id="lblRpull">Resistenza di Pull-Down R<sub>pd</sub></label>
+              <div class="param-input-wrap"><input id="numRpull" class="num-in" type="number" min="0.5" max="100" step="0.5" value="1"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="inRpull" type="range" min="0.5" max="100" step="0.5" value="1">
+          </div>
+          <div class="param" id="rowTpress">
+            <div class="param-top">
+              <label for="inTpress" id="lblTpress">Durata pressione tasto t<sub>press</sub></label>
+              <div class="param-input-wrap"><input id="numTpress" class="num-in" type="number" min="0.5" max="80" step="0.5" value="3"><span class="unit-tag">ms</span></div>
+            </div>
+            <input id="inTpress" type="range" min="0.5" max="80" step="0.5" value="3">
+          </div>
+          <div class="param hidden" id="rowTin">
+            <div class="param-top">
+              <label for="inTin">Periodo onda quadra T<sub>in</sub></label>
+              <div class="param-input-wrap"><input id="numTin" class="num-in" type="number" min="2" max="120" step="1" value="18"><span class="unit-tag">ms</span></div>
+            </div>
+            <input id="inTin" type="range" min="2" max="120" step="1" value="18">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inRs">Resistenza derivatore R<sub>s</sub></label>
+              <div class="param-input-wrap"><input id="numRs" class="num-in" type="number" min="1" max="100" step="1" value="10"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="inRs" type="range" min="1" max="100" step="1" value="10">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inCi">Condensatore derivatore C<sub>i</sub></label>
+              <div class="param-input-wrap"><input id="numCi" class="num-in" type="number" min="1" max="220" step="1" value="22"><span class="unit-tag">nF</span></div>
+            </div>
+            <input id="inCi" type="range" min="1" max="220" step="1" value="22">
+          </div>
+          <div class="param-subrow">
+            <span>τ<sub>i</sub> = R<sub>s</sub>C<sub>i</sub>: <strong id="roTauI">—</strong></span>
+            <span>Picco spillo v<sub>deriv,min</sub>: <strong id="roSpike">—</strong></span>
+            <span>Min V<sub>+</sub> allo scatto: <strong id="roVplusMin">—</strong></span>
+          </div>
+        </div>
+
+        <!-- RETE RC + LIMITATORE D (BLU / TEAL) -->
+        <div class="ctrl-group rc">
+          <div class="ctrl-group-head">
+            <h4>Rete temporizzatrice RC (R<sub>f</sub>, C) &amp; Limitatore D</h4>
+            <span class="badge rc" id="rcBadge">τ = 10 ms</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inRf">Resistenza di retroazione R<sub>f</sub></label>
+              <div class="param-input-wrap"><input id="numRf" class="num-in" type="number" min="1" max="220" step="1" value="10"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="inRf" type="range" min="1" max="220" step="1" value="10">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inC">Condensatore temporizzatore C</label>
+              <div class="param-input-wrap"><input id="numC" class="num-in" type="number" min="0.05" max="10" step="0.05" value="1"><span class="unit-tag">µF</span></div>
+            </div>
+            <input id="inC" type="range" min="0.05" max="10" step="0.05" value="1">
+          </div>
+          <div class="param" id="rowVgamma">
+            <div class="param-top">
+              <label for="inVgamma">Soglia diodi D e D<sub>i</sub> (V<sub>γ</sub>)</label>
+              <div class="param-input-wrap"><input id="numVgamma" class="num-in" type="number" min="0.2" max="1.2" step="0.1" value="0.7"><span class="unit-tag">V</span></div>
+            </div>
+            <input id="inVgamma" type="range" min="0.2" max="1.2" step="0.1" value="0.7">
+          </div>
+        </div>
+
+        <!-- TRIGGER DI SCHMITT (ROSSO) -->
+        <div class="ctrl-group trig">
+          <div class="ctrl-group-head">
+            <h4>Trigger di Schmitt (R₁, R₂) &amp; Saturazione ±V<sub>sat</sub></h4>
+            <span class="badge trig" id="trigBadge">β = 0,50</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inR1">Resistenza retroazione positiva R₁</label>
+              <div class="param-input-wrap"><input id="numR1" class="num-in" type="number" min="1" max="100" step="1" value="10"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="inR1" type="range" min="1" max="100" step="1" value="10">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inR2">Resistenza verso massa R₂</label>
+              <div class="param-input-wrap"><input id="numR2" class="num-in" type="number" min="1" max="100" step="1" value="10"><span class="unit-tag">kΩ</span></div>
+            </div>
+            <input id="inR2" type="range" min="1" max="100" step="1" value="10">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="inVsat">Tensione di saturazione ±V<sub>sat</sub></label>
+              <div class="param-input-wrap"><input id="numVsat" class="num-in" type="number" min="5" max="15" step="0.5" value="12"><span class="unit-tag">V</span></div>
+            </div>
+            <input id="inVsat" type="range" min="5" max="15" step="0.5" value="12">
+          </div>
+          <div class="param-subrow">
+            <span>β = R₂/(R₁+R₂): <strong id="roBeta">—</strong></span>
+            <span>Soglia riposo +βV<sub>sat</sub>: <strong id="roVthP">—</strong></span>
+            <span>Soglia scatto −βV<sub>sat</sub>: <strong id="roVthN">—</strong></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLONNA DESTRA: OSCILLOSCOPIO + MISURE -->
+    <div class="sim-col">
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:8px">
+          <div>
+            <h3>Oscilloscopio virtuale (4 canali sincronizzati)</h3>
+            <span class="muted">Clicca o trascina sul grafico per ispezionare ogni istante t</span>
+          </div>
+          <div class="row">
+            <div class="tb-ctrl" aria-label="Base dei tempi">
+              <button type="button" class="btn sm" id="tbOut" title="Allarga finestra temporale">−</button>
+              <span class="tb-read" id="tbLabel">Auto</span>
+              <button type="button" class="btn sm" id="tbIn" title="Zoom temporale">+</button>
+              <button type="button" class="btn sm" id="tbAuto" title="Scala automatica">Auto</button>
+            </div>
+            <button type="button" class="btn sm primary" id="btnPlay">▶ Anima</button>
+          </div>
+        </div>
+
+        <svg id="scopeSvg" class="scope-svg" viewBox="0 0 680 390" role="img" aria-label="Forme d'onda del circuito monostabile"></svg>
+
+        <div class="scope-legend">
+          <label><input type="checkbox" id="chkVi" checked><i class="lchip vi"></i>V<sub>i</sub>(t) comando</label>
+          <label><input type="checkbox" id="chkDeriv" checked><i class="lchip deriv"></i>v<sub>deriv</sub>(t) spilli</label>
+          <label><input type="checkbox" id="chkVc" checked><i class="lchip vc"></i>v<sub>C</sub>(t) = V<sub>−</sub></label>
+          <label><input type="checkbox" id="chkVo" checked><i class="lchip vo"></i>V<sub>o</sub>(t) uscita</label>
+          <label><input type="checkbox" id="chkVplus"><i class="lchip vplus"></i>V<sub>+</sub>(t) pin +</label>
+          <label><input type="checkbox" id="chkTh" checked><i class="lchip th"></i>Soglie V<sub>γ</sub> / −βV<sub>sat</sub></label>
+        </div>
+
+        <div class="cursor-bar">
+          <label for="cursorRange" style="font-size:12px;font-weight:700">Cursore t</label>
+          <input id="cursorRange" type="range" min="0" max="1000" value="380">
+          <span class="cursor-read" id="cursorRead">t = 0,00 ms</span>
+        </div>
+
+        <div id="simWarn" class="warn-callout hidden"></div>
+
+        <!-- 3 SCHEDE ISTANTANEE AL CURSORE -->
+        <div class="instant-grid">
+          <div class="icard deriv">
+            <small>Innesco (V<sub>i</sub> · Derivatore · D<sub>i</sub>)</small>
+            <strong id="insIn">—</strong>
+            <span class="muted" id="insInSub">—</span>
+          </div>
+          <div class="icard rc">
+            <small>Condensatore C &amp; Diodo D</small>
+            <strong id="insRc">—</strong>
+            <span class="muted" id="insRcSub">—</span>
+          </div>
+          <div class="icard trig">
+            <small>Trigger (V<sub>+</sub> vs V<sub>−</sub> → V<sub>o</sub>)</small>
+            <strong id="insTrig">—</strong>
+            <span class="muted" id="insTrigSub">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row spread" style="margin-bottom:4px">
+          <h3>Misure e parametri calcolati</h3>
+          <span class="muted">Confronto formula esatta vs approssimata</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric m-rc">
+            <small>Durata impulso T (esatta)</small>
+            <strong id="metTexact">—</strong>
+            <div class="sub" id="metTsim">Simulata: —</div>
+          </div>
+          <div class="metric m-clamp">
+            <small>Durata T (semplificata)</small>
+            <strong id="metTapprox">—</strong>
+            <div class="sub" id="metTerr">Scarto V<sub>γ</sub>: —</div>
+          </div>
+          <div class="metric m-rc">
+            <small>Costante di tempo τ = R<sub>f</sub>C</small>
+            <strong id="metTau">—</strong>
+            <div class="sub" id="metRec">Recupero T<sub>rec</sub>: —</div>
+          </div>
+          <div class="metric m-trig">
+            <small>Soglie Trigger ±βV<sub>sat</sub></small>
+            <strong id="metTh">—</strong>
+            <div class="sub" id="metBeta">β = —</div>
+          </div>
+          <div class="metric m-deriv">
+            <small>Derivatore τ<sub>i</sub> = R<sub>s</sub>C<sub>i</sub></small>
+            <strong id="metTauI">—</strong>
+            <div class="sub" id="metRatio">Rapporto T / τ<sub>i</sub>: —</div>
+          </div>
+          <div class="metric m-pull">
+            <small>Esito innesco</small>
+            <strong id="metTrigOk">—</strong>
+            <div class="sub" id="metFmax">f<sub>max</sub> ≈ —</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- TAB 3: PROGETTO GUIDATO (SERIE E12)                                    -->
+<!-- ====================================================================== -->
+<section id="view-design" class="view hidden" aria-label="Progetto guidato">
+  <div class="design-grid">
+    <section class="panel">
+      <div class="eyebrow">Specifiche di progetto</div>
+      <h2 style="margin:3px 0 10px">Dimensionamento Monostabile (serie E12)</h2>
+
+      <div class="seg" style="margin-bottom:12px">
+        <button type="button" id="desModePD" class="active">Pulsante Pull-Down (rilascio)</button>
+        <button type="button" id="desModePU">Pulsante Pull-Up (pressione)</button>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desT">Durata impulso desiderata T</label>
+          <div class="param-input-wrap">
+            <input id="desT" class="num-in" type="number" min="0.2" max="500" step="0.5" value="10">
+            <select id="desTUnit" style="border:1px solid #c3d1dc;border-radius:5px;padding:2px 5px;font-size:12px">
+              <option value="ms" selected>ms</option>
+              <option value="us">µs</option>
+              <option value="s">s</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desC">Condensatore temporizzatore C</label>
+          <div class="param-input-wrap">
+            <select id="desC" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+              <option value="10e-9">10 nF</option>
+              <option value="47e-9">47 nF</option>
+              <option value="100e-9">100 nF</option>
+              <option value="470e-9">470 nF</option>
+              <option value="1e-6" selected>1 µF</option>
+              <option value="4.7e-6">4,7 µF</option>
+              <option value="10e-6">10 µF</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desBeta">Partitore Trigger β = R₂/(R₁ + R₂)</label>
+          <div class="param-input-wrap">
+            <select id="desBeta" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+              <option value="0.3333">β = 0,33 (R₁ = 20 kΩ, R₂ = 10 kΩ)</option>
+              <option value="0.5" selected>β = 0,50 (R₁ = 10 kΩ, R₂ = 10 kΩ)</option>
+              <option value="0.6321">β = 0,63 (R₁ = 10 kΩ, R₂ = 18 kΩ → T ≈ R<sub>f</sub>C)</option>
+              <option value="0.6667">β = 0,67 (R₁ = 10 kΩ, R₂ = 20 kΩ)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desVsat">Saturazione Op-Amp ±V<sub>sat</sub></label>
+          <div class="param-input-wrap">
+            <select id="desVsat" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+              <option value="10">±10 V</option>
+              <option value="12" selected>±12 V</option>
+              <option value="13.5">±13,5 V (µA741 @ ±15 V)</option>
+              <option value="15">±15 V</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="param">
+        <div class="param-top">
+          <label for="desVcc">Tensione pulsante V<sub>cc</sub></label>
+          <div class="param-input-wrap">
+            <select id="desVcc" style="border:1px solid #c3d1dc;border-radius:5px;padding:3px 6px;font-size:12.5px">
+              <option value="5">5 V (logica TTL)</option>
+              <option value="9">9 V</option>
+              <option value="12" selected>12 V</option>
+              <option value="15">15 V</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="note-callout" style="margin-top:12px">
+        <b class="title">Trucco rapido: β ≈ 0,63</b>
+        Scegliendo R₁ = 10 kΩ e R₂ = 18 kΩ si ottiene β = 0,643, per cui ln(1/(1−β)) ≈ 1,03: la durata dell'impulso coincide quasi esattamente con <b>T ≈ R<sub>f</sub> · C</b>!
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row spread" style="margin-bottom:8px">
+        <div>
+          <div class="eyebrow">Risultato del progetto</div>
+          <h2>Componenti calcolati e verifiche di laboratorio</h2>
+        </div>
+        <button type="button" class="btn primary" id="desApplySim">Carica nel simulatore →</button>
+      </div>
+
+      <div id="desWarn" class="warn-callout hidden"></div>
+
+      <div class="e12-box">
+        <h3 style="color:var(--rc-dark);margin-bottom:6px">1. Rete temporizzatrice RC (Blu) &amp; Trigger (Rosso)</h3>
+        <div class="res-grid">
+          <div class="res-stat">
+            <small>R<sub>f</sub> teorica (formula esatta)</small>
+            <strong id="desRfTheo">—</strong>
+            <span id="desRfApprox">Formula semplificata: —</span>
+          </div>
+          <div class="res-stat">
+            <small>R<sub>f</sub> commerciale serie E12</small>
+            <strong id="desRfE12">—</strong>
+            <span id="desTE12">T effettiva: —</span>
+          </div>
+          <div class="res-stat">
+            <small>Trigger R₁ / R₂</small>
+            <strong id="desR12">—</strong>
+            <span id="desTh">Soglie: —</span>
+          </div>
+          <div class="res-stat">
+            <small>Tempo di recupero T<sub>rec</sub></small>
+            <strong id="desTrec">—</strong>
+            <span id="desFmax">f<sub>max</sub> ri-innesco: —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="e12-box pull-box">
+        <h3 style="color:var(--pull-dark);margin-bottom:6px" id="desPullTitle">2. Rete di innesco: Pulsante Pull-Down + Derivatore</h3>
+        <div class="res-grid">
+          <div class="res-stat">
+            <small id="desRpullLbl">Resistenza Pull-Down R<sub>pd</sub></small>
+            <strong id="desRpullVal">—</strong>
+            <span id="desRpullNote">—</span>
+          </div>
+          <div class="res-stat">
+            <small>Derivatore C<sub>i</sub> · R<sub>s</sub> (τ<sub>i</sub> ≈ T/15)</small>
+            <strong id="desDerivVal">—</strong>
+            <span id="desTauINote">—</span>
+          </div>
+        </div>
+        <div id="desTriggerCheck" style="font-size:12.6px;margin-top:6px"></div>
+      </div>
+
+      <div id="desSteps" class="panel" style="margin-top:10px;background:#fafcfd"></div>
+    </section>
+  </div>
+</section>
+
+<!-- ====================================================================== -->
+<!-- TAB 4: VERIFICA (6 DOMANDE)                                            -->
+<!-- ====================================================================== -->
+<section id="view-quiz" class="view hidden" aria-label="Verifica delle conoscenze">
+  <div class="quiz-wrap">
+    <div class="score-bar">
+      <div>
+        <div class="eyebrow">Autoverifica · Lezione 9 · Circuito Monostabile</div>
+        <h2 id="quizScore">Punteggio: 0 / 6</h2>
+      </div>
+      <button type="button" class="btn" id="quizReset">Ricomincia verifica</button>
+    </div>
+    <div id="quizList"></div>
+  </div>
+</section>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+
+  /* ========== COSTANTI COLORI (COERENTI CON LA LEZIONE) ========== */
+  const COL = {
+    trig: '#c62828',
+    rc: '#126aab',
+    clamp: '#087f76',
+    deriv: '#c95d0c',
+    rect: '#a21caf',
+    pull: '#6d28d9',
+    ink: '#172b3b',
+    muted: '#526878'
+  };
+
+  /* ========== FORMATTAZIONE E SERIE E12 ========== */
+  const E12 = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
+  function nearestE12(val) {
+    if (!Number.isFinite(val) || val <= 0) return 10000;
+    const exp = Math.floor(Math.log10(val));
+    let best = val, bestErr = Infinity;
+    for (let de = -1; de <= 1; de++) {
+      const mul = Math.pow(10, exp + de);
+      for (const m of E12) {
+        const cand = m * mul;
+        const err = Math.abs(Math.log(cand / val));
+        if (err < bestErr) { bestErr = err; best = cand; }
+      }
+    }
+    return best;
+  }
+  const fmtIT = (v, d = 2) => Number(v).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const fmtV = (v, d = 1) => `${v >= 0 ? '+' : '−'}${fmtIT(Math.abs(v), d)} V`;
+  function fmtOhm(ohms) {
+    if (ohms >= 1e6) return `${fmtIT(ohms / 1e6, 2)} MΩ`;
+    if (ohms >= 1e3) return `${fmtIT(ohms / 1e3, ohms >= 1e4 ? 1 : 2)} kΩ`;
+    return `${fmtIT(ohms, 0)} Ω`;
+  }
+  function fmtCap(F) {
+    if (F >= 1e-6) return `${fmtIT(F * 1e6, F >= 1e-5 ? 1 : 2)} µF`;
+    if (F >= 1e-9) return `${fmtIT(F * 1e9, F >= 1e-8 ? 0 : 1)} nF`;
+    return `${fmtIT(F * 1e12, 0)} pF`;
+  }
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec <= 0) return '—';
+    if (sec >= 1) return `${fmtIT(sec, 2)} s`;
+    if (sec >= 1e-3) return `${fmtIT(sec * 1e3, sec >= 0.01 ? 1 : 2)} ms`;
+    return `${fmtIT(sec * 1e6, 0)} µs`;
+  }
+  function fmtFreq(hz) {
+    if (!Number.isFinite(hz) || hz <= 0) return '—';
+    if (hz >= 1e6) return `${fmtIT(hz / 1e6, 2)} MHz`;
+    if (hz >= 1e3) return `${fmtIT(hz / 1e3, 2)} kHz`;
+    return `${fmtIT(hz, 1)} Hz`;
+  }
+
+  /* ========== PRIMITIVE SVG CIRCUITICHE ========== */
+  function resH(x1, x2, y, col, lbl, val = '', lblPos = 'top') {
+    const mx = (x1 + x2) / 2, rw = 44, rh = 13;
+    const ty = lblPos === 'top' ? y - 11 : y + 20;
+    return `
+      <line x1="${x1}" y1="${y}" x2="${mx - rw/2}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <rect x="${mx - rw/2}" y="${y - rh/2}" width="${rw}" height="${rh}" rx="2" fill="#fff" stroke="${col}" stroke-width="2.1"/>
+      <line x1="${mx + rw/2}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <text x="${mx}" y="${ty}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}${val ? ' = ' + val : ''}</text>`;
+  }
+  function resV(x, y1, y2, col, lbl, val = '', side = 'right') {
+    const my = (y1 + y2) / 2, rw = 13, rh = 40;
+    const tx = side === 'right' ? x + 13 : x - 13;
+    const anc = side === 'right' ? 'start' : 'end';
+    return `
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${my - rh/2}" stroke="${col}" stroke-width="2.3"/>
+      <rect x="${x - rw/2}" y="${my - rh/2}" width="${rw}" height="${rh}" rx="2" fill="#fff" stroke="${col}" stroke-width="2.1"/>
+      <line x1="${x}" y1="${my + rh/2}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="2.3"/>
+      <text x="${tx}" y="${my - 2}" text-anchor="${anc}" font-size="11.5" font-weight="750" fill="${col}">${lbl}</text>
+      ${val ? `<text x="${tx}" y="${my + 12}" text-anchor="${anc}" font-size="10" font-weight="650" fill="${col}">${val}</text>` : ''}`;
+  }
+  function capH(x1, x2, y, col, lbl, val = '') {
+    const mx = (x1 + x2) / 2;
+    return `
+      <line x1="${x1}" y1="${y}" x2="${mx - 5}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${mx - 5}" y1="${y - 12}" x2="${mx - 5}" y2="${y + 12}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${mx + 5}" y1="${y - 12}" x2="${mx + 5}" y2="${y + 12}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${mx + 5}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <text x="${mx}" y="${y - 16}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}${val ? ' = ' + val : ''}</text>`;
+  }
+  function capV(x, y1, y2, col, lbl, val = '', side = 'right') {
+    const my = (y1 + y2) / 2;
+    const tx = side === 'right' ? x + 15 : x - 15;
+    const anc = side === 'right' ? 'start' : 'end';
+    return `
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${my - 5}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${x - 12}" y1="${my - 5}" x2="${x + 12}" y2="${my - 5}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${x - 12}" y1="${my + 5}" x2="${x + 12}" y2="${my + 5}" stroke="${col}" stroke-width="2.8"/>
+      <line x1="${x}" y1="${my + 5}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="2.3"/>
+      <text x="${tx}" y="${my - 2}" text-anchor="${anc}" font-size="11.5" font-weight="750" fill="${col}">${lbl}</text>
+      ${val ? `<text x="${tx}" y="${my + 12}" text-anchor="${anc}" font-size="10" font-weight="650" fill="${col}">${val}</text>` : ''}`;
+  }
+  function diodeH(x1, x2, y, pointRight, col, lbl, state = '') {
+    const mx = (x1 + x2) / 2, s = pointRight ? 1 : -1;
+    const xA = mx - 9 * s, xK = mx + 9 * s;
+    const fill = state === 'ON' ? col : '#fff';
+    return `
+      <line x1="${x1}" y1="${y}" x2="${mx - 9}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${mx + 9}" y1="${y}" x2="${x2}" y2="${y}" stroke="${col}" stroke-width="2.3"/>
+      <polygon points="${xA},${y - 8} ${xA},${y + 8} ${xK},${y}" fill="${fill}" stroke="${col}" stroke-width="2"/>
+      <line x1="${xK}" y1="${y - 9}" x2="${xK}" y2="${y + 9}" stroke="${col}" stroke-width="2.4"/>
+      <text x="${mx}" y="${y - 13}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}</text>
+      ${state ? `<text x="${mx}" y="${y + 20}" text-anchor="middle" font-size="10" font-weight="750" fill="${state === 'ON' ? col : '#64748b'}">${state}</text>` : ''}`;
+  }
+  function diodeV(x, y1, y2, pointDown, col, lbl, state = '', side = 'left') {
+    const my = (y1 + y2) / 2, s = pointDown ? 1 : -1;
+    const yA = my - 9 * s, yK = my + 9 * s;
+    const fill = state === 'ON' ? col : '#fff';
+    const tx = side === 'left' ? x - 14 : x + 14;
+    const anc = side === 'left' ? 'end' : 'start';
+    return `
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${my - 9}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${x}" y1="${my + 9}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="2.3"/>
+      <polygon points="${x - 8},${yA} ${x + 8},${yA} ${x},${yK}" fill="${fill}" stroke="${col}" stroke-width="2"/>
+      <line x1="${x - 9}" y1="${yK}" x2="${x + 9}" y2="${yK}" stroke="${col}" stroke-width="2.4"/>
+      <text x="${tx}" y="${my - 1}" text-anchor="${anc}" font-size="11.5" font-weight="750" fill="${col}">${lbl}</text>
+      ${state ? `<text x="${tx}" y="${my + 13}" text-anchor="${anc}" font-size="10" font-weight="750" fill="${state === 'ON' ? col : '#64748b'}">${state}</text>` : ''}`;
+  }
+  function pushBtnV(x, y1, y2, col, pressed, lbl = 'Pulsante') {
+    const my = (y1 + y2) / 2;
+    const gap = 12;
+    const barX = pressed ? x : x - 11;
+    return `
+      <line x1="${x}" y1="${y1}" x2="${x}" y2="${my - gap}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${x}" y1="${my + gap}" x2="${x}" y2="${y2}" stroke="${col}" stroke-width="2.3"/>
+      <circle cx="${x}" cy="${my - gap}" r="3.2" fill="#fff" stroke="${col}" stroke-width="2"/>
+      <circle cx="${x}" cy="${my + gap}" r="3.2" fill="#fff" stroke="${col}" stroke-width="2"/>
+      <line x1="${barX}" y1="${my - gap - 2}" x2="${barX}" y2="${my + gap + 2}" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
+      <line x1="${barX}" y1="${my}" x2="${barX - 10}" y2="${my}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${barX - 10}" y1="${my - 7}" x2="${barX - 10}" y2="${my + 7}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="${x + 12}" y="${my - 2}" font-size="11" font-weight="750" fill="${col}">${lbl}</text>
+      <text x="${x + 12}" y="${my + 11}" font-size="9.5" font-weight="700" fill="${pressed ? COL.deriv : '#64748b'}">${pressed ? 'CHIUSO' : 'APERTO'}</text>`;
+  }
+  function gnd(x, y, col = '#334155') {
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y + 10}" stroke="${col}" stroke-width="2.2"/>
+      <line x1="${x - 10}" y1="${y + 10}" x2="${x + 10}" y2="${y + 10}" stroke="${col}" stroke-width="2.3"/>
+      <line x1="${x - 6}" y1="${y + 15}" x2="${x + 6}" y2="${y + 15}" stroke="${col}" stroke-width="2"/>
+      <line x1="${x - 2.5}" y1="${y + 20}" x2="${x + 2.5}" y2="${y + 20}" stroke="${col}" stroke-width="1.8"/>`;
+  }
+  function vccNode(x, y, col, lbl = '+Vcc') {
+    return `
+      <line x1="${x}" y1="${y}" x2="${x}" y2="${y - 12}" stroke="${col}" stroke-width="2.2"/>
+      <line x1="${x - 10}" y1="${y - 12}" x2="${x + 10}" y2="${y - 12}" stroke="${col}" stroke-width="2.6"/>
+      <text x="${x}" y="${y - 18}" text-anchor="middle" font-size="11.5" font-weight="750" fill="${col}">${lbl}</text>`;
+  }
+
+  /* ========== SCHEMA MONOSTABILE (FIGURA 1 & SIMULATORE LIVE) ========== */
+  function renderMonoSchematic(opts = {}) {
+    const {
+      focus = 'all',
+      stage = 'rest',       // 'rest' | 'trigger' | 'discharge' | 'recovery'
+      sourceMode = 'none',  // 'none' (Fig 1 LaTeX) | 'pulldown' | 'pullup' | 'square'
+      pressed = false,
+      vals = null,
+      dState = '',
+      diState = '',
+      voLabel = '',
+      vcLabel = '',
+      vplusLabel = ''
+    } = opts;
+
+    const showPull = sourceMode === 'pulldown' || sourceMode === 'pullup';
+    const xShift = showPull ? 105 : 0;
+    const vbW = showPull ? 820 : 715;
+    const vbH = 385;
+
+    // Coordinate principali (fedele al TikZ della Lezione 9!)
+    const opX = 435 + xShift, opY = 178;
+    const invY = opY - 20;   // pin -
+    const nonY = opY + 20;   // pin +
+    const outX = 595 + xShift;
+    const cX = 305 + xShift;
+    const dX = 215 + xShift;
+    const nonX = 375 + xShift;
+    const derivX = 230 + xShift;
+    const viX = 95 + xShift;
+    const botBusY = 268;
+    const gndY = 345;
+    const topY = 58;
+
+    const stD = dState || (stage === 'rest' ? 'ON' : 'OFF');
+    const stDi = diState || (stage === 'trigger' ? 'ON' : 'OFF');
+
+    // Sezione opzionale Pulsante Pull-Down / Pull-Up in Viola
+    let pullSvg = '';
+    if (showPull) {
+      const px = 82;
+      const vccLbl = vals ? `+${fmtIT(vals.vcc, 0)}V` : '+Vcc';
+      const rpullLbl = sourceMode === 'pulldown' ? 'Rpd' : 'Rpu';
+      const rpullVal = vals ? fmtOhm(vals.rpull) : '';
+      if (sourceMode === 'pulldown') {
+        pullSvg = `
+          <g class="sch-zone z-pull">
+            <rect x="16" y="128" width="160" height="240" rx="9" fill="#f9f6ff" stroke="#d8c6fa" stroke-dasharray="4 3"/>
+            <text x="96" y="144" text-anchor="middle" font-size="10" font-weight="750" fill="${COL.pull}">PULL-DOWN (rilascio)</text>
+            ${vccNode(px, 182, COL.pull, vccLbl)}
+            ${pushBtnV(px, 182, botBusY, COL.pull, pressed, 'Tasto')}
+            <circle cx="${px}" cy="${botBusY}" r="4" fill="${COL.pull}"/>
+            <text x="${px + 12}" y="${botBusY - 8}" font-size="11.5" font-weight="750" fill="${COL.ink}">Vᵢ</text>
+            ${resV(px, botBusY, gndY, COL.pull, rpullLbl, rpullVal, 'right')}
+            ${gnd(px, gndY, COL.pull)}
+            <line x1="${px}" y1="${botBusY}" x2="${viX}" y2="${botBusY}" stroke="${COL.pull}" stroke-width="2.4"/>
+          </g>`;
+      } else {
+        pullSvg = `
+          <g class="sch-zone z-pull">
+            <rect x="16" y="128" width="160" height="240" rx="9" fill="#f9f6ff" stroke="#d8c6fa" stroke-dasharray="4 3"/>
+            <text x="96" y="144" text-anchor="middle" font-size="10" font-weight="750" fill="${COL.pull}">PULL-UP (pressione)</text>
+            ${vccNode(px, 182, COL.pull, vccLbl)}
+            ${resV(px, 182, botBusY, COL.pull, rpullLbl, rpullVal, 'right')}
+            <circle cx="${px}" cy="${botBusY}" r="4" fill="${COL.pull}"/>
+            <text x="${px + 12}" y="${botBusY - 8}" font-size="11.5" font-weight="750" fill="${COL.ink}">Vᵢ</text>
+            ${pushBtnV(px, botBusY, gndY, COL.pull, pressed, 'Tasto')}
+            ${gnd(px, gndY, COL.pull)}
+            <line x1="${px}" y1="${botBusY}" x2="${viX}" y2="${botBusY}" stroke="${COL.pull}" stroke-width="2.4"/>
+          </g>`;
+      }
+    } else {
+      pullSvg = `
+        <g class="sch-zone z-deriv">
+          <circle cx="${viX}" cy="${botBusY}" r="4.5" fill="#fff" stroke="${COL.deriv}" stroke-width="2.3"/>
+          <text x="${viX - 12}" y="${botBusY + 4}" text-anchor="end" font-size="13.5" font-weight="750" fill="${COL.ink}">Vᵢ</text>
+          ${sourceMode === 'square' ? `<text x="${viX - 12}" y="${botBusY + 18}" text-anchor="end" font-size="9.5" font-weight="650" fill="${COL.pull}">Onda quadra</text>` : ''}
+        </g>`;
+    }
+
+    // Indicatori di flusso corrente animati per ciascuna fase
+    let flowSvg = '';
+    if (stage === 'rest') {
+      flowSvg = `
+        <path d="M ${outX} ${opY} L ${outX} ${topY} L ${cX} ${topY} L ${cX} ${invY} L ${dX} ${invY} L ${dX} 245" fill="none" stroke="${COL.clamp}" stroke-width="3.2" opacity=".45" class="current-flow"/>`;
+    } else if (stage === 'trigger') {
+      flowSvg = `
+        <path d="M ${nonX} ${botBusY} L ${derivX} ${botBusY} L ${viX} ${botBusY}" fill="none" stroke="${COL.rect}" stroke-width="3.4" opacity=".55" class="current-flow"/>`;
+    } else if (stage === 'discharge') {
+      flowSvg = `
+        <path d="M ${cX} 238 L ${cX} ${topY} L ${outX} ${topY} L ${outX} ${opY}" fill="none" stroke="${COL.rc}" stroke-width="3.4" opacity=".5" class="current-flow"/>`;
+    } else if (stage === 'recovery') {
+      flowSvg = `
+        <path d="M ${outX} ${opY} L ${outX} ${topY} L ${cX} ${topY} L ${cX} 238" fill="none" stroke="${COL.clamp}" stroke-width="3.4" opacity=".5" class="current-flow"/>`;
+    }
+
+    return `
+    <svg class="sch-svg" data-focus="${focus}" viewBox="0 0 ${vbW} ${vbH}" role="img" aria-label="Schema elettrico del multivibratore monostabile">
+      <rect x="2" y="2" width="${vbW - 4}" height="${vbH - 4}" rx="10" fill="#ffffff" stroke="#e2eaf0"/>
+
+      ${pullSvg}
+
+      <!-- 4. DERIVATORE (ARANCIONE) -->
+      <g class="sch-zone z-deriv">
+        ${capH(viX + (showPull ? 0 : 4), derivX, botBusY, COL.deriv, 'Cᵢ', vals ? fmtCap(vals.Ci) : '')}
+        <circle cx="${derivX}" cy="${botBusY}" r="4" fill="${COL.deriv}"/>
+        <text x="${derivX}" y="${botBusY - 11}" text-anchor="middle" font-size="10" font-weight="700" fill="${COL.deriv}">v_deriv</text>
+        ${resV(derivX, botBusY, gndY, COL.deriv, 'Rₛ', vals ? fmtOhm(vals.Rs) : '', 'left')}
+        ${gnd(derivX, gndY, COL.deriv)}
+      </g>
+
+      <!-- 5. RADDRIZZATORE DI COMANDO Di (MAGENTA) — Catodo a sinistra verso derivatore -->
+      <g class="sch-zone z-rect">
+        ${diodeH(derivX, nonX, botBusY, false, COL.rect, 'Dᵢ', stDi)}
+      </g>
+
+      <!-- 3. LIMITATORE DI TENSIONE D (TEAL) -->
+      <g class="sch-zone z-clamp">
+        <line x1="${cX}" y1="${invY}" x2="${dX}" y2="${invY}" stroke="${COL.clamp}" stroke-width="2.3"/>
+        ${diodeV(dX, invY, 232, true, COL.clamp, 'D', stD, 'left')}
+        ${gnd(dX, 232, COL.clamp)}
+      </g>
+
+      <!-- 2. RETE TEMPORIZZATRICE RC (BLU) -->
+      <g class="sch-zone z-rc">
+        <line x1="${opX - 24}" y1="${invY}" x2="${cX}" y2="${invY}" stroke="${COL.rc}" stroke-width="2.3"/>
+        <circle cx="${cX}" cy="${invY}" r="4" fill="${COL.rc}"/>
+        <text x="${cX - 10}" y="${invY - 10}" text-anchor="end" font-size="10.5" font-weight="750" fill="${COL.rc}">V₋ = v_C${vcLabel ? ' (' + vcLabel + ')' : ''}</text>
+        ${capV(cX, invY, 232, COL.rc, 'C', vals ? fmtCap(vals.C) : '', 'right')}
+        ${gnd(cX, 232, '#334155')}
+        <polyline points="${cX},${invY} ${cX},${topY} ${cX + 70},${topY}" fill="none" stroke="${COL.rc}" stroke-width="2.3"/>
+        ${resH(cX + 70, outX - 55, topY, COL.rc, 'R_f', vals ? fmtOhm(vals.Rf) : '')}
+        <polyline points="${outX - 55},${topY} ${outX},${topY} ${outX},${opY}" fill="none" stroke="${COL.rc}" stroke-width="2.3"/>
+      </g>
+
+      <!-- 1. TRIGGER DI SCHMITT (ROSSO) -->
+      <g class="sch-zone z-trig">
+        <polyline points="${opX - 24},${nonY} ${nonX},${nonY} ${nonX},${botBusY}" fill="none" stroke="${COL.trig}" stroke-width="2.4"/>
+        <circle cx="${nonX}" cy="${botBusY}" r="4" fill="${COL.trig}"/>
+        <text x="${nonX + 10}" y="${nonY + 14}" font-size="10.5" font-weight="750" fill="${COL.trig}">V₊${vplusLabel ? ' (' + vplusLabel + ')' : ''}</text>
+        ${resV(nonX, botBusY, gndY, COL.trig, 'R₂', vals ? fmtOhm(vals.R2) : '', 'right')}
+        ${gnd(nonX, gndY, COL.trig)}
+        ${resH(nonX, outX, botBusY, COL.trig, 'R₁', vals ? fmtOhm(vals.R1) : '', 'bottom')}
+        <line x1="${outX}" y1="${botBusY}" x2="${outX}" y2="${opY}" stroke="${COL.trig}" stroke-width="2.4"/>
+      </g>
+
+      <!-- OP-AMP E USCITA Vo -->
+      <g>
+        <polygon points="${opX - 24},${opY - 38} ${opX - 24},${opY + 38} ${opX + 44},${opY}" fill="#f8fafc" stroke="${COL.ink}" stroke-width="2.4" stroke-linejoin="round"/>
+        <text x="${opX - 15}" y="${invY + 4}" font-size="15" font-weight="800" fill="${COL.rc}">−</text>
+        <text x="${opX - 16}" y="${nonY + 5}" font-size="14" font-weight="800" fill="${COL.trig}">+</text>
+        <line x1="${opX + 44}" y1="${opY}" x2="${outX + 48}" y2="${opY}" stroke="${COL.ink}" stroke-width="2.5"/>
+        <circle cx="${outX}" cy="${opY}" r="4.2" fill="${COL.ink}"/>
+        <circle cx="${outX + 48}" cy="${opY}" r="4.5" fill="#fff" stroke="${COL.ink}" stroke-width="2.3"/>
+        <text x="${outX + 58}" y="${opY + 4}" font-size="14" font-weight="800" fill="${COL.ink}">Vₒ</text>
+        ${voLabel ? `<rect x="${outX + 12}" y="${opY - 34}" width="78" height="20" rx="5" fill="${voLabel.startsWith('+') ? COL.trig : COL.rc}"/><text x="${outX + 51}" y="${opY - 20}" text-anchor="middle" font-size="11" font-weight="750" fill="#fff">${voLabel}</text>` : ''}
+      </g>
+
+      ${flowSvg}
+    </svg>`;
+  }
+
+  /* ========== FIGURA 2: FORME D'ONDA TEORICHE ========== */
+  function renderFig2Waveforms() {
+    const W = 740, H = 300;
+    const L = 66, R = 708, T = 22, B = 262;
+    const X = u => L + (R - L) * u;
+    const Y = v => T + (B - T) * (12 - v) / 24; // -12..+12 V
+
+    // vC(t): t=0..0.18 -> 0.7; t=0.18..0.72 -> scarica da 0.7 verso -10 fino a -5; t=0.72..0.84 -> ricarica rapida a 0.7; poi 0.7
+    let vcPath = `M ${X(0).toFixed(1)} ${Y(0.7).toFixed(1)} L ${X(0.18).toFixed(1)} ${Y(0.7).toFixed(1)} `;
+    const tauNorm = 0.54 / Math.log((10 + 0.7) / (10 - 5));
+    for (let i = 1; i <= 60; i++) {
+      const u = 0.18 + 0.54 * (i / 60);
+      const val = -10 + 10.7 * Math.exp(-(u - 0.18) / tauNorm);
+      vcPath += `L ${X(u).toFixed(1)} ${Y(val).toFixed(1)} `;
+    }
+    const recSpan = 0.12;
+    for (let i = 1; i <= 25; i++) {
+      const u = 0.72 + recSpan * (i / 25);
+      const val = Math.min(0.7, 10 - 15 * Math.exp(-(u - 0.72) / (recSpan / 0.48)));
+      vcPath += `L ${X(u).toFixed(1)} ${Y(val).toFixed(1)} `;
+    }
+    vcPath += `L ${X(1).toFixed(1)} ${Y(0.7).toFixed(1)}`;
+
+    // v_deriv spikes at u=0.18 (neg) and u=0.50 (pos)
+    let drvPath = `M ${X(0).toFixed(1)} ${Y(0).toFixed(1)} L ${X(0.18).toFixed(1)} ${Y(0).toFixed(1)} `;
+    for (let i = 0; i <= 24; i++) {
+      const du = 0.08 * (i / 24);
+      const val = -6.2 * Math.exp(-du / 0.018);
+      drvPath += `L ${X(0.18 + du).toFixed(1)} ${Y(val).toFixed(1)} `;
+    }
+    drvPath += `L ${X(0.50).toFixed(1)} ${Y(0).toFixed(1)} `;
+    for (let i = 0; i <= 24; i++) {
+      const du = 0.08 * (i / 24);
+      const val = 6.2 * Math.exp(-du / 0.018);
+      drvPath += `L ${X(0.50 + du).toFixed(1)} ${Y(val).toFixed(1)} `;
+    }
+    drvPath += `L ${X(1).toFixed(1)} ${Y(0).toFixed(1)}`;
+
+    return `
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Forme d'onda temporali del circuito monostabile">
+      <rect x="${L}" y="${T}" width="${R - L}" height="${B - T}" fill="#fafcfd" stroke="#d5e0e8"/>
+      <!-- Assi -->
+      <line x1="${L}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="#94a3b8" stroke-width="1.3"/>
+      <!-- Soglie -->
+      <line x1="${L}" y1="${Y(0.7)}" x2="${R}" y2="${Y(0.7)}" stroke="${COL.clamp}" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <line x1="${L}" y1="${Y(-5)}" x2="${R}" y2="${Y(-5)}" stroke="${COL.trig}" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <!-- Etichette asse Y -->
+      <g font-size="11.5" font-weight="700" text-anchor="end">
+        <text x="${L - 8}" y="${Y(10) + 4}" fill="${COL.trig}">+V_sat</text>
+        <text x="${L - 8}" y="${Y(0.7) + 4}" fill="${COL.clamp}">+V_γ</text>
+        <text x="${L - 8}" y="${Y(0) + 4}" fill="#64748b">0</text>
+        <text x="${L - 8}" y="${Y(-5) + 4}" fill="${COL.trig}">−βV_sat</text>
+        <text x="${L - 8}" y="${Y(-10) + 4}" fill="${COL.trig}">−V_sat</text>
+      </g>
+      <!-- Guide verticali -->
+      <line x1="${X(0.18)}" y1="${T}" x2="${X(0.18)}" y2="${B}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="${X(0.72)}" y1="${T}" x2="${X(0.72)}" y2="${B}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="${X(0.84)}" y1="${Y(0.7)}" x2="${X(0.84)}" y2="${B}" stroke="${COL.clamp}" stroke-width="1.1" stroke-dasharray="3 3"/>
+
+      <!-- Vi (viola/nero) -->
+      <polyline points="${X(0)},${Y(8)} ${X(0.18)},${Y(8)} ${X(0.18)},${Y(2)} ${X(0.50)},${Y(2)} ${X(0.50)},${Y(8)} ${X(1)},${Y(8)}" fill="none" stroke="${COL.pull}" stroke-width="2.2"/>
+      <text x="${X(0.06)}" y="${Y(8) - 6}" font-size="12" font-weight="750" fill="${COL.pull}">Vᵢ(t)</text>
+
+      <!-- v_deriv (arancio) -->
+      <path d="${drvPath}" fill="none" stroke="${COL.deriv}" stroke-width="2"/>
+      <text x="${X(0.24)}" y="${Y(-6.8)}" font-size="10.5" font-weight="750" fill="${COL.deriv}">Spillo − (innesca!)</text>
+      <text x="${X(0.53)}" y="${Y(6.4)}" font-size="10.5" font-weight="750" fill="${COL.deriv}">Spillo + (bloccato da Dᵢ)</text>
+
+      <!-- Vo (rosso) -->
+      <polyline points="${X(0)},${Y(10)} ${X(0.18)},${Y(10)} ${X(0.18)},${Y(-10)} ${X(0.72)},${Y(-10)} ${X(0.72)},${Y(10)} ${X(1)},${Y(10)}" fill="none" stroke="${COL.trig}" stroke-width="3.2"/>
+      <text x="${X(0.88)}" y="${Y(10) - 6}" font-size="12.5" font-weight="800" fill="${COL.trig}">Vₒ(t)</text>
+
+      <!-- vC (blu) -->
+      <path d="${vcPath}" fill="none" stroke="${COL.rc}" stroke-width="2.8"/>
+      <text x="${X(0.41)}" y="${Y(-1.5)}" font-size="12.5" font-weight="800" fill="${COL.rc}">v_C(t) = V₋</text>
+
+      <!-- Quota durata T e recupero Trec -->
+      <line x1="${X(0.18)}" y1="${B + 14}" x2="${X(0.72)}" y2="${B + 14}" stroke="${COL.ink}" stroke-width="2"/>
+      <polygon points="${X(0.18)},${B + 14} ${X(0.18) + 7},${B + 10} ${X(0.18) + 7},${B + 18}" fill="${COL.ink}"/>
+      <polygon points="${X(0.72)},${B + 14} ${X(0.72) - 7},${B + 10} ${X(0.72) - 7},${B + 18}" fill="${COL.ink}"/>
+      <text x="${X(0.45)}" y="${B + 29}" text-anchor="middle" font-size="12.5" font-weight="800" fill="${COL.ink}">Durata impulso T</text>
+
+      <line x1="${X(0.72)}" y1="${B + 14}" x2="${X(0.84)}" y2="${B + 14}" stroke="${COL.clamp}" stroke-width="2"/>
+      <text x="${X(0.78)}" y="${B + 29}" text-anchor="middle" font-size="11" font-weight="750" fill="${COL.clamp}">T_rec</text>
+
+      <text x="${R}" y="${B + 16}" text-anchor="end" font-size="11.5" font-weight="700" fill="#526878">t</text>
+    </svg>`;
+  }
+
+  /* ========== FIGURA 3: RIPASSO PULL-DOWN vs PULL-UP vs FLOTTANTE ========== */
+  function renderFig3Pull(mode = 'pulldown') {
+    const W = 740, H = 290;
+    let leftCircuit = '', wavePanel = '';
+
+    if (mode === 'pulldown') {
+      leftCircuit = `
+        <rect x="14" y="14" width="210" height="260" rx="10" fill="#f9f6ff" stroke="#d8c6fa"/>
+        <text x="119" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${COL.pull}">PULL-DOWN (Viola)</text>
+        ${vccNode(85, 76, COL.pull, '+Vcc')}
+        ${pushBtnV(85, 76, 152, COL.pull, false, 'Pulsante')}
+        <circle cx="85" cy="152" r="4.2" fill="${COL.pull}"/>
+        <text x="102" y="146" font-size="12.5" font-weight="800" fill="${COL.ink}">Vᵢ</text>
+        ${resV(85, 152, 238, COL.pull, 'R_pd', '1–2,2 kΩ', 'right')}
+        ${gnd(85, 238, COL.pull)}
+        <line x1="85" y1="152" x2="224" y2="152" stroke="${COL.ink}" stroke-width="2.4"/>`;
+
+      wavePanel = `
+        <rect x="445" y="14" width="280" height="260" rx="10" fill="#fafcfd" stroke="#d5e0e8"/>
+        <text x="585" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${COL.ink}">Sequenza: Pressione → Rilascio</text>
+        <!-- Vi -->
+        <text x="458" y="64" font-size="11" font-weight="750" fill="${COL.pull}">Vᵢ (nodo pulsante)</text>
+        <polyline points="462,102 520,102 520,66 610,66 610,102 708,102" fill="none" stroke="${COL.pull}" stroke-width="2.6"/>
+        <text x="490" y="96" text-anchor="middle" font-size="9.5" fill="#64748b">0 V</text>
+        <text x="565" y="60" text-anchor="middle" font-size="9.5" font-weight="700" fill="${COL.pull}">PREMUTO (+Vcc)</text>
+        <!-- v_deriv -->
+        <text x="458" y="135" font-size="11" font-weight="750" fill="${COL.deriv}">v_deriv (dopo Cᵢ–Rₛ)</text>
+        <line x1="462" y1="168" x2="708" y2="168" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+        <path d="M 462 168 L 520 168 L 520 136 Q 530 166 555 168 L 610 168 L 610 198 Q 620 170 645 168 L 708 168" fill="none" stroke="${COL.deriv}" stroke-width="2.4"/>
+        <text x="540" y="147" font-size="9.5" font-weight="700" fill="#64748b">Spillo + (bloccato)</text>
+        <text x="615" y="210" font-size="10" font-weight="800" fill="${COL.rect}">Spillo − → INNESCO!</text>
+        <!-- Vo -->
+        <text x="458" y="226" font-size="11" font-weight="750" fill="${COL.trig}">Vₒ (uscita monostabile)</text>
+        <polyline points="462,238 610,238 610,262 688,262 688,238 708,238" fill="none" stroke="${COL.trig}" stroke-width="2.8"/>
+        <text x="649" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="${COL.trig}">T (al rilascio)</text>`;
+    } else if (mode === 'pullup') {
+      leftCircuit = `
+        <rect x="14" y="14" width="210" height="260" rx="10" fill="#f0f7ff" stroke="#92bee0"/>
+        <text x="119" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${COL.rc}">PULL-UP (Alternativa)</text>
+        ${vccNode(85, 76, COL.pull, '+Vcc')}
+        ${resV(85, 76, 152, COL.pull, 'R_pu', '10 kΩ', 'right')}
+        <circle cx="85" cy="152" r="4.2" fill="${COL.pull}"/>
+        <text x="102" y="146" font-size="12.5" font-weight="800" fill="${COL.ink}">Vᵢ</text>
+        ${pushBtnV(85, 152, 238, COL.pull, false, 'Pulsante')}
+        ${gnd(85, 238, COL.pull)}
+        <line x1="85" y1="152" x2="224" y2="152" stroke="${COL.ink}" stroke-width="2.4"/>`;
+
+      wavePanel = `
+        <rect x="445" y="14" width="280" height="260" rx="10" fill="#fafcfd" stroke="#d5e0e8"/>
+        <text x="585" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${COL.ink}">Sequenza: Pressione → Rilascio</text>
+        <!-- Vi -->
+        <text x="458" y="64" font-size="11" font-weight="750" fill="${COL.pull}">Vᵢ (nodo pulsante)</text>
+        <polyline points="462,68 520,68 520,104 610,104 610,68 708,68" fill="none" stroke="${COL.pull}" stroke-width="2.6"/>
+        <text x="490" y="61" text-anchor="middle" font-size="9.5" fill="#64748b">+Vcc</text>
+        <text x="565" y="98" text-anchor="middle" font-size="9.5" font-weight="700" fill="${COL.pull}">PREMUTO (0 V)</text>
+        <!-- v_deriv -->
+        <text x="458" y="135" font-size="11" font-weight="750" fill="${COL.deriv}">v_deriv (dopo Cᵢ–Rₛ)</text>
+        <line x1="462" y1="168" x2="708" y2="168" stroke="#cbd5e1" stroke-dasharray="3 3"/>
+        <path d="M 462 168 L 520 168 L 520 202 Q 530 170 555 168 L 610 168 L 610 140 Q 620 166 645 168 L 708 168" fill="none" stroke="${COL.deriv}" stroke-width="2.4"/>
+        <text x="524" y="212" font-size="10" font-weight="800" fill="${COL.rect}">Spillo − → INNESCO SUBITO!</text>
+        <text x="615" y="147" font-size="9.5" font-weight="700" fill="#64748b">Spillo + (bloccato)</text>
+        <!-- Vo -->
+        <text x="458" y="226" font-size="11" font-weight="750" fill="${COL.trig}">Vₒ (uscita monostabile)</text>
+        <polyline points="462,238 520,238 520,262 600,262 600,238 708,238" fill="none" stroke="${COL.trig}" stroke-width="2.8"/>
+        <text x="560" y="254" text-anchor="middle" font-size="10" font-weight="800" fill="${COL.trig}">T (alla pressione)</text>`;
+    } else {
+      leftCircuit = `
+        <rect x="14" y="14" width="210" height="260" rx="10" fill="#fdeeee" stroke="#e6a3a3"/>
+        <text x="119" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="${COL.trig}">ERRORE: NODO FLOTTANTE!</text>
+        ${vccNode(85, 76, COL.trig, '+Vcc')}
+        ${pushBtnV(85, 76, 152, COL.trig, false, 'Pulsante')}
+        <circle cx="85" cy="152" r="4.2" fill="${COL.trig}"/>
+        <text x="102" y="146" font-size="12.5" font-weight="800" fill="${COL.trig}">Vᵢ = ???</text>
+        <text x="119" y="198" text-anchor="middle" font-size="11" font-weight="750" fill="${COL.trig}">Nessuna R verso GND!</text>
+        <text x="119" y="216" text-anchor="middle" font-size="10" fill="#8e1b1b">A tasto aperto il filo è</text>
+        <text x="119" y="230" text-anchor="middle" font-size="10" fill="#8e1b1b">appeso in aria (alta Z)</text>
+        <line x1="85" y1="152" x2="224" y2="152" stroke="${COL.trig}" stroke-width="2.4" stroke-dasharray="5 3"/>`;
+
+      wavePanel = `
+        <rect x="445" y="14" width="280" height="260" rx="10" fill="#fff8f8" stroke="#e6a3a3"/>
+        <text x="585" y="38" text-anchor="middle" font-size="12.5" font-weight="800" fill="${COL.trig}">Perché NON funziona?</text>
+        <text x="462" y="74" font-size="11.5" font-weight="700" fill="${COL.ink}">1. Nessun fronte di discesa:</text>
+        <text x="462" y="92" font-size="11" fill="#475569">Quando rilasci il tasto, Cᵢ rimane</text>
+        <text x="462" y="108" font-size="11" fill="#475569">isolato a sinistra e non può scaricarsi.</text>
+        <text x="462" y="140" font-size="11.5" font-weight="700" fill="${COL.ink}">2. Sensibile ai disturbi (antenna):</text>
+        <text x="462" y="158" font-size="11" fill="#475569">Il nodo flottante capta i 50 Hz di rete</text>
+        <text x="462" y="174" font-size="11" fill="#475569">e può innescare scatti casuali.</text>
+        <text x="462" y="208" font-size="11.5" font-weight="750" fill="${COL.clamp}">Soluzione obbligatoria:</text>
+        <text x="462" y="226" font-size="11" fill="${COL.clamp}">Aggiungere sempre R_pd (Pull-Down)</text>
+        <text x="462" y="242" font-size="11" fill="${COL.clamp}">oppure R_pu (Pull-Up)!</text>`;
+    }
+
+    const midStage = `
+      <!-- Derivatore (Arancio) -->
+      ${capH(224, 315, 152, COL.deriv, 'Cᵢ')}
+      <circle cx="315" cy="152" r="4" fill="${COL.deriv}"/>
+      ${resV(315, 152, 238, COL.deriv, 'Rₛ', '', 'right')}
+      ${gnd(315, 238, COL.deriv)}
+      <!-- Diodo Di (Magenta) -->
+      ${diodeH(315, 412, 152, false, COL.rect, 'Dᵢ')}
+      <circle cx="412" cy="152" r="4" fill="#fff" stroke="${COL.trig}" stroke-width="2.2"/>
+      <text x="412" y="136" text-anchor="middle" font-size="10.5" font-weight="800" fill="${COL.trig}">al Pin +</text>`;
+
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Rete pratica di innesco con pulsante">${leftCircuit}${midStage}${wavePanel}</svg>`;
+  }
+
+  /* ========== STATO SIMULATORE & MOTORE FISICO ========== */
+  const st = {
+    sourceMode: 'pulldown', // 'pulldown' | 'pullup' | 'square'
+    model: 'exact',         // 'exact' | 'approx'
+    vcc: 12,
+    rpull: 1000,            // Ohm
+    tpress: 3e-3,           // s
+    tin: 18e-3,             // s (per onda quadra)
+    Rs: 10e3,               // Ohm
+    Ci: 22e-9,              // F
+    Rf: 10e3,               // Ohm
+    C: 1e-6,                // F
+    Vgamma: 0.7,            // V
+    R1: 10e3,               // Ohm
+    R2: 10e3,               // Ohm
+    Vsat: 12,               // V
+    simFocus: 'all',
+    timebaseIdx: -1,        // -1 = Auto
+    cursorFrac: 0.36,
+    playing: false,
+    btnHeld: false,
+    holdStartMs: 0,
+    ch: { vi: true, deriv: true, vc: true, vo: true, vplus: false, th: true }
+  };
+
+  const TB_STEPS = [0.5e-3, 1e-3, 2e-3, 5e-3, 10e-3, 20e-3, 50e-3, 100e-3, 200e-3, 500e-3, 1.0];
+
+  function calcAnalytical() {
+    const beta = st.R2 / (st.R1 + st.R2);
+    const tau = st.Rf * st.C;
+    const vg = st.model === 'exact' ? st.Vgamma : 0;
+    const vthP = beta * st.Vsat;
+    const vthN = -beta * st.Vsat;
+    const stable = vthP > vg + 0.05;
+
+    const Texact = stable ? tau * Math.log((st.Vsat + vg) / (st.Vsat * (1 - beta))) : NaN;
+    const Tapprox = tau * Math.log(1 / (1 - beta));
+    const Trec = stable ? tau * Math.log((st.Vsat * (1 + beta)) / Math.max(0.1, st.Vsat - vg)) : NaN;
+
+    const tauI = st.Rs * st.Ci;
+    const Rth = (st.R1 * st.R2) / (st.R1 + st.R2);
+    // Calcolo dello spillo negativo massimo e della minima tensione su V+
+    const RsrcFall = st.sourceMode === 'pulldown' ? st.rpull : 0;
+    const vDerivMin = -st.vcc * (st.Rs / (st.Rs + RsrcFall));
+    const ReqFall = RsrcFall > 0 ? (st.Rs * RsrcFall) / (st.Rs + RsrcFall) : 0;
+    let vPlusMin = vthP;
+    if (vthP - vDerivMin > vg) {
+      if (ReqFall < 1) {
+        vPlusMin = vDerivMin + vg;
+      } else {
+        vPlusMin = (vthP / Rth + (vDerivMin + vg) / ReqFall) / (1 / Rth + 1 / ReqFall);
+      }
+    }
+    const willTrigger = stable && (vPlusMin < vg - 0.02);
+
+    return { beta, tau, vg, vthP, vthN, stable, Texact, Tapprox, Trec, tauI, Rth, vDerivMin, vPlusMin, willTrigger };
+  }
+
+  function getWindowSec(an) {
+    if (st.timebaseIdx >= 0) return TB_STEPS[st.timebaseIdx];
+    const baseT = Number.isFinite(an.Texact) ? an.Texact : an.Tapprox;
+    if (st.sourceMode === 'square') {
+      return Math.max(st.tin * 2.2, baseT * 2.6, 1e-3);
+    }
+    return Math.max(baseT * 2.4 + st.tpress * 1.4, baseT * 2.8, st.tpress * 3, 2e-3);
+  }
+
+  function simulateWaveforms() {
+    const an = calcAnalytical();
+    const win = getWindowSec(an);
+    const N = 1200;
+    const dt = win / N;
+    const { beta, tau, vg, Rth } = an;
+
+    // Stato iniziale a riposo
+    let vo = st.Vsat;
+    let vc = Math.min(vg, st.Vsat);
+    let vCi = (st.sourceMode === 'pullup' || st.sourceMode === 'square') ? st.vcc : 0;
+
+    // Istanti di pressione/rilascio del pulsante nella finestra
+    const tPressStart = Math.min(win * 0.12, Math.max(win * 0.08, 0.5e-3));
+    const tPressEnd = tPressStart + st.tpress;
+
+    const ts = new Float64Array(N + 1);
+    const arrVi = new Float64Array(N + 1);
+    const arrDeriv = new Float64Array(N + 1);
+    const arrVc = new Float64Array(N + 1);
+    const arrVo = new Float64Array(N + 1);
+    const arrVp = new Float64Array(N + 1);
+    const arrDon = new Uint8Array(N + 1);
+    const arrDion = new Uint8Array(N + 1);
+    const arrBtn = new Uint8Array(N + 1);
+
+    let firstPulseStart = -1, firstPulseEnd = -1, triggeredAny = false;
+
+    for (let i = 0; i <= N; i++) {
+      const t = i * dt;
+      ts[i] = t;
+
+      // Sorgente d'ingresso Vsrc e Rsrc
+      let vSrc = 0, rSrc = 0, isBtnClosed = 0;
+      if (st.sourceMode === 'pulldown') {
+        isBtnClosed = (t >= tPressStart && t < tPressEnd) ? 1 : 0;
+        if (isBtnClosed) { vSrc = st.vcc; rSrc = 0; }
+        else { vSrc = 0; rSrc = st.rpull; }
+      } else if (st.sourceMode === 'pullup') {
+        isBtnClosed = (t >= tPressStart && t < tPressEnd) ? 1 : 0;
+        if (isBtnClosed) { vSrc = 0; rSrc = 0; }
+        else { vSrc = st.vcc; rSrc = st.rpull; }
+      } else {
+        // Onda quadra (inizia alta a +Vcc, scende a 0 a 12% della finestra, poi periodica con periodo Tin)
+        const phase = t < tPressStart ? 0 : ((t - tPressStart) % st.tin) / st.tin;
+        const high = (t < tPressStart) || (phase >= 0.5);
+        vSrc = high ? st.vcc : 0;
+        rSrc = 0;
+      }
+      arrBtn[i] = isBtnClosed;
+
+      // Nodo derivatore (Thevenin)
+      const vEq = (st.Rs / (st.Rs + rSrc)) * (vSrc - vCi);
+      const rEq = rSrc > 0 ? (st.Rs * rSrc) / (st.Rs + rSrc) : 0;
+
+      // Nodo V+ accoppiato tramite diodo Di (anodo su V+, catodo su v_deriv)
+      let vTh = beta * vo;
+      let vPlus = vTh;
+      let diOn = 0;
+      if (vTh - vEq > vg) {
+        diOn = 1;
+        vPlus = rEq < 1 ? (vEq + vg) : (vTh / Rth + (vEq + vg) / rEq) / (1 / Rth + 1 / rEq);
+      }
+
+      // Verifica commutazione Op-Amp
+      if (vo > 0 && vPlus < vc) {
+        vo = -st.Vsat;
+        triggeredAny = true;
+        if (firstPulseStart < 0) firstPulseStart = t;
+        vTh = beta * vo;
+        diOn = (vTh - vEq > vg) ? 1 : 0;
+        vPlus = diOn ? (rEq < 1 ? (vEq + vg) : (vTh / Rth + (vEq + vg) / rEq) / (1 / Rth + 1 / rEq)) : vTh;
+      } else if (vo < 0 && vc < vPlus) {
+        vo = st.Vsat;
+        if (firstPulseStart >= 0 && firstPulseEnd < 0) firstPulseEnd = t;
+        vTh = beta * vo;
+        diOn = (vTh - vEq > vg) ? 1 : 0;
+        vPlus = diOn ? (rEq < 1 ? (vEq + vg) : (vTh / Rth + (vEq + vg) / rEq) / (1 / Rth + 1 / rEq)) : vTh;
+      }
+
+      const dOn = (vc >= vg - 1e-4 && vo > 0) ? 1 : 0;
+
+      // Tensione effettiva sul nodo Vi (pulsante)
+      const vDerivActual = diOn ? (vPlus - vg) : vEq;
+      const viActual = rSrc > 0 ? (vDerivActual + vCi) : vSrc;
+
+      arrVi[i] = viActual;
+      arrDeriv[i] = vDerivActual;
+      arrVc[i] = vc;
+      arrVo[i] = vo;
+      arrVp[i] = vPlus;
+      arrDon[i] = dOn;
+      arrDion[i] = diOn;
+
+      // Evoluzione al passo successivo (esponenziale esatta)
+      const tauDiff = (st.Rs + rSrc) * st.Ci;
+      if (tauDiff > 1e-9) {
+        vCi = vSrc + (vCi - vSrc) * Math.exp(-dt / tauDiff);
+      } else {
+        vCi = vSrc;
+      }
+
+      // Evoluzione condensatore temporizzatore C con clamp diodo D
+      let vcNext = vo + (vc - vo) * Math.exp(-dt / tau);
+      if (vcNext > vg) vcNext = vg;
+      vc = vcNext;
+    }
+
+    const simPulseT = (firstPulseStart >= 0 && firstPulseEnd > firstPulseStart) ? (firstPulseEnd - firstPulseStart) : NaN;
+    return {
+      an, win, N, dt, ts, arrVi, arrDeriv, arrVc, arrVo, arrVp, arrDon, arrDion, arrBtn,
+      tPressStart, tPressEnd, firstPulseStart, firstPulseEnd, simPulseT, triggeredAny
+    };
+  }
+
+  let lastSim = null;
+
+  /* ========== RENDER OSCILLOSCOPIO ========== */
+  function renderScope(sim) {
+    const svg = $('scopeSvg');
+    const W = 680, H = 390;
+    const L = 58, R = 660, T = 20, B = 352;
+    const pW = R - L, pH = B - T;
+    const maxV = Math.max(st.Vsat, st.vcc, 10) * 1.15;
+    const yTick = maxV <= 12 ? 3 : 5;
+    const yr = Math.ceil(maxV / yTick) * yTick;
+
+    const X = t => L + (t / sim.win) * pW;
+    const Y = v => T + pH * (yr - v) / (2 * yr);
+
+    let h = `<defs><clipPath id="scClip"><rect x="${L}" y="${T}" width="${pW}" height="${pH}"/></clipPath></defs>`;
+    h += `<rect x="${L}" y="${T}" width="${pW}" height="${pH}" fill="#fbfdff" stroke="#d5e0e8"/>`;
+
+    // Griglia Y
+    for (let v = -yr; v <= yr + 0.001; v += yTick) {
+      const y = Y(v);
+      h += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${Math.abs(v) < 1e-6 ? '#94a3b8' : '#e6eef3'}" stroke-width="${Math.abs(v) < 1e-6 ? 1.3 : 1}"/>`;
+      h += `<text x="${L - 7}" y="${y + 4}" text-anchor="end" font-size="11" fill="#526878">${fmtIT(v, 0)}</text>`;
+    }
+    // Griglia X
+    for (let j = 0; j <= 8; j++) {
+      const u = j / 8, x = L + u * pW, t = sim.win * u;
+      h += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="#e6eef3" stroke-width="1"/>`;
+      h += `<text x="${x}" y="${B + 16}" text-anchor="middle" font-size="10.5" fill="#526878">${fmtTime(t)}</text>`;
+    }
+    h += `<text x="${L - 8}" y="13" text-anchor="end" font-size="10.5" font-weight="700" fill="#526878">V [V]</text>`;
+    h += `<text x="${R}" y="${B + 32}" text-anchor="end" font-size="11" font-weight="700" fill="#526878">Tempo t (finestra: ${fmtTime(sim.win)})</text>`;
+
+    h += `<g clip-path="url(#scClip)">`;
+
+    // Evidenziazione finestra pressione tasto
+    if (st.sourceMode !== 'square') {
+      const x1 = X(sim.tPressStart), x2 = X(Math.min(sim.tPressEnd, sim.win));
+      h += `<rect x="${x1}" y="${T}" width="${Math.max(2, x2 - x1)}" height="${pH}" fill="${COL.pull}" opacity=".07"/>`;
+      h += `<text x="${(x1 + x2) / 2}" y="${T + 14}" text-anchor="middle" font-size="10" font-weight="750" fill="${COL.pull}">Tasto premuto</text>`;
+    }
+
+    // Evidenziazione impulso T
+    if (sim.firstPulseStart >= 0) {
+      const px1 = X(sim.firstPulseStart);
+      const px2 = X(sim.firstPulseEnd > 0 ? sim.firstPulseEnd : sim.win);
+      h += `<rect x="${px1}" y="${T}" width="${Math.max(2, px2 - px1)}" height="${pH}" fill="${COL.rc}" opacity=".06"/>`;
+    }
+
+    // Soglie tratteggiate
+    if (st.ch.th) {
+      h += `<line x1="${L}" y1="${Y(sim.an.vg)}" x2="${R}" y2="${Y(sim.an.vg)}" stroke="${COL.clamp}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+      h += `<line x1="${L}" y1="${Y(sim.an.vthN)}" x2="${R}" y2="${Y(sim.an.vthN)}" stroke="${COL.trig}" stroke-width="1.4" stroke-dasharray="5 4"/>`;
+    }
+
+    const mkPath = arr => {
+      let d = '';
+      const step = Math.max(1, Math.floor(sim.N / 600));
+      for (let i = 0; i <= sim.N; i += step) {
+        d += (i === 0 ? 'M' : 'L') + X(sim.ts[i]).toFixed(1) + ' ' + Y(arr[i]).toFixed(1) + ' ';
+      }
+      return d;
+    };
+
+    if (st.ch.vi) h += `<path d="${mkPath(sim.arrVi)}" fill="none" stroke="${COL.pull}" stroke-width="1.9" opacity=".9"/>`;
+    if (st.ch.deriv) h += `<path d="${mkPath(sim.arrDeriv)}" fill="none" stroke="${COL.deriv}" stroke-width="2.0"/>`;
+    if (st.ch.vplus) h += `<path d="${mkPath(sim.arrVp)}" fill="none" stroke="${COL.rect}" stroke-width="1.7" stroke-dasharray="3 3"/>`;
+    if (st.ch.vo) h += `<path d="${mkPath(sim.arrVo)}" fill="none" stroke="${COL.trig}" stroke-width="2.7"/>`;
+    if (st.ch.vc) h += `<path d="${mkPath(sim.arrVc)}" fill="none" stroke="${COL.rc}" stroke-width="2.7"/>`;
+
+    // Cursore verticale e pallini
+    const idx = Math.max(0, Math.min(sim.N, Math.round(st.cursorFrac * sim.N)));
+    const cx = X(sim.ts[idx]);
+    h += `<line x1="${cx}" y1="${T}" x2="${cx}" y2="${B}" stroke="#334155" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    if (st.ch.vi) h += `<circle cx="${cx}" cy="${Y(sim.arrVi[idx])}" r="3.8" fill="${COL.pull}" stroke="#fff" stroke-width="1.4"/>`;
+    if (st.ch.deriv) h += `<circle cx="${cx}" cy="${Y(sim.arrDeriv[idx])}" r="3.8" fill="${COL.deriv}" stroke="#fff" stroke-width="1.4"/>`;
+    if (st.ch.vo) h += `<circle cx="${cx}" cy="${Y(sim.arrVo[idx])}" r="4.5" fill="${COL.trig}" stroke="#fff" stroke-width="1.5"/>`;
+    if (st.ch.vc) h += `<circle cx="${cx}" cy="${Y(sim.arrVc[idx])}" r="4.5" fill="${COL.rc}" stroke="#fff" stroke-width="1.5"/>`;
+
+    h += `</g>`;
+
+    // Etichette soglie a destra
+    if (st.ch.th) {
+      h += `<text x="${R - 4}" y="${Y(sim.an.vg) - 5}" text-anchor="end" font-size="10.5" font-weight="750" fill="${COL.clamp}">V_γ = ${fmtV(sim.an.vg, 1)}</text>`;
+      h += `<text x="${R - 4}" y="${Y(sim.an.vthN) - 5}" text-anchor="end" font-size="10.5" font-weight="750" fill="${COL.trig}">−βV_sat = ${fmtV(sim.an.vthN, 1)}</text>`;
+    }
+
+    // Quota T in basso se presente
+    if (sim.firstPulseStart >= 0 && sim.firstPulseEnd > sim.firstPulseStart) {
+      const px1 = X(sim.firstPulseStart), px2 = X(sim.firstPulseEnd);
+      if (px2 - px1 > 28) {
+        h += `<line x1="${px1}" y1="${B - 12}" x2="${px2}" y2="${B - 12}" stroke="${COL.ink}" stroke-width="1.8"/>`;
+        h += `<text x="${(px1 + px2) / 2}" y="${B - 16}" text-anchor="middle" font-size="11" font-weight="800" fill="${COL.ink}">T = ${fmtTime(sim.simPulseT)}</text>`;
+      }
+    }
+
+    svg.innerHTML = h;
+    updateCursorInspect(sim, idx);
+  }
+
+  function updateCursorInspect(sim, idx) {
+    const t = sim.ts[idx];
+    const vi = sim.arrVi[idx], vd = sim.arrDeriv[idx], vc = sim.arrVc[idx], vo = sim.arrVo[idx], vp = sim.arrVp[idx];
+    const dOn = sim.arrDon[idx] === 1, diOn = sim.arrDion[idx] === 1, btnClosed = sim.arrBtn[idx] === 1;
+
+    $('cursorRead').textContent = `t = ${fmtTime(t)}`;
+
+    $('insIn').textContent = `Vᵢ = ${fmtV(vi, 1)} · v_deriv = ${fmtV(vd, 1)}`;
+    $('insInSub').textContent = `${st.sourceMode === 'square' ? 'Onda quadra' : (btnClosed ? 'Pulsante PREMUTO' : 'Pulsante RILASCIATO')} · Dᵢ: ${diOn ? 'ON (innesco!)' : 'OFF (blocco)'}`;
+
+    $('insRc').textContent = `v_C = ${fmtV(vc, 2)} · D: ${dOn ? 'ON' : 'OFF'}`;
+    $('insRcSub').textContent = dOn ? `Diodo D blocca v_C a +${fmtIT(sim.an.vg, 1)} V` : (vo < 0 ? 'Scarica esponenziale verso −V_sat' : 'Ricarica rapida (recupero T_rec)');
+
+    $('insTrig').textContent = `Vₒ = ${fmtV(vo, 1)} (V₊ = ${fmtV(vp, 1)})`;
+    $('insTrigSub').textContent = vo > 0 ? (dOn ? 'Stato stabile (riposo)' : 'Fine ciclo · ritorno a riposo') : 'Stato quasi-stabile (temporizzazione T)';
+
+    // Determina fase per schema live
+    let stage = 'rest';
+    let barCls = 'is-rest';
+    let barText = 'Stato stabile (riposo): Vₒ = +V_sat, diodo D in conduzione fissa v_C = V_γ.';
+    if (!sim.an.stable) {
+      barCls = 'is-warn';
+      barText = 'Attenzione: β·V_sat ≤ V_γ! Il circuito non ha stato stabile (aumenta R₂ o V_sat).';
+    } else if (!sim.triggeredAny) {
+      barCls = 'is-warn';
+      barText = 'Nessun innesco rilevato: lo spillo negativo non riesce a portare V₊ sotto V_γ (controlla R_pd, V_cc o R₂).';
+    } else if (diOn) {
+      stage = 'trigger';
+      barCls = 'is-trig';
+      barText = 'INNESCO ATTIVO: lo spillo negativo attraversa Dᵢ e trascina V₊ sotto V_γ → commutazione!';
+    } else if (vo < 0) {
+      stage = 'discharge';
+      barCls = 'is-pulse';
+      barText = 'STATO QUASI-STABILE (T): Vₒ = −V_sat, diodo D interdetto, C si scarica attraverso R_f.';
+    } else if (!dOn) {
+      stage = 'recovery';
+      barCls = 'is-rest';
+      barText = 'FASE DI RECUPERO (T_rec): Vₒ è tornata a +V_sat, C si ricarica rapidamente fino a V_γ.';
+    }
+
+    const bar = $('simStatusBar');
+    bar.className = 'live-status-bar ' + barCls;
+    bar.innerHTML = `<span>${barText}</span><span>t = ${fmtTime(t)}</span>`;
+
+    $('simSchMount').innerHTML = renderMonoSchematic({
+      focus: st.simFocus,
+      stage,
+      sourceMode: st.sourceMode,
+      pressed: btnClosed || st.btnHeld,
+      vals: { vcc: st.vcc, rpull: st.rpull, Rs: st.Rs, Ci: st.Ci, Rf: st.Rf, C: st.C, R1: st.R1, R2: st.R2 },
+      dState: dOn ? 'ON' : 'OFF',
+      diState: diOn ? 'ON' : 'OFF',
+      voLabel: fmtV(vo, 1),
+      vcLabel: fmtV(vc, 1),
+      vplusLabel: fmtV(vp, 1)
+    });
+  }
+
+  function updateSimAll() {
+    const sim = simulateWaveforms();
+    lastSim = sim;
+    const { an } = sim;
+
+    // Aggiorna badge e readout controlli
+    $('srcBadge').textContent = st.sourceMode === 'pulldown' ? `Pull-Down · 0 ↔ ${fmtIT(st.vcc, 0)} V`
+      : st.sourceMode === 'pullup' ? `Pull-Up · ${fmtIT(st.vcc, 0)} ↔ 0 V`
+      : `Onda quadra · T_in = ${fmtTime(st.tin)}`;
+    $('rcBadge').textContent = `τ = ${fmtTime(an.tau)}`;
+    $('trigBadge').textContent = `β = ${fmtIT(an.beta, 2)}`;
+
+    $('roTauI').textContent = fmtTime(an.tauI);
+    $('roSpike').textContent = fmtV(an.vDerivMin, 2);
+    $('roVplusMin').textContent = fmtV(an.vPlusMin, 2);
+    $('roBeta').textContent = fmtIT(an.beta, 3);
+    $('roVthP').textContent = fmtV(an.vthP, 2);
+    $('roVthN').textContent = fmtV(an.vthN, 2);
+
+    // Metriche
+    $('metTexact').textContent = an.stable ? fmtTime(an.Texact) : 'Instabile';
+    $('metTsim').textContent = Number.isFinite(sim.simPulseT) ? `Simulata: ${fmtTime(sim.simPulseT)}` : 'Simulata: nessun impulso';
+    $('metTapprox').textContent = fmtTime(an.Tapprox);
+    const errPct = (an.stable && an.Texact > 0) ? ((an.Texact - an.Tapprox) / an.Texact * 100) : 0;
+    $('metTerr').textContent = an.stable ? `Contributo V_γ: +${fmtIT(errPct, 1)}%` : '—';
+    $('metTau').textContent = fmtTime(an.tau);
+    $('metRec').textContent = an.stable ? `Recupero T_rec: ${fmtTime(an.Trec)}` : '—';
+    $('metTh').textContent = `±${fmtIT(an.vthP, 2)} V`;
+    $('metBeta').textContent = `β = ${fmtIT(an.beta, 3)} (R₂ / (R₁+R₂))`;
+    $('metTauI').textContent = fmtTime(an.tauI);
+    const ratioTI = an.stable ? an.Texact / an.tauI : NaN;
+    $('metRatio').textContent = Number.isFinite(ratioTI) ? `Rapporto T / τᵢ = ${fmtIT(ratioTI, 1)}` : '—';
+    $('metTrigOk').textContent = !an.stable ? 'Instabile' : (an.willTrigger ? 'OK (scatta)' : 'FALLITO!');
+    $('metTrigOk').style.color = (!an.stable || !an.willTrigger) ? COL.trig : COL.clamp;
+    const fmax = (an.stable && Number.isFinite(an.Texact + an.Trec)) ? 1 / (an.Texact + an.Trec) : NaN;
+    $('metFmax').textContent = `f_max ≈ ${fmtFreq(fmax)}`;
+
+    // Avvisi fisici
+    const warns = [];
+    if (!an.stable) warns.push(`<b>Condizione di stabilità violata:</b> +βV<sub>sat</sub> = ${fmtV(an.vthP, 2)} non supera V<sub>γ</sub> = ${fmtV(an.vg, 1)}. Aumenta R₂ o V<sub>sat</sub>.`);
+    else if (!an.willTrigger) {
+      if (st.sourceMode === 'pulldown' && st.rpull > st.Rs * 0.4) {
+        warns.push(`<b>Innesco fallito (R<sub>pd</sub> troppo elevata!):</b> al rilascio il partitore R<sub>s</sub>/(R<sub>s</sub>+R<sub>pd</sub>) riduce lo spillo a ${fmtV(an.vDerivMin, 2)}, lasciando V<sub>+</sub> = ${fmtV(an.vPlusMin, 2)} &gt; V<sub>γ</sub>. Riduci R<sub>pd</sub> (es. 1 kΩ) o passa a Pull-Up.`);
+      } else {
+        warns.push(`<b>Innesco fallito:</b> V<sub>+,min</sub> = ${fmtV(an.vPlusMin, 2)} resta sopra V<sub>γ</sub> = ${fmtV(an.vg, 1)}. Aumenta V<sub>cc</sub> o riduci β.`);
+      }
+    }
+    if (an.stable && ratioTI < 5) warns.push(`<b>Derivatore lento:</b> τ<sub>i</sub> = ${fmtTime(an.tauI)} è troppo vicina a T (T/τ<sub>i</sub> = ${fmtIT(ratioTI, 1)}). Riduci C<sub>i</sub> o R<sub>s</sub> affinché τ<sub>i</sub> ≪ T.`);
+
+    const wEl = $('simWarn');
+    if (warns.length) {
+      wEl.innerHTML = warns.join('<br>');
+      wEl.classList.remove('hidden');
+    } else {
+      wEl.classList.add('hidden');
+    }
+
+    $('tbLabel').textContent = st.timebaseIdx < 0 ? 'Auto' : fmtTime(TB_STEPS[st.timebaseIdx]);
+    renderScope(sim);
+  }
+
+  /* ========== SYNC CONTROLLI UI SIMULATORE ========== */
+  function bindPair(rangeId, numId, scale, prop) {
+    const r = $(rangeId), n = $(numId);
+    const apply = v => {
+      const clamped = Math.max(Number(r.min), Math.min(Number(r.max), v));
+      r.value = clamped; n.value = clamped;
+      st[prop] = clamped * scale;
+      updateSimAll();
+    };
+    r.addEventListener('input', () => apply(Number(r.value)));
+    n.addEventListener('change', () => apply(Number(n.value)));
+  }
+
+  bindPair('inVcc', 'numVcc', 1, 'vcc');
+  bindPair('inRpull', 'numRpull', 1e3, 'rpull');
+  bindPair('inTpress', 'numTpress', 1e-3, 'tpress');
+  bindPair('inTin', 'numTin', 1e-3, 'tin');
+  bindPair('inRs', 'numRs', 1e3, 'Rs');
+  bindPair('inCi', 'numCi', 1e-9, 'Ci');
+  bindPair('inRf', 'numRf', 1e3, 'Rf');
+  bindPair('inC', 'numC', 1e-6, 'C');
+  bindPair('inVgamma', 'numVgamma', 1, 'Vgamma');
+  bindPair('inR1', 'numR1', 1e3, 'R1');
+  bindPair('inR2', 'numR2', 1e3, 'R2');
+  bindPair('inVsat', 'numVsat', 1, 'Vsat');
+
+  function syncInputsFromState() {
+    const set = (r, n, v) => { $(r).value = v; $(n).value = v; };
+    set('inVcc', 'numVcc', st.vcc);
+    set('inRpull', 'numRpull', Number((st.rpull / 1e3).toFixed(2)));
+    set('inTpress', 'numTpress', Number((st.tpress * 1e3).toFixed(2)));
+    set('inTin', 'numTin', Number((st.tin * 1e3).toFixed(1)));
+    set('inRs', 'numRs', Number((st.Rs / 1e3).toFixed(1)));
+    set('inCi', 'numCi', Number((st.Ci * 1e9).toFixed(1)));
+    set('inRf', 'numRf', Number((st.Rf / 1e3).toFixed(1)));
+    set('inC', 'numC', Number((st.C * 1e6).toFixed(2)));
+    set('inVgamma', 'numVgamma', st.Vgamma);
+    set('inR1', 'numR1', Number((st.R1 / 1e3).toFixed(1)));
+    set('inR2', 'numR2', Number((st.R2 / 1e3).toFixed(1)));
+    set('inVsat', 'numVsat', st.Vsat);
+  }
+
+  function setSourceMode(mode) {
+    st.sourceMode = mode;
+    $('srcPullDown').classList.toggle('active', mode === 'pulldown');
+    $('srcPullUp').classList.toggle('active', mode === 'pullup');
+    $('srcSquare').classList.toggle('active', mode === 'square');
+    $('btnConsole').classList.toggle('hidden', mode === 'square');
+    $('rowRpull').classList.toggle('hidden', mode === 'square');
+    $('rowTpress').classList.toggle('hidden', mode === 'square');
+    $('rowTin').classList.toggle('hidden', mode !== 'square');
+
+    if (mode === 'pulldown') {
+      $('srcGroupTitle').innerHTML = 'Stadio Pulsante Pull-Down &amp; Derivatore (C<sub>i</sub>, R<sub>s</sub>)';
+      $('lblRpull').innerHTML = 'Resistenza di Pull-Down R<sub>pd</sub>';
+      $('consoleExplain').innerHTML = 'Modalità <b>Pull-Down</b>: alla pressione V<sub>i</sub> sale a +V<sub>cc</sub> (spillo + bloccato da D<sub>i</sub>); al <b>rilascio</b> scatta il monostabile!';
+    } else if (mode === 'pullup') {
+      $('srcGroupTitle').innerHTML = 'Stadio Pulsante Pull-Up &amp; Derivatore (C<sub>i</sub>, R<sub>s</sub>)';
+      $('lblRpull').innerHTML = 'Resistenza di Pull-Up R<sub>pu</sub>';
+      $('consoleExplain').innerHTML = 'Modalità <b>Pull-Up</b>: alla <b>pressione</b> V<sub>i</sub> crolla a 0 V generando subito lo spillo negativo che innesca il monostabile!';
+    } else {
+      $('srcGroupTitle').innerHTML = 'Ingresso Onda Quadra V<sub>i</sub> &amp; Derivatore (C<sub>i</sub>, R<sub>s</sub>)';
+    }
+    st.timebaseIdx = -1;
+    updateSimAll();
+  }
+
+  $('srcPullDown').onclick = () => setSourceMode('pulldown');
+  $('srcPullUp').onclick = () => setSourceMode('pullup');
+  $('srcSquare').onclick = () => setSourceMode('square');
+
+  $('modExact').onclick = () => {
+    st.model = 'exact';
+    $('modExact').classList.add('active'); $('modApprox').classList.remove('active');
+    $('rowVgamma').classList.remove('hidden');
+    updateSimAll();
+  };
+  $('modApprox').onclick = () => {
+    st.model = 'approx';
+    $('modApprox').classList.add('active'); $('modExact').classList.remove('active');
+    $('rowVgamma').classList.add('hidden');
+    updateSimAll();
+  };
+
+  /* Pulsante fisico interattivo: tieni premuto e rilascia! */
+  let animId = null;
+  function stopAnim() {
+    st.playing = false;
+    $('btnPlay').textContent = '▶ Anima';
+    if (animId) { cancelAnimationFrame(animId); animId = null; }
+  }
+  function startSweep(fromFrac = 0) {
+    stopAnim();
+    st.playing = true;
+    st.cursorFrac = fromFrac;
+    $('btnPlay').textContent = '⏸ Pausa';
+    let lastTs = performance.now();
+    const tick = now => {
+      if (!st.playing) return;
+      const elapsed = (now - lastTs) / 1000;
+      lastTs = now;
+      st.cursorFrac += elapsed * 0.24;
+      if (st.cursorFrac >= 1) { st.cursorFrac = 0; }
+      $('cursorRange').value = Math.round(st.cursorFrac * 1000);
+      if (lastSim) renderScope(lastSim);
+      animId = requestAnimationFrame(tick);
+    };
+    animId = requestAnimationFrame(tick);
+  }
+  $('btnPlay').onclick = () => st.playing ? stopAnim() : startSweep(st.cursorFrac);
+  $('replayPulseBtn').onclick = () => startSweep(0);
+
+  const pushBtn = $('livePushBtn');
+  pushBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    stopAnim();
+    st.btnHeld = true;
+    st.holdStartMs = performance.now();
+    pushBtn.classList.add('is-pressed');
+    $('pushLed').className = 'led-dot on';
+    $('pushBtnText').textContent = st.sourceMode === 'pulldown'
+      ? 'PREMUTO (spillo + bloccato · rilascia!)'
+      : 'PREMUTO (SCATTATO! Rilascia quando vuoi)';
+    // Posiziona cursore all'istante di pressione
+    if (lastSim) {
+      st.cursorFrac = Math.min(0.95, (lastSim.tPressStart + lastSim.dt * 2) / lastSim.win);
+      $('cursorRange').value = Math.round(st.cursorFrac * 1000);
+      renderScope(lastSim);
+    }
+  });
+  const releasePush = () => {
+    if (!st.btnHeld) return;
+    st.btnHeld = false;
+    pushBtn.classList.remove('is-pressed');
+    $('pushLed').className = 'led-dot ready';
+    $('pushBtnText').textContent = 'PREMI E RILASCIA IL PULSANTE';
+    const heldSec = (performance.now() - st.holdStartMs) / 1000;
+    // Mappa la durata reale della pressione in scala leggibile rispetto a T
+    const an = calcAnalytical();
+    const refT = Number.isFinite(an.Texact) ? an.Texact : 10e-3;
+    const mapped = Math.max(0.5e-3, Math.min(80e-3, refT * Math.min(1.5, Math.max(0.25, heldSec * 1.2))));
+    st.tpress = Number((mapped * 1e3).toFixed(1)) * 1e-3;
+    syncInputsFromState();
+    updateSimAll();
+    // Avvia una passata animata dall'istante di rilascio/pressione
+    if (lastSim) {
+      const startFrac = st.sourceMode === 'pulldown'
+        ? Math.max(0, (lastSim.tPressEnd - lastSim.win * 0.04) / lastSim.win)
+        : Math.max(0, (lastSim.tPressStart - lastSim.win * 0.03) / lastSim.win);
+      startSweep(startFrac);
+    }
+  };
+  pushBtn.addEventListener('pointerup', releasePush);
+  pushBtn.addEventListener('pointercancel', releasePush);
+  pushBtn.addEventListener('pointerleave', releasePush);
+
+  /* Focus blocchi nel simulatore */
+  document.querySelectorAll('[data-sim-focus]').forEach(btn => {
+    btn.onclick = () => {
+      st.simFocus = btn.dataset.simFocus;
+      document.querySelectorAll('[data-sim-focus]').forEach(b => {
+        b.className = 'btn sm';
+      });
+      const clsMap = { all: 'active-out', pull: 'active-pull', deriv: 'active-deriv', trig: 'active-trig', rc: 'active-rc', clamp: 'active-clamp' };
+      btn.classList.add(clsMap[st.simFocus] || 'active-out');
+      if (lastSim) renderScope(lastSim);
+    };
+  });
+
+  /* Preset rapidi */
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.onclick = () => {
+      stopAnim();
+      const p = btn.dataset.preset;
+      st.model = 'exact';
+      $('modExact').classList.add('active'); $('modApprox').classList.remove('active');
+      $('rowVgamma').classList.remove('hidden');
+      st.Vgamma = 0.7; st.Vsat = 12; st.vcc = 12;
+      if (p === 'std') {
+        st.Rf = 10e3; st.C = 1e-6; st.R1 = 10e3; st.R2 = 10e3;
+        st.rpull = 1e3; st.Rs = 10e3; st.Ci = 22e-9; st.tpress = 3e-3;
+        setSourceMode('pulldown');
+      } else if (p === 'pullup') {
+        st.Rf = 10e3; st.C = 0.25e-6; st.R1 = 10e3; st.R2 = 10e3;
+        st.rpull = 10e3; st.Rs = 10e3; st.Ci = 10e-9; st.tpress = 1.5e-3;
+        setSourceMode('pullup');
+      } else if (p === 'long') {
+        st.Rf = 47e3; st.C = 2.2e-6; st.R1 = 10e3; st.R2 = 10e3;
+        st.rpull = 1e3; st.Rs = 22e3; st.Ci = 100e-9; st.tpress = 20e-3;
+        setSourceMode('pulldown');
+      } else if (p === 'weakpd') {
+        st.Rf = 10e3; st.C = 1e-6; st.R1 = 10e3; st.R2 = 10e3;
+        st.rpull = 47e3; st.Rs = 10e3; st.Ci = 22e-9; st.tpress = 3e-3;
+        setSourceMode('pulldown');
+      } else if (p === 'retrig') {
+        st.Rf = 10e3; st.C = 1e-6; st.R1 = 10e3; st.R2 = 10e3;
+        st.Rs = 10e3; st.Ci = 22e-9; st.tin = 10e-3;
+        setSourceMode('square');
+      }
+      st.timebaseIdx = -1;
+      syncInputsFromState();
+      updateSimAll();
+    };
+  });
+
+  /* Base dei tempi e canali */
+  $('tbAuto').onclick = () => { st.timebaseIdx = -1; updateSimAll(); };
+  $('tbIn').onclick = () => {
+    if (st.timebaseIdx < 0) {
+      const cur = lastSim ? lastSim.win : 20e-3;
+      st.timebaseIdx = TB_STEPS.findIndex(v => v >= cur);
+      if (st.timebaseIdx < 0) st.timebaseIdx = TB_STEPS.length - 1;
+    }
+    st.timebaseIdx = Math.max(0, st.timebaseIdx - 1);
+    updateSimAll();
+  };
+  $('tbOut').onclick = () => {
+    if (st.timebaseIdx < 0) {
+      const cur = lastSim ? lastSim.win : 20e-3;
+      st.timebaseIdx = TB_STEPS.findIndex(v => v >= cur);
+      if (st.timebaseIdx < 0) st.timebaseIdx = TB_STEPS.length - 2;
+    }
+    st.timebaseIdx = Math.min(TB_STEPS.length - 1, st.timebaseIdx + 1);
+    updateSimAll();
+  };
+
+  for (const [id, key] of [['chkVi', 'vi'], ['chkDeriv', 'deriv'], ['chkVc', 'vc'], ['chkVo', 'vo'], ['chkVplus', 'vplus'], ['chkTh', 'th']]) {
+    $(id).onchange = e => { st.ch[key] = e.target.checked; if (lastSim) renderScope(lastSim); };
+  }
+
+  $('cursorRange').oninput = e => {
+    stopAnim();
+    st.cursorFrac = Number(e.target.value) / 1000;
+    if (lastSim) renderScope(lastSim);
+  };
+
+  // Trascinamento diretto cursore su SVG oscilloscopio
+  let scopeDrag = false;
+  function setCursorFromEvent(e) {
+    const svg = $('scopeSvg');
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    st.cursorFrac = Math.max(0, Math.min(1, (p.x - 58) / (660 - 58)));
+    $('cursorRange').value = Math.round(st.cursorFrac * 1000);
+    if (lastSim) renderScope(lastSim);
+  }
+  $('scopeSvg').addEventListener('pointerdown', e => {
+    stopAnim(); scopeDrag = true;
+    $('scopeSvg').setPointerCapture(e.pointerId);
+    setCursorFromEvent(e);
+  });
+  $('scopeSvg').addEventListener('pointermove', e => { if (scopeDrag) setCursorFromEvent(e); });
+  $('scopeSvg').addEventListener('pointerup', () => { scopeDrag = false; });
+  $('scopeSvg').addEventListener('pointercancel', () => { scopeDrag = false; });
+
+  /* ========== TAB 1: INTERATTIVITÀ FIGURE TEORIA ========== */
+  let fig1Focus = 'all', fig1Stage = 'rest';
+  const stageCaptions = {
+    rest: '<b>1. Stato stabile (riposo):</b> V<sub>o</sub> = +V<sub>sat</sub>, V<sub>+</sub> = +βV<sub>sat</sub>. Il diodo D conduce (ON) e blocca v<sub>C</sub> = V<sub>−</sub> = +0,7 V.',
+    trigger: '<b>2. Innesco (fronte ↓):</b> il derivatore C<sub>i</sub>–R<sub>s</sub> genera uno spillo negativo che attraversa D<sub>i</sub> (ON) e porta V<sub>+</sub> sotto 0,7 V: l\'Op-Amp commuta a −V<sub>sat</sub>!',
+    discharge: '<b>3. Temporizzazione (stato quasi-stabile T):</b> V<sub>o</sub> = −V<sub>sat</sub>, V<sub>+</sub> = −βV<sub>sat</sub>. Il diodo D è interdetto (OFF) e C si scarica esponenzialmente attraverso R<sub>f</sub>.',
+    recovery: '<b>4. Fine ciclo e recupero (T<sub>rec</sub>):</b> appena v<sub>C</sub> scende sotto −βV<sub>sat</sub>, l\'uscita torna a +V<sub>sat</sub> e C si ricarica rapidamente fino a +0,7 V.'
+  };
+  function updateFig1() {
+    $('fig1Mount').innerHTML = renderMonoSchematic({ focus: fig1Focus, stage: fig1Stage, sourceMode: 'none' });
+    $('fig1Caption').innerHTML = stageCaptions[fig1Stage];
+  }
+  document.querySelectorAll('[data-focus]').forEach(btn => {
+    btn.onclick = () => {
+      fig1Focus = btn.dataset.focus;
+      document.querySelectorAll('[data-focus]').forEach(b => b.classList.toggle('is-on', b === btn));
+      updateFig1();
+    };
+  });
+  document.querySelectorAll('[data-pstage]').forEach(btn => {
+    btn.onclick = () => {
+      fig1Stage = btn.dataset.pstage;
+      document.querySelectorAll('[data-pstage]').forEach(b => b.classList.toggle('is-on', b === btn));
+      updateFig1();
+    };
+  });
+
+  const pullCaptions = {
+    pulldown: 'Configurazione <b>Pull-Down</b> (scelta a lezione): a riposo R<sub>pd</sub> mantiene V<sub>i</sub> = 0 V. Alla pressione si genera uno spillo positivo bloccato da D<sub>i</sub>; al <b>rilascio</b> R<sub>pd</sub> crea il fronte di discesa che innesca il monostabile.',
+    pullup: 'Configurazione <b>Pull-Up</b>: a riposo R<sub>pu</sub> mantiene V<sub>i</sub> = +V<sub>cc</sub>. Alla <b>pressione</b> il tasto cortocircuita V<sub>i</sub> a massa creando un fronte di discesa netto (spillo negativo massimo) che innesca subito il circuito!',
+    floating: '<b>Errore tipico in laboratorio:</b> senza resistenza di Pull-Down o Pull-Up, quando il tasto è aperto il condensatore C<sub>i</sub> non ha percorso di scarica e il filo flottante capta disturbi elettromagnetici.'
+  };
+  function updateFig3(mode) {
+    $('fig3Mount').innerHTML = renderFig3Pull(mode);
+    $('fig3Caption').innerHTML = pullCaptions[mode];
+  }
+  document.querySelectorAll('[data-pullmode]').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('[data-pullmode]').forEach(b => b.classList.toggle('is-on', b === btn));
+      updateFig3(btn.dataset.pullmode);
+    };
+  });
+
+  /* ========== TAB 3: PROGETTO GUIDATO (SERIE E12) ========== */
+  let desMode = 'pulldown';
+  let lastDesign = null;
+
+  function calcDesign() {
+    const tVal = Math.max(0.01, Number($('desT').value) || 10);
+    const unit = $('desTUnit').value;
+    const Ttarget = tVal * (unit === 's' ? 1 : unit === 'ms' ? 1e-3 : 1e-6);
+    const C = Number($('desC').value);
+    const betaChoice = Number($('desBeta').value);
+    const Vsat = Number($('desVsat').value);
+    const Vcc = Number($('desVcc').value);
+    const Vg = 0.7;
+
+    let R1 = 10e3, R2 = 10e3;
+    if (Math.abs(betaChoice - 0.3333) < 0.01) { R1 = 22e3; R2 = 10e3; }
+    else if (Math.abs(betaChoice - 0.5) < 0.01) { R1 = 10e3; R2 = 10e3; }
+    else if (Math.abs(betaChoice - 0.6321) < 0.01) { R1 = 10e3; R2 = 18e3; }
+    else { R1 = 10e3; R2 = 22e3; }
+
+    const beta = R2 / (R1 + R2);
+    const vth = beta * Vsat;
+    const lnExact = Math.log((Vsat + Vg) / (Vsat * (1 - beta)));
+    const lnApprox = Math.log(1 / (1 - beta));
+
+    const RfTheo = Ttarget / (C * lnExact);
+    const RfApprox = Ttarget / (C * lnApprox);
+    const RfE12 = nearestE12(RfTheo);
+    const TE12 = RfE12 * C * lnExact;
+    const errPct = ((TE12 - Ttarget) / Ttarget) * 100;
+    const Trec = RfE12 * C * Math.log((Vsat * (1 + beta)) / (Vsat - Vg));
+    const fmax = 1 / (TE12 + Trec);
+
+    // Dimensionamento derivatore (tau_i ≈ T / 15) e pulsante
+    const Rs = 10e3;
+    const CiTheo = (TE12 / 15) / Rs;
+    const CiE12 = Math.max(1e-9, nearestE12(CiTheo));
+    const tauI = Rs * CiE12;
+    const Rpull = desMode === 'pulldown' ? 1e3 : 10e3;
+
+    // Verifica margine di innesco
+    const Rth = (R1 * R2) / (R1 + R2);
+    const RsrcFall = desMode === 'pulldown' ? Rpull : 0;
+    const vDerivMin = -Vcc * (Rs / (Rs + RsrcFall));
+    const ReqFall = RsrcFall > 0 ? (Rs * RsrcFall) / (Rs + RsrcFall) : 0;
+    const vPlusMin = (vth - vDerivMin > Vg)
+      ? (ReqFall < 1 ? (vDerivMin + Vg) : (vth / Rth + (vDerivMin + Vg) / ReqFall) / (1 / Rth + 1 / ReqFall))
+      : vth;
+    const trigOk = vPlusMin < Vg - 0.1;
+
+    $('desRfTheo').textContent = fmtOhm(RfTheo);
+    $('desRfApprox').textContent = `Semplificata (senza V_γ): ${fmtOhm(RfApprox)}`;
+    $('desRfE12').textContent = fmtOhm(RfE12);
+    $('desTE12').textContent = `T effettiva: ${fmtTime(TE12)} (${errPct >= 0 ? '+' : ''}${fmtIT(errPct, 1)}%)`;
+    $('desR12').textContent = `${fmtOhm(R1)} / ${fmtOhm(R2)}`;
+    $('desTh').textContent = `β = ${fmtIT(beta, 2)} · Soglie ±${fmtIT(vth, 2)} V`;
+    $('desTrec').textContent = fmtTime(Trec);
+    $('desFmax').textContent = `f_max ≈ ${fmtFreq(fmax)}`;
+
+    $('desPullTitle').textContent = desMode === 'pulldown'
+      ? '2. Rete di innesco: Pulsante Pull-Down (scatta al rilascio) + Derivatore'
+      : '2. Rete di innesco: Pulsante Pull-Up (scatta alla pressione) + Derivatore';
+    $('desRpullLbl').innerHTML = desMode === 'pulldown' ? 'Resistenza Pull-Down R<sub>pd</sub>' : 'Resistenza Pull-Up R<sub>pu</sub>';
+    $('desRpullVal').textContent = fmtOhm(Rpull);
+    $('desRpullNote').textContent = desMode === 'pulldown'
+      ? `R_pd ≪ R_s (10 kΩ): spillo attenuato solo al ${fmtIT(Rs / (Rs + Rpull) * 100, 0)}%`
+      : 'Al tasto premuto il nodo va a GND diretto: spillo negativo pieno!';
+    $('desDerivVal').textContent = `${fmtCap(CiE12)} · ${fmtOhm(Rs)}`;
+    $('desTauINote').textContent = `τᵢ = ${fmtTime(tauI)} (T / τᵢ = ${fmtIT(TE12 / tauI, 1)})`;
+
+    $('desTriggerCheck').innerHTML = trigOk
+      ? `<span class="badge clamp">Innesco verificato</span> Picco derivatore ${fmtV(vDerivMin, 1)} → V<sub>+,min</sub> = ${fmtV(vPlusMin, 1)} &lt; +0,7 V.`
+      : `<span class="badge trig">Innesco insufficiente!</span> Con V<sub>cc</sub> = ${Vcc} V e β = ${fmtIT(beta, 2)}, V<sub>+,min</sub> = ${fmtV(vPlusMin, 1)} non scende sotto +0,7 V. Aumenta V<sub>cc</sub> o riduci β.`;
+
+    const warnEl = $('desWarn');
+    const warns = [];
+    if (RfTheo < 1e3 || RfTheo > 2.2e6) warns.push(`R<sub>f</sub> = ${fmtOhm(RfTheo)} fuori intervallo comodo (1 kΩ – 2,2 MΩ): scegli un diverso valore di condensatore C.`);
+    if (!trigOk) warns.push(`Tensione di comando V<sub>cc</sub> insufficiente per scattare contro +βV<sub>sat</sub> = ${fmtV(vth, 1)}.`);
+    if (warns.length) { warnEl.innerHTML = warns.join('<br>'); warnEl.classList.remove('hidden'); }
+    else warnEl.classList.add('hidden');
+
+    $('desSteps').innerHTML = `
+      <h4 style="margin-bottom:6px">Procedimento passo-passo</h4>
+      <ol class="deriv-list" style="margin:0;font-size:12.8px">
+        <li>Dal partitore del Trigger: β = R₂/(R₁ + R₂) = ${fmtOhm(R2)} / (${fmtOhm(R1)} + ${fmtOhm(R2)}) = <b>${fmtIT(beta, 3)}</b> → soglie ±${fmtIT(vth, 2)} V.</li>
+        <li>Fattore logaritmico esatto: ln[(${Vsat} + 0,7) / (${Vsat}·(1 − ${fmtIT(beta, 3)}))] = <b>${fmtIT(lnExact, 3)}</b>.</li>
+        <li>Resistenza di temporizzazione: R<sub>f</sub> = T / (C · ${fmtIT(lnExact, 3)}) = ${fmtTime(Ttarget)} / (${fmtCap(C)} · ${fmtIT(lnExact, 3)}) = <b>${fmtOhm(RfTheo)}</b> → valore E12: <b>${fmtOhm(RfE12)}</b>.</li>
+        <li>Derivatore veloce (τ<sub>i</sub> ≈ T/15): scelta R<sub>s</sub> = 10 kΩ, si ottiene C<sub>i</sub> ≈ <b>${fmtCap(CiE12)}</b> (τ<sub>i</sub> = ${fmtTime(tauI)}).</li>
+        <li>Stadio pulsante (${desMode === 'pulldown' ? 'Pull-Down R<sub>pd</sub> = 1 kΩ verso massa, innesco al rilascio' : 'Pull-Up R<sub>pu</sub> = 10 kΩ verso +V<sub>cc</sub>, innesco alla pressione'}).</li>
+      </ol>`;
+
+    lastDesign = { Rf: RfE12, C, R1, R2, Vsat, Vcc, Rs, Ci: CiE12, rpull: Rpull, mode: desMode, T: TE12 };
+  }
+
+  $('desModePD').onclick = () => { desMode = 'pulldown'; $('desModePD').classList.add('active'); $('desModePU').classList.remove('active'); calcDesign(); };
+  $('desModePU').onclick = () => { desMode = 'pullup'; $('desModePU').classList.add('active'); $('desModePD').classList.remove('active'); calcDesign(); };
+  for (const id of ['desT', 'desTUnit', 'desC', 'desBeta', 'desVsat', 'desVcc']) $(id).addEventListener('input', calcDesign);
+  $('desApplySim').onclick = () => {
+    if (!lastDesign) return;
+    st.Rf = Math.max(1e3, Math.min(220e3, lastDesign.Rf));
+    st.C = Math.max(0.05e-6, Math.min(10e-6, lastDesign.C));
+    st.R1 = lastDesign.R1; st.R2 = lastDesign.R2;
+    st.Vsat = lastDesign.Vsat; st.vcc = lastDesign.Vcc;
+    st.Rs = lastDesign.Rs; st.Ci = Math.max(1e-9, Math.min(220e-9, lastDesign.Ci));
+    st.rpull = lastDesign.rpull;
+    st.tpress = Math.max(0.5e-3, Math.min(80e-3, lastDesign.T * 0.4));
+    st.model = 'exact';
+    $('modExact').classList.add('active'); $('modApprox').classList.remove('active');
+    $('rowVgamma').classList.remove('hidden');
+    switchTab('sim');
+    setSourceMode(lastDesign.mode);
+    syncInputsFromState();
+    updateSimAll();
+  };
+
+  /* ========== TAB 4: VERIFICA (6 DOMANDE) ========== */
+  const QUESTIONS = [
+    {
+      tag: 'Limitatore D (Teal)',
+      badge: 'clamp',
+      q: 'Qual è la funzione del diodo D collegato in parallelo al condensatore C nello stato stabile di riposo?',
+      opts: [
+        'Bloccare la tensione vC a circa +0,7 V impedendo che superi +βVsat e garantendo uno stato stabile ripetibile.',
+        'Raddoppiare la durata dell\'impulso T caricando C fino a +2Vsat.',
+        'Generare gli impulsi a spillo quando si preme il pulsante d\'ingresso.',
+        'Invertire la polarità del Trigger di Schmitt durante il riposo.'
+      ],
+      ans: 0,
+      exp: 'Con Vo = +Vsat il condensatore C tenderebbe a caricarsi oltre +βVsat facendo oscillare il circuito come un astabile. Il diodo D in diretta blocca vC a Vγ ≈ 0,7 V (< βVsat), fissando uno stato stabile sicuro.'
+    },
+    {
+      tag: 'Derivatore & Diodo Di',
+      badge: 'rect',
+      q: 'Con il diodo Di orientato con l\'anodo sul pin (+) e il catodo sul derivatore Ci–Rs, quale fronte di Vi innesca il monostabile?',
+      opts: [
+        'Solo il fronte di salita (spillo positivo), perché polarizza direttamente Di.',
+        'Solo il fronte di discesa (spillo negativo), che polarizza direttamente Di e porta V+ sotto 0,7 V.',
+        'Entrambi i fronti, generando due impulsi per ogni pressione del pulsante.',
+        'Nessun fronte: Di blocca sempre tutti i segnali provenienti dal derivatore.'
+      ],
+      ans: 1,
+      exp: 'Il catodo di Di è sul derivatore: uno spillo negativo porta il catodo molto sotto V+ (+βVsat), mandando Di in conduzione diretta e trascinando V+ al di sotto di V− = 0,7 V.'
+    },
+    {
+      tag: 'Formula della durata T',
+      badge: 'rc',
+      q: 'Nel monostabile con R1 = 10 kΩ, R2 = 10 kΩ (β = 0,5) e Vsat = 12 V, cosa accade alla durata T dell\'impulso se raddoppiamo la resistenza Rf?',
+      opts: [
+        'La durata T si dimezza.',
+        'La durata T resta invariata perché dipende solo da β.',
+        'La durata T raddoppia, essendo direttamente proporzionale al prodotto Rf · C.',
+        'La durata T quadruplica.'
+      ],
+      ans: 2,
+      exp: 'Dalla formula T = Rf·C·ln[(Vsat+Vγ)/(Vsat(1−β))], T è linearmente proporzionale alla costante di tempo τ = Rf·C: raddoppiando Rf, la scarica esponenziale diventa due volte più lenta e T raddoppia.'
+    },
+    {
+      tag: 'Pull-Down vs Pull-Up',
+      badge: 'pull',
+      q: 'Collegando un pulsante meccanico in configurazione Pull-Down (pulsante verso +Vcc, Rpd verso massa) prima del derivatore, in quale momento scatta il monostabile?',
+      opts: [
+        'Appena si preme il pulsante (fronte di salita).',
+        'Al rilascio del pulsante, quando Rpd riporta Vi a 0 V generando il fronte di discesa.',
+        'Continuamente finché il pulsante resta premuto.',
+        'Non scatta mai perché serve sempre una batteria negativa.'
+      ],
+      ans: 1,
+      exp: 'In Pull-Down la pressione crea un fronte di salita (spillo positivo, bloccato da Di). Al rilascio Rpd porta Vi da +Vcc a 0 V creando il fronte di discesa che genera lo spillo negativo di innesco. In Pull-Up accade l\'opposto: scatta subito alla pressione!'
+    },
+    {
+      tag: 'Laboratorio Pull-Down',
+      badge: 'deriv',
+      q: 'In configurazione Pull-Down con Rs = 10 kΩ, montiamo per errore Rpd = 47 kΩ. Cosa succede al rilascio del pulsante?',
+      opts: [
+        'L\'impulso d\'uscita T diventa quasi cinque volte più lungo.',
+        'Il partitore Rs/(Rs + Rpd) attenua fortemente lo spillo negativo, rischiando il mancato innesco del trigger.',
+        'Il diodo D si brucia per sovracorrente.',
+        'Il circuito si trasforma in un generatore di onda triangolare.'
+      ],
+      ans: 1,
+      exp: 'Al rilascio Ci si scarica attraverso Rpd + Rs: la tensione dello spillo su Rs è −Vcc · Rs/(Rs + Rpd). Con Rpd = 47 kΩ e Rs = 10 kΩ passa meno del 18% di −Vcc e V+ potrebbe non scendere sotto 0,7 V!'
+    },
+    {
+      tag: 'Stabilità e Recupero',
+      badge: 'trig',
+      q: 'Perché dopo la fine dell\'impulso T occorre attendere il tempo di recupero Trec prima di inviare un nuovo trigger?',
+      opts: [
+        'Per permettere al condensatore C di ricaricarsi da −βVsat fino a +Vγ (0,7 V); altrimenti il ciclo successivo parte più basso e dura meno di T.',
+        'Perché l\'Op-Amp si spegne automaticamente per un intervallo pari a Trec.',
+        'Per consentire alla resistenza R1 di raffreddarsi.',
+        'Non serve attendere: C torna istantaneamente a +0,7 V in tempo zero.'
+      ],
+      ans: 0,
+      exp: 'Al termine di T, vC si trova a −βVsat. Quando Vo torna a +Vsat, C si ricarica tramite Rf con costante τ = RfC fino a +0,7 V. Un nuovo innesco prematuro troverebbe vC < 0,7 V, accorciando la scarica successiva.'
+    }
+  ];
+
+  const quizAnswers = new Array(QUESTIONS.length).fill(null);
+
+  function renderQuiz() {
+    const score = quizAnswers.filter((a, i) => a === QUESTIONS[i].ans).length;
+    $('quizScore').textContent = `Punteggio: ${score} / ${QUESTIONS.length}`;
+    $('quizList').innerHTML = QUESTIONS.map((item, idx) => {
+      const picked = quizAnswers[idx];
+      const answered = picked !== null;
+      return `
+        <div class="qcard">
+          <div class="qcard-head">
+            <span class="qnum">Domanda ${idx + 1} di ${QUESTIONS.length}</span>
+            <span class="badge ${item.badge}">${item.tag}</span>
+          </div>
+          <div class="qprompt">${item.q}</div>
+          <div class="qopts">
+            ${item.opts.map((opt, oi) => {
+              let cls = 'qopt';
+              if (answered) {
+                if (oi === item.ans) cls += ' correct';
+                else if (oi === picked) cls += ' wrong';
+              }
+              return `<button type="button" class="${cls}" data-q="${idx}" data-o="${oi}" ${answered ? 'disabled' : ''}><b>${String.fromCharCode(65 + oi)}.</b><span>${opt}</span></button>`;
+            }).join('')}
+          </div>
+          ${answered ? `<div class="qfeedback ${picked === item.ans ? 'ok' : 'ko'}"><b>${picked === item.ans ? 'Corretto!' : 'Non corretto.'}</b> ${item.exp}</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+
+  $('quizList').addEventListener('click', e => {
+    const btn = e.target.closest('[data-q]');
+    if (!btn) return;
+    const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+    if (quizAnswers[qi] !== null) return;
+    quizAnswers[qi] = oi;
+    renderQuiz();
+  });
+  $('quizReset').onclick = () => { quizAnswers.fill(null); renderQuiz(); };
+
+  /* ========== NAVIGAZIONE TAB ========== */
+  const TABS = [
+    ['tabTheory', 'view-theory', 'Codice cromatico a 6 colori coerente con gli appunti di lezione.'],
+    ['tabSim', 'view-sim', 'Premi e rilascia il pulsante per confrontare Pull-Down, Pull-Up e onda quadra.'],
+    ['tabDesign', 'view-design', 'Calcola Rf (serie E12), derivatore e rete pulsante a partire dalla durata T.'],
+    ['tabQuiz', 'view-quiz', 'Verifica i 5 blocchi del monostabile e il dimensionamento di Pull-Down / Pull-Up.']
+  ];
+  function switchTab(target) {
+    stopAnim();
+    const map = { theory: 'tabTheory', sim: 'tabSim', design: 'tabDesign', quiz: 'tabQuiz' };
+    const activeId = map[target] || target;
+    for (const [btnId, viewId, note] of TABS) {
+      const on = btnId === activeId;
+      $(btnId).classList.toggle('active', on);
+      $(btnId).setAttribute('aria-pressed', String(on));
+      $(viewId).classList.toggle('hidden', !on);
+      if (on) $('navNote').textContent = note;
+    }
+    if (activeId === 'tabSim') updateSimAll();
+    if (activeId === 'tabDesign') calcDesign();
+  }
+  $('tabTheory').onclick = () => switchTab('theory');
+  $('tabSim').onclick = () => switchTab('sim');
+  $('tabDesign').onclick = () => switchTab('design');
+  $('tabQuiz').onclick = () => switchTab('quiz');
+  $('ctaGoSim').onclick = () => switchTab('sim');
+
+  /* ========== AVVIO INIZIALE ========== */
+  updateFig1();
+  $('fig2Mount').innerHTML = renderFig2Waveforms();
+  updateFig3('pulldown');
+  syncInputsFromState();
+  updateSimAll();
+  calcDesign();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
+'''
+
+with open('circuito-monostabile.html', 'w', encoding='utf-8') as f:
+    f.write(html_code)
+
+print("Saved circuito-monostabile.html, size:", len(html_code), "bytes")
