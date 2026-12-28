@@ -21,6 +21,12 @@
 <section class="card"><h2>Attività per la classe</h2><ol><li>Per il limitatore semplice, aumenta R₂ da 10 kΩ a 28 kΩ: verifica che la soglia scenda da 0,7 V a 0,25 V.</li><li>Porta R₂ a 100 kΩ e mantieni 5 Vp: individua la saturazione positiva a +14 V per Vᵢ ≤ −1,4 V.</li><li>Con due Zener in antiserie, scegli VZ₁ = 3,3 V e VZ₂ = 5,1 V: prevedi i limiti +4,0 V e −5,8 V prima di leggere i grafici.</li><li>Passa alla lezione B e confronta il raddrizzamento di precisione con il clipping a −0,7 V: sono due funzioni differenti.</li></ol><details><summary>Riferimenti delle lezioni</summary><ul><li><a href="https://www.overleaf.com/read/ydqdzqpznjwd#3dd7c8">Lezione Overleaf 1</a></li><li><a href="https://www.overleaf.com/read/dbwgbxnghpqd#6952b5">Lezione Overleaf 2</a></li></ul></details></section></main><footer>Pagina didattica autonoma · Modulo 1 · A.S. 2026–27</footer>
 <script>
 (()=>{'use strict';const $=id=>document.getElementById(id),num=id=>Number($(id).value),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const instantReadouts={};
+function addInstantReadout(stateId,labels){const grid=document.createElement('div');grid.className='instant-readout';grid.setAttribute('role','group');grid.setAttribute('aria-label','Valori istantanei e soglie del modello');instantReadouts[stateId]=labels.map(label=>{const cell=document.createElement('div');cell.className='instant-value';const caption=document.createElement('small');caption.textContent=label;const value=document.createElement('strong');value.textContent='—';cell.append(caption,value);grid.append(cell);return value});$(stateId).before(grid)}
+function setInstantReadout(stateId,values){instantReadouts[stateId].forEach((value,i)=>{value.textContent=values[i]})}
+addInstantReadout('fullState',['Vᵢ istantanea','Vₒ istantanea','Soglia modello']);
+addInstantReadout('animAState',['Vᵢ istantanea','Vₒ istantanea','Soglie Vᵢ']);
+addInstantReadout('animBState',['Vᵢ istantanea','Vₒ istantanea','Soglia modello']);
 function diode(x,y,dir,z=false){const a=dir===1?x-13:x+13,c=dir===1?x+13:x-13;const base=dir===1?x-8:x+8,tip=dir===1?x+8:x-8;return `<path d="M${base} ${y-12}L${tip} ${y}L${base} ${y+12}Z" fill="#ffe9e9"/><path d="M${c} ${y-14}V${y+14}"/>${z?`<path d="M${c-5} ${y-14}h5 M${c} ${y+14}h5"/>`:''}`}
 function circuit(k){
 const single=['d','dr','z','zr'].includes(k);
@@ -169,6 +175,7 @@ rectCircuit();
     const t=phase*5,vi=fullTri(t,a),pos=$('fullKind').value==='pos',vo=(pos?1:-1)*Math.abs(vi);
     fullMarker('fullTransfer',vi,vo,-a,a,-a-1,a+1);
     fullMarker('fullWaves',t,vo,0,15,-a-1,a+1);
+    setInstantReadout('fullState',[`${vi.toFixed(2)} V`,`${vo.toFixed(2)} V`,'0,00 V · diodi ideali']);
     let state=fullDiodeVisual();
     $('fullState').textContent=`t = ${t.toFixed(2)} ms · Vᵢ = ${vi.toFixed(2)} V · Vₒ = ${vo.toFixed(2)} V · ${state}`;
   }
@@ -226,6 +233,12 @@ rectCircuit();
     const a=p==='animA'?num('amp'):num('ra');
     fullMarker(p==='animA'?'transfer':'rt',vi,vo,-a,a,-yr,yr);
     fullMarker(p==='animA'?'waves':'rw',t,vo,0,20,-yr,yr);
+    if(p==='animA'){
+      const g=num('r2')/num('r1'),[lo,hi]=limits($('kind').value,num('vz1'),num('vz2'));
+      setInstantReadout('animAState',[`${vi.toFixed(2)} V`,`${vo.toFixed(2)} V`,`Vₒ alto: ${(-hi/g).toFixed(3)} V · Vₒ basso: ${(-lo/g).toFixed(3)} V`]);
+    }else{
+      setInstantReadout('animBState',[`${vi.toFixed(2)} V`,`${vo.toFixed(2)} V`,'0,00 V · saturazione ±14 V']);
+    }
     $(p+'State').textContent=`t = ${t.toFixed(2)} ms · Vᵢ = ${vi.toFixed(2)} V · Vₒ = ${vo.toFixed(2)} V · ${state}`;
   }
   function abFrame(p,ts){const s=animAB[p];if(!s.playing)return;if(s.last){const dt=Math.min(60,ts-s.last);$(p+'Phase').value=(Number($(p+'Phase').value)+dt*.12)%1001}s.last=ts;abRender(p);s.raf=requestAnimationFrame(x=>abFrame(p,x))}
@@ -249,4 +262,9 @@ rectCircuit();
   #rect .grid:has(#rectCircuit){max-height:38dvh;overflow:auto;padding:8px;border:1px solid #dce7f0;border-radius:8px}
   #lim .controls,#rect .controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 }
+.instant-readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0}
+.instant-value{min-width:0;padding:8px 10px;border:1px solid #cfe0eb;border-radius:8px;background:#f6fafc}
+.instant-value small{display:block;color:#52687b;font-size:11px;font-weight:650}
+.instant-value strong{display:block;margin-top:3px;color:#145d91;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:600px){.instant-readout{gap:5px}.instant-value{padding:7px}.instant-value strong{font-size:13px}}
 </style></body></html>
