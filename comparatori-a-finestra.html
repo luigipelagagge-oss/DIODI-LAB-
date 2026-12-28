@@ -455,6 +455,40 @@
       color: var(--subtle);
     }
   </style>
+  <style>
+    @media (min-width: 601px) {
+      .section-stack#tab-uni, .section-stack#tab-dual {
+        display: grid;
+        grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+        align-items: start;
+        gap: 12px;
+      }
+      .section-stack#tab-uni > .card.card-pad,
+      .section-stack#tab-dual > .card.card-pad {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .section-stack#tab-uni > .grid-2:nth-child(2),
+      .section-stack#tab-dual > .grid-2:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .section-stack#tab-uni > .grid-2:not(:nth-child(2)),
+      .section-stack#tab-dual > .grid-2:not(:nth-child(2)) {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 600px) {
+      .section-stack#tab-uni > .card.card-pad,
+      .section-stack#tab-dual > .card.card-pad {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        max-height: 42dvh;
+        overflow: auto;
+      }
+    }
+  </style>
 </head>
 <body>
 
