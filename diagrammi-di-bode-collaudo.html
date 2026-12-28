@@ -1,0 +1,2730 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagrammi di Bode · DIODI-LAB</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --navy:#142c40;
+  --accent:#2498b2;
+  --blue:#126aab;
+  --teal:#087f76;
+  --orange:#b65a19;
+  --violet:#7c3aed;
+  --red:#c81e1e;
+  --mag:#c0266a;
+  --warn-bg:#fff4e5;
+  --warn-ink:#8b4b12;
+  --ok-bg:#e7f5ee;
+  --ok-ink:#126447;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+sub,sup{font-size:.74em;line-height:0}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid #c7d7e1;
+  background:#fff;
+  color:var(--ink);
+  border-radius:7px;
+  padding:6px 11px;
+  font-weight:600;
+  font-size:12px;
+  transition:background .15s,border-color .15s,color .15s,opacity .15s;
+}
+button:hover:not(:disabled){background:#eaf4fb;border-color:#82b5d8}
+button:disabled{opacity:.42;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+button.active,button.primary{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#82b5d8;
+}
+button.teal-btn{
+  background:var(--teal);
+  color:#fff;
+  border-color:var(--teal);
+}
+button.teal-btn:hover:not(:disabled){background:#066860;border-color:#066860}
+button.navy-btn{
+  background:var(--navy);
+  color:#fff;
+  border-color:var(--navy);
+}
+button.navy-btn:hover:not(:disabled){background:#1f4360;border-color:#1f4360}
+button.danger{
+  color:#a12727;
+  border-color:#e5b9b9;
+}
+button.danger:hover:not(:disabled){background:#fef2f2;border-color:#d88c8c}
+
+/* Header uniforme DIODI-LAB */
+.page-head{
+  background:var(--navy);
+  color:#fff;
+  padding:14px 24px;
+  border-bottom:3px solid var(--accent);
+}
+.page-head-inner{
+  max-width:1520px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#b5dce7;
+  font-weight:750;
+  display:block;
+  margin-bottom:3px;
+}
+.page-head h1{font-size:22px;letter-spacing:-.01em}
+.page-head p{color:#d2e6f0;font-size:13px;margin-top:2px}
+.head-nav{display:flex;gap:6px;flex-wrap:wrap}
+.head-nav a{
+  text-decoration:none;
+  color:#fff;
+  background:#234359;
+  border:1px solid #4d6f85;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+}
+.head-nav a:hover{background:#345970}
+
+/* Layout principale */
+.wrap{
+  max-width:1520px;
+  margin:0 auto;
+  padding:14px 16px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:15px 18px;
+}
+.card-eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--blue);
+  font-weight:750;
+  margin-bottom:4px;
+}
+.sec-title{
+  font-size:17px;
+  color:var(--navy);
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12.5px}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap}
+.preset-bar button{font-size:11.5px;padding:5px 9px}
+
+/* Formula strip */
+.tf-banner{
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--blue);
+  border-radius:9px;
+  padding:11px 15px;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  margin-bottom:13px;
+}
+.tf-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.tf-main{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:19px;
+  color:var(--navy);
+}
+.tf-frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  line-height:1.25;
+}
+.tf-num{
+  border-bottom:1.8px solid var(--navy);
+  padding:0 8px 3px;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.tf-den{
+  padding:3px 8px 0;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+.tf-factor{
+  display:inline-flex;
+  align-items:center;
+  padding:1px 6px;
+  border-radius:5px;
+  font-weight:700;
+  border:1.5px solid transparent;
+  transition:opacity .15s,transform .15s;
+}
+.tf-factor.excluded{
+  opacity:.36;
+  text-decoration:line-through;
+  filter:grayscale(.4);
+}
+.tf-evans{
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:14px;
+  color:#385063;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:4px 10px;
+}
+.tf-badges{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.tf-badge{
+  font-size:11px;
+  font-weight:700;
+  padding:3px 9px;
+  border-radius:999px;
+  background:#e5f1fb;
+  color:#064e84;
+  border:1px solid #b3d4ee;
+}
+.tf-badge.auto-win{
+  background:#e7f5ee;
+  color:#115e43;
+  border-color:#9bd2b8;
+}
+
+/* Griglia simulatore: spazio generoso ai grafici */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(320px, 0.78fr) minmax(0, 1.72fr);
+  gap:14px;
+  align-items:start;
+}
+.sim-grid.wide-plots{
+  grid-template-columns:1fr;
+}
+.sim-grid.wide-plots .left-col{
+  order:2;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.sim-grid.wide-plots .right-col{
+  order:1;
+}
+.sim-col{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+.ctrl-box{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.ctrl-box h3{
+  font-size:14px;
+  color:var(--navy);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.field-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.field{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.field.full{grid-column:1/-1}
+.field label{
+  font-size:11.5px;
+  font-weight:700;
+  color:#365063;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.field select,.field input[type=number]{
+  width:100%;
+  border:1px solid #bfd1dd;
+  border-radius:7px;
+  padding:6px 8px;
+  background:#fff;
+  color:var(--ink);
+  font-size:13px;
+}
+.field input[type=range]{
+  width:100%;
+  accent-color:var(--blue);
+  margin:2px 0 0;
+  cursor:pointer;
+}
+.alert-box{
+  background:var(--warn-bg);
+  color:var(--warn-ink);
+  border:1px solid #f0c994;
+  border-radius:7px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:600;
+  display:none;
+}
+.alert-box.show{display:block}
+.damp-info{
+  background:#eef6fc;
+  border:1px solid #c3dcef;
+  border-radius:7px;
+  padding:7px 9px;
+  font-size:12px;
+  color:#14466b;
+}
+
+/* Lista componenti montati */
+.comp-list{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.comp-item{
+  background:#fff;
+  border:1px solid var(--line);
+  border-left:5px solid var(--blue);
+  border-radius:8px;
+  padding:8px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  transition:box-shadow .15s,border-color .15s,opacity .15s;
+}
+.comp-item.in-sum{
+  box-shadow:0 1px 6px rgba(20,44,64,.08);
+}
+.comp-item.not-in-sum{
+  background:#fafcfd;
+}
+.comp-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.comp-title{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:0;
+}
+.color-dot{
+  width:11px;
+  height:11px;
+  border-radius:50%;
+  flex:none;
+  border:1.5px solid rgba(0,0,0,.15);
+}
+.comp-name{
+  font-weight:700;
+  font-size:12.5px;
+  color:var(--navy);
+}
+.comp-expr{
+  font-family:Cambria,"Times New Roman",serif;
+  font-size:13px;
+  color:#385063;
+  background:#f1f6f9;
+  padding:1px 6px;
+  border-radius:4px;
+}
+.comp-actions{
+  display:flex;
+  align-items:center;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.comp-actions button{
+  padding:4px 7px;
+  font-size:11px;
+}
+.sum-toggle-btn.included{
+  background:var(--ok-bg);
+  color:var(--ok-ink);
+  border-color:#88cba8;
+}
+.sum-toggle-btn.excluded{
+  background:#fff;
+  color:#425b6d;
+}
+.eye-btn.hidden-curve{
+  opacity:.5;
+  text-decoration:line-through;
+}
+.comp-edit{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--muted);
+  padding-top:4px;
+  border-top:1px dashed #e1eaef;
+}
+.comp-edit label{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-weight:600;
+}
+.comp-edit input[type=number]{
+  width:76px;
+  padding:3px 6px;
+  border:1px solid #c5d6e1;
+  border-radius:5px;
+  font-size:12px;
+  color:var(--ink);
+}
+.comp-meta{
+  font-size:11px;
+  color:var(--muted);
+  margin-left:auto;
+}
+
+/* Barra controlli somma */
+.sum-toolbar{
+  background:#f4f9fc;
+  border:1px solid #c9dde9;
+  border-radius:9px;
+  padding:10px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+.sum-toolbar-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.mode-group,.step-controls{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.sum-chips{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.sum-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:650;
+  border:1.5px solid #cbd9e3;
+  background:#fff;
+  color:#486173;
+  cursor:pointer;
+  user-select:none;
+}
+.sum-chip.active{
+  color:#fff;
+  border-color:transparent;
+  box-shadow:0 1px 4px rgba(20,44,64,.18);
+}
+.sum-chip .chip-state{
+  font-size:10.5px;
+  opacity:.92;
+}
+.sum-status{
+  font-size:12px;
+  color:#2b475a;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid #dce7ee;
+  border-radius:6px;
+  padding:6px 10px;
+}
+
+/* Pannello grafici */
+.scope-card{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:12px 13px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.scope-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.seg{
+  display:inline-flex;
+  background:#e6eef4;
+  padding:3px;
+  border-radius:8px;
+  gap:3px;
+  flex-wrap:wrap;
+}
+.seg button{
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:5px 9px;
+  border-radius:6px;
+  font-size:11.5px;
+}
+.seg button.active{
+  background:#fff;
+  color:var(--blue);
+  box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.plot-options{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--muted);
+}
+.plot-options label{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  cursor:pointer;
+}
+.plot-options select{
+  border:1px solid #c5d6e1;
+  border-radius:6px;
+  padding:4px 7px;
+  font-size:12px;
+  background:#fff;
+  color:var(--ink);
+  font-weight:600;
+}
+.plot-actions{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.plot-actions button{
+  padding:4px 9px;
+  font-size:11.5px;
+}
+.legend-bar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:11.5px;
+  color:#385063;
+  align-items:center;
+}
+.legend-item{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.sw{display:inline-block;width:20px;height:0;vertical-align:middle}
+.sw-as{border-top:3px solid var(--red)}
+.sw-re{border-top:2.8px solid var(--blue)}
+.sw-comp{border-top:2px dashed #6b7f8f}
+
+.canvas-stack{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.canvas-wrap{
+  position:relative;
+  width:100%;
+  background:#f8fcf9;
+  border:1px solid #b9d0c4;
+  border-radius:8px;
+  overflow:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.65);
+}
+.canvas-wrap canvas{
+  display:block;
+  width:100%;
+  height:auto;
+  cursor:crosshair;
+  touch-action:none;
+}
+
+/* Cursore frequenza */
+.cursor-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:12px;
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:7px 10px;
+}
+.cursor-bar input[type=range]{
+  flex:1;
+  min-width:140px;
+  accent-color:var(--teal);
+}
+.cursor-val{
+  font-weight:750;
+  color:var(--navy);
+  font-variant-numeric:tabular-nums;
+  min-width:118px;
+  text-align:right;
+}
+
+/* Metriche live */
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  min-width:0;
+}
+.metric small{
+  display:block;
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.metric strong{
+  display:block;
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  color:var(--navy);
+}
+.metric.m-mag{background:#eef6fc;border-color:#b8d7ee}
+.metric.m-mag strong{color:var(--blue)}
+.metric.m-phase{background:#eefaf7;border-color:#9bd9cf}
+.metric.m-phase strong{color:var(--teal)}
+.metric.m-slope{background:#fff6ed;border-color:#efc9a1}
+.metric.m-slope strong{color:var(--orange)}
+
+/* Breakdown al cursore */
+.cursor-breakdown{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  font-size:11.5px;
+}
+.cb-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 8px;
+  border-radius:6px;
+  background:#f3f7fa;
+  border:1px solid #d5e2eb;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Tabelle */
+.tbl-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.5px;
+  font-variant-numeric:tabular-nums;
+}
+th,td{
+  padding:7px 9px;
+  border-bottom:1px solid var(--line);
+  text-align:center;
+  white-space:nowrap;
+}
+th{
+  background:#eaf3f8;
+  color:var(--navy);
+  font-weight:700;
+}
+td:first-child,th:first-child{text-align:left}
+tr.break-row{background:#f7fbff;font-weight:600}
+td.tot-col,th.tot-col{background:#eef6fc;color:#064e84;font-weight:700}
+
+.note-box{
+  background:#f4f8fb;
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:9px 12px;
+  font-size:12px;
+  color:#334e61;
+}
+.theory-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.theory-box{
+  background:#fbfdff;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:12px;
+}
+.theory-box h3{
+  font-size:14px;
+  color:var(--navy);
+  margin-bottom:6px;
+}
+.theory-box ul{
+  margin:4px 0 0;
+  padding-left:18px;
+  font-size:12.5px;
+  color:#2e475a;
+}
+.theory-box li+li{margin-top:4px}
+
+@media(max-width:1080px){
+  .sim-grid{grid-template-columns:1fr}
+  .sim-grid.wide-plots .left-col{grid-template-columns:1fr}
+  .theory-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field-grid{grid-template-columns:1fr}
+  .wrap{padding:10px}
+  .card{padding:13px}
+  .page-head{padding:12px 14px}
+  .page-head h1{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div>
+      <span class="eyebrow">DIODI-LAB · Sistemi Automatici &amp; Elettronica</span>
+      <h1>Diagrammi di Bode · Simulatore Interattivo</h1>
+      <p>Tracciamento centrato automaticamente (&minus;1 decade dalla prima singolarità, +1 decade dall'ultima) su carta semilogaritmica ad alta risoluzione</p>
+    </div>
+    <nav class="head-nav" aria-label="Sezioni della pagina">
+      <a href="#simulatore">1. Simulatore Bode</a>
+      <a href="#tabella-somma">2. Tabella Somma Algebrica</a>
+      <a href="#richiami">3. Richiami Forma Normalizzata</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SEZIONE 1: SIMULATORE PRINCIPALE -->
+  <section class="card" id="simulatore">
+    <div class="card-eyebrow">Laboratorio interattivo · Carta semilogaritmica autocentrata</div>
+    <h2 class="sec-title">
+      <span>1. Costruzione della Funzione di Trasferimento e Diagrammi di Bode</span>
+      <div class="preset-bar" aria-label="Esempi didattici">
+        <button type="button" data-preset="exA" class="primary">Esempio A (Guida)</button>
+        <button type="button" data-preset="exB">Esempio B (Guida)</button>
+        <button type="button" data-preset="res2">Polo 2° ord. (&zeta;=0,2)</button>
+        <button type="button" data-preset="nonmin">Zero fase non minima</button>
+        <button type="button" data-preset="empty" class="danger">Svuota e monta da zero</button>
+      </div>
+    </h2>
+
+    <!-- Formula live F(s) -->
+    <div class="tf-banner">
+      <div class="tf-row">
+        <div class="tf-main" id="tfNormalized" aria-live="polite"></div>
+        <div class="tf-badges">
+          <span class="tf-badge auto-win" id="tfWindowBadge">Finestra: —</span>
+          <span class="tf-badge" id="tfCountBadge">0 fattori</span>
+        </div>
+      </div>
+      <div class="tf-row">
+        <div class="tf-evans" id="tfEvans"></div>
+        <span class="muted" id="tfNote">Il tracciamento parte 1 decade prima della prima singolarità e termina 1 decade dopo l'ultima, come nel disegno a mano.</span>
+      </div>
+    </div>
+
+    <div class="sim-grid" id="simGrid">
+      <!-- COLONNA SINISTRA: COSTRUTTORE & COMPONENTI -->
+      <div class="sim-col left-col">
+        <div class="ctrl-box">
+          <h3>
+            <span>Aggiungi fattore elementare</span>
+            <span class="muted" style="font-size:11px">No doppi inserimenti</span>
+          </h3>
+
+          <div class="field-grid">
+            <div class="field full">
+              <label for="selType">Tipo di componente</label>
+              <select id="selType">
+                <option value="const">Costante K (guadagno statico)</option>
+                <option value="z0">Zero nell'origine (sᵐ)</option>
+                <option value="p0">Polo nell'origine (1 / sⁿ)</option>
+                <option value="zn">Zero reale negativo (1 + s/&omega;z)</option>
+                <option value="zp">Zero reale positivo · fase non minima (1 &minus; s/&omega;z)</option>
+                <option value="pn" selected>Polo reale negativo 1 / (1 + s/&omega;p)</option>
+                <option value="pp">Polo reale positivo · instabile 1 / (1 &minus; s/&omega;p)</option>
+                <option value="z2">Zero 2° ordine normalizzato</option>
+                <option value="p2">Polo 2° ordine normalizzato</option>
+              </select>
+            </div>
+
+            <!-- Parametro K -->
+            <div class="field full" id="grpK" style="display:none">
+              <label for="inK"><span>Valore costante K (anche negativo)</span><span id="lblKdB" style="color:var(--blue)">+40,0 dB</span></label>
+              <input id="inK" type="number" step="any" value="100">
+            </div>
+
+            <!-- Parametro molteplicità -->
+            <div class="field full" id="grpMult" style="display:none">
+              <label for="inMult">Molteplicità (ordine m o n)</label>
+              <select id="inMult">
+                <option value="1" selected>1 (pendenza &plusmn;20 dB/dec · &plusmn;90&deg;)</option>
+                <option value="2">2 (pendenza &plusmn;40 dB/dec · &plusmn;180&deg;)</option>
+                <option value="3">3 (pendenza &plusmn;60 dB/dec · &plusmn;270&deg;)</option>
+              </select>
+            </div>
+
+            <!-- Parametro pulsazione omega -->
+            <div class="field" id="grpW">
+              <label for="inW"><span>Pulsazione &omega;<sub>0</sub> [rad/s]</span></label>
+              <input id="inW" type="number" min="0.001" max="1000000" step="any" value="10">
+              <input id="slW" type="range" min="-2" max="4" step="0.02" value="1" aria-label="Slider logaritmico pulsazione">
+            </div>
+
+            <!-- Parametro smorzamento zeta -->
+            <div class="field" id="grpZeta" style="display:none">
+              <label for="inZeta"><span>Smorzamento &zeta;</span><span id="lblZetaClass" style="color:var(--teal)">Sottosmorzato</span></label>
+              <input id="inZeta" type="number" min="0.05" max="5" step="0.05" value="0.2">
+              <input id="slZeta" type="range" min="0.05" max="3" step="0.05" value="0.2" aria-label="Slider smorzamento">
+            </div>
+          </div>
+
+          <div id="dampPreview" class="damp-info" style="display:none"></div>
+          <div id="dupAlert" class="alert-box" role="alert"></div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="btnAddComp" class="teal-btn" style="flex:1">+ Inserisci nella F(s)</button>
+          </div>
+        </div>
+
+        <!-- Elenco dei componenti montati -->
+        <div class="ctrl-box">
+          <h3>
+            <span>Componenti montati nella F(s)</span>
+            <span id="compSummary" class="muted" style="font-size:11.5px"></span>
+          </h3>
+          <div id="compList" class="comp-list"></div>
+          <div class="note-box">
+            <strong>Montaggio guidato:</strong> ogni componente ha un <strong>colore unico</strong>. Aggiungendo o modificando una singolarità, la finestra orizzontale e verticale si ricentra automaticamente per la massima risoluzione.
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNA DESTRA: CONTROLLI SOMMA + CARTA SEMILOGARITMICA -->
+      <div class="sim-col right-col">
+
+        <!-- BARRA SOMMA: TUTTI vs UNA CURVA ALLA VOLTA -->
+        <div class="sum-toolbar">
+          <div class="sum-toolbar-top">
+            <div class="mode-group" role="group" aria-label="Modalità di somma delle curve">
+              <button type="button" id="btnSumAll" class="navy-btn">Tutti (Somma completa)</button>
+              <button type="button" id="btnSumStep">Una curva alla volta</button>
+              <button type="button" id="btnSumNone">Nessuna somma (solo singole)</button>
+            </div>
+            <div class="step-controls" id="stepControls">
+              <button type="button" id="btnStepAdd" class="teal-btn">+ Aggiungi curva alla somma</button>
+              <button type="button" id="btnStepBack">&minus; Togli ultima</button>
+            </div>
+          </div>
+
+          <!-- Pillole di selezione univoca -->
+          <div class="sum-chips" id="sumChips" aria-label="Seleziona singole curve da sommare"></div>
+
+          <div class="sum-status">
+            <span id="sumStatusText">Somma completa attiva</span>
+            <span id="sumCounterBadge" style="font-weight:700;color:var(--blue)">0 / 0 nella somma</span>
+          </div>
+        </div>
+
+        <!-- GRAFICI SEMILOGARITMICI -->
+        <div class="scope-card">
+          <div class="scope-head">
+            <div class="seg" role="group" aria-label="Tipo di curva">
+              <button type="button" class="curve-mode active" data-cmode="both">Asintotico + Reale</button>
+              <button type="button" class="curve-mode" data-cmode="asym">Solo Asintotico</button>
+              <button type="button" class="curve-mode" data-cmode="real">Solo Reale</button>
+            </div>
+            <div class="plot-options">
+              <label><input type="checkbox" id="chkSingles" checked> Singole</label>
+              <label><input type="checkbox" id="chkBreaks" checked> Rotture &omega;<sub>0</sub></label>
+              <label><input type="checkbox" id="chkSlopes" checked> Pendenze</label>
+              <label>
+                Scala &omega;:
+                <select id="selRange">
+                  <option value="auto-exact" selected>Auto centrata (&minus;1/+1 dec esatta)</option>
+                  <option value="auto-dec">Auto decadi intere (10ᵏ)</option>
+                  <option value="-2,3">Fissa: 10⁻² &divide; 10³ rad/s</option>
+                  <option value="-3,4">Fissa: 10⁻³ &divide; 10⁴ rad/s</option>
+                  <option value="-1,4">Fissa: 10⁻¹ &divide; 10⁴ rad/s</option>
+                </select>
+              </label>
+            </div>
+            <div class="plot-actions">
+              <button type="button" id="btnWideMode" title="Espandi i grafici a tutta larghezza per la massima leggibilità">Espandi grafici</button>
+              <button type="button" id="btnExportPng" title="Salva i diagrammi di Bode in PNG ad alta risoluzione">Esporta PNG HD</button>
+            </div>
+          </div>
+
+          <div class="legend-bar">
+            <span class="legend-item"><i class="sw sw-as"></i><strong>Somma Asintotica</strong></span>
+            <span class="legend-item"><i class="sw sw-re"></i><strong>Somma Reale</strong></span>
+            <span class="legend-item"><i class="sw sw-comp"></i>Singoli componenti (ciascuno col proprio colore)</span>
+            <span class="muted" style="margin-left:auto" id="gridScaleInfo">Carta semilogaritmica ad alta risoluzione</span>
+          </div>
+
+          <div class="canvas-stack">
+            <div class="canvas-wrap">
+              <canvas id="magCanvas" width="960" height="340" aria-label="Diagramma di Bode del Modulo su carta semilogaritmica"></canvas>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="phaseCanvas" width="960" height="295" aria-label="Diagramma di Bode della Fase su carta semilogaritmica"></canvas>
+            </div>
+          </div>
+
+          <!-- Cursore interattivo -->
+          <div class="cursor-bar">
+            <label for="slCursor" style="font-weight:700;color:var(--navy)">Cursore &omega;:</label>
+            <input id="slCursor" type="range" min="0" max="3" step="0.002" value="1">
+            <span id="outCursorW" class="cursor-val">&omega; = 10,0 rad/s</span>
+          </div>
+
+          <!-- Telemetria live -->
+          <div class="metrics">
+            <div class="metric">
+              <small>Pulsazione &omega;</small>
+              <strong id="mW">10,0 rad/s</strong>
+            </div>
+            <div class="metric m-mag">
+              <small>Modulo Somma (Reale / Asint.)</small>
+              <strong id="mMag">—</strong>
+            </div>
+            <div class="metric m-phase">
+              <small>Fase Somma (Reale / Asint.)</small>
+              <strong id="mPhase">—</strong>
+            </div>
+            <div class="metric m-slope">
+              <small>Pendenza asintotica</small>
+              <strong id="mSlope">0 dB/dec</strong>
+            </div>
+          </div>
+
+          <div id="cursorBreakdown" class="cursor-breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: TABELLA SOMMA ALGEBRICA -->
+  <section class="card" id="tabella-somma">
+    <div class="card-eyebrow">Verifica numerica della sovrapposizione</div>
+    <h2 class="sec-title">
+      <span>2. Tabella dei Contributi e Somma Algebrica</span>
+      <span class="muted">Valori reali agli estremi della finestra, alle decadi e alle pulsazioni di rottura</span>
+    </h2>
+    <div class="tbl-wrap" id="tableContainer"></div>
+  </section>
+
+  <!-- SEZIONE 3: RICHIAMI TEORICI -->
+  <section class="card" id="richiami">
+    <div class="card-eyebrow">Guida rapida · Forma di Bode</div>
+    <h2 class="sec-title">3. Richiami sui Fattori Elementari in Forma Normalizzata</h2>
+    <div class="theory-grid">
+      <div class="theory-box">
+        <h3>Regole di tracciamento rapido (e centratura a mano)</h3>
+        <ul>
+          <li><strong>Scelta della finestra:</strong> si individua la prima singolarità (&omega;<sub>min</sub>) e l'ultima (&omega;<sub>max</sub>); il grafico inizia a <strong>0,1&middot;&omega;<sub>min</sub></strong> (una decade prima, dove inizia la rampa di fase) e termina a <strong>10&middot;&omega;<sub>max</sub></strong> (una decade dopo, dove la fase raggiunge l'asintoto finale).</li>
+          <li><strong>Costante K:</strong> retta orizzontale a 20&middot;log<sub>10</sub>|K| dB; fase 0&deg; se K &gt; 0, &minus;180&deg; se K &lt; 0.</li>
+          <li><strong>Origine (sᵐ o 1/sⁿ):</strong> retta passante per (1 rad/s, 0 dB) con pendenza &plusmn;20m dB/dec e fase costante &plusmn;90&deg;&middot;m.</li>
+          <li><strong>Zero / Polo reale (1 &plusmn; s/&omega;<sub>0</sub>):</strong> modulo 0 dB fino a &omega;<sub>0</sub>, poi &plusmn;20 dB/dec (&plusmn;3,01 dB reali a &omega;<sub>0</sub>). La fase varia linearmente da 0,1&omega;<sub>0</sub> a 10&omega;<sub>0</sub> con pendenza &plusmn;45&deg;/dec.</li>
+        </ul>
+      </div>
+      <div class="theory-box">
+        <h3>Fattori del 2° ordine e classi di smorzamento &zeta;</h3>
+        <ul>
+          <li><strong>Sottosmorzato (0 &lt; &zeta; &lt; 1):</strong> trinomio irriducibile con unica &omega;<sub>n</sub>; a &omega;<sub>n</sub> lo scostamento vale &plusmn;20&middot;log<sub>10</sub>(2&zeta;) dB. Se &zeta; &lt; 0,707 compare picco di risonanza (polo) o valle (zero).</li>
+          <li><strong>Smorzamento critico (&zeta; = 1):</strong> fattore doppio (1 + s/&omega;<sub>n</sub>)², scostamento a &omega;<sub>n</sub> esattamente &plusmn;6,02 dB, nessun picco.</li>
+          <li><strong>Sovrasmorzato (&zeta; &gt; 1):</strong> si scompone in due fattori reali distinti con &omega;<sub>n1</sub> = &omega;<sub>n</sub>(&zeta; &minus; &radic;(&zeta;²&minus;1)) e &omega;<sub>n2</sub> = &omega;<sub>n</sub>(&zeta; + &radic;(&zeta;²&minus;1)).</li>
+          <li><strong>Sovrapposizione:</strong> nei diagrammi di Bode il prodotto di fattori si trasforma nella <strong>somma algebrica</strong> di moduli in dB e fasi in gradi.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+
+  // Palette ad alto contrasto distinta dal rosso (#c81e1e) e blu (#126aab) usati per la Somma
+  const PALETTE = [
+    '#d97706', // arancione ambrato
+    '#7c3aed', // viola
+    '#059669', // verde smeraldo
+    '#0891b2', // ciano scuro
+    '#db2777', // magenta
+    '#65a30d', // verde oliva
+    '#9a3412', // terracotta
+    '#4f46e5', // indaco
+    '#0f766e', // petrolio
+    '#a21caf'  // prugna
+  ];
+
+  const TYPE_LABELS = {
+    const: 'Costante K',
+    z0: 'Zero nell\'origine',
+    p0: 'Polo nell\'origine',
+    zn: 'Zero reale negativo',
+    zp: 'Zero reale positivo',
+    pn: 'Polo reale negativo',
+    pp: 'Polo reale positivo',
+    z2: 'Zero 2° ordine',
+    p2: 'Polo 2° ordine'
+  };
+
+  let nextId = 1;
+  const state = {
+    components: [],
+    sumOrder: [],          // array di ID univoci (garantisce ordine progressivo e MAI duplicati)
+    sumMode: 'all',        // 'all' | 'step' | 'none'
+    curveMode: 'both',     // 'both' | 'asym' | 'real'
+    showSingles: true,
+    showBreaks: true,
+    showSlopes: true,
+    wideMode: false,
+    rangeMode: 'auto-exact', // 'auto-exact' | 'auto-dec' | 'manual'
+    minExp: 0,             // può essere float in modalità auto-exact (es. log10(0.2))
+    maxExp: 3,
+    cursorExp: 1
+  };
+
+  // DOM refs
+  const $ = id => document.getElementById(id);
+  const el = {
+    simGrid: $('simGrid'),
+    selType: $('selType'),
+    grpK: $('grpK'),
+    grpMult: $('grpMult'),
+    grpW: $('grpW'),
+    grpZeta: $('grpZeta'),
+    inK: $('inK'),
+    lblKdB: $('lblKdB'),
+    inMult: $('inMult'),
+    inW: $('inW'),
+    slW: $('slW'),
+    inZeta: $('inZeta'),
+    slZeta: $('slZeta'),
+    lblZetaClass: $('lblZetaClass'),
+    dampPreview: $('dampPreview'),
+    dupAlert: $('dupAlert'),
+    btnAddComp: $('btnAddComp'),
+    compList: $('compList'),
+    compSummary: $('compSummary'),
+    tfNormalized: $('tfNormalized'),
+    tfEvans: $('tfEvans'),
+    tfCountBadge: $('tfCountBadge'),
+    tfWindowBadge: $('tfWindowBadge'),
+    btnSumAll: $('btnSumAll'),
+    btnSumStep: $('btnSumStep'),
+    btnSumNone: $('btnSumNone'),
+    btnStepAdd: $('btnStepAdd'),
+    btnStepBack: $('btnStepBack'),
+    sumChips: $('sumChips'),
+    sumStatusText: $('sumStatusText'),
+    sumCounterBadge: $('sumCounterBadge'),
+    chkSingles: $('chkSingles'),
+    chkBreaks: $('chkBreaks'),
+    chkSlopes: $('chkSlopes'),
+    selRange: $('selRange'),
+    btnWideMode: $('btnWideMode'),
+    btnExportPng: $('btnExportPng'),
+    gridScaleInfo: $('gridScaleInfo'),
+    magCanvas: $('magCanvas'),
+    phaseCanvas: $('phaseCanvas'),
+    slCursor: $('slCursor'),
+    outCursorW: $('outCursorW'),
+    mW: $('mW'),
+    mMag: $('mMag'),
+    mPhase: $('mPhase'),
+    mSlope: $('mSlope'),
+    cursorBreakdown: $('cursorBreakdown'),
+    tableContainer: $('tableContainer')
+  };
+
+  // --- Utility numeriche ---
+  function fmt(v, d = 2) {
+    if (!Number.isFinite(v)) return '—';
+    const clean = Math.abs(v) < 1e-9 ? 0 : v;
+    return Number(clean.toFixed(d)).toLocaleString('it-IT', { maximumFractionDigits: d });
+  }
+  function fmtSigned(v, d = 2) {
+    if (!Number.isFinite(v)) return '—';
+    const clean = Math.abs(v) < 1e-9 ? 0 : v;
+    return (clean > 0 ? '+' : '') + fmt(clean, d);
+  }
+  function fmtW(w) {
+    if (w >= 10000) return w.toExponential(1).replace('.', ',');
+    if (w >= 100) return fmt(w, 0);
+    if (w >= 10) return fmt(w, 1);
+    if (w >= 1) return fmt(w, 2);
+    if (w >= 0.01) return fmt(w, 3);
+    return w.toExponential(1).replace('.', ',');
+  }
+  function isPowerOf10(exp) {
+    return Math.abs(exp - Math.round(exp)) < 1e-4;
+  }
+  function pickFreeColor() {
+    const used = new Set(state.components.map(c => c.color));
+    for (const col of PALETTE) {
+      if (!used.has(col)) return col;
+    }
+    return PALETTE[state.components.length % PALETTE.length];
+  }
+  function showAlert(msg) {
+    if (!msg) {
+      el.dupAlert.textContent = '';
+      el.dupAlert.classList.remove('show');
+    } else {
+      el.dupAlert.textContent = msg;
+      el.dupAlert.classList.add('show');
+    }
+  }
+
+  // --- Matematica dei fattori elementari di Bode ---
+  function secondOrderRoots(w, z) {
+    if (z <= 1 + 1e-9) return null;
+    const sq = Math.sqrt(z * z - 1);
+    return { w1: w * (z - sq), w2: w * (z + sq) };
+  }
+
+  function asymFirstOrderMag(w, w0, sign) {
+    return w <= w0 ? 0 : sign * 20 * Math.log10(w / w0);
+  }
+  function asymFirstOrderPhase(w, w0, sign) {
+    if (w <= 0.1 * w0) return 0;
+    if (w >= 10 * w0) return sign * 90;
+    return sign * 45 * Math.log10(w / (0.1 * w0));
+  }
+  function asymFirstOrderSlope(w, w0, sign) {
+    return w >= w0 ? sign * 20 : 0;
+  }
+
+  function evalComponent(c, w) {
+    const rad2deg = 180 / Math.PI;
+    switch (c.type) {
+      case 'const': {
+        const mag = 20 * Math.log10(Math.abs(c.k));
+        const ph = c.k >= 0 ? 0 : -180;
+        return { magR: mag, magA: mag, phR: ph, phA: ph, slope: 0 };
+      }
+      case 'z0': {
+        const m = c.mult;
+        const mag = 20 * m * Math.log10(w);
+        const ph = 90 * m;
+        return { magR: mag, magA: mag, phR: ph, phA: ph, slope: 20 * m };
+      }
+      case 'p0': {
+        const n = c.mult;
+        const mag = -20 * n * Math.log10(w);
+        const ph = -90 * n;
+        return { magR: mag, magA: mag, phR: ph, phA: ph, slope: -20 * n };
+      }
+      case 'zn': {
+        const u = w / c.w;
+        return {
+          magR: 10 * Math.log10(1 + u * u),
+          magA: asymFirstOrderMag(w, c.w, +1),
+          phR: Math.atan(u) * rad2deg,
+          phA: asymFirstOrderPhase(w, c.w, +1),
+          slope: asymFirstOrderSlope(w, c.w, +1)
+        };
+      }
+      case 'zp': {
+        const u = w / c.w;
+        return {
+          magR: 10 * Math.log10(1 + u * u),
+          magA: asymFirstOrderMag(w, c.w, +1),
+          phR: -Math.atan(u) * rad2deg,
+          phA: asymFirstOrderPhase(w, c.w, -1),
+          slope: asymFirstOrderSlope(w, c.w, +1)
+        };
+      }
+      case 'pn': {
+        const u = w / c.w;
+        return {
+          magR: -10 * Math.log10(1 + u * u),
+          magA: asymFirstOrderMag(w, c.w, -1),
+          phR: -Math.atan(u) * rad2deg,
+          phA: asymFirstOrderPhase(w, c.w, -1),
+          slope: asymFirstOrderSlope(w, c.w, -1)
+        };
+      }
+      case 'pp': {
+        const u = w / c.w;
+        return {
+          magR: -10 * Math.log10(1 + u * u),
+          magA: asymFirstOrderMag(w, c.w, -1),
+          phR: Math.atan(u) * rad2deg,
+          phA: asymFirstOrderPhase(w, c.w, +1),
+          slope: asymFirstOrderSlope(w, c.w, -1)
+        };
+      }
+      case 'z2':
+      case 'p2': {
+        const sgn = c.type === 'z2' ? +1 : -1;
+        const u = w / c.w;
+        const re = 1 - u * u;
+        const im = 2 * c.zeta * u;
+        const magR = sgn * 10 * Math.log10(re * re + im * im);
+        const phR = sgn * Math.atan2(im, re) * rad2deg;
+        const roots = secondOrderRoots(c.w, c.zeta);
+        let magA, phA, slope;
+        if (roots) {
+          magA = asymFirstOrderMag(w, roots.w1, sgn) + asymFirstOrderMag(w, roots.w2, sgn);
+          phA = asymFirstOrderPhase(w, roots.w1, sgn) + asymFirstOrderPhase(w, roots.w2, sgn);
+          slope = asymFirstOrderSlope(w, roots.w1, sgn) + asymFirstOrderSlope(w, roots.w2, sgn);
+        } else {
+          magA = w <= c.w ? 0 : sgn * 40 * Math.log10(w / c.w);
+          phA = w <= 0.1 * c.w ? 0 : (w >= 10 * c.w ? sgn * 180 : sgn * 90 * Math.log10(w / (0.1 * c.w)));
+          slope = w >= c.w ? sgn * 40 : 0;
+        }
+        return { magR, magA, phR, phA, slope };
+      }
+    }
+    return { magR: 0, magA: 0, phR: 0, phA: 0, slope: 0 };
+  }
+
+  function componentFormulaShort(c) {
+    switch (c.type) {
+      case 'const': return 'K = ' + fmt(c.k, 3);
+      case 'z0': return c.mult === 1 ? 's' : 's' + (c.mult === 2 ? '²' : '³');
+      case 'p0': return c.mult === 1 ? '1/s' : '1/s' + (c.mult === 2 ? '²' : '³');
+      case 'zn': return '(1 + s/' + fmtW(c.w) + ')';
+      case 'zp': return '(1 − s/' + fmtW(c.w) + ')';
+      case 'pn': return '1/(1 + s/' + fmtW(c.w) + ')';
+      case 'pp': return '1/(1 − s/' + fmtW(c.w) + ')';
+      case 'z2': return 'Z₂(ωₙ=' + fmtW(c.w) + ', ζ=' + fmt(c.zeta, 2) + ')';
+      case 'p2': return 'P₂(ωₙ=' + fmtW(c.w) + ', ζ=' + fmt(c.zeta, 2) + ')';
+    }
+    return '';
+  }
+
+  function componentFormulaHTML(c) {
+    switch (c.type) {
+      case 'const': return fmt(c.k, 3);
+      case 'z0': return c.mult === 1 ? '<i>s</i>' : '<i>s</i><sup>' + c.mult + '</sup>';
+      case 'p0': return c.mult === 1 ? '<i>s</i>' : '<i>s</i><sup>' + c.mult + '</sup>';
+      case 'zn': return '(1 + <i>s</i>/' + fmtW(c.w) + ')';
+      case 'zp': return '(1 &minus; <i>s</i>/' + fmtW(c.w) + ')';
+      case 'pn': return '(1 + <i>s</i>/' + fmtW(c.w) + ')';
+      case 'pp': return '(1 &minus; <i>s</i>/' + fmtW(c.w) + ')';
+      case 'z2':
+      case 'p2': {
+        const coef = fmt((2 * c.zeta) / c.w, 3);
+        return '(1 + ' + coef + '<i>s</i> + <i>s</i><sup>2</sup>/' + fmtW(c.w * c.w) + ')';
+      }
+    }
+    return '';
+  }
+
+  function componentBreaks(c) {
+    if (c.type === 'zn' || c.type === 'zp' || c.type === 'pn' || c.type === 'pp') {
+      return [{ w: c.w, isZero: c.type.startsWith('z'), label: (c.type.startsWith('z') ? 'ωz=' : 'ωp=') + fmtW(c.w), color: c.color }];
+    }
+    if (c.type === 'z2' || c.type === 'p2') {
+      const isZero = c.type === 'z2';
+      const roots = secondOrderRoots(c.w, c.zeta);
+      if (roots) {
+        return [
+          { w: roots.w1, isZero, label: 'ωn1=' + fmtW(roots.w1), color: c.color },
+          { w: roots.w2, isZero, label: 'ωn2=' + fmtW(roots.w2), color: c.color }
+        ];
+      }
+      return [{ w: c.w, isZero, label: 'ωn=' + fmtW(c.w), color: c.color }];
+    }
+    return [];
+  }
+
+  // --- Calcolo automatico finestra centrata (-1 decade prima della prima singolarità, +1 dopo l'ultima) ---
+  function computeAutoFrequencyRange() {
+    if (state.rangeMode === 'manual') return;
+
+    const allBreakWs = [];
+    for (const c of state.components) {
+      for (const b of componentBreaks(c)) {
+        if (b.w > 0 && Number.isFinite(b.w)) allBreakWs.push(b.w);
+      }
+    }
+
+    if (allBreakWs.length === 0) {
+      // Nessuna singolarità finita (solo K o singolarità nell'origine): centra intorno a ω = 1 rad/s (10^0)
+      state.minExp = -1;
+      state.maxExp = 1;
+    } else {
+      const wMin = Math.min(...allBreakWs);
+      const wMax = Math.max(...allBreakWs);
+      const eStart = Math.log10(wMin) - 1; // 1 decade esatta prima della prima singolarità
+      const eEnd = Math.log10(wMax) + 1;   // 1 decade esatta dopo l'ultima singolarità
+
+      if (state.rangeMode === 'auto-exact') {
+        state.minExp = eStart;
+        state.maxExp = eEnd;
+      } else {
+        // auto-dec: decadi intere 10^k che racchiudono [-1, +1] decade
+        state.minExp = Math.floor(eStart + 1e-6);
+        state.maxExp = Math.ceil(eEnd - 1e-6);
+      }
+    }
+
+    // Garantisci almeno 2 decadi di ampiezza
+    if (state.maxExp - state.minExp < 1.999) {
+      const mid = 0.5 * (state.minExp + state.maxExp);
+      state.minExp = mid - 1;
+      state.maxExp = mid + 1;
+    }
+
+    syncCursorSliderRange();
+  }
+
+  // --- Regole anti-duplicazione (mai doppio inserimento) ---
+  function checkDuplicate(candidate, ignoreId = null) {
+    for (const c of state.components) {
+      if (c.id === ignoreId) continue;
+      if (candidate.type === 'const' && c.type === 'const') {
+        return 'La costante K è già presente nella F(s): modifica direttamente il valore nella card esistente (nessun doppio inserimento).';
+      }
+      if ((candidate.type === 'z0' || candidate.type === 'p0') && (c.type === 'z0' || c.type === 'p0')) {
+        return 'Una singolarità nell\'origine è già presente nella F(s): modifica la sua molteplicità o rimuovila prima di cambiarla.';
+      }
+      if (candidate.type === c.type) {
+        if (['zn', 'zp', 'pn', 'pp'].includes(candidate.type)) {
+          if (Math.abs(candidate.w - c.w) / Math.max(1e-9, c.w) < 1e-4) {
+            return 'Fattore identico già presente (' + componentFormulaShort(c) + '): modifica la pulsazione ω₀ per evitare il doppio inserimento.';
+          }
+        }
+        if (['z2', 'p2'].includes(candidate.type)) {
+          if (Math.abs(candidate.w - c.w) / Math.max(1e-9, c.w) < 1e-4 && Math.abs(candidate.zeta - c.zeta) < 1e-4) {
+            return 'Trinomio del 2° ordine identico già presente: modifica ωₙ o ζ per evitare il doppio inserimento.';
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function isIncludedInSum(id) {
+    return state.sumOrder.includes(id);
+  }
+
+  function addToSumUnique(id) {
+    if (!state.components.some(c => c.id === id)) return false;
+    if (state.sumOrder.includes(id)) return false;
+    state.sumOrder.push(id);
+    return true;
+  }
+
+  function removeFromSum(id) {
+    state.sumOrder = state.sumOrder.filter(x => x !== id);
+  }
+
+  function syncSumModeFromOrder() {
+    const n = state.components.length;
+    const k = state.sumOrder.length;
+    if (n === 0 || k === 0) state.sumMode = 'none';
+    else if (k === n) state.sumMode = 'all';
+    else state.sumMode = 'step';
+  }
+
+  function getActiveSumComponents() {
+    const map = new Map(state.components.map(c => [c.id, c]));
+    return state.sumOrder.map(id => map.get(id)).filter(Boolean);
+  }
+
+  function evalSum(w) {
+    const active = getActiveSumComponents();
+    let magR = 0, magA = 0, phR = 0, phA = 0, slope = 0;
+    for (const c of active) {
+      const r = evalComponent(c, w);
+      magR += r.magR;
+      magA += r.magA;
+      phR += r.phR;
+      phA += r.phA;
+      slope += r.slope;
+    }
+    return { magR, magA, phR, phA, slope, count: active.length };
+  }
+
+  // --- Gestione form di aggiunta ---
+  function updateAddFormUI() {
+    const t = el.selType.value;
+    el.grpK.style.display = t === 'const' ? '' : 'none';
+    el.grpMult.style.display = (t === 'z0' || t === 'p0') ? '' : 'none';
+    const hasW = ['zn', 'zp', 'pn', 'pp', 'z2', 'p2'].includes(t);
+    const hasZ = ['z2', 'p2'].includes(t);
+    el.grpW.style.display = hasW ? '' : 'none';
+    el.grpW.classList.toggle('full', hasW && !hasZ);
+    el.grpZeta.style.display = hasZ ? '' : 'none';
+
+    if (t === 'const') {
+      const k = parseFloat(el.inK.value);
+      el.lblKdB.textContent = (Number.isFinite(k) && k !== 0)
+        ? fmtSigned(20 * Math.log10(Math.abs(k)), 1) + ' dB · ' + (k > 0 ? '0°' : '−180°')
+        : 'K ≠ 0 richiesto';
+    }
+    if (hasZ) {
+      const w = Math.max(0.001, parseFloat(el.inW.value) || 10);
+      const z = Math.max(0.05, parseFloat(el.inZeta.value) || 0.2);
+      el.dampPreview.style.display = '';
+      if (z < 1 - 1e-6) {
+        el.lblZetaClass.textContent = 'Sottosmorzato (ζ < 1)';
+        const scost = (t === 'z2' ? 1 : -1) * 20 * Math.log10(2 * z);
+        let extra = 'Scostamento a ωₙ: ' + fmtSigned(scost, 2) + ' dB.';
+        if (z < 1 / Math.SQRT2) {
+          const wr = w * Math.sqrt(1 - 2 * z * z);
+          const mr = (t === 'z2' ? 1 : -1) * 20 * Math.log10(2 * z * Math.sqrt(1 - z * z));
+          extra += (t === 'p2' ? ' Picco di risonanza ' : ' Valle antirisonanza ') + fmtSigned(mr, 2) + ' dB a ωᵣ = ' + fmtW(wr) + ' rad/s.';
+        }
+        el.dampPreview.textContent = 'Classe sottosmorzata: trinomio irriducibile nei reali. ' + extra;
+      } else if (Math.abs(z - 1) <= 1e-6) {
+        el.lblZetaClass.textContent = 'Critico (ζ = 1)';
+        el.dampPreview.textContent = 'Smorzamento critico: equivale a (1 + s/' + fmtW(w) + ')² con scostamento ±6,02 dB a ωₙ.';
+      } else {
+        el.lblZetaClass.textContent = 'Sovrasmorzato (ζ > 1)';
+        const r = secondOrderRoots(w, z);
+        el.dampPreview.textContent = 'Classe sovrasmorzata: si scompone in due rotture reali distinte ωn1 = ' + fmtW(r.w1) + ' rad/s e ωn2 = ' + fmtW(r.w2) + ' rad/s.';
+      }
+    } else {
+      el.dampPreview.style.display = 'none';
+    }
+    showAlert('');
+  }
+
+  function addComponentFromForm() {
+    const type = el.selType.value;
+    const comp = {
+      id: nextId++,
+      type,
+      color: pickFreeColor(),
+      visible: true
+    };
+    if (type === 'const') {
+      const k = parseFloat(el.inK.value);
+      if (!Number.isFinite(k) || Math.abs(k) < 1e-9) {
+        showAlert('Inserisci una costante K diversa da zero.');
+        return;
+      }
+      comp.k = k;
+    } else if (type === 'z0' || type === 'p0') {
+      comp.mult = parseInt(el.inMult.value, 10) || 1;
+    } else {
+      const w = parseFloat(el.inW.value);
+      if (!Number.isFinite(w) || w <= 0) {
+        showAlert('La pulsazione di rottura ω₀ deve essere positiva.');
+        return;
+      }
+      comp.w = w;
+      if (type === 'z2' || type === 'p2') {
+        const z = parseFloat(el.inZeta.value);
+        if (!Number.isFinite(z) || z <= 0) {
+          showAlert('Lo smorzamento ζ deve essere positivo.');
+          return;
+        }
+        comp.zeta = z;
+      }
+    }
+
+    const dupMsg = checkDuplicate(comp);
+    if (dupMsg) {
+      showAlert(dupMsg);
+      return;
+    }
+
+    showAlert('');
+    state.components.push(comp);
+    if (state.sumMode === 'all') {
+      addToSumUnique(comp.id);
+    }
+    computeAutoFrequencyRange();
+    renderAll();
+  }
+
+  // --- Preset didattici dalla Guida ---
+  function loadPreset(name) {
+    state.components = [];
+    state.sumOrder = [];
+    showAlert('');
+    const push = obj => {
+      const c = Object.assign({ id: nextId++, color: pickFreeColor(), visible: true }, obj);
+      state.components.push(c);
+      return c;
+    };
+
+    if (name === 'exA') {
+      push({ type: 'const', k: 100 });
+      push({ type: 'pn', w: 10 });
+      push({ type: 'zn', w: 100 });
+      state.sumMode = 'all';
+      state.components.forEach(c => addToSumUnique(c.id));
+    } else if (name === 'exB') {
+      push({ type: 'const', k: 100 });
+      push({ type: 'z0', mult: 1 });
+      push({ type: 'pn', w: 2 });
+      push({ type: 'pn', w: 20 });
+      state.sumMode = 'all';
+      state.components.forEach(c => addToSumUnique(c.id));
+    } else if (name === 'res2') {
+      push({ type: 'const', k: 1 });
+      push({ type: 'p2', w: 10, zeta: 0.2 });
+      state.sumMode = 'all';
+      state.components.forEach(c => addToSumUnique(c.id));
+    } else if (name === 'nonmin') {
+      push({ type: 'const', k: 10 });
+      push({ type: 'zp', w: 10 });
+      push({ type: 'pn', w: 100 });
+      state.sumMode = 'all';
+      state.components.forEach(c => addToSumUnique(c.id));
+    } else if (name === 'empty') {
+      state.sumMode = 'step';
+    }
+
+    computeAutoFrequencyRange();
+    // Posiziona il cursore sulla prima singolarità (o al centro)
+    const breaks = state.components.flatMap(componentBreaks);
+    state.cursorExp = breaks.length ? Math.log10(Math.min(...breaks.map(b => b.w))) : 0.5 * (state.minExp + state.maxExp);
+    syncCursorSliderRange();
+
+    document.querySelectorAll('[data-preset]').forEach(b => {
+      b.classList.toggle('primary', b.dataset.preset === name);
+    });
+    renderAll();
+  }
+
+  // --- Rendering Formula F(s) ---
+  function renderFormulaBanner() {
+    const comps = state.components;
+    el.tfCountBadge.textContent = comps.length === 1 ? '1 fattore' : comps.length + ' fattori';
+
+    const wStart = Math.pow(10, state.minExp);
+    const wEnd = Math.pow(10, state.maxExp);
+    const decSpan = state.maxExp - state.minExp;
+    const modeTag = state.rangeMode === 'auto-exact'
+      ? 'Auto ±1 dec'
+      : (state.rangeMode === 'auto-dec' ? 'Auto 10ᵏ' : 'Scala fissa');
+    el.tfWindowBadge.textContent = modeTag + ': ' + fmtW(wStart) + ' ÷ ' + fmtW(wEnd) + ' rad/s (' + fmt(decSpan, 1) + ' dec)';
+    el.gridScaleInfo.textContent = 'Carta semilogaritmica · ' + fmtW(wStart) + ' ÷ ' + fmtW(wEnd) + ' rad/s (' + fmt(decSpan, 1) + ' decadi)';
+
+    if (comps.length === 0) {
+      el.tfNormalized.innerHTML = '<span><i>F</i>(<i>s</i>) = <strong>1</strong> &nbsp;<span class="muted">(nessun fattore montato: aggiungi i componenti a sinistra)</span></span>';
+      el.tfEvans.innerHTML = 'Forma alle radici (Evans): <i>F</i>(<i>s</i>) = 1';
+      return;
+    }
+
+    const numParts = [];
+    const denParts = [];
+    let kBode = 1;
+    let kEvansFactor = 1;
+    const evNum = [];
+    const evDen = [];
+
+    for (const c of comps) {
+      const inc = isIncludedInSum(c.id);
+      const pill = '<span class="tf-factor ' + (inc ? '' : 'excluded') + '" style="color:' + c.color + ';background:' + c.color + '14;border-color:' + c.color + '55">' + componentFormulaHTML(c) + '</span>';
+      if (c.type === 'const') {
+        kBode *= c.k;
+        numParts.unshift(pill);
+      } else if (c.type === 'z0' || c.type === 'zn' || c.type === 'zp' || c.type === 'z2') {
+        numParts.push(pill);
+      } else {
+        denParts.push(pill);
+      }
+
+      if (c.type === 'z0') {
+        evNum.push(c.mult === 1 ? '<i>s</i>' : '<i>s</i><sup>' + c.mult + '</sup>');
+      } else if (c.type === 'p0') {
+        evDen.push(c.mult === 1 ? '<i>s</i>' : '<i>s</i><sup>' + c.mult + '</sup>');
+      } else if (c.type === 'zn') {
+        kEvansFactor /= c.w;
+        evNum.push('(<i>s</i> + ' + fmtW(c.w) + ')');
+      } else if (c.type === 'zp') {
+        kEvansFactor /= -c.w;
+        evNum.push('(<i>s</i> &minus; ' + fmtW(c.w) + ')');
+      } else if (c.type === 'pn') {
+        kEvansFactor *= c.w;
+        evDen.push('(<i>s</i> + ' + fmtW(c.w) + ')');
+      } else if (c.type === 'pp') {
+        kEvansFactor *= -c.w;
+        evDen.push('(<i>s</i> &minus; ' + fmtW(c.w) + ')');
+      } else if (c.type === 'z2') {
+        kEvansFactor /= (c.w * c.w);
+        evNum.push('(<i>s</i><sup>2</sup> + ' + fmt(2 * c.zeta * c.w, 2) + '<i>s</i> + ' + fmtW(c.w * c.w) + ')');
+      } else if (c.type === 'p2') {
+        kEvansFactor *= (c.w * c.w);
+        evDen.push('(<i>s</i><sup>2</sup> + ' + fmt(2 * c.zeta * c.w, 2) + '<i>s</i> + ' + fmtW(c.w * c.w) + ')');
+      }
+    }
+
+    const numHtml = numParts.length ? numParts.join('<span style="color:#6d8291">&middot;</span>') : '<span>1</span>';
+    if (denParts.length === 0) {
+      el.tfNormalized.innerHTML = '<span><i>F</i>(<i>s</i>) =</span>' + numHtml;
+    } else {
+      const denHtml = denParts.join('<span style="color:#6d8291">&middot;</span>');
+      el.tfNormalized.innerHTML = '<span><i>F</i>(<i>s</i>) =</span><span class="tf-frac"><span class="tf-num">' + numHtml + '</span><span class="tf-den">' + denHtml + '</span></span>';
+    }
+
+    const kEvans = kBode * kEvansFactor;
+    const evNumStr = evNum.length ? evNum.join(' &middot; ') : '1';
+    const evDenStr = evDen.length ? ' / [' + evDen.join(' &middot; ') + ']' : '';
+    el.tfEvans.innerHTML = 'Forma alle radici (Evans): <i>F</i>(<i>s</i>) = <strong>' + fmt(kEvans, 3) + '</strong> &middot; ' + evNumStr + evDenStr + ' &nbsp;|&nbsp; Guadagno di Bode <i>K</i><sub>B</sub> = <strong>' + fmt(kBode, 3) + '</strong> (' + fmtSigned(20 * Math.log10(Math.abs(kBode)), 1) + ' dB)';
+  }
+
+  // --- Rendering Lista Componenti ---
+  function renderComponentList() {
+    const comps = state.components;
+    el.compSummary.textContent = comps.length + ' montati · ' + state.sumOrder.length + ' nella somma';
+
+    if (comps.length === 0) {
+      el.compList.innerHTML = '<p class="muted" style="padding:10px;text-align:center;background:#fff;border:1px dashed #cbd9e3;border-radius:8px">Nessun fattore presente. Scegli un componente sopra e clicca «+ Inserisci nella F(s)» oppure carica un esempio dalla barra in alto.</p>';
+      return;
+    }
+
+    el.compList.innerHTML = comps.map(c => {
+      const inc = isIncludedInSum(c.id);
+      let editFields = '';
+      if (c.type === 'const') {
+        editFields = '<label>K = <input type="number" step="any" data-edit="k" data-id="' + c.id + '" value="' + c.k + '"></label><span class="comp-meta">' + fmtSigned(20 * Math.log10(Math.abs(c.k)), 1) + ' dB · ' + (c.k >= 0 ? '0°' : '−180°') + '</span>';
+      } else if (c.type === 'z0' || c.type === 'p0') {
+        editFields = '<label>Ordine = <input type="number" min="1" max="3" step="1" data-edit="mult" data-id="' + c.id + '" value="' + c.mult + '"></label><span class="comp-meta">' + (c.type === 'z0' ? '+' : '−') + (20 * c.mult) + ' dB/dec · ' + (c.type === 'z0' ? '+' : '−') + (90 * c.mult) + '°</span>';
+      } else if (c.type === 'z2' || c.type === 'p2') {
+        const cls = c.zeta < 1 - 1e-6 ? 'Sottosm.' : Math.abs(c.zeta - 1) <= 1e-6 ? 'Critico' : 'Sovrasm.';
+        editFields = '<label>ωₙ = <input type="number" min="0.001" max="1000000" step="any" data-edit="w" data-id="' + c.id + '" value="' + c.w + '"></label>' +
+                     '<label>ζ = <input type="number" min="0.05" max="5" step="0.05" data-edit="zeta" data-id="' + c.id + '" value="' + c.zeta + '"></label>' +
+                     '<span class="comp-meta">' + cls + '</span>';
+      } else {
+        const slopeStr = c.type.startsWith('z') ? '+20 dB/dec' : '−20 dB/dec';
+        const phStr = (c.type === 'zn' || c.type === 'pp') ? '+90°' : '−90°';
+        editFields = '<label>ω₀ = <input type="number" min="0.001" max="1000000" step="any" data-edit="w" data-id="' + c.id + '" value="' + c.w + '"> rad/s</label><span class="comp-meta">' + slopeStr + ' · ' + phStr + '</span>';
+      }
+
+      return '<div class="comp-item ' + (inc ? 'in-sum' : 'not-in-sum') + '" style="border-left-color:' + c.color + '">' +
+        '<div class="comp-head">' +
+          '<div class="comp-title">' +
+            '<span class="color-dot" style="background:' + c.color + '"></span>' +
+            '<span class="comp-name">' + TYPE_LABELS[c.type] + '</span>' +
+            '<span class="comp-expr">' + componentFormulaShort(c) + '</span>' +
+          '</div>' +
+          '<div class="comp-actions">' +
+            '<button type="button" class="sum-toggle-btn ' + (inc ? 'included' : 'excluded') + '" data-toggle-sum="' + c.id + '" title="' + (inc ? 'Già incluso nella somma: clicca per rimuoverlo' : 'Aggiungi questa curva alla somma') + '">' + (inc ? 'Nella somma ✓' : '+ Somma') + '</button>' +
+            '<button type="button" class="eye-btn ' + (c.visible ? '' : 'hidden-curve') + '" data-toggle-vis="' + c.id + '" title="Mostra o nascondi la curva elementare">' + (c.visible ? 'Curva ON' : 'Curva OFF') + '</button>' +
+            '<button type="button" class="danger" data-del="' + c.id + '" title="Elimina fattore">✕</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="comp-edit">' + editFields + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  // --- Rendering Barra Somma ---
+  function renderSumToolbar() {
+    const n = state.components.length;
+    const k = state.sumOrder.length;
+
+    el.btnSumAll.classList.toggle('navy-btn', state.sumMode === 'all' && n > 0);
+    el.btnSumStep.classList.toggle('navy-btn', state.sumMode === 'step');
+    el.btnSumNone.classList.toggle('navy-btn', state.sumMode === 'none' || k === 0);
+
+    el.btnSumAll.disabled = n === 0;
+    el.btnSumStep.disabled = n === 0;
+    el.btnSumNone.disabled = n === 0 || k === 0;
+
+    el.btnStepAdd.disabled = (n === 0 || k >= n);
+    el.btnStepBack.disabled = (k === 0);
+    el.btnStepAdd.textContent = k < n ? '+ Prossima curva (' + (k + 1) + '/' + n + ')' : 'Tutte incluse (' + n + '/' + n + ')';
+
+    if (n === 0) {
+      el.sumChips.innerHTML = '<span class="muted">Nessuna curva disponibile per la somma.</span>';
+    } else {
+      el.sumChips.innerHTML = state.components.map(c => {
+        const inc = isIncludedInSum(c.id);
+        const orderPos = state.sumOrder.indexOf(c.id);
+        const style = inc ? 'background:' + c.color + ';border-color:' + c.color + ';color:#fff' : 'border-color:' + c.color + '88';
+        return '<button type="button" class="sum-chip ' + (inc ? 'active' : '') + '" data-chip-sum="' + c.id + '" style="' + style + '" aria-pressed="' + inc + '" title="' + (inc ? 'Inclusa nella somma (posizione #' + (orderPos + 1) + '). Clicca per toglierla.' : 'Non ancora sommata. Clicca per aggiungerla alla somma.') + '">' +
+          '<span class="color-dot" style="background:' + (inc ? '#fff' : c.color) + ';width:9px;height:9px"></span>' +
+          '<span>' + componentFormulaShort(c) + '</span>' +
+          '<span class="chip-state">' + (inc ? '✓ #' + (orderPos + 1) : '+') + '</span>' +
+        '</button>';
+      }).join('');
+    }
+
+    el.sumCounterBadge.textContent = k + ' / ' + n + ' nella somma';
+    if (n === 0) {
+      el.sumStatusText.textContent = 'Monta almeno un fattore per iniziare la simulazione.';
+    } else if (k === 0) {
+      el.sumStatusText.textContent = 'Somma azzerata: osserva le singole curve colorate oppure aggiungi una curva alla volta.';
+    } else if (k === n) {
+      el.sumStatusText.innerHTML = '<strong>Somma completa:</strong> ' + getActiveSumComponents().map(c => '<span style="color:' + c.color + ';font-weight:700">' + componentFormulaShort(c) + '</span>').join(' + ');
+    } else {
+      el.sumStatusText.innerHTML = '<strong>Somma parziale:</strong> ' + getActiveSumComponents().map(c => '<span style="color:' + c.color + ';font-weight:700">' + componentFormulaShort(c) + '</span>').join(' + ');
+    }
+  }
+
+  // --- Campionamento esatto con vertici critici (spigoli asintotici e picchi di risonanza esatti) ---
+  function buildSampleExps(baseN = 640) {
+    const exps = [];
+    for (let i = 0; i <= baseN; i++) {
+      exps.push(state.minExp + (state.maxExp - state.minExp) * (i / baseN));
+    }
+    const pushIfIn = w => {
+      if (!(w > 0)) return;
+      const e = Math.log10(w);
+      if (e >= state.minExp && e <= state.maxExp) exps.push(e);
+    };
+    for (const c of state.components) {
+      for (const b of componentBreaks(c)) {
+        pushIfIn(b.w);
+        pushIfIn(b.w * 0.1);
+        pushIfIn(b.w * 10);
+      }
+      if ((c.type === 'p2' || c.type === 'z2') && c.zeta < 1 / Math.SQRT2) {
+        pushIfIn(c.w * Math.sqrt(1 - 2 * c.zeta * c.zeta));
+      }
+    }
+    exps.sort((a, b) => a - b);
+    const dedup = [];
+    for (const e of exps) {
+      if (!dedup.length || e - dedup[dedup.length - 1] > 1e-6) dedup.push(e);
+    }
+    return dedup;
+  }
+
+  // --- Calcolo range verticale ad alta risoluzione (centrato sulle curve reali e asintotiche) ---
+  function computeYRange(isMag) {
+    const sampleExps = buildSampleExps(240);
+    let lo = Infinity, hi = -Infinity;
+    const includeSingles = state.showSingles;
+    const hasSum = state.sumOrder.length > 0;
+
+    for (const exp of sampleExps) {
+      const w = Math.pow(10, exp);
+      if (includeSingles) {
+        for (const c of state.components) {
+          if (!c.visible) continue;
+          const r = evalComponent(c, w);
+          const v1 = isMag ? r.magR : r.phR;
+          const v2 = isMag ? r.magA : r.phA;
+          if (state.curveMode !== 'asym') { lo = Math.min(lo, v1); hi = Math.max(hi, v1); }
+          if (state.curveMode !== 'real') { lo = Math.min(lo, v2); hi = Math.max(hi, v2); }
+        }
+      }
+      if (hasSum) {
+        const s = evalSum(w);
+        const v1 = isMag ? s.magR : s.phR;
+        const v2 = isMag ? s.magA : s.phA;
+        if (state.curveMode !== 'asym') { lo = Math.min(lo, v1); hi = Math.max(hi, v1); }
+        if (state.curveMode !== 'real') { lo = Math.min(lo, v2); hi = Math.max(hi, v2); }
+      }
+    }
+
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
+      return isMag
+        ? { yMin: -20, yMax: 40, majorStep: 20, minorDiv: 4 }
+        : { yMin: -90, yMax: 45, majorStep: 45, minorDiv: 3 };
+    }
+
+    if (isMag) {
+      // Includi l'asse 0 dB se le singole curve sono attive oppure se 0 è vicino alla curva
+      if (includeSingles || (lo > 0 && lo <= 20) || (hi < 0 && hi >= -20)) {
+        lo = Math.min(lo, 0);
+        hi = Math.max(hi, 0);
+      }
+      const rawSpan = Math.max(10, hi - lo);
+      let majorStep = 20, minorDiv = 4; // minor = 5 dB
+      if (rawSpan <= 36) { majorStep = 10; minorDiv = 5; }        // minor = 2 dB
+      else if (rawSpan <= 130) { majorStep = 20; minorDiv = 4; }  // minor = 5 dB
+      else if (rawSpan <= 240) { majorStep = 40; minorDiv = 4; }  // minor = 10 dB
+      else { majorStep = 60; minorDiv = 3; }
+
+      const padVal = majorStep * 0.45;
+      let yMin = Math.floor((lo - padVal) / (majorStep / 2)) * (majorStep / 2);
+      let yMax = Math.ceil((hi + padVal) / (majorStep / 2)) * (majorStep / 2);
+      // Allinea ai multipli di majorStep per griglia nitida e centrata
+      yMin = Math.floor(yMin / majorStep) * majorStep;
+      yMax = Math.ceil(yMax / majorStep) * majorStep;
+      if (yMax - yMin < majorStep * 2) {
+        yMin -= majorStep;
+        yMax += majorStep;
+      }
+      return { yMin, yMax, majorStep, minorDiv };
+    } else {
+      // Fase: NON forzare inutilmente [-90, +90] se la curva sta tutta in [0, -90]!
+      const rawSpan = Math.max(15, hi - lo);
+      let majorStep = 45, minorDiv = 3; // minor = 15°
+      if (rawSpan <= 95) { majorStep = 30; minorDiv = 3; }        // minor = 10° (o 15°)
+      else if (rawSpan <= 260) { majorStep = 45; minorDiv = 3; }  // minor = 15°
+      else { majorStep = 90; minorDiv = 3; }                      // minor = 30°
+
+      // Preferisci 45° per Bode quando la curva tocca multipli di 45° o 90°
+      if (rawSpan <= 110 && (Math.abs(lo % 45) < 5 || Math.abs(hi % 45) < 5)) {
+        majorStep = 45;
+        minorDiv = 3; // 15°
+      }
+
+      const padVal = majorStep * 0.32;
+      let yMin = Math.floor((lo - padVal) / (majorStep / minorDiv)) * (majorStep / minorDiv);
+      let yMax = Math.ceil((hi + padVal) / (majorStep / minorDiv)) * (majorStep / minorDiv);
+      // Arrotonda al mezzo passo o passo principale per estetica pulita e centrata
+      const snap = majorStep === 45 ? 15 : majorStep;
+      yMin = Math.floor(yMin / snap) * snap;
+      yMax = Math.ceil(yMax / snap) * snap;
+      if (yMax - yMin < majorStep) {
+        yMin -= snap;
+        yMax += snap;
+      }
+      return { yMin, yMax, majorStep, minorDiv };
+    }
+  }
+
+  // --- Disegno su Carta Semilogaritmica ad Alta Risoluzione ---
+  function setupCanvas(canvas) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(320, Math.round(rect.width || canvas.width));
+    const cssH = canvas.id === 'magCanvas'
+      ? (state.wideMode ? 390 : 340)
+      : (state.wideMode ? 330 : 295);
+    if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, W: cssW, H: cssH };
+  }
+
+  function drawSemilogPaper(ctx, W, H, pad, yCfg, title, yUnit) {
+    const plotW = W - pad.l - pad.r;
+    const plotH = H - pad.t - pad.b;
+    const expSpan = state.maxExp - state.minExp;
+    const xOfExp = e => pad.l + ((e - state.minExp) / expSpan) * plotW;
+    const yOfVal = v => pad.t + ((yCfg.yMax - v) / (yCfg.yMax - yCfg.yMin)) * plotH;
+    const pxPerDec = plotW / expSpan;
+
+    // Sfondo carta tecnica semilogaritmica
+    ctx.fillStyle = '#fbfdfb';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#f5fbf7';
+    ctx.fillRect(pad.l, pad.t, plotW, plotH);
+
+    // Scelta etichette sub-decade in base allo spazio reale in pixel
+    let subLabelSet;
+    if (pxPerDec >= 175) subLabelSet = new Set([2, 3, 4, 5, 6, 7, 8, 9]);
+    else if (pxPerDec >= 115) subLabelSet = new Set([2, 3, 4, 5, 7]);
+    else if (pxPerDec >= 70) subLabelSet = new Set([2, 3, 5]);
+    else subLabelSet = new Set([5]);
+
+    const decStart = Math.floor(state.minExp);
+    const decEnd = Math.ceil(state.maxExp);
+    const majorTickXs = [];
+
+    // Linee verticali logaritmiche secondarie (2..9 per ogni decade)
+    for (let dec = decStart; dec <= decEnd; dec++) {
+      for (let m = 2; m <= 9; m++) {
+        const exp = dec + Math.log10(m);
+        if (exp < state.minExp - 1e-6 || exp > state.maxExp + 1e-6) continue;
+        const x = xOfExp(exp);
+        ctx.beginPath();
+        ctx.moveTo(x, pad.t);
+        ctx.lineTo(x, pad.t + plotH);
+        ctx.strokeStyle = m === 5 ? '#b3d3c3' : '#d5e7dd';
+        ctx.lineWidth = m === 5 ? 0.95 : 0.65;
+        ctx.stroke();
+
+        if (subLabelSet.has(m) && x > pad.l + 10 && x < pad.l + plotW - 10) {
+          ctx.fillStyle = '#718d80';
+          ctx.font = '9.5px system-ui,sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(String(m), x, pad.t + plotH + 11);
+        }
+      }
+    }
+
+    // Linee verticali maggiori delle decadi 10^k
+    for (let dec = decStart; dec <= decEnd; dec++) {
+      if (dec < state.minExp - 1e-6 || dec > state.maxExp + 1e-6) continue;
+      const x = xOfExp(dec);
+      majorTickXs.push(x);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t);
+      ctx.lineTo(x, pad.t + plotH);
+      ctx.strokeStyle = dec === 0 ? '#679b85' : '#94bda9';
+      ctx.lineWidth = dec === 0 ? 1.45 : 1.1;
+      ctx.stroke();
+
+      // Etichetta 10^dec
+      ctx.fillStyle = '#233d4e';
+      ctx.font = '700 11.5px system-ui,sans-serif';
+      ctx.textAlign = 'center';
+      const baseY = pad.t + plotH + 24;
+      ctx.fillText('10', x - 4, baseY);
+      ctx.font = '700 9px system-ui,sans-serif';
+      ctx.fillText(String(dec), x + 8, baseY - 5);
+    }
+
+    // Se gli estremi non sono potenze di 10 (es. 0,2 ÷ 200), etichetta chiaramente i bordi
+    const drawEdgeLabel = (exp, align) => {
+      if (isPowerOf10(exp)) return;
+      const x = xOfExp(exp);
+      if (majorTickXs.some(mx => Math.abs(mx - x) < 34)) return;
+      ctx.fillStyle = '#087f76';
+      ctx.font = '700 10.5px system-ui,sans-serif';
+      ctx.textAlign = align;
+      ctx.fillText(fmtW(Math.pow(10, exp)), x, pad.t + plotH + 24);
+    };
+    drawEdgeLabel(state.minExp, 'left');
+    drawEdgeLabel(state.maxExp, 'right');
+
+    // Griglia orizzontale (suddivisioni secondarie + principali)
+    const minorStep = yCfg.majorStep / yCfg.minorDiv;
+    const firstMinor = Math.ceil((yCfg.yMin - 1e-6) / minorStep) * minorStep;
+    for (let v = firstMinor; v <= yCfg.yMax + 1e-5; v += minorStep) {
+      const y = yOfVal(v);
+      const isMajor = Math.abs(Math.round(v / yCfg.majorStep) * yCfg.majorStep - v) < 1e-4;
+      const isZero = Math.abs(v) < 1e-4;
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y);
+      ctx.lineTo(pad.l + plotW, y);
+      ctx.strokeStyle = isZero ? '#4d6f63' : (isMajor ? '#99bfae' : '#d8e9e0');
+      ctx.lineWidth = isZero ? 1.55 : (isMajor ? 1.0 : 0.65);
+      ctx.stroke();
+
+      if (isMajor || isZero) {
+        ctx.fillStyle = isZero ? '#142c40' : '#3a5566';
+        ctx.font = (isZero ? '700' : '600') + ' 11px system-ui,sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(Math.round(v) + (yUnit === '°' ? '°' : ''), pad.l - 8, y);
+      }
+    }
+
+    // Cornice nitida dell'area grafico
+    ctx.strokeStyle = '#6f9c89';
+    ctx.lineWidth = 1.3;
+    ctx.strokeRect(pad.l, pad.t, plotW, plotH);
+
+    // Titolo grafico & unità assi
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#142c40';
+    ctx.font = '700 12.5px system-ui,sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(title, pad.l, pad.t - 10);
+
+    ctx.fillStyle = '#526878';
+    ctx.font = '600 11px system-ui,sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('ω [rad/s] (scala logaritmica)', pad.l + plotW, H - 5);
+
+    ctx.save();
+    ctx.translate(15, pad.t + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#314c5d';
+    ctx.font = '700 11.5px system-ui,sans-serif';
+    ctx.fillText(yUnit === '°' ? 'Fase [°]' : 'Modulo [dB]', 0, 0);
+    ctx.restore();
+
+    return { xOfExp, yOfVal, plotW, plotH };
+  }
+
+  function plotCurve(ctx, sampleExps, xOfExp, yOfVal, fn, color, width, dash, alpha) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.globalAlpha = alpha;
+    ctx.setLineDash(dash);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    let started = false;
+    for (const exp of sampleExps) {
+      const w = Math.pow(10, exp);
+      const val = fn(w);
+      if (!Number.isFinite(val)) { started = false; continue; }
+      const x = xOfExp(exp);
+      const y = yOfVal(val);
+      if (!started) { ctx.moveTo(x, y); started = true; }
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Etichette delle pendenze asintotiche (come nei grafici tracciati a mano)
+  function drawSlopeLabels(ctx, xOfExp, yOfVal, pad, plotW, plotH) {
+    if (!state.showSlopes || state.sumOrder.length === 0 || state.curveMode === 'real') return;
+
+    const active = getActiveSumComponents();
+    const cutExps = [state.minExp, state.maxExp];
+    for (const c of active) {
+      for (const b of componentBreaks(c)) {
+        const e = Math.log10(b.w);
+        if (e > state.minExp + 0.05 && e < state.maxExp - 0.05) cutExps.push(e);
+      }
+    }
+    cutExps.sort((a, b) => a - b);
+    const uniq = [];
+    for (const e of cutExps) {
+      if (!uniq.length || e - uniq[uniq.length - 1] > 0.08) uniq.push(e);
+    }
+
+    for (let i = 0; i < uniq.length - 1; i++) {
+      const e1 = uniq[i], e2 = uniq[i + 1];
+      const x1 = xOfExp(e1), x2 = xOfExp(e2);
+      if (x2 - x1 < 58) continue;
+
+      const midE = 0.5 * (e1 + e2);
+      const midW = Math.pow(10, midE);
+      const s = evalSum(midW);
+      const x = xOfExp(midE);
+      const y = yOfVal(s.magA);
+      const txt = (s.slope > 0 ? '+' : '') + Math.round(s.slope) + ' dB/dec';
+
+      ctx.save();
+      ctx.font = '700 10.5px system-ui,sans-serif';
+      const tw = ctx.measureText(txt).width + 10;
+      const th = 17;
+      // Posiziona leggermente sopra o sotto la retta per non sovrapporsi
+      const yOff = y - 16 > pad.t + 6 ? y - 16 : y + 16;
+      const bx = Math.max(pad.l + 4, Math.min(pad.l + plotW - tw - 4, x - tw / 2));
+      const by = Math.max(pad.t + 4, Math.min(pad.t + plotH - th - 4, yOff - th / 2));
+
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.strokeStyle = 'rgba(200,30,30,0.42)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, tw, th, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#a31616';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(txt, bx + tw / 2, by + th / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+
+  function drawBodePlot(canvas, isMag, externalCtx = null, extW = 0, extH = 0) {
+    let ctx, W, H;
+    if (externalCtx) {
+      ctx = externalCtx; W = extW; H = extH;
+    } else {
+      ({ ctx, W, H } = setupCanvas(canvas));
+    }
+
+    const pad = { l: 60, r: 24, t: 30, b: 38 };
+    const yCfg = computeYRange(isMag);
+    const title = isMag
+      ? 'Diagramma del Modulo |F(jω)| [dB]'
+      : 'Diagramma della Fase ∠F(jω) [°]';
+    const { xOfExp, yOfVal, plotW, plotH } = drawSemilogPaper(ctx, W, H, pad, yCfg, title, isMag ? 'dB' : '°');
+    const sampleExps = buildSampleExps(700);
+
+    // Clip all'area del grafico
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, plotW, plotH);
+    ctx.clip();
+
+    // 1. Linee verticali pulsazioni di rottura (e riferimenti fase 0.1ω, 10ω)
+    if (state.showBreaks) {
+      for (const c of state.components) {
+        if (!c.visible && !isIncludedInSum(c.id)) continue;
+        for (const b of componentBreaks(c)) {
+          const bexp = Math.log10(b.w);
+          if (bexp >= state.minExp && bexp <= state.maxExp) {
+            const bx = xOfExp(bexp);
+            ctx.save();
+            ctx.strokeStyle = b.color;
+            ctx.globalAlpha = 0.5;
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(bx, pad.t);
+            ctx.lineTo(bx, pad.t + plotH);
+            ctx.stroke();
+            ctx.restore();
+
+            // Simbolo polo (×) o zero (○) sull'asse 0 dB
+            if (isMag && yCfg.yMin <= 0 && yCfg.yMax >= 0) {
+              const y0 = yOfVal(0);
+              ctx.save();
+              ctx.strokeStyle = b.color;
+              ctx.fillStyle = '#fff';
+              ctx.lineWidth = 2.1;
+              if (b.isZero) {
+                ctx.beginPath();
+                ctx.arc(bx, y0, 4.8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+              } else {
+                ctx.beginPath();
+                ctx.moveTo(bx - 4.3, y0 - 4.3); ctx.lineTo(bx + 4.3, y0 + 4.3);
+                ctx.moveTo(bx + 4.3, y0 - 4.3); ctx.lineTo(bx - 4.3, y0 + 4.3);
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+
+          // Sul grafico della fase, tacche leggere a 0,1·ω₀ e 10·ω₀ (inizio/fine rampa fase)
+          if (!isMag) {
+            for (const mult of [0.1, 10]) {
+              const pe = Math.log10(b.w * mult);
+              if (pe > state.minExp + 0.01 && pe < state.maxExp - 0.01) {
+                const px = xOfExp(pe);
+                ctx.save();
+                ctx.strokeStyle = b.color;
+                ctx.globalAlpha = 0.25;
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 4]);
+                ctx.beginPath();
+                ctx.moveTo(px, pad.t);
+                ctx.lineTo(px, pad.t + plotH);
+                ctx.stroke();
+                ctx.restore();
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 2. Singoli componenti (ciascuno col proprio colore)
+    if (state.showSingles) {
+      for (const c of state.components) {
+        if (!c.visible) continue;
+        const inc = isIncludedInSum(c.id);
+        const alpha = state.sumOrder.length === 0 ? 0.96 : (inc ? 0.74 : 0.34);
+        if (state.curveMode === 'both' || state.curveMode === 'asym') {
+          plotCurve(ctx, sampleExps, xOfExp, yOfVal, w => {
+            const r = evalComponent(c, w);
+            return isMag ? r.magA : r.phA;
+          }, c.color, inc ? 2.0 : 1.5, [6, 4], alpha);
+        }
+        if (state.curveMode === 'both' || state.curveMode === 'real') {
+          plotCurve(ctx, sampleExps, xOfExp, yOfVal, w => {
+            const r = evalComponent(c, w);
+            return isMag ? r.magR : r.phR;
+          }, c.color, state.curveMode === 'real' ? 2.2 : 1.5, [], alpha * (state.curveMode === 'both' ? 0.85 : 1));
+        }
+      }
+    }
+
+    // 3. Curva Somma Risultante
+    if (state.sumOrder.length > 0) {
+      if (state.curveMode === 'both' || state.curveMode === 'asym') {
+        plotCurve(ctx, sampleExps, xOfExp, yOfVal, w => {
+          const s = evalSum(w);
+          return isMag ? s.magA : s.phA;
+        }, '#c81e1e', 3.2, [], 0.96);
+      }
+      if (state.curveMode === 'both' || state.curveMode === 'real') {
+        plotCurve(ctx, sampleExps, xOfExp, yOfVal, w => {
+          const s = evalSum(w);
+          return isMag ? s.magR : s.phR;
+        }, '#126aab', 2.9, [], 0.98);
+      }
+    }
+
+    // 4. Etichette pendenza sui segmenti asintotici del modulo
+    if (isMag) {
+      drawSlopeLabels(ctx, xOfExp, yOfVal, pad, plotW, plotH);
+    }
+
+    // 5. Cursore interattivo (solo in schermo, non nell'export PNG pulito)
+    if (!externalCtx) {
+      const cx = xOfExp(state.cursorExp);
+      const cw = Math.pow(10, state.cursorExp);
+      ctx.save();
+      ctx.strokeStyle = '#c0266a';
+      ctx.lineWidth = 1.45;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx, pad.t);
+      ctx.lineTo(cx, pad.t + plotH);
+      ctx.stroke();
+      ctx.restore();
+
+      if (state.sumOrder.length > 0) {
+        const s = evalSum(cw);
+        let focusY = pad.t + 20;
+        if (state.curveMode !== 'real') {
+          const yA = yOfVal(isMag ? s.magA : s.phA);
+          focusY = yA;
+          ctx.fillStyle = '#c81e1e';
+          ctx.beginPath(); ctx.arc(cx, yA, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+        if (state.curveMode !== 'asym') {
+          const yR = yOfVal(isMag ? s.magR : s.phR);
+          focusY = yR;
+          ctx.fillStyle = '#126aab';
+          ctx.beginPath(); ctx.arc(cx, yR, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+
+        // Badge di lettura rapida accanto al cursore
+        const valText = isMag
+          ? (state.curveMode === 'asym' ? fmtSigned(s.magA, 1) : fmtSigned(s.magR, 2)) + ' dB'
+          : (state.curveMode === 'asym' ? fmtSigned(s.phA, 1) : fmtSigned(s.phR, 1)) + '°';
+        ctx.save();
+        ctx.font = '700 11px system-ui,sans-serif';
+        const tw = ctx.measureText(valText).width + 12;
+        const th = 20;
+        const placeLeft = cx + tw + 12 > pad.l + plotW;
+        const bx = placeLeft ? cx - tw - 8 : cx + 8;
+        const by = Math.max(pad.t + 6, Math.min(pad.t + plotH - th - 6, focusY - th / 2));
+        ctx.fillStyle = 'rgba(20,44,64,0.9)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, th, 5);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(valText, bx + tw / 2, by + th / 2 + 0.5);
+        ctx.restore();
+      }
+    }
+
+    ctx.restore(); // fine clip
+
+    // Etichette delle pulsazioni di rottura sul bordo superiore
+    if (state.showBreaks) {
+      const usedX = [];
+      for (const c of state.components) {
+        if (!c.visible && !isIncludedInSum(c.id)) continue;
+        for (const b of componentBreaks(c)) {
+          const bexp = Math.log10(b.w);
+          if (bexp < state.minExp || bexp > state.maxExp) continue;
+          const bx = xOfExp(bexp);
+          if (usedX.some(ux => Math.abs(ux - bx) < 52)) continue;
+          usedX.push(bx);
+          const lbl = isMag ? b.label : fmtW(b.w);
+          ctx.save();
+          ctx.font = '700 10.5px system-ui,sans-serif';
+          const tw = ctx.measureText(lbl).width + 8;
+          const cxLbl = Math.max(pad.l + tw / 2, Math.min(pad.l + plotW - tw / 2, bx));
+          ctx.fillStyle = b.color + '18';
+          ctx.strokeStyle = b.color + '88';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(cxLbl - tw / 2, pad.t - 22, tw, 16, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = b.color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl, cxLbl, pad.t - 13.5);
+          ctx.restore();
+        }
+      }
+    }
+
+    if (!externalCtx) {
+      canvas._plotGeom = { pad, plotW };
+    }
+  }
+
+  // --- Export PNG ad alta risoluzione (Modulo + Fase combinati) ---
+  function exportHighResPNG() {
+    const scale = 2.5;
+    const W = 1200;
+    const headH = 56;
+    const magH = 390;
+    const phH = 340;
+    const gap = 14;
+    const totalH = headH + magH + gap + phH + 16;
+
+    const out = document.createElement('canvas');
+    out.width = Math.round(W * scale);
+    out.height = Math.round(totalH * scale);
+    const ctx = out.getContext('2d');
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, totalH);
+
+    // Intestazione
+    ctx.fillStyle = '#142c40';
+    ctx.fillRect(0, 0, W, headH);
+    ctx.fillStyle = '#2498b2';
+    ctx.fillRect(0, headH - 3, W, 3);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 16px system-ui,sans-serif';
+    ctx.fillText('DIODI-LAB · Diagrammi di Bode (carta semilogaritmica)', 22, 25);
+
+    const wStart = Math.pow(10, state.minExp);
+    const wEnd = Math.pow(10, state.maxExp);
+    const compDesc = state.components.map(componentFormulaShort).join(' · ') || 'F(s) = 1';
+    ctx.fillStyle = '#cfe5f0';
+    ctx.font = '500 12px system-ui,sans-serif';
+    ctx.fillText('Fattori: ' + compDesc + '   |   Finestra: ' + fmtW(wStart) + ' ÷ ' + fmtW(wEnd) + ' rad/s', 22, 44);
+
+    // Modulo
+    ctx.save();
+    ctx.translate(0, headH + 6);
+    drawBodePlot(el.magCanvas, true, ctx, W, magH);
+    ctx.restore();
+
+    // Fase
+    ctx.save();
+    ctx.translate(0, headH + 6 + magH + gap);
+    drawBodePlot(el.phaseCanvas, false, ctx, W, phH);
+    ctx.restore();
+
+    const a = document.createElement('a');
+    a.download = 'diagrammi-di-bode-hd.png';
+    a.href = out.toDataURL('image/png');
+    a.click();
+  }
+
+  // --- Telemetria live al cursore ---
+  function renderCursorTelemetry() {
+    const w = Math.pow(10, state.cursorExp);
+    const wStr = fmtW(w) + ' rad/s';
+    el.outCursorW.textContent = 'ω = ' + wStr;
+    el.mW.textContent = wStr;
+
+    const s = evalSum(w);
+    if (s.count === 0) {
+      el.mMag.textContent = '— (somma vuota)';
+      el.mPhase.textContent = '— (somma vuota)';
+      el.mSlope.textContent = '—';
+    } else {
+      el.mMag.textContent = fmtSigned(s.magR, 2) + ' / ' + fmtSigned(s.magA, 1) + ' dB';
+      el.mPhase.textContent = fmtSigned(s.phR, 1) + '° / ' + fmtSigned(s.phA, 1) + '°';
+      el.mSlope.textContent = fmtSigned(s.slope, 0) + ' dB/dec';
+    }
+
+    if (state.components.length === 0) {
+      el.cursorBreakdown.innerHTML = '';
+      return;
+    }
+
+    el.cursorBreakdown.innerHTML = state.components.map(c => {
+      const r = evalComponent(c, w);
+      const inc = isIncludedInSum(c.id);
+      return '<span class="cb-pill" style="border-left:3.5px solid ' + c.color + ';opacity:' + (inc ? '1' : '0.45') + '">' +
+        '<strong>' + componentFormulaShort(c) + ':</strong> ' +
+        fmtSigned(r.magR, 2) + ' dB · ' + fmtSigned(r.phR, 1) + '°' +
+        (inc ? '' : ' (escluso)') +
+      '</span>';
+    }).join('');
+  }
+
+  // --- Tabella numerica della somma algebrica ---
+  function renderAlgebraicTable() {
+    const active = getActiveSumComponents();
+    if (active.length === 0) {
+      el.tableContainer.innerHTML = '<p class="muted" style="padding:8px">Includi almeno un componente nella somma per visualizzare la tabella numerica dei contributi e della somma algebrica.</p>';
+      return;
+    }
+
+    const pts = [];
+    const addPt = (w, label, isBreak) => {
+      const existing = pts.find(p => Math.abs(p.w - w) / Math.max(1e-9, w) < 1e-3);
+      if (existing) {
+        if (!existing.label.includes(label)) existing.label += ' · ' + label;
+        existing.isBreak = existing.isBreak || isBreak;
+      } else {
+        pts.push({ w, label, isBreak });
+      }
+    };
+
+    const wStart = Math.pow(10, state.minExp);
+    const wEnd = Math.pow(10, state.maxExp);
+    addPt(wStart, (isPowerOf10(state.minExp) ? '10<sup>' + Math.round(state.minExp) + '</sup> (' + fmtW(wStart) + ')' : fmtW(wStart)) + ' <span class="muted">(inizio)</span>', false);
+    for (let dec = Math.ceil(state.minExp - 1e-6); dec <= Math.floor(state.maxExp + 1e-6); dec++) {
+      const w = Math.pow(10, dec);
+      addPt(w, '10<sup>' + dec + '</sup> (' + fmtW(w) + ')', false);
+    }
+    for (const c of active) {
+      for (const b of componentBreaks(c)) {
+        if (b.w >= wStart * 0.999 && b.w <= wEnd * 1.001) {
+          addPt(b.w, '<strong>' + b.label + '</strong>', true);
+        }
+      }
+    }
+    addPt(wEnd, (isPowerOf10(state.maxExp) ? '10<sup>' + Math.round(state.maxExp) + '</sup> (' + fmtW(wEnd) + ')' : fmtW(wEnd)) + ' <span class="muted">(fine)</span>', false);
+
+    pts.sort((a, b) => a.w - b.w);
+
+    let html = '<table><thead><tr><th>&omega; [rad/s]</th>';
+    for (const c of active) {
+      html += '<th><span class="color-dot" style="display:inline-block;vertical-align:middle;margin-right:5px;background:' + c.color + '"></span>' + componentFormulaShort(c) + '</th>';
+    }
+    html += '<th class="tot-col">Somma Modulo [dB]</th><th class="tot-col">Somma Fase [&deg;]</th></tr></thead><tbody>';
+
+    for (const pt of pts) {
+      let totMag = 0, totPh = 0;
+      html += '<tr class="' + (pt.isBreak ? 'break-row' : '') + '"><td>' + pt.label + '</td>';
+      for (const c of active) {
+        const r = evalComponent(c, pt.w);
+        totMag += r.magR;
+        totPh += r.phR;
+        html += '<td>' + fmtSigned(r.magR, 2) + ' dB <span class="muted">(' + fmtSigned(r.phR, 1) + '°)</span></td>';
+      }
+      html += '<td class="tot-col">' + fmtSigned(totMag, 2) + ' dB</td>';
+      html += '<td class="tot-col">' + fmtSigned(totPh, 1) + '°</td></tr>';
+    }
+    html += '</tbody></table>';
+    el.tableContainer.innerHTML = html;
+  }
+
+  function syncCursorSliderRange() {
+    el.slCursor.min = String(state.minExp);
+    el.slCursor.max = String(state.maxExp);
+    state.cursorExp = Math.max(state.minExp, Math.min(state.maxExp, state.cursorExp));
+    el.slCursor.value = String(state.cursorExp);
+  }
+
+  function drawPlotsOnly() {
+    drawBodePlot(el.magCanvas, true);
+    drawBodePlot(el.phaseCanvas, false);
+    renderCursorTelemetry();
+  }
+
+  function renderAll() {
+    renderFormulaBanner();
+    renderComponentList();
+    renderSumToolbar();
+    drawPlotsOnly();
+    renderAlgebraicTable();
+  }
+
+  // --- Eventi UI ---
+  el.selType.addEventListener('change', updateAddFormUI);
+  el.inK.addEventListener('input', updateAddFormUI);
+  el.inW.addEventListener('input', () => {
+    const v = parseFloat(el.inW.value);
+    if (Number.isFinite(v) && v > 0) {
+      el.slW.value = String(Math.max(-2, Math.min(4, Math.log10(v))));
+    }
+    updateAddFormUI();
+  });
+  el.slW.addEventListener('input', () => {
+    const w = Math.pow(10, parseFloat(el.slW.value));
+    el.inW.value = Number(w.toPrecision(2));
+    updateAddFormUI();
+  });
+  el.inZeta.addEventListener('input', () => {
+    const z = parseFloat(el.inZeta.value);
+    if (Number.isFinite(z)) el.slZeta.value = String(Math.max(0.05, Math.min(3, z)));
+    updateAddFormUI();
+  });
+  el.slZeta.addEventListener('input', () => {
+    el.inZeta.value = el.slZeta.value;
+    updateAddFormUI();
+  });
+
+  el.btnAddComp.addEventListener('click', addComponentFromForm);
+
+  el.compList.addEventListener('click', e => {
+    const btnSum = e.target.closest('[data-toggle-sum]');
+    if (btnSum) {
+      const id = Number(btnSum.dataset.toggleSum);
+      if (isIncludedInSum(id)) removeFromSum(id);
+      else addToSumUnique(id);
+      syncSumModeFromOrder();
+      renderAll();
+      return;
+    }
+    const btnVis = e.target.closest('[data-toggle-vis]');
+    if (btnVis) {
+      const id = Number(btnVis.dataset.toggleVis);
+      const c = state.components.find(x => x.id === id);
+      if (c) { c.visible = !c.visible; renderAll(); }
+      return;
+    }
+    const btnDel = e.target.closest('[data-del]');
+    if (btnDel) {
+      const id = Number(btnDel.dataset.del);
+      state.components = state.components.filter(x => x.id !== id);
+      removeFromSum(id);
+      syncSumModeFromOrder();
+      computeAutoFrequencyRange();
+      showAlert('');
+      renderAll();
+    }
+  });
+
+  el.compList.addEventListener('change', e => {
+    const inp = e.target.closest('[data-edit]');
+    if (!inp) return;
+    const id = Number(inp.dataset.id);
+    const field = inp.dataset.edit;
+    const c = state.components.find(x => x.id === id);
+    if (!c) return;
+
+    const val = parseFloat(inp.value);
+    if (!Number.isFinite(val)) { renderComponentList(); return; }
+
+    const copy = Object.assign({}, c);
+    if (field === 'k') {
+      if (Math.abs(val) < 1e-9) { showAlert('La costante K deve essere diversa da zero.'); renderComponentList(); return; }
+      copy.k = val;
+    } else if (field === 'mult') {
+      copy.mult = Math.max(1, Math.min(3, Math.round(val)));
+    } else if (field === 'w') {
+      if (val <= 0) { showAlert('La pulsazione ω₀ deve essere positiva.'); renderComponentList(); return; }
+      copy.w = val;
+    } else if (field === 'zeta') {
+      if (val <= 0) { showAlert('Lo smorzamento ζ deve essere positivo.'); renderComponentList(); return; }
+      copy.zeta = val;
+    }
+
+    const dupMsg = checkDuplicate(copy, id);
+    if (dupMsg) {
+      showAlert(dupMsg);
+      renderComponentList();
+      return;
+    }
+    showAlert('');
+    Object.assign(c, copy);
+    computeAutoFrequencyRange();
+    renderAll();
+  });
+
+  // Controlli Somma
+  el.btnSumAll.addEventListener('click', () => {
+    state.sumMode = 'all';
+    state.sumOrder = [];
+    state.components.forEach(c => addToSumUnique(c.id));
+    renderAll();
+  });
+
+  el.btnSumStep.addEventListener('click', () => {
+    if (state.components.length === 0) return;
+    state.sumMode = 'step';
+    if (state.sumOrder.length === 0 || state.sumOrder.length >= state.components.length) {
+      state.sumOrder = [state.components[0].id];
+    } else {
+      const next = state.components.find(c => !isIncludedInSum(c.id));
+      if (next) addToSumUnique(next.id);
+    }
+    renderAll();
+  });
+
+  el.btnSumNone.addEventListener('click', () => {
+    state.sumMode = 'none';
+    state.sumOrder = [];
+    renderAll();
+  });
+
+  el.btnStepAdd.addEventListener('click', () => {
+    const next = state.components.find(c => !isIncludedInSum(c.id));
+    if (next) {
+      addToSumUnique(next.id);
+      syncSumModeFromOrder();
+      renderAll();
+    }
+  });
+
+  el.btnStepBack.addEventListener('click', () => {
+    if (state.sumOrder.length > 0) {
+      state.sumOrder.pop();
+      syncSumModeFromOrder();
+      renderAll();
+    }
+  });
+
+  el.sumChips.addEventListener('click', e => {
+    const chip = e.target.closest('[data-chip-sum]');
+    if (!chip) return;
+    const id = Number(chip.dataset.chipSum);
+    if (isIncludedInSum(id)) removeFromSum(id);
+    else addToSumUnique(id);
+    syncSumModeFromOrder();
+    renderAll();
+  });
+
+  // Opzioni grafico
+  document.querySelectorAll('.curve-mode').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.curveMode = btn.dataset.cmode;
+      document.querySelectorAll('.curve-mode').forEach(b => b.classList.toggle('active', b === btn));
+      drawPlotsOnly();
+    });
+  });
+
+  el.chkSingles.addEventListener('change', () => { state.showSingles = el.chkSingles.checked; drawPlotsOnly(); });
+  el.chkBreaks.addEventListener('change', () => { state.showBreaks = el.chkBreaks.checked; drawPlotsOnly(); });
+  el.chkSlopes.addEventListener('change', () => { state.showSlopes = el.chkSlopes.checked; drawPlotsOnly(); });
+
+  el.selRange.addEventListener('change', () => {
+    const v = el.selRange.value;
+    if (v === 'auto-exact' || v === 'auto-dec') {
+      state.rangeMode = v;
+      computeAutoFrequencyRange();
+    } else {
+      state.rangeMode = 'manual';
+      const [a, b] = v.split(',').map(Number);
+      state.minExp = a;
+      state.maxExp = b;
+      syncCursorSliderRange();
+    }
+    renderAll();
+  });
+
+  el.btnWideMode.addEventListener('click', () => {
+    state.wideMode = !state.wideMode;
+    el.simGrid.classList.toggle('wide-plots', state.wideMode);
+    el.btnWideMode.classList.toggle('active', state.wideMode);
+    el.btnWideMode.textContent = state.wideMode ? 'Vista affiancata' : 'Espandi grafici';
+    requestAnimationFrame(drawPlotsOnly);
+  });
+
+  el.btnExportPng.addEventListener('click', exportHighResPNG);
+
+  // Preset
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => loadPreset(btn.dataset.preset));
+  });
+
+  // Cursore interattivo
+  el.slCursor.addEventListener('input', () => {
+    state.cursorExp = parseFloat(el.slCursor.value);
+    drawPlotsOnly();
+  });
+
+  function bindCanvasCursor(canvas) {
+    let dragging = false;
+    const updateFromPointer = e => {
+      const g = canvas._plotGeom;
+      if (!g) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const u = Math.max(0, Math.min(1, (x - g.pad.l) / g.plotW));
+      state.cursorExp = state.minExp + u * (state.maxExp - state.minExp);
+      el.slCursor.value = String(state.cursorExp);
+      drawPlotsOnly();
+    };
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      canvas.setPointerCapture(e.pointerId);
+      updateFromPointer(e);
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (dragging) updateFromPointer(e);
+    });
+    const stop = e => {
+      if (!dragging) return;
+      dragging = false;
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+    };
+    canvas.addEventListener('pointerup', stop);
+    canvas.addEventListener('pointercancel', stop);
+  }
+  bindCanvasCursor(el.magCanvas);
+  bindCanvasCursor(el.phaseCanvas);
+
+  window.addEventListener('resize', drawPlotsOnly);
+
+  // Avvio
+  updateAddFormUI();
+  loadPreset('exA');
+})();
+</script>
+</body>
+</html>
