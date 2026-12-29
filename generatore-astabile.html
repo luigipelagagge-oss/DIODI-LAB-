@@ -1,3 +1,4 @@
+<!DOCTYPE html>
 <html lang="it">
 <head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
@@ -918,6 +919,19 @@ table.memo-table{
   .current-flow{animation:none!important}
   @page{size:A4;margin:14mm}
 }
+
+/* Dispensa PDF: stessa modalita di accesso della pagina limitatori. */
+.pdf-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#eaf4fc;border-left:4px solid #146c95;padding:12px 14px;margin:14px 0;border-radius:7px}
+.pdf-ref-meta{min-width:0;flex:1 1 260px;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878;overflow-wrap:anywhere}
+.pdf-ref-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap}
+.pdf-btn:hover{background:#0f5678;color:#fff}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn:focus-visible{outline:3px solid #e6a538;outline-offset:2px}
+@media(max-width:420px){.pdf-ref-actions{width:100%}.pdf-btn{flex:1}}
 </style>
 <style>
 /* Layout didattico: controlli a sinistra, oscilloscopio sempre accanto. */
@@ -1011,7 +1025,17 @@ table.memo-table{
         <div class="eyebrow">Corso di Elettronica · Classe Quinta ITIS · Anno Scolastico 2026-27</div>
         <h2>Dal Trigger di Schmitt all’Oscillatore Autonomo</h2>
         <p>Un <strong>multivibratore astabile</strong> non ha bisogno di alcun segnale di ingresso esterno: unisce un <span class="badge trig">Trigger di Schmitt</span> (retroazione positiva sul morsetto <strong>+</strong>) a una <span class="badge rc">rete RC di temporizzazione</span> (retroazione negativa sul morsetto <strong>−</strong>) generando un’onda quadra continua.</p>
-        <div class="row" style="margin-top:12px">
+                  <div class="pdf-ref" role="region" aria-label="Dispensa PDF della Lezione 7">
+            <div class="pdf-ref-meta">
+              <strong>Dispensa di riferimento:</strong> Lezione 7 (PDF) · Generatori di onda quadra (Multivibratore Astabile)
+              <span class="small">File: <code>Generatori_di_onda_quadra__Astable_.pdf</code> · 7 pagine</span>
+            </div>
+            <div class="pdf-ref-actions">
+              <a class="pdf-btn" href="Generatori_di_onda_quadra__Astable_.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+              <a class="pdf-btn secondary" href="Generatori_di_onda_quadra__Astable_.pdf" download="Generatori_di_onda_quadra__Astable_.pdf">Scarica</a>
+            </div>
+          </div>
+<div class="row" style="margin-top:12px">
           <button type="button" class="btn primary" data-goto="sim">Prova il simulatore</button>
           <button type="button" class="btn" data-goto="design">Dimensiona un astabile</button>
         </div>
