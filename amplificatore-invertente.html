@@ -182,15 +182,16 @@ button.teal-btn:hover{background:#066860}
   align-items:center;
   justify-content:center;
   flex-wrap:wrap;
-  gap:6px;
+  gap:4px;
   background:#f7fafc;
   border:1px solid var(--line);
   border-radius:8px;
-  padding:10px 14px;
-  margin:8px 0;
+  padding:9px 12px;
+  margin:7px 0;
   font-family:Cambria,"Times New Roman",Georgia,serif;
-  font-size:17px;
+  font-size:16.5px;
   color:var(--navy);
+  overflow-x:auto;
 }
 .v{font-style:italic;font-family:Cambria,"Times New Roman",Georgia,serif}
 .frac{
@@ -198,17 +199,32 @@ button.teal-btn:hover{background:#066860}
   flex-direction:column;
   align-items:center;
   vertical-align:middle;
-  margin:0 4px;
+  margin:0 3px;
   line-height:1.15;
 }
-.frac > .num{border-bottom:1.5px solid currentColor;padding:0 5px 2px;text-align:center}
-.frac > .den{padding:2px 5px 0;text-align:center}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;text-align:center}
+.frac > .den{padding:2px 4px 0;text-align:center}
+.cancel{
+  text-decoration:line-through;
+  text-decoration-color:var(--orange);
+  text-decoration-thickness:1.8px;
+}
 
 /* Grid & Subcards */
 .grid-2{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:14px;
+}
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.grid-3 .eq-box{
+  font-size:15px;
+  padding:8px 9px;
 }
 .subcard{
   background:#fbfdff;
@@ -218,6 +234,7 @@ button.teal-btn:hover{background:#066860}
   display:flex;
   flex-direction:column;
   gap:10px;
+  min-width:0;
 }
 .subcard-head{
   display:flex;
@@ -226,7 +243,7 @@ button.teal-btn:hover{background:#066860}
   gap:8px;
   flex-wrap:wrap;
 }
-.subcard h3{font-size:15.5px;color:var(--navy)}
+.subcard h3{font-size:15px;color:var(--navy)}
 .badge{
   display:inline-flex;align-items:center;gap:5px;
   padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
@@ -241,9 +258,62 @@ button.teal-btn:hover{background:#066860}
   padding-left:18px;
   display:grid;
   gap:8px;
-  font-size:13.5px;
+  font-size:13.2px;
 }
 .step-list li strong{color:var(--navy)}
+
+.bridge-note{
+  background:#fff8f0;
+  border:1px solid #f3d5b5;
+  border-left:3px solid var(--orange);
+  border-radius:6px;
+  padding:8px 10px;
+  font-size:12.2px;
+  color:#4c3319;
+  margin-top:auto;
+}
+
+.compare-strip{
+  margin-top:14px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--navy);
+  border-radius:8px;
+  padding:12px 15px;
+  display:grid;
+  gap:8px;
+}
+.compare-strip h4{
+  font-size:13.5px;
+  color:var(--navy);
+}
+.compare-cols{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  font-size:12.5px;
+  color:#334e61;
+}
+.compare-item{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:8px 10px;
+}
+.compare-item strong{display:block;color:var(--navy);margin-bottom:2px}
+.equiv-line{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  background:#fff;
+  border:1px solid #d5e2eb;
+  border-radius:7px;
+  padding:7px 10px;
+  font-size:13px;
+  color:var(--navy);
+}
 
 .schem-box{
   background-color:#fafcfe;
@@ -350,6 +420,10 @@ canvas{display:block;width:100%;height:auto}
   padding:9px 12px;font-size:12.5px;color:#334e61;
 }
 
+@media(max-width:1120px){
+  .grid-3,.compare-cols{grid-template-columns:1fr}
+  .grid-3 .eq-box{font-size:16.5px;padding:9px 12px}
+}
 @media(max-width:980px){
   .sim-grid,.dual-plots{grid-template-columns:1fr}
 }
@@ -362,11 +436,12 @@ canvas{display:block;width:100%;height:auto}
   .page-head h1{font-size:19px}
 }
 @media print{
-  body{background:#fff;font-size:11pt}
+  body{background:#fff;font-size:10.5pt}
   .head-nav,.pdf-ref-actions,#laboratorio{display:none!important}
   .page-head{background:#fff;color:#000;border-bottom:2px solid #000;padding:8px 0}
   .page-head p,.eyebrow{color:#333}
-  .card,.subcard{box-shadow:none;break-inside:avoid}
+  .card,.subcard,.compare-strip{box-shadow:none;break-inside:avoid}
+  .grid-3,.compare-cols{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -377,7 +452,7 @@ canvas{display:block;width:100%;height:auto}
     <div>
       <span class="eyebrow">DIODI-LAB · Amplificatori Operazionali in Zona Lineare</span>
       <h1>Amplificatore Invertente</h1>
-      <p>Retroazione negativa, massa virtuale, doppia dimostrazione del guadagno e simulatore interattivo con saturazione</p>
+      <p>Retroazione negativa, massa virtuale, tripla dimostrazione del guadagno e simulatore interattivo con saturazione</p>
     </div>
     <nav class="head-nav" aria-label="Sezioni della pagina">
       <a href="#dispensa">Dispensa PDF</a>
@@ -399,7 +474,7 @@ canvas{display:block;width:100%;height:auto}
     <div class="pdf-ref" role="region" aria-label="Dispensa Amplificatori Lineari 1">
       <div class="pdf-ref-meta">
         <strong>Amplificatori Operazionali in Zona Lineare · Parte 1</strong><br>
-        Configurazione invertente, principio del cortocircuito virtuale, teoria della retroazione negativa e impedenza di ingresso.
+        Configurazione invertente, principio del cortocircuito virtuale, calcolo resistivo diretto, teoria della retroazione negativa e impedenza di ingresso.
         <span class="small">File: <code>AmpOpLineari_1.pdf</code></span>
       </div>
       <div class="pdf-ref-actions">
@@ -482,34 +557,34 @@ canvas{display:block;width:100%;height:auto}
     </div>
   </section>
 
-  <!-- SEZIONE 2: DOPPIA DIMOSTRAZIONE -->
+  <!-- SEZIONE 2: TRIPLA DIMOSTRAZIONE -->
   <section class="card" id="dimostrazioni">
     <div class="card-eyebrow">Analisi analitica a confronto</div>
-    <h2 class="sec-title">2. Dimostrazione della Formula Generale nei Due Modi</h2>
+    <h2 class="sec-title">2. Dimostrazione della Formula Generale nei Tre Modi</h2>
 
-    <div class="grid-2">
-      <!-- METODO 1: CORTOCIRCUITO VIRTUALE -->
+    <div class="grid-3">
+      <!-- METODO A: CORTOCIRCUITO VIRTUALE -->
       <article class="subcard">
         <div class="subcard-head">
-          <h3>Metodo A · Principio del Cortocircuito Virtuale</h3>
+          <h3>Metodo A · Cortocircuito Virtuale</h3>
           <span class="badge badge-teal">Rapido · Ideale</span>
         </div>
-        <p class="muted">Si assumono le ipotesi di Op-Amp ideale in retroazione negativa: guadagno ad anello aperto <span class="v">A</span><sub>OL</sub> &rarr; &infin; e resistenza di ingresso infinita (<span class="v">I</span><sup>+</sup> = <span class="v">I</span><sup>&minus;</sup> = 0).</p>
+        <p class="muted">Ipotesi di Op-Amp ideale in retroazione negativa: guadagno ad anello aperto <span class="v">A</span><sub>0</sub> &rarr; &infin; e ingresso a corrente nulla (<span class="v">I</span><sup>+</sup> = <span class="v">I</span><sup>&minus;</sup> = 0).</p>
         <ol class="step-list">
-          <li><strong>Massa virtuale:</strong> poiché l'uscita è finita e <span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>OL</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>), per <span class="v">A</span><sub>OL</sub> &rarr; &infin; deve risultare <span class="v">V</span><sup>&minus;</sup> &approx; <span class="v">V</span><sup>+</sup>. Essendo il morsetto (+) a massa, si ha <strong><span class="v">V</span><sup>&minus;</sup> = 0 V</strong>.</li>
-          <li><strong>Legge di Kirchhoff al nodo (&minus;):</strong> la corrente entrante nel morsetto invertente è nulla (<span class="v">I</span><sup>&minus;</sup> = 0), quindi tutta la corrente che attraversa <span class="v">R</span><sub>1</sub> prosegue in <span class="v">R</span><sub>2</sub>:
+          <li><strong>Massa virtuale:</strong> poiché l'uscita è finita e <span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>0</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>), per <span class="v">A</span><sub>0</sub> &rarr; &infin; deve risultare <span class="v">V</span><sup>&minus;</sup> &approx; <span class="v">V</span><sup>+</sup>. Essendo il morsetto (+) a massa, si ha <strong><span class="v">V</span><sup>&minus;</sup> = 0 V</strong>.</li>
+          <li><strong>Kirchhoff al nodo (&minus;):</strong> con <span class="v">I</span><sup>&minus;</sup> = 0, tutta la corrente in <span class="v">R</span><sub>1</sub> prosegue in <span class="v">R</span><sub>2</sub>:
             <div class="eq-box"><span class="v">I</span><sub>1</sub> = <span class="v">I</span><sub>2</sub></div>
           </li>
-          <li><strong>Legge di Ohm sui due resistori:</strong> sostituendo <span class="v">V</span><sup>&minus;</sup> = 0 V:
+          <li><strong>Legge di Ohm:</strong> sostituendo <span class="v">V</span><sup>&minus;</sup> = 0 V sui due resistori:
             <div class="eq-box">
               <span class="frac"><span class="num"><span class="v">V</span><sub>in</sub> &minus; 0</span><span class="den"><span class="v">R</span><sub>1</sub></span></span>
               =
               <span class="frac"><span class="num">0 &minus; <span class="v">V</span><sub>out</sub></span><span class="den"><span class="v">R</span><sub>2</sub></span></span>
             </div>
           </li>
-          <li><strong>Formula finale:</strong> isolando <span class="v">V</span><sub>out</sub> si ottiene immediatamente:
+          <li><strong>Formula finale:</strong> isolando <span class="v">V</span><sub>out</sub> si ottiene subito:
             <div class="eq-box" style="border-color:var(--teal);background:#eefaf7">
-              <span class="v">V</span><sub>out</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span> &middot; <span class="v">V</span><sub>in</sub>
+              <span class="v">V</span><sub>out</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span><span class="v">V</span><sub>in</sub>
               &nbsp;&rArr;&nbsp;
               <strong><span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
             </div>
@@ -517,18 +592,68 @@ canvas{display:block;width:100%;height:auto}
         </ol>
       </article>
 
-      <!-- METODO 2: TEORIA DELLA REAZIONE -->
+      <!-- METODO B: CALCOLO RESISTIVO DIRETTO -->
       <article class="subcard">
         <div class="subcard-head">
-          <h3>Metodo B · Teoria della Reazione Negativa</h3>
-          <span class="badge badge-blue">Rigore · <span class="v">A</span><sub>OL</sub> finito</span>
+          <h3>Metodo B · Calcolo Resistivo Diretto</h3>
+          <span class="badge badge-orange">Algebrico · Esatto</span>
         </div>
-        <p class="muted">Si mantiene il guadagno ad anello aperto <span class="v">A</span><sub>OL</sub> finito per ricavare la formula esatta e verificare il passaggio al limite ideale.</p>
+        <p class="muted">Derivazione diretta con partitore resistivo e guadagno <span class="v">A</span><sub>0</sub> finito (spesso indicato anche <span class="v">A</span><sub>OL</sub>), senza introdurre il parametro &beta;.</p>
         <ol class="step-list">
-          <li><strong>Equazione dell'Op-Amp:</strong> con <span class="v">V</span><sup>+</sup> = 0 V, l'uscita vale:
-            <div class="eq-box"><span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>OL</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>) = &minus;<span class="v">A</span><sub>OL</sub> &middot; <span class="v">V</span><sup>&minus;</sup></div>
+          <li><strong>Partitore resistivo dentro <span class="v">V</span><sub>out</sub> = &minus;<span class="v">A</span><sub>0</sub><span class="v">V</span><sup>&minus;</sup>:</strong> con <span class="v">V</span><sup>+</sup> = 0 e <span class="v">I</span><sup>&minus;</sup> = 0, per sovrapposizione su <span class="v">R</span><sub>1</sub> e <span class="v">R</span><sub>2</sub>:
+            <div class="eq-box">
+              <span class="v">V</span><sub>out</sub> = &minus;<span class="v">A</span><sub>0</sub>
+              <span style="font-size:1.25em">(</span>
+              <span class="frac"><span class="num"><span class="v">V</span><sub>in</sub><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span>
+              +
+              <span class="frac"><span class="num"><span class="v">V</span><sub>out</sub><span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span>
+              <span style="font-size:1.25em">)</span>
+            </div>
           </li>
-          <li><strong>Sovrapposizione degli effetti sul nodo (&minus;):</strong> con <span class="v">I</span><sup>&minus;</sup> = 0, il nodo (&minus;) è il centro del partitore tra <span class="v">V</span><sub>in</sub> e <span class="v">V</span><sub>out</sub>:
+          <li><strong>Raccolta dei termini in <span class="v">V</span><sub>out</sub>:</strong> portando a primo membro il termine retroazionato:
+            <div class="eq-box">
+              <span class="v">V</span><sub>out</sub>
+              <span style="font-size:1.2em">(</span>1 +
+              <span class="frac"><span class="num"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span>
+              <span style="font-size:1.2em">)</span>
+              = &minus;<span class="frac"><span class="num"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>in</sub>
+            </div>
+          </li>
+          <li><strong>Minimo comune multiplo ed elisione:</strong> i denominatori uguali (<span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub>) si semplificano:
+            <div class="eq-box">
+              <span class="v">V</span><sub>out</sub>
+              <span style="font-size:1.2em">(</span>
+              <span class="frac"><span class="num"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub> + <span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub></span><span class="den"><span class="cancel"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span></span>
+              <span style="font-size:1.2em">)</span>
+              = &minus;<span class="frac"><span class="num"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>2</sub></span><span class="den"><span class="cancel"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span></span><span class="v">V</span><sub>in</sub>
+            </div>
+          </li>
+          <li><strong>Formula esatta e limite ideale (<span class="v">A</span><sub>0</sub> &rarr; &infin;):</strong> trascurando <span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub> rispetto ad <span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub>:
+            <div class="eq-box" style="border-color:var(--orange);background:#fff8f0">
+              <span class="frac"><span class="num"><span class="v">V</span><sub>out</sub></span><span class="den"><span class="v">V</span><sub>in</sub></span></span>
+              = &minus;<span class="frac"><span class="num"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span>
+              &nbsp;&rarr;&nbsp;
+              <strong>&minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
+            </div>
+          </li>
+        </ol>
+        <div class="bridge-note">
+          <strong>Scorciatoia resistiva ideale:</strong> ponendo direttamente <span class="v">V</span><sup>&minus;</sup> = 0 nel partitore iniziale si ottiene <span class="v">V</span><sub>in</sub><span class="v">R</span><sub>2</sub> + <span class="v">V</span><sub>out</sub><span class="v">R</span><sub>1</sub> = 0, quindi subito <strong>&minus;<span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></strong> (ponte diretto con il Metodo A).
+        </div>
+      </article>
+
+      <!-- METODO C: TEORIA DELLA REAZIONE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>Metodo C · Teoria della Reazione</h3>
+          <span class="badge badge-blue">Sistemico · &beta; e <span class="v">A</span><sub>0</sub></span>
+        </div>
+        <p class="muted">Formalismo generale della retroazione negativa con fattore &beta;, utile per studiare banda passante, stabilità e precisione.</p>
+        <ol class="step-list">
+          <li><strong>Equazione dell'Op-Amp:</strong> con <span class="v">V</span><sup>+</sup> = 0 V e <span class="v">A</span><sub>0</sub> &equiv; <span class="v">A</span><sub>OL</sub> finito:
+            <div class="eq-box"><span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>0</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>) = &minus;<span class="v">A</span><sub>0</sub> &middot; <span class="v">V</span><sup>&minus;</sup></div>
+          </li>
+          <li><strong>Sovrapposizione in funzione di &beta;:</strong> il partitore su <span class="v">R</span><sub>1</sub> e <span class="v">R</span><sub>2</sub> si riscrive con <strong>&beta; = <span class="v">R</span><sub>1</sub> / (<span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub>)</strong>:
             <div class="eq-box">
               <span class="v">V</span><sup>&minus;</sup> =
               <span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>in</sub>
@@ -536,23 +661,48 @@ canvas{display:block;width:100%;height:auto}
               <span class="frac"><span class="num"><span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>out</sub>
               = (1 &minus; &beta;)<span class="v">V</span><sub>in</sub> + &beta;<span class="v">V</span><sub>out</sub>
             </div>
-            dove <strong>&beta; = <span class="v">R</span><sub>1</sub> / (<span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub>)</strong> è il fattore di retroazione.
           </li>
-          <li><strong>Sostituzione e raccolta di <span class="v">V</span><sub>out</sub>:</strong> inserendo <span class="v">V</span><sup>&minus;</sup> nella prima equazione:
+          <li><strong>Forma canonica ad anello chiuso:</strong> sostituendo <span class="v">V</span><sup>&minus;</sup> e raccogliendo (1 + <span class="v">A</span><sub>0</sub>&beta;):
             <div class="eq-box">
-              <span class="v">V</span><sub>out</sub>(1 + <span class="v">A</span><sub>OL</sub>&beta;) = &minus;<span class="v">A</span><sub>OL</sub>(1 &minus; &beta;)<span class="v">V</span><sub>in</sub>
-              &nbsp;&rArr;&nbsp;
               <span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span> &middot;
-              <span class="frac"><span class="num">1</span><span class="den">1 + <span class="frac"><span class="num">1 + <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">A</span><sub>OL</sub></span></span></span></span>
+              <span class="frac"><span class="num">1</span><span class="den">1 + <span class="frac"><span class="num">1 + <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">A</span><sub>0</sub></span></span></span></span>
             </div>
           </li>
-          <li><strong>Passaggio al limite (<span class="v">A</span><sub>OL</sub> &rarr; &infin;):</strong> il termine di errore al denominatore tende a zero e si ritrova:
+          <li><strong>Limite ideale (<span class="v">A</span><sub>0</sub> &rarr; &infin;):</strong> il termine di errore (1 + <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub>)/<span class="v">A</span><sub>0</sub> si annulla:
             <div class="eq-box" style="border-color:var(--blue);background:#eef6fc">
-              lim<sub><span class="v">A</span><sub>OL</sub>&rarr;&infin;</sub> <span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num">1 &minus; &beta;</span><span class="den">&beta;</span></span> = <strong>&minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
+              lim<sub><span class="v">A</span><sub>0</sub>&rarr;&infin;</sub> <span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num">1 &minus; &beta;</span><span class="den">&beta;</span></span> = <strong>&minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
             </div>
           </li>
         </ol>
       </article>
+    </div>
+
+    <!-- RACCORDO TRA I TRE METODI -->
+    <div class="compare-strip">
+      <h4>Raccordo didattico: stessa fisica, tre punti di vista</h4>
+      <div class="compare-cols">
+        <div class="compare-item">
+          <strong>Quando usare il Metodo A</strong>
+          Negli esercizi rapidi e in laboratorio, quando <span class="v">A</span><sub>0</sub> è molto grande (&ge; 10<sup>4</sup>&ndash;10<sup>5</sup>) e la rete non satura.
+        </div>
+        <div class="compare-item">
+          <strong>Quando usare il Metodo B</strong>
+          Per capire <em>algebricamente</em> l'effetto di un <span class="v">A</span><sub>0</sub> finito usando solo partitore resistivo e frazioni ordinarie.
+        </div>
+        <div class="compare-item">
+          <strong>Quando usare il Metodo C</strong>
+          Per generalizzare a qualsiasi blocco retroazionato, valutare l'errore di guadagno e preparare i diagrammi di Bode.
+        </div>
+      </div>
+      <div class="equiv-line">
+        <strong>Identità B &equiv; C:</strong> dividendo numeratore e denominatore del Metodo B per <span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub> si ottiene esattamente la forma del Metodo C:
+        <span style="font-family:Cambria,Georgia,serif;font-weight:600">
+          &minus;<span class="frac"><span class="num"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">A</span><sub>0</sub><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span>
+          =
+          &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span> &middot;
+          <span class="frac"><span class="num">1</span><span class="den">1 + <span class="frac"><span class="num">1 + <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">A</span><sub>0</sub></span></span></span></span>
+        </span>
+      </div>
     </div>
   </section>
 
