@@ -1,52 +1,96 @@
 # DIODI-LAB
 
-DIODI-LAB è un laboratorio virtuale interattivo per lo studio delle applicazioni non lineari degli amplificatori operazionali. È progettato per attività didattiche di elettronica delle classi quarta e quinta ITIS.
+DIODI-LAB è un **laboratorio virtuale interattivo** per lo studio delle applicazioni non lineari degli amplificatori operazionali, progettato per le attività didattiche di elettronica delle **classi quarta e quinta ITIS**.
 
-Le simulazioni sono implementate con HTML, CSS e JavaScript: non richiedono installazione di pacchetti o dipendenze esterne.
+Le simulazioni sono realizzate con **HTML, CSS e JavaScript** e non richiedono pacchetti o dipendenze esterne. Le pagine affiancano alle dispense utilizzate a lezione schemi elettrici, modelli equivalenti, formule, grafici e strumenti interattivi. Il progetto è utilizzabile alla LIM, in laboratorio e per lo studio individuale.
 
 ## Moduli disponibili
 
-- **Limitatori attivi e raddrizzatori di precisione** — configurazioni attive a singola e doppia semionda.
-- **Comparatore a singola soglia** — confronto tra tensione di ingresso e soglia programmabile.
-- **Comparatore a finestra** — classificazione del segnale rispetto a due soglie.
-- **Trigger di Schmitt** — comparazione con isteresi.
-- **Generatore astabile** — generazione di un segnale periodico a onda quadra.
-- **Generatore di onda triangolare** — combinazione di trigger di Schmitt e integratore.
-- **Circuito monostabile** — generazione di un impulso di durata controllata.
+| Modulo | Pagina | Argomenti |
+|---|---|---|
+| Limitatori attivi e raddrizzatori di precisione | `limitatori.html` | Limitatori e raddrizzatori a singola e doppia semionda, modelli equivalenti, animazioni |
+| Comparatore a singola soglia | `comparatore-singola-soglia.html` | Configurazioni invertente e non invertente, soglia programmabile, trasferimento e oscilloscopio |
+| Comparatore a finestra | `comparatori-a-finestra.html` | Classificazione rispetto a due soglie |
+| Trigger di Schmitt | `trigger-di-schmitt.html` | Comparatori con isteresi |
+| Generatore astabile | `generatore-astabile.html` | Onda quadra, duty cycle, simulazione e progetto guidato |
+| Generatore di onda triangolare | `generatore-onda-triangolare.html` | Trigger di Schmitt e integratore, onda triangolare e dente di sega |
+| Circuito monostabile | `circuito-monostabile.html` | Generazione di un impulso di durata controllata |
+
+La pagina `index.html` costituisce l'accesso principale al laboratorio; i moduli possono essere aperti anche autonomamente.
 
 ## Apertura del laboratorio
 
-Clona il repository:
+Clonare il repository:
 
 ```bash
 git clone https://github.com/luigipelagagge-oss/DIODI-LAB-.git
 cd DIODI-LAB-
 ```
 
-Avvia un server locale dalla cartella del progetto:
+Avviare un server locale dalla cartella del progetto:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Quindi apri `http://localhost:8000/index.html` nel browser.
+Aprire nel browser `http://localhost:8000/index.html`.
 
-In alternativa, i file HTML possono essere aperti direttamente nel browser. Il server locale è consigliato per la consultazione completa delle risorse del progetto.
+In alternativa, le pagine HTML possono essere aperte direttamente nel browser. Il server locale è consigliato per consultare correttamente tutte le risorse del progetto.
 
 ## Struttura del repository
 
-- `index.html` — pagina principale e shell condivisa dei moduli.
-- `limitatori.html` — limitatori attivi e raddrizzatori di precisione.
-- `comparatore-singola-soglia.html` — comparatore a soglia singola.
-- `comparatori-a-finestra.html` — comparatore a finestra.
-- `trigger-di-schmitt.html` — trigger di Schmitt.
-- `generatore-astabile.html` — generatore astabile.
-- `generatore-onda-triangolare.html` — generatore di onda triangolare.
-- `circuito-monostabile.html` — circuito monostabile.
-- `*.pdf` — dispense, schede operative e risoluzioni delle attività.
-- `*.jpeg` — immagini didattiche e materiali teorici.
-- `*.mp3` — descrizione audio associata alle attività.
+I file sono organizzati allo **stesso livello** nella directory del progetto:
 
-## Uso didattico
+- `index.html`: pagina principale e interfaccia di accesso ai moduli.
+- `limitatori.html`: limitatori attivi e raddrizzatori di precisione.
+- `comparatore-singola-soglia.html`: comparatore a soglia singola.
+- `comparatori-a-finestra.html`: comparatore a finestra.
+- `trigger-di-schmitt.html`: Trigger di Schmitt.
+- `generatore-astabile.html`: generatore di onda quadra.
+- `generatore-onda-triangolare.html`: generatore di onda triangolare.
+- `circuito-monostabile.html`: circuito monostabile.
+- `*.pdf`: dispense, schede operative e risoluzioni delle attività.
+- `*.jpeg`: immagini didattiche e materiali teorici.
+- `*.mp3`: descrizioni audio associate alle attività.
 
-La pagina principale permette di passare tra i moduli mantenendo un'interfaccia coerente. I singoli moduli possono essere utilizzati anche in modo indipendente aprendo il relativo file HTML.
+## Dispense stampabili
+
+L'accesso alle dispense avviene tramite riquadri con **Apri PDF** e **Scarica**. I collegamenti sono relativi alla cartella corrente: è necessario conservare il nome esatto di ogni file, comprese maiuscole, spazi e parentesi.
+
+| Lezione | Dispensa PDF | Punto di accesso |
+|---|---|---|
+| 4 · Comparatori a finestra | `Comparatori_a_FINESTRA (1).pdf` | Comparatore a singola soglia |
+| 5 · Trigger di Schmitt | `Trigger_di_Schmitt (2).pdf` | Comparatore a singola soglia |
+| 6 · Robustezza e immunità ai disturbi | `Robustezza_di_sistema_e_immunit_a_ai_disturbi (1).pdf` | Comparatore a singola soglia |
+| 7 · Generatori di onda quadra | `Generatori_di_onda_quadra__Astable_.pdf` | Generatore astabile |
+| 8 · Generatori di onda triangolare | `Generatori_di_onda_triangolare.pdf` | Generatore triangolare |
+
+I comparatori costituiscono **un unico argomento distribuito su tre pagine**. Per evitare duplicazioni, i PDF delle lezioni 4-6 sono raccolti nella pagina del comparatore a singola soglia. Le altre pagine possono rimandare a questa raccolta.
+
+`limitatori.html` contiene anche i collegamenti alle dispense delle lezioni sui limitatori e sui raddrizzatori. I relativi file PDF devono rimanere disponibili nel repository.
+
+## Criteri didattici e di manutenzione
+
+- Preservare i contenuti, le formule e gli schemi già corretti; modificare soltanto errori effettivi o problemi di leggibilità.
+- Usare colori coerenti tra circuiti, grafici, formule e controlli.
+- Consentire di osservare le forme d'onda durante la regolazione dei parametri, evitando colonne troppo strette.
+- Curare la leggibilità su desktop, LIM e schermi ridotti.
+- Evitare la duplicazione delle dispense e mantenere i nomi delle pagine per non interrompere i collegamenti da `index.html`.
+- Distinguere chiaramente i modelli didattici ideali dal comportamento dei componenti reali.
+
+## Pubblicazione e verifica su GitHub Pages
+
+1. Aggiornare il file HTML mantenendo il **nome originale**.
+2. Conservare HTML e PDF nella directory prevista e verificare i collegamenti relativi.
+3. Effettuare commit e push sul branch di pubblicazione.
+4. Controllare **Settings → Pages** e l'esito dell'eventuale workflow in **Actions**.
+5. Se la pagina online appare non aggiornata, eseguire prima **Ctrl + Shift + R** o aprire una finestra privata: un problema di cache è già stato risolto in questo modo, senza un nuovo commit.
+6. Verificare pulsanti, cursori, preset, forme d'onda, PDF e comportamento responsive.
+
+## Stato del lavoro e continuità
+
+Sono state preparate versioni delle pagine del comparatore a singola soglia, del generatore astabile e del generatore triangolare con accesso alle dispense. La pubblicazione effettiva di ciascuna versione va verificata sul repository.
+
+Le decisioni progettuali, gli interventi effettuati e le attività ancora aperte sono documentati in [`NOTA_PROGETTO.md`](NOTA_PROGETTO.md).
+
+I sorgenti delle dispense sono mantenuti in Overleaf, mentre GitHub conserva le versioni dei file del sito. La cronologia Copilot aiuta a riprendere le decisioni, ma non sostituisce il controllo delle versioni.
