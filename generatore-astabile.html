@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="it">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Multivibratore Astabile · Generatore di onda quadra</title>
@@ -921,16 +921,35 @@ table.memo-table{
 }
 </style>
 <style>
-.sim-grid{grid-template-columns:minmax(0,1fr)}
-.sim-grid>.sim-col:first-child{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start;gap:12px}
-.sim-grid>.sim-col:first-child>:nth-child(1){grid-column:1;grid-row:1}
-.sim-grid>.sim-col:first-child>:nth-child(2){grid-column:2;grid-row:1}
-.sim-grid>.sim-col:first-child>:nth-child(n+3){grid-column:1/-1}
-.sim-grid>.sim-col{min-width:0}
-.sim-grid svg{max-width:100%;height:auto}
+/* Layout didattico: controlli a sinistra, oscilloscopio sempre accanto. */
+#view-sim{max-width:1680px}
+#view-sim .sim-grid{display:grid;grid-template-columns:minmax(330px,.85fr) minmax(520px,1.35fr);gap:16px;align-items:start}
+#view-sim .sim-grid>.sim-col{display:flex;flex-direction:column;min-width:0;gap:12px}
+#view-sim .sim-grid>.sim-col>.panel{min-width:0}
+#view-sim .sim-grid>.sim-col:nth-child(2){position:sticky;top:62px;align-self:start}
+#view-sim .sim-grid svg{display:block;max-width:100%;height:auto}
+#view-sim #simSchematicMount svg{width:100%;height:auto}
+#view-sim #simScope{width:100%;height:auto;min-height:260px}
+#view-sim .param-top{flex-wrap:wrap}
+#view-sim .param-top label{min-width:0;overflow-wrap:anywhere}
+#view-sim .metric strong,#view-sim .icard strong{overflow-wrap:anywhere}
+@media(max-width:1120px){
+ #view-sim .sim-grid{grid-template-columns:minmax(0,1fr)}
+ #view-sim .sim-grid>.sim-col:nth-child(2){grid-row:1;position:static}
+ #view-sim .sim-grid>.sim-col:first-child{grid-row:2}
+ #view-sim #simScope{min-height:0}
+}
 @media(max-width:680px){
-  .sim-grid>.sim-col:first-child{gap:8px}
-  .sim-grid .panel{min-width:0;padding:8px!important}
+ #view-sim .sim-grid{gap:10px}
+ #view-sim .sim-grid .panel{padding:12px!important}
+ #view-sim .sim-toolbar{padding:10px}
+ #view-sim .seg{flex-wrap:wrap;max-width:100%}
+ #view-sim .instant-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view-sim .scope-legend{gap:8px}
+ #view-sim .cursor-bar input[type=range]{min-width:90px}
+}
+@media(max-width:420px){
+ #view-sim .instant-grid,#view-sim .metrics-grid{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
