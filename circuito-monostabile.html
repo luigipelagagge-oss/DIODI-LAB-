@@ -725,6 +725,20 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
   .toc-card{display:none!important}
   .panel,.fig-box,.bcard,.step-card{box-shadow:none;break-inside:avoid}
 }
+
+/* Dispensa PDF: accesso coerente con le altre lezioni DIODI-LAB */
+.pdf-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#eaf4fc;border-left:4px solid #146c95;padding:12px 14px;margin:14px 0 0;border-radius:7px}
+.pdf-ref-meta{min-width:0;flex:1 1 260px;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878;overflow-wrap:anywhere}
+.pdf-ref-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pdf-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap}
+.pdf-btn:hover{background:#0f5678;color:#fff}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn:focus-visible{outline:3px solid #e6a538;outline-offset:2px}
+@media(max-width:420px){.pdf-ref-actions{width:100%}.pdf-btn{flex:1}}
+@media print{.pdf-ref-actions{display:none!important}}
 </style>
 <style>
 /* Simulatore: controlli a sinistra, grafici e risultati a destra. */
@@ -807,6 +821,17 @@ table.memo-table{width:100%;border-collapse:collapse;font-size:12.8px}
         <h2>Il Multivibratore Monostabile: sintesi di 5 blocchi circuitali</h2>
         <p>Il multivibratore monostabile possiede <b>un solo stato stabile</b> (riposo, con V<sub>o</sub> = +V<sub>sat</sub>). Quando riceve un breve impulso esterno di innesco (<i>trigger</i>), commuta in uno <b>stato quasi-stabile</b> (V<sub>o</sub> = −V<sub>sat</sub>) per una durata calibrata <b>T</b> fissata dalla rete RC e dal partitore di isteresi, per poi tornare automaticamente allo stato di riposo, indipendentemente da quanto a lungo resta premuto il pulsante.</p>
       </div>
+          <div class="pdf-ref" role="region" aria-label="Dispensa stampabile Lezione 9">
+            <div class="pdf-ref-meta">
+              <strong>Dispensa di riferimento:</strong> Lezione 9 · Circuito monostabile realizzato con Trigger
+              <span class="small">File: <code>Monostabile.pdf</code> · 6 pagine</span>
+            </div>
+            <div class="pdf-ref-actions">
+              <a class="pdf-btn" href="Monostabile.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+              <a class="pdf-btn secondary" href="Monostabile.pdf" download="Monostabile.pdf">Scarica</a>
+            </div>
+          </div>
+
 
       <!-- SEZIONE 1 -->
       <article id="sec1" class="panel section-card">
