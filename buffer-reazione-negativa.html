@@ -1,0 +1,2758 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buffer (Inseguitore di tensione) · Reazione negativa</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --head:#142c40;
+  --accent:#2498b2;
+
+  /* Codice cromatico didattico costante in schemi, grafici, formule e controlli */
+  --in:#126aab;
+  --in-dark:#0b4b7c;
+  --in-bg:#ebf4fc;
+  --in-border:#92bee0;
+
+  --fb:#15803d;
+  --fb-dark:#0f5a2b;
+  --fb-bg:#e9f7ee;
+  --fb-border:#8fd1a8;
+
+  --load:#c62828;
+  --load-dark:#8e1b1b;
+  --load-bg:#fdeeee;
+  --load-border:#e6a3a3;
+
+  --out:#142c40;
+  --out-bg:#eef2f5;
+  --warn-bg:#fff8e6;
+  --warn-border:#e4b956;
+  --warn-ink:#6b4b00;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+button,input,select{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+h1,h2,h3,h4{margin:0;line-height:1.25;color:var(--ink)}
+h1{font-size:21px;color:#fff}
+h2{font-size:18px}
+h3{font-size:15px}
+h4{font-size:13.5px}
+p{margin:0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.9em;
+  background:#eff4f8;
+  padding:1px 5px;
+  border-radius:4px;
+}
+
+/* Header coerente con DIODI-LAB */
+.app-header{
+  background:var(--head);
+  color:#fff;
+  padding:12px 20px;
+  border-bottom:3px solid var(--accent);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.header-brand small{
+  display:block;
+  color:#b5dce7;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  margin-bottom:2px;
+}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.header-btn{
+  background:#234359;
+  color:#fff;
+  border:1px solid #527286;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+  transition:background .15s ease;
+}
+.header-btn:hover{background:#345970}
+
+/* Legenda cromatica persistente */
+.color-ribbon{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.cpill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:11.5px;
+  font-weight:650;
+  padding:4px 9px;
+  border-radius:999px;
+  background:rgba(255,255,255,.1);
+  color:#eef6fa;
+  border:1px solid rgba(255,255,255,.18);
+  white-space:nowrap;
+}
+.cdot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.cdot.in{background:#42a5f5;box-shadow:0 0 0 2px rgba(66,165,245,.35)}
+.cdot.fb{background:#4ade80;box-shadow:0 0 0 2px rgba(74,222,128,.3)}
+.cdot.load{background:#ef5350;box-shadow:0 0 0 2px rgba(239,83,80,.35)}
+.cdot.out{background:#cbd5e1;box-shadow:0 0 0 2px rgba(203,213,225,.25)}
+
+/* Barra schede modulo */
+.mod-nav{
+  background:#fff;
+  border-bottom:1px solid var(--line);
+  padding:8px 20px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+  box-shadow:0 1px 3px rgba(20,44,64,.05);
+}
+.mod-nav button{
+  border:1px solid #cfdce5;
+  background:#fff;
+  color:var(--ink);
+  border-radius:8px;
+  padding:6px 13px;
+  font-size:13px;
+  font-weight:600;
+  transition:background .15s,border-color .15s,color .15s;
+}
+.mod-nav button:hover{background:#eef6fc;border-color:#9dc4df;color:#064e84}
+.mod-nav button.active{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#78afd4;
+  box-shadow:0 1px 2px rgba(20,44,64,.08);
+}
+.mod-nav .nav-spacer{flex:1}
+.nav-note{font-size:12px;color:var(--muted)}
+
+/* Bottoni generici */
+.btn{
+  border:1px solid #c7d7e1;
+  background:#fff;
+  border-radius:7px;
+  padding:7px 11px;
+  font-size:12.5px;
+  font-weight:600;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{background:#eaf4fb;border-color:#8cb8d8}
+.btn.primary{background:#126aab;color:#fff;border-color:#0e5890}
+.btn.primary:hover{background:#0e5890}
+.btn.sm{padding:4px 9px;font-size:11.5px;border-radius:6px}
+
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:12.5px}
+.eyebrow{
+  font-size:10.5px;
+  font-weight:750;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+
+/* Contenitore viste */
+.view{max-width:1460px;margin:0 auto;padding:14px 18px 28px}
+.panel{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:16px 18px;
+  box-shadow:0 1px 2px rgba(20,44,64,.03);
+}
+
+/* Badge cromatici riutilizzabili */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  white-space:nowrap;
+}
+.badge.in{background:var(--in-bg);color:var(--in-dark);border:1px solid var(--in-border)}
+.badge.fb{background:var(--fb-bg);color:var(--fb-dark);border:1px solid var(--fb-border)}
+.badge.load{background:var(--load-bg);color:var(--load-dark);border:1px solid var(--load-border)}
+.badge.out{background:#eaeff3;color:var(--head);border:1px solid #bac8d4}
+
+/* ============== TAB 1: TEORIA ============== */
+.theory-grid{
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+  gap:16px;
+  align-items:start;
+}
+.toc-card{
+  position:sticky;
+  top:64px;
+  padding:14px;
+}
+.toc-card h3{margin:4px 0 10px;font-size:14px}
+.toc-nav{display:grid;gap:4px}
+.toc-nav a{
+  display:block;
+  padding:6px 9px;
+  border-radius:7px;
+  text-decoration:none;
+  color:var(--ink);
+  font-size:12.5px;
+  font-weight:550;
+  border:1px solid transparent;
+}
+.toc-nav a:hover{background:#eef6fc;color:var(--in-dark);border-color:#c6deef}
+.toc-divider{height:1px;background:var(--line);margin:10px 0}
+.toc-legend{display:grid;gap:6px;font-size:11.5px}
+.toc-legend div{display:flex;align-items:flex-start;gap:7px}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none;margin-top:2px}
+.swatch.in{background:var(--in)}
+.swatch.fb{background:var(--fb)}
+.swatch.load{background:var(--load)}
+.swatch.out{background:var(--out)}
+
+.lesson-stack{display:flex;flex-direction:column;gap:14px;min-width:0}
+.lesson-hero{
+  background:linear-gradient(135deg,#ffffff 0%,#f2f9fd 55%,#eefaf2 100%);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px 20px;
+}
+.lesson-hero h2{font-size:21px;margin:4px 0 6px}
+.lesson-hero p{max-width:76ch;color:#2c4354}
+
+.module-index{
+  margin-top:12px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:#fff;
+  overflow:hidden;
+}
+.module-index summary{
+  padding:8px 12px;
+  cursor:pointer;
+  font-size:12.5px;
+  font-weight:650;
+  color:var(--in-dark);
+  background:#f7fafc;
+}
+.module-index ul{
+  margin:0;
+  padding:10px 16px 12px 28px;
+  font-size:12.5px;
+  display:grid;
+  gap:4px;
+}
+
+.section-card{scroll-margin-top:68px}
+.section-head{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:10px;
+  flex-wrap:wrap;
+}
+.sec-num{
+  display:inline-grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  background:var(--head);
+  color:#fff;
+  font-weight:750;
+  font-size:13px;
+  flex:none;
+}
+.lesson-p{margin-bottom:10px;max-width:80ch}
+.lesson-p:last-child{margin-bottom:0}
+
+/* Blocchetti comparativi */
+.block-cards{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.block-cards.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bcard{
+  border-radius:10px;
+  padding:11px 13px;
+  border:1px solid var(--line);
+  border-left-width:5px;
+}
+.bcard.in{background:var(--in-bg);border-color:var(--in-border);border-left-color:var(--in)}
+.bcard.fb{background:var(--fb-bg);border-color:var(--fb-border);border-left-color:var(--fb)}
+.bcard.load{background:var(--load-bg);border-color:var(--load-border);border-left-color:var(--load)}
+.bcard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.bcard h4{margin-bottom:4px}
+.bcard.in h4{color:var(--in-dark)}
+.bcard.fb h4{color:var(--fb-dark)}
+.bcard.load h4{color:var(--load-dark)}
+.bcard p{font-size:13px;line-height:1.48}
+
+/* Box figure */
+.fig-box{
+  border:1px solid #cad6df;
+  border-radius:11px;
+  background:#fff;
+  overflow:hidden;
+  margin:12px 0;
+}
+.fig-head{
+  background:#f5f8fa;
+  border-bottom:1px solid var(--line);
+  padding:8px 13px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.fig-head b{font-size:13px;color:var(--ink)}
+.focus-bar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.focus-bar .fbtn{
+  border:1px solid #c9d6e0;
+  background:#fff;
+  border-radius:6px;
+  padding:3px 8px;
+  font-size:11.5px;
+  font-weight:650;
+  color:var(--ink);
+}
+.focus-bar .fbtn:hover{background:#f0f6fa}
+.focus-bar .fbtn.is-on[data-focus="all"],
+.focus-bar .fbtn.is-on[data-sim-focus="all"]{background:var(--head);color:#fff;border-color:var(--head)}
+.focus-bar .fbtn.is-on[data-focus="in"],
+.focus-bar .fbtn.is-on[data-sim-focus="in"]{background:var(--in);color:#fff;border-color:var(--in)}
+.focus-bar .fbtn.is-on[data-focus="fb"],
+.focus-bar .fbtn.is-on[data-sim-focus="fb"]{background:var(--fb);color:#fff;border-color:var(--fb)}
+.focus-bar .fbtn.is-on[data-focus="load"],
+.focus-bar .fbtn.is-on[data-sim-focus="load"]{background:var(--load);color:#fff;border-color:var(--load)}
+
+.fig-body{padding:10px 12px 6px}
+.fig-body svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.fig-caption{
+  border-top:1px solid #edf2f5;
+  padding:8px 13px;
+  font-size:12.2px;
+  color:var(--muted);
+  background:#fafcfd;
+}
+
+/* Formule tipografiche offline */
+.eq-block{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:10px 0;
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:17px;
+  color:#112333;
+}
+.eq-inline{
+  font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+  font-size:1.05em;
+  white-space:nowrap;
+}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  margin:0 3px;
+  line-height:1.15;
+}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 4px 2px;text-align:center}
+.frac > .den{padding:2px 4px 0;text-align:center}
+.eq-in{color:var(--in-dark);font-weight:700}
+.eq-fb{color:var(--fb-dark);font-weight:700}
+.eq-load{color:var(--load-dark);font-weight:700}
+
+.formula-callout{
+  border:1.5px solid var(--fb-border);
+  background:linear-gradient(180deg,#f1fbf4 0%,#ffffff 100%);
+  border-radius:10px;
+  overflow:hidden;
+  margin:12px 0;
+}
+.formula-callout.blue{
+  border-color:var(--in-border);
+  background:linear-gradient(180deg,#f2f8fd 0%,#ffffff 100%);
+}
+.formula-callout .fc-title{
+  background:var(--fb);
+  color:#fff;
+  padding:6px 13px;
+  font-size:12.5px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.formula-callout.blue .fc-title{background:var(--in)}
+.formula-callout .fc-body{padding:11px 14px}
+.formula-callout .eq-block{background:#fff;border-color:#c9e4d3;margin:6px 0}
+.formula-callout.blue .eq-block{border-color:#c6deef}
+
+.note-callout{
+  border:1px solid var(--fb-border);
+  border-left:5px solid var(--fb);
+  background:var(--fb-bg);
+  border-radius:9px;
+  padding:11px 14px;
+  margin:12px 0;
+  font-size:13.2px;
+}
+.note-callout b.title{display:block;color:var(--fb-dark);margin-bottom:4px;font-size:13.5px}
+.warn-callout{
+  border:1px solid var(--warn-border);
+  border-left:5px solid #c98a12;
+  background:var(--warn-bg);
+  border-radius:9px;
+  padding:10px 13px;
+  margin:10px 0;
+  font-size:12.8px;
+  color:var(--warn-ink);
+}
+.warn-callout b{color:#533800}
+
+/* Ciclo 4 passi reazione negativa */
+.steps-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:12px 0;
+}
+.step-card{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  background:#fff;
+  border-top:4px solid var(--line);
+}
+.step-card.st-in{border-top-color:var(--in)}
+.step-card.st-fb{border-top-color:var(--fb)}
+.step-card.st-load{border-top-color:var(--load)}
+.step-card.st-out{border-top-color:var(--out)}
+.step-card .st-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;font-weight:700;font-size:13.2px}
+.step-num{
+  width:21px;height:21px;border-radius:50%;display:inline-grid;place-items:center;
+  font-size:11.5px;color:#fff;font-weight:700;flex:none;
+}
+.st-in .step-num{background:var(--in)}
+.st-fb .step-num{background:var(--fb)}
+.st-load .step-num{background:var(--load)}
+.st-out .step-num{background:var(--out)}
+.step-card p{font-size:12.8px;line-height:1.45}
+
+/* Tabella mnemonica */
+.table-wrap{overflow-x:auto;margin:10px 0}
+table.memo-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12.8px;
+}
+.memo-table th,.memo-table td{
+  border:1px solid var(--line);
+  padding:8px 10px;
+  text-align:left;
+  vertical-align:top;
+}
+.memo-table th{background:#f1f5f8;font-weight:700;color:var(--head)}
+.memo-table tr.row-in td:first-child{border-left:4px solid var(--in);background:var(--in-bg)}
+.memo-table tr.row-fb td:first-child{border-left:4px solid var(--fb);background:var(--fb-bg)}
+.memo-table tr.row-load td:first-child{border-left:4px solid var(--load);background:var(--load-bg)}
+.memo-table tr.row-out td:first-child{border-left:4px solid var(--out);background:#f3f6f8}
+
+/* Dispensa PDF: stessa modalita di accesso di limitatori.html e generatore-astabile.html */
+.pdf-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#eaf4fc;border-left:4px solid #146c95;padding:12px 14px;margin:14px 0;border-radius:7px}
+.pdf-ref-meta{min-width:0;flex:1 1 260px;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878;overflow-wrap:anywhere}
+.pdf-ref-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap}
+.pdf-btn:hover{background:#0f5678;color:#fff}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn:focus-visible{outline:3px solid #e6a538;outline-offset:2px}
+
+/* ============== STILI DINAMICI SCHEMI SVG ============== */
+.sch-zone{transition:opacity .2s ease}
+.sch-svg[data-focus="in"] .z-fb,
+.sch-svg[data-focus="in"] .z-load,
+.sch-svg[data-focus="in"] .z-op{opacity:.22}
+.sch-svg[data-focus="fb"] .z-in,
+.sch-svg[data-focus="fb"] .z-load{opacity:.22}
+.sch-svg[data-focus="load"] .z-in,
+.sch-svg[data-focus="load"] .z-fb,
+.sch-svg[data-focus="load"] .z-op{opacity:.22}
+
+@keyframes flowDash{
+  from{stroke-dashoffset:24}
+  to{stroke-dashoffset:0}
+}
+@keyframes flowDashRev{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:24}
+}
+.current-flow{
+  stroke-dasharray:6 6;
+  animation:flowDash .9s linear infinite;
+}
+.current-flow-rev{
+  stroke-dasharray:6 6;
+  animation:flowDashRev .9s linear infinite;
+}
+
+/* ============== TAB 2: SIMULATORE ============== */
+#view-sim{max-width:1680px}
+.sim-toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:10px 14px;
+  margin-bottom:12px;
+}
+.seg{
+  display:inline-flex;
+  background:#edf2f5;
+  padding:3px;
+  border-radius:8px;
+  gap:3px;
+}
+.seg button{
+  border:0;
+  background:transparent;
+  padding:5px 10px;
+  border-radius:6px;
+  font-size:12.2px;
+  font-weight:650;
+  color:var(--muted);
+}
+.seg button.active{
+  background:#fff;
+  color:var(--head);
+  box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.preset-strip{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.preset-strip .btn{font-size:11.5px;padding:4px 8px}
+
+/* Layout didattico: controlli a sinistra, oscilloscopio sempre accanto */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(340px,.88fr) minmax(520px,1.32fr);
+  gap:16px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sim-grid>.sim-col:nth-child(2){position:sticky;top:62px;align-self:start}
+
+.live-status-bar{
+  margin-top:8px;
+  border-radius:8px;
+  padding:8px 11px;
+  font-size:12.4px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  border:1px solid var(--line);
+  background:#f5f8fa;
+}
+.live-status-bar.is-linear{background:var(--fb-bg);border-color:var(--fb-border);color:var(--fb-dark)}
+.live-status-bar.is-warn{background:var(--warn-bg);border-color:var(--warn-border);color:var(--warn-ink)}
+.live-status-bar.is-clip{background:var(--load-bg);border-color:var(--load-border);color:var(--load-dark)}
+
+/* Controlli colorati per blocco funzionale */
+.ctrl-group{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:11px 13px;
+  margin-top:10px;
+  border-left-width:5px;
+}
+.ctrl-group:first-child{margin-top:0}
+.ctrl-group.in{border-color:var(--in-border);border-left-color:var(--in);background:#f7fbff}
+.ctrl-group.fb{border-color:var(--fb-border);border-left-color:var(--fb);background:#f5fcf7}
+.ctrl-group.load{border-color:var(--load-border);border-left-color:var(--load);background:#fff9f9}
+.ctrl-group.out{border-color:#c6d3dc;border-left-color:var(--out);background:#f8fafb}
+.ctrl-group-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  flex-wrap:wrap;
+}
+.ctrl-group-head h4{font-size:13px}
+.ctrl-group.in h4{color:var(--in-dark)}
+.ctrl-group.fb h4{color:var(--fb-dark)}
+.ctrl-group.load h4{color:var(--load-dark)}
+
+.param{margin:7px 0}
+.param-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  font-size:12.3px;
+  font-weight:600;
+  flex-wrap:wrap;
+}
+.param-input-wrap{display:flex;align-items:center;gap:4px}
+.num-in{
+  width:74px;
+  padding:2px 6px;
+  border:1px solid #c3d1dc;
+  border-radius:5px;
+  text-align:right;
+  font-size:12.3px;
+  font-variant-numeric:tabular-nums;
+  background:#fff;
+}
+.unit-tag{font-size:11.5px;color:var(--muted);min-width:28px}
+.param input[type=range]{width:100%;margin:4px 0 0;cursor:pointer}
+.ctrl-group.in input[type=range]{accent-color:var(--in)}
+.ctrl-group.fb input[type=range]{accent-color:var(--fb)}
+.ctrl-group.load input[type=range]{accent-color:var(--load)}
+.ctrl-group.out input[type=range]{accent-color:var(--out)}
+
+.param-subrow{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  font-size:11.8px;
+  color:var(--muted);
+  margin-top:5px;
+  padding-top:6px;
+  border-top:1px dashed rgba(20,44,64,.14);
+}
+.param-subrow strong{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* Oscilloscopio */
+.scope-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  min-height:270px;
+  background:#ffffff;
+  border:1px solid #d5e0e8;
+  border-radius:9px;
+  touch-action:none;
+  cursor:crosshair;
+}
+.tb-ctrl{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:#f4f8fb;
+  border:1px solid #c7d7e1;
+  border-radius:7px;
+  padding:2px 4px;
+}
+.tb-ctrl .btn.sm{padding:3px 7px;min-width:26px;line-height:1.2}
+.tb-read{
+  font-size:12px;
+  font-weight:750;
+  color:var(--head);
+  min-width:74px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.scope-legend{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  font-size:12px;
+  color:var(--muted);
+  margin:8px 0 6px;
+}
+.scope-legend label{display:inline-flex;align-items:center;gap:5px;cursor:pointer}
+.scope-legend input{margin:0;accent-color:var(--head)}
+.lchip{display:inline-block;width:18px;height:0;border-top:3px solid var(--out);vertical-align:middle}
+.lchip.in{border-top:2.5px dashed var(--in)}
+.lchip.direct{border-top:2.5px dashed var(--load)}
+.lchip.vd{border-top:2.5px dotted var(--fb)}
+.lchip.sat{border-top:1.8px dashed #94a3b8}
+
+.cursor-bar{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:8px;
+  padding:8px 10px;
+  background:#f4f7fa;
+  border-radius:8px;
+  border:1px solid var(--line);
+}
+.cursor-bar input[type=range]{flex:1;min-width:120px;accent-color:var(--head)}
+.cursor-read{font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:650;white-space:nowrap}
+
+/* Schede istantanee sotto oscilloscopio */
+.instant-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:10px;
+}
+.icard{
+  border-radius:9px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-left-width:4px;
+  font-size:12px;
+}
+.icard.in{background:var(--in-bg);border-color:var(--in-border);border-left-color:var(--in)}
+.icard.fb{background:var(--fb-bg);border-color:var(--fb-border);border-left-color:var(--fb)}
+.icard.load{background:var(--load-bg);border-color:var(--load-border);border-left-color:var(--load)}
+.icard.out{background:#f3f6f8;border-color:#c6d3dc;border-left-color:var(--out)}
+.icard small{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;opacity:.85}
+.icard strong{display:block;font-size:14.5px;font-variant-numeric:tabular-nums;margin:2px 0;overflow-wrap:anywhere}
+
+/* Metriche */
+.metrics-grid{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-top:8px;
+}
+.metric{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  background:#fff;
+  min-width:0;
+}
+.metric small{display:block;font-size:11px;color:var(--muted)}
+.metric strong{display:block;font-size:16.5px;font-variant-numeric:tabular-nums;color:var(--ink);overflow-wrap:anywhere}
+.metric .sub{font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric.m-in{border-top:3px solid var(--in)}
+.metric.m-fb{border-top:3px solid var(--fb)}
+.metric.m-load{border-top:3px solid var(--load)}
+.metric.m-out{border-top:3px solid var(--out)}
+
+/* ============== TAB 3: PROGETTO GUIDATO ============== */
+.design-grid{
+  display:grid;
+  grid-template-columns:minmax(320px,.92fr) minmax(0,1.15fr);
+  gap:14px;
+  align-items:start;
+}
+.check-list{display:grid;gap:8px;margin-top:10px}
+.check-item{
+  border:1px solid var(--line);
+  border-left:5px solid var(--line);
+  border-radius:9px;
+  padding:10px 12px;
+  background:#fff;
+  font-size:13px;
+}
+.check-item.ok{border-color:var(--fb-border);border-left-color:var(--fb);background:#f5fcf7}
+.check-item.ko{border-color:var(--load-border);border-left-color:var(--load);background:#fff7f7}
+.check-item.warn{border-color:var(--warn-border);border-left-color:#c98a12;background:var(--warn-bg)}
+.check-item strong{display:block;margin-bottom:2px}
+
+.res-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:10px 0;
+}
+.res-stat{
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:10px 12px;
+  background:#fff;
+}
+.res-stat small{display:block;font-size:11px;color:var(--muted)}
+.res-stat strong{display:block;font-size:18px;font-variant-numeric:tabular-nums;color:var(--head)}
+.res-stat span{font-size:11.5px;color:var(--muted)}
+
+/* ============== TAB 4: QUIZ ============== */
+.quiz-wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.qcard{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:14px 16px;
+}
+.qcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.qnum{font-size:11.5px;font-weight:750;color:var(--in-dark);text-transform:uppercase;letter-spacing:.08em}
+.qprompt{font-weight:650;font-size:14.5px;margin-bottom:10px}
+.qopts{display:grid;gap:6px}
+.qopt{
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  background:#fff;
+  text-align:left;
+  font-size:13.2px;
+  transition:background .12s,border-color .12s;
+}
+.qopt:hover:not(:disabled){background:#eef6fc;border-color:#9dc4df}
+.qopt.correct{background:#e7f6ec;border-color:#5eb880;color:#0e5026;font-weight:600}
+.qopt.wrong{background:#fdecec;border-color:#df8a8a;color:#8a1c1c}
+.qfeedback{
+  margin-top:9px;
+  padding:9px 11px;
+  border-radius:8px;
+  font-size:12.8px;
+  line-height:1.45;
+  background:#f4f8fb;
+  border-left:4px solid var(--in);
+}
+.qfeedback.ok{background:#edf9f1;border-left-color:var(--fb)}
+.qfeedback.ko{background:#fef1f1;border-left-color:var(--load)}
+.score-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:12px 16px;
+}
+
+/* Responsive */
+@media(max-width:1120px){
+  .theory-grid{grid-template-columns:1fr}
+  .toc-card{position:static}
+  .toc-nav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+  .sim-grid,.design-grid{grid-template-columns:1fr}
+  .sim-grid>.sim-col:nth-child(2){grid-row:1;position:static}
+  .sim-grid>.sim-col:first-child{grid-row:2}
+  .scope-svg{min-height:0}
+}
+@media(max-width:680px){
+  .app-header{padding:10px 12px}
+  h1{font-size:17.5px}
+  .mod-nav{padding:7px 10px;gap:5px}
+  .mod-nav button{padding:5px 9px;font-size:12px}
+  .nav-note{display:none}
+  .view{padding:10px 10px 22px}
+  .panel{padding:12px}
+  .block-cards,.block-cards.three,.steps-grid,.instant-grid,.res-grid{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:420px){
+  .pdf-ref-actions{width:100%}.pdf-btn{flex:1}
+  .metrics-grid{grid-template-columns:1fr}
+}
+
+/* Stampa / Salva PDF */
+@media print{
+  body{background:#fff;font-size:11pt}
+  .mod-nav,.header-actions,.focus-bar,.no-print{display:none!important}
+  .app-header{background:#fff!important;color:#000!important;border-bottom:2px solid #000;padding:8px 0}
+  .app-header h1{color:#000!important}
+  .header-brand small{color:#333!important}
+  .cpill{background:#fff!important;color:#000!important;border:1px solid #999!important}
+  .view{max-width:none;padding:0}
+  #view-sim,#view-design,#view-quiz{display:none!important}
+  #view-theory{display:block!important}
+  .theory-grid{display:block}
+  .toc-card{display:none}
+  .panel,.fig-box,.bcard,.step-card,.formula-callout,.note-callout{
+    break-inside:avoid;
+    box-shadow:none!important;
+    margin-bottom:10px;
+  }
+  .current-flow,.current-flow-rev{animation:none!important}
+  @page{size:A4;margin:14mm}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-brand">
+    <small>Modulo 2 · Applicazioni lineari degli Op-Amp · Lezione 1</small>
+    <h1>Buffer (Inseguitore di tensione) · Reazione negativa</h1>
+  </div>
+  <div class="color-ribbon" aria-label="Legenda cromatica dei blocchi funzionali">
+    <span class="cpill"><i class="cdot in"></i>Ingresso &amp; sorgente (v<sub>s</sub>, R<sub>s</sub> · +)</span>
+    <span class="cpill"><i class="cdot fb"></i>Reazione negativa (β = 1, v<sub>−</sub> = v<sub>out</sub>)</span>
+    <span class="cpill"><i class="cdot load"></i>Carico R<sub>L</sub> &amp; effetto di carico</span>
+    <span class="cpill"><i class="cdot out"></i>Op-Amp &amp; uscita v<sub>out</sub></span>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="header-btn" id="btnPrint" title="Stampa la dispensa teorica o salva in PDF">Stampa / PDF</button>
+  </div>
+</header>
+
+<nav class="mod-nav" aria-label="Sezioni del modulo Buffer e reazione negativa">
+  <button type="button" class="active" data-tab="theory" aria-pressed="true">Teoria e schemi</button>
+  <button type="button" class="btn-tab" data-tab="sim" aria-pressed="false">Simulatore interattivo</button>
+  <button type="button" class="btn-tab" data-tab="design" aria-pressed="false">Collaudo e progetto guidato</button>
+  <button type="button" class="btn-tab" data-tab="quiz" aria-pressed="false">Verifica (6 domande)</button>
+  <span class="nav-spacer"></span>
+  <span class="nav-note" id="tabHint">Stesso codice colore in schemi, formule, oscilloscopio e controlli.</span>
+</nav>
+
+<!-- ==================== VISTA 1: TEORIA E SCHEMI ==================== -->
+<main id="view-theory" class="view">
+  <div class="theory-grid">
+    <aside class="panel toc-card">
+      <div class="eyebrow">Indice della lezione</div>
+      <h3>Applicazioni Lineari · 1</h3>
+      <nav class="toc-nav" aria-label="Indice capitoli">
+        <a href="#sec-1">1. Reazione negativa e Black</a>
+        <a href="#sec-2">2. Cortocircuito virtuale</a>
+        <a href="#sec-3">3. Il Buffer (inseguitore)</a>
+        <a href="#sec-4">4. Effetto di carico e disaccoppiamento</a>
+        <a href="#sec-5">5. Confronto: Lineari vs Non lineari</a>
+        <a href="#sec-6">6. Modello ideale vs reale</a>
+      </nav>
+      <div class="toc-divider"></div>
+      <div class="eyebrow" style="margin-bottom:6px">Codice visivo rapido</div>
+      <div class="toc-legend">
+        <div><span class="swatch in"></span><span><strong>Blu:</strong> Sorgente e ingresso (<span class="eq-inline">v<sub>s</sub>, R<sub>s</sub>, v<sub>+</sub></span>)</span></div>
+        <div><span class="swatch fb"></span><span><strong>Verde:</strong> Anello di reazione negativa (<span class="eq-inline">β = 1, v<sub>−</sub>, v<sub>d</sub></span>)</span></div>
+        <div><span class="swatch load"></span><span><strong>Rosso:</strong> Carico <span class="eq-inline">R<sub>L</sub></span> e tensione attenuata senza buffer</span></div>
+        <div><span class="swatch out"></span><span><strong>Scuro:</strong> Op-Amp e uscita del buffer (<span class="eq-inline">v<sub>out</sub>, i<sub>out</sub></span>)</span></div>
+      </div>
+      <div class="toc-divider"></div>
+      <button type="button" class="btn primary" style="width:100%" data-goto="sim">Apri il simulatore →</button>
+    </aside>
+
+    <div class="lesson-stack">
+      <section class="lesson-hero">
+        <div class="eyebrow">Corso di Elettronica · Classi Quarta e Quinta ITIS · Applicazioni Lineari</div>
+        <h2>Dalla reazione negativa al Buffer adattatore di impedenza</h2>
+        <p>Finora, nel Modulo 1, abbiamo visto l’amplificatore operazionale in <strong>anello aperto</strong> o con <strong>reazione positiva</strong>, dove l’uscita salta tra <span class="eq-inline">+V<sub>sat</sub></span> e <span class="eq-inline">−V<sub>sat</sub></span>. Portando una frazione dell’uscita sul morsetto <strong>invertente (−)</strong> si attiva la <span class="badge fb">reazione negativa</span>: l’Op-Amp entra in <strong>zona lineare</strong>, stabilizza il guadagno e permette di costruire il circuito lineare più semplice e fondamentale di tutti: il <strong>Buffer</strong> (inseguitore di tensione).</p>
+
+        <div class="pdf-ref" role="region" aria-label="Dispensa PDF della lezione">
+          <div class="pdf-ref-meta">
+            <strong>Dispensa di riferimento:</strong> Applicazioni lineari · Lezione 1 (PDF) — Reazione negativa e Buffer (Inseguitore di tensione)
+            <span class="small">File nel repository: <code>Lezione_Buffer_Reazione_Negativa.pdf</code></span>
+          </div>
+          <div class="pdf-ref-actions">
+            <a class="pdf-btn" href="Lezione_Buffer_Reazione_Negativa.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+            <a class="pdf-btn secondary" href="Lezione_Buffer_Reazione_Negativa.pdf" download="Lezione_Buffer_Reazione_Negativa.pdf">Scarica</a>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" data-goto="sim">Esplora nel simulatore</button>
+          <button type="button" class="btn" data-goto="design">Verifica progetto con sensore e carico</button>
+        </div>
+
+        <details class="module-index">
+          <summary>Percorso didattico · Capitolo Applicazioni Lineari degli Op-Amp</summary>
+          <ul>
+            <li><strong>Lezione 1: Reazione negativa e Buffer (Inseguitore di tensione)</strong> <em>(Questo modulo)</em></li>
+            <li><em>Prossimi moduli pianificati:</em> Amplificatore invertente, Amplificatore non invertente, Sommatore e sottrattore, Integratore e derivatore.</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- SEZIONE 1 -->
+      <section class="panel section-card" id="sec-1">
+        <div class="section-head">
+          <span class="sec-num">1</span>
+          <h2>Il concetto di reazione negativa e la formula di Black</h2>
+        </div>
+        <p class="lesson-p">Un amplificatore operazionale da solo (<strong>ad anello aperto</strong>) possiede un guadagno differenziale enorme (<span class="eq-inline">A<sub>OL</sub> ≈ 10<sup>5</sup> ÷ 10<sup>6</sup></span>): bastano poche decine di microvolt tra i due ingressi (<span class="eq-inline">v<sub>d</sub> = v<sub>+</sub> − v<sub>−</sub></span>) per mandare l’uscita in saturazione. Inoltre <span class="eq-inline">A<sub>OL</sub></span> varia molto con la temperatura, la frequenza e da un esemplare all’altro.</p>
+        <p class="lesson-p">Con la <span class="badge fb">reazione negativa</span> preleviamo una frazione <span class="eq-inline">β</span> della tensione di uscita (<span class="eq-inline">v<sub>f</sub> = β · v<sub>out</sub></span>) e la riportiamo al morsetto <strong>invertente (−)</strong>, sottraendola al segnale di ingresso. Ogni tentativo dell’uscita di salire troppo fa aumentare <span class="eq-inline">v<sub>−</sub></span>, riduce <span class="eq-inline">v<sub>d</sub></span> e frena la variazione: il sistema si <strong>autoregolamenta</strong>.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 1 · Schema a blocchi generale della reazione negativa (Black)</b>
+            <div class="focus-bar no-print" data-target="fig1-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="in">Ingresso vᵢ (blu)</button>
+              <button type="button" class="fbtn" data-focus="fb">Anello β (verde)</button>
+              <button type="button" class="fbtn" data-focus="load">Uscita vout</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig1-mount"></div>
+          <div class="fig-caption">
+            Il nodo sommatore calcola l’errore differenziale <span class="eq-inline">v<sub>d</sub> = v<sub>+</sub> − v<sub>−</sub> = v<sub>i</sub> − β·v<sub>out</sub></span>. Quando <span class="eq-inline">A<sub>OL</sub></span> è molto grande, l’anello <strong style="color:var(--fb-dark)">verde</strong> costringe <span class="eq-inline">v<sub>f</sub></span> a inseguire <span class="eq-inline">v<sub>i</sub></span> rendendo l’uscita indipendente dalle tolleranze dell’Op-Amp.
+          </div>
+        </div>
+
+        <div class="formula-callout">
+          <div class="fc-title">Formula di Black (guadagno ad anello chiuso con reazione negativa)</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              v<sub>out</sub> = A<sub>OL</sub> · (v<sub>i</sub> − <span class="eq-fb">β</span>·v<sub>out</sub>)
+              &nbsp;&nbsp;⇒&nbsp;&nbsp;
+              A<sub>f</sub> = <span class="frac"><span class="num">v<sub>out</sub></span><span class="den"><span class="eq-in">v<sub>i</sub></span></span></span>
+              = <span class="frac"><span class="num">A<sub>OL</sub></span><span class="den">1 + <span class="eq-fb">β</span> · A<sub>OL</sub></span></span>
+              &nbsp;&nbsp;<span style="font-size:15px">per β·A<sub>OL</sub> ≫ 1</span>&nbsp;&nbsp;≈&nbsp;&nbsp;
+              <strong><span class="frac"><span class="num">1</span><span class="den"><span class="eq-fb">β</span></span></span></strong>
+            </div>
+            <p class="muted" style="text-align:center">Il prodotto <span class="eq-inline">T = β · A<sub>OL</sub></span> si chiama <strong>guadagno d’anello</strong>: più è elevato, più il guadagno <span class="eq-inline">A<sub>f</sub></span> dipende <em>soltanto</em> dalla rete esterna <span class="eq-inline">β</span> e non dall’Op-Amp interno.</p>
+          </div>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card st-in">
+            <div class="st-head"><span class="step-num">1</span>Variazione in ingresso</div>
+            <p>Supponi che <span class="eq-inline">v<sub>+</sub></span> salga di <span class="eq-inline">+1 V</span>. All’istante iniziale <span class="eq-inline">v<sub>d</sub> = v<sub>+</sub> − v<sub>−</sub> &gt; 0</span> diventa positivo.</p>
+          </div>
+          <div class="step-card st-out">
+            <div class="st-head"><span class="step-num">2</span>Risposta amplificata</div>
+            <p>L’Op-Amp amplifica <span class="eq-inline">v<sub>d</sub></span> di un fattore enorme <span class="eq-inline">A<sub>OL</sub></span> e fa salire rapidamente la tensione di uscita <span class="eq-inline">v<sub>out</sub></span>.</p>
+          </div>
+          <div class="step-card st-fb">
+            <div class="st-head"><span class="step-num">3</span>Azione della retroazione</div>
+            <p>La crescita di <span class="eq-inline">v<sub>out</sub></span> viene riportata sul pin <span class="eq-inline">−</span> tramite la rete <span class="eq-inline">β</span>: quindi <span class="eq-inline">v<sub>−</sub></span> sale subito inseguendo <span class="eq-inline">v<sub>+</sub></span>.</p>
+          </div>
+          <div class="step-card st-fb">
+            <div class="st-head"><span class="step-num">4</span>Equilibrio stabile</div>
+            <p>La salita si arresta esattamente quando <span class="eq-inline">v<sub>−</sub> ≈ v<sub>+</sub></span> (con un residuo microscopico <span class="eq-inline">v<sub>d</sub> = v<sub>out</sub>/A<sub>OL</sub></span>): il circuito resta in zona lineare.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 2 -->
+      <section class="panel section-card" id="sec-2">
+        <div class="section-head">
+          <span class="sec-num">2</span>
+          <h2>Le due regole d’oro: il principio del cortocircuito virtuale</h2>
+        </div>
+        <p class="lesson-p">Quando un amplificatore operazionale ideale lavora <strong>in zona lineare con reazione negativa</strong> (senza saturare!), l’analisi di qualsiasi circuito lineare si riduce a due condizioni semplicissime:</p>
+
+        <div class="block-cards">
+          <div class="bcard fb">
+            <h4>1. Cortocircuito virtuale in tensione (v<sub>+</sub> = v<sub>−</sub>)</h4>
+            <p>Poiché <span class="eq-inline">v<sub>out</sub></span> è finita e <span class="eq-inline">A<sub>OL</sub> → ∞</span>, deve valere <span class="eq-inline">v<sub>d</sub> = v<sub>+</sub> − v<sub>−</sub> = v<sub>out</sub>/A<sub>OL</sub> ≈ 0</span>. I due ingressi sono allo <strong>stesso potenziale</strong>, pur non essendo collegati da un filo reale.</p>
+          </div>
+          <div class="bcard in">
+            <h4>2. Correnti di ingresso nulle (i<sub>+</sub> = i<sub>−</sub> = 0)</h4>
+            <p>L’impedenza interna tra i morsetti è altissima (<span class="eq-inline">R<sub>in</sub> → ∞</span>): nessuna corrente entra nei pin <span class="eq-inline">+</span> e <span class="eq-inline">−</span>. Si parla di <em>cortocircuito virtuale</em> proprio perché <span class="eq-inline">v<sub>+</sub> = v<sub>−</sub></span> come in un corto, ma <span class="eq-inline">i<sub>+</sub> = i<sub>−</sub> = 0</span> come in un circuito aperto!</p>
+          </div>
+        </div>
+
+        <div class="warn-callout">
+          <b>Attenzione (errore frequente nelle verifiche):</b> il cortocircuito virtuale <span class="eq-inline">v<sub>+</sub> = v<sub>−</sub></span> vale <strong>solo se c’è reazione negativa E l’Op-Amp non è in saturazione</strong>. Nei comparatori e nel Trigger di Schmitt (Modulo 1) NON si può mai scrivere <span class="eq-inline">v<sub>+</sub> = v<sub>−</sub></span>! Anche in un Buffer, se l’uscita satura a <span class="eq-inline">±V<sub>sat</sub></span> o va in limite di corrente, la reazione negativa si interrompe e <span class="eq-inline">v<sub>+</sub> ≠ v<sub>−</sub></span>.
+        </div>
+      </section>
+
+      <!-- SEZIONE 3 -->
+      <section class="panel section-card" id="sec-3">
+        <div class="section-head">
+          <span class="sec-num">3</span>
+          <h2>Il Buffer (Inseguitore di tensione · Voltage Follower)</h2>
+        </div>
+        <p class="lesson-p">Collegando l’uscita direttamente al morsetto invertente (<span class="eq-inline">−</span>) senza alcuna resistenza si ottiene la <strong>retroazione negativa totale</strong> (<span class="eq-inline">β = 1</span>). Applicando il segnale al morsetto non invertente (<span class="eq-inline">+</span>), l’uscita copia fedelmente l’ingresso: <span class="eq-inline">v<sub>out</sub> = v<sub>−</sub> = v<sub>+</sub> = v<sub>i</sub></span>.</p>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 2 · Schema elettrico del Buffer con sorgente reale (R<sub>s</sub>) e carico (R<sub>L</sub>)</b>
+            <div class="focus-bar no-print" data-target="fig2-svg">
+              <button type="button" class="fbtn is-on" data-focus="all">Tutto</button>
+              <button type="button" class="fbtn" data-focus="in">Sorgente (blu)</button>
+              <button type="button" class="fbtn" data-focus="fb">Anello β=1 (verde)</button>
+              <button type="button" class="fbtn" data-focus="load">Carico R<sub>L</sub> (rosso)</button>
+            </div>
+          </div>
+          <div class="fig-body" id="fig2-mount"></div>
+          <div class="fig-caption">
+            In <strong style="color:var(--in-dark)">blu</strong> la sorgente reale (<span class="eq-inline">v<sub>s</sub></span> con resistenza interna <span class="eq-inline">R<sub>s</sub></span>): poiché <span class="eq-inline">i<sub>+</sub> ≈ 0</span>, su <span class="eq-inline">R<sub>s</sub></span> non cade tensione e <span class="eq-inline">v<sub>+</sub> = v<sub>s</sub></span>. In <strong style="color:var(--fb-dark)">verde</strong> l’anello diretto di reazione negativa impone <span class="eq-inline">v<sub>out</sub> = v<sub>−</sub> ≈ v<sub>+</sub></span>. In <strong style="color:var(--load-dark)">rosso</strong> il carico <span class="eq-inline">R<sub>L</sub></span> riceve la corrente <span class="eq-inline">i<sub>L</sub> = v<sub>out</sub>/R<sub>L</sub></span> direttamente dall’alimentazione dell’Op-Amp.
+          </div>
+        </div>
+
+        <div class="formula-callout blue">
+          <div class="fc-title">Equazioni caratteristiche del Buffer (β = 1)</div>
+          <div class="fc-body">
+            <div class="eq-block">
+              A<sub>v</sub> = <span class="frac"><span class="num">v<sub>out</sub></span><span class="den"><span class="eq-in">v<sub>i</sub></span></span></span>
+              = <span class="frac"><span class="num">A<sub>OL</sub></span><span class="den">1 + A<sub>OL</sub></span></span> ≈ <strong>1</strong>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              R<sub>in,f</sub> = R<sub>in</sub> · (1 + A<sub>OL</sub>) → <strong>∞</strong>
+              &nbsp;&nbsp;&nbsp;&nbsp;
+              R<sub>out,f</sub> = <span class="frac"><span class="num">R<sub>out</sub></span><span class="den">1 + A<sub>OL</sub></span></span> → <strong>0</strong>
+            </div>
+            <p class="muted" style="text-align:center">Con <span class="eq-inline">A<sub>OL</sub> = 10<sup>5</sup></span>: l’errore di guadagno è solo lo <strong>0,001%</strong>; se <span class="eq-inline">R<sub>in</sub> = 2 MΩ</span> e <span class="eq-inline">R<sub>out</sub> = 75 Ω</span>, in anello chiuso diventano <span class="eq-inline">R<sub>in,f</sub> ≈ 200 GΩ</span> e <span class="eq-inline">R<sub>out,f</sub> ≈ 0,75 mΩ</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEZIONE 4 -->
+      <section class="panel section-card" id="sec-4">
+        <div class="section-head">
+          <span class="sec-num">4</span>
+          <h2>A cosa serve un amplificatore con guadagno 1? L’effetto di carico</h2>
+        </div>
+        <p class="lesson-p">La domanda più naturale in classe è: <em>«Perché usare un integrato alimentato se <span class="eq-inline">v<sub>out</sub> = v<sub>i</sub></span>?»</em>. La risposta è il <strong>disaccoppiamento di impedenza</strong> (<em>buffering</em>). Molte sorgenti reali (partitori resistivi, sensori NTC/LDR, elettrodi, microfoni, celle di carico) hanno un’alta resistenza interna <span class="eq-inline">R<sub>s</sub></span>.</p>
+
+        <div class="block-cards">
+          <div class="bcard load">
+            <h4>Senza Buffer (collegamento diretto)</h4>
+            <p>Collegando direttamente <span class="eq-inline">R<sub>L</sub></span> alla sorgente si forma un <strong>partitore resistivo</strong>:</p>
+            <div class="eq-block" style="margin:6px 0;padding:7px;font-size:15.5px">
+              <span class="eq-load">v<sub>L,dir</sub></span> = <span class="eq-in">v<sub>s</sub></span> · <span class="frac"><span class="num"><span class="eq-load">R<sub>L</sub></span></span><span class="den"><span class="eq-in">R<sub>s</sub></span> + <span class="eq-load">R<sub>L</sub></span></span></span>
+            </div>
+            <p>Esempio: con <span class="eq-inline">R<sub>s</sub> = 10 kΩ</span> e <span class="eq-inline">R<sub>L</sub> = 1 kΩ</span>, sul carico arriva solo <strong>1/11 ≈ 9,1%</strong> del segnale! Oltre il 90% cade dentro il sensore.</p>
+          </div>
+          <div class="bcard fb">
+            <h4>Con Buffer (stadio adattatore)</h4>
+            <p>Il buffer presenta verso la sorgente un’impedenza quasi infinita e verso il carico un’impedenza quasi nulla:</p>
+            <div class="eq-block" style="margin:6px 0;padding:7px;font-size:15.5px">
+              v<sub>out</sub> ≈ <span class="eq-in">v<sub>s</sub></span> &nbsp;&nbsp;(100% del segnale) &nbsp;&nbsp;·&nbsp;&nbsp; i<sub>L</sub> = <span class="frac"><span class="num">v<sub>s</sub></span><span class="den"><span class="eq-load">R<sub>L</sub></span></span></span>
+            </div>
+            <p>Il guadagno di tensione è <span class="eq-inline">1</span>, ma il <strong>guadagno di corrente</strong> e il <strong>guadagno di potenza</strong> (<span class="eq-inline">P<sub>L</sub> / P<sub>s</sub></span>) sono enormi: la potenza sul carico viene prelevata dall’alimentazione <span class="eq-inline">±V<sub>CC</sub></span>!</p>
+          </div>
+        </div>
+
+        <div class="fig-box">
+          <div class="fig-head">
+            <b>Figura 3 · Confronto delle forme d’onda: sorgente R<sub>s</sub> = 10 kΩ su carico R<sub>L</sub> = 1 kΩ</b>
+            <span class="muted">Con Buffer vs collegamento diretto</span>
+          </div>
+          <div class="fig-body" id="fig3-mount"></div>
+          <div class="fig-caption">
+            Con ingresso <span class="eq-inline">v<sub>s</sub></span> di picco <span class="eq-inline">5 V</span> (blu tratteggiato), l’uscita del <strong>Buffer</strong> (linea scura) coincide perfettamente con i <span class="eq-inline">5 V</span>; collegando direttamente il carico <span class="eq-inline">R<sub>L</sub> = 1 kΩ</span> senza buffer (curva <strong style="color:var(--load-dark)">rossa</strong>), la tensione crolla a <span class="eq-inline">0,45 V</span>.
+          </div>
+        </div>
+
+        <div class="row no-print">
+          <button type="button" class="btn sm primary" data-load-preset="sensorLoad">Carica questo caso (Sensore 10 kΩ → Carico 1 kΩ) nel simulatore →</button>
+          <button type="button" class="btn sm" data-load-preset="lowAol">Osserva la formula di Black variando A<sub>OL</sub> →</button>
+        </div>
+      </section>
+
+      <!-- SEZIONE 5 -->
+      <section class="panel section-card" id="sec-5">
+        <div class="section-head">
+          <span class="sec-num">5</span>
+          <h2>Ponte didattico: Applicazioni Non Lineari vs Lineari</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="memo-table">
+            <thead>
+              <tr>
+                <th>Configurazione</th>
+                <th>Tipo di retroazione</th>
+                <th>Regime di funzionamento</th>
+                <th>Cortocircuito virtuale</th>
+                <th>Esempi nel laboratorio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-out">
+                <td><strong>Anello aperto</strong></td>
+                <td>Nessuna</td>
+                <td>Non lineare (commutazione tra ±V<sub>sat</sub>)</td>
+                <td><strong>NO</strong> (v<sub>+</sub> ≠ v<sub>−</sub>)</td>
+                <td>Comparatore a singola soglia, comparatore a finestra</td>
+              </tr>
+              <tr class="row-load">
+                <td><strong>Reazione positiva</strong></td>
+                <td>Verso pin <strong>+</strong></td>
+                <td>Non lineare (scatto rigenerativo, isteresi)</td>
+                <td><strong>NO</strong> (v<sub>+</sub> ≠ v<sub>−</sub>)</td>
+                <td>Trigger di Schmitt, astabile, monostabile</td>
+              </tr>
+              <tr class="row-fb">
+                <td><strong>Reazione negativa</strong></td>
+                <td>Verso pin <strong>−</strong></td>
+                <td><strong>Lineare</strong> (finché non satura)</td>
+                <td><strong>SÌ</strong> (v<sub>+</sub> ≈ v<sub>−</sub>, i<sub>±</sub> ≈ 0)</td>
+                <td><strong>Buffer (β = 1)</strong>, invertente, non invertente, integratore</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- SEZIONE 6 -->
+      <section class="panel section-card" id="sec-6">
+        <div class="section-head">
+          <span class="sec-num">6</span>
+          <h2>Dal modello ideale al laboratorio reale (TL081 / µA741)</h2>
+        </div>
+        <p class="lesson-p">Un Buffer reale si comporta in modo ideale soltanto entro i limiti fisici dell’amplificatore operazionale. Quando uno dei tre limiti seguenti viene superato, la reazione negativa <strong>perde temporaneamente il controllo</strong> e compare una tensione di errore <span class="eq-inline">v<sub>d</sub> ≠ 0</span>:</p>
+
+        <div class="block-cards three">
+          <div class="bcard load">
+            <h4>1. Saturazione (±V<sub>sat</sub>)</h4>
+            <p>L’uscita non può superare <span class="eq-inline">±V<sub>sat</sub></span> (circa <span class="eq-inline">±12 ÷ ±13,5 V</span> con <span class="eq-inline">±15 V</span>). Se <span class="eq-inline">|v<sub>i</sub>| &gt; V<sub>sat</sub></span>, la forma d’onda viene <strong>tosata (clipping)</strong>.</p>
+          </div>
+          <div class="bcard load">
+            <h4>2. Corrente massima (I<sub>max</sub>)</h4>
+            <p>Un Op-Amp generico eroga al massimo <span class="eq-inline">I<sub>max</sub> ≈ 20 ÷ 25 mA</span>. Con un carico troppo basso (<span class="eq-inline">R<sub>L</sub> &lt; V<sub>p</sub>/I<sub>max</sub></span>), l’uscita si ferma a <span class="eq-inline">±I<sub>max</sub>·R<sub>L</sub></span> anche se ben sotto <span class="eq-inline">V<sub>sat</sub></span>!</p>
+          </div>
+          <div class="bcard in">
+            <h4>3. Slew Rate (SR)</h4>
+            <p>La velocità massima di salita è <span class="eq-inline">SR = |dv<sub>out</sub>/dt|<sub>max</sub></span>. Per una sinusoide, serve <span class="eq-inline">2πfV<sub>p</sub> ≤ SR</span>; altrimenti la sinusoide si trasforma in un’<strong>onda triangolare</strong>.</p>
+          </div>
+        </div>
+
+        <div class="note-callout">
+          <b class="title">Frequenza di piena potenza (Full-Power Bandwidth)</b>
+          Per un segnale sinusoidale di ampiezza di picco <span class="eq-inline">V<sub>p</sub></span>, la massima frequenza riproducibile senza distorsione da slew rate è:
+          <div class="eq-block" style="margin:8px 0 2px;background:#fff;border-color:var(--fb-border)">
+            f<sub>FP</sub> = <span class="frac"><span class="num">SR</span><span class="den">2 · π · V<sub>p</sub></span></span>
+          </div>
+          Esempio con <span class="eq-inline">V<sub>p</sub> = 10 V</span>: un <strong>µA741</strong> (<span class="eq-inline">0,5 V/µs</span>) distorce già sopra <strong>8 kHz</strong>, mentre un <strong>TL081</strong> (<span class="eq-inline">13 V/µs</span>) arriva fino a circa <strong>207 kHz</strong>.
+        </div>
+
+        <div class="row no-print" style="margin-top:8px">
+          <button type="button" class="btn sm" data-load-preset="satClip">Prova saturazione ±Vsat →</button>
+          <button type="button" class="btn sm" data-load-preset="currLimit">Prova limite corrente Imax →</button>
+          <button type="button" class="btn sm primary" data-load-preset="slewDist">Prova distorsione Slew Rate (µA741) →</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VISTA 2: SIMULATORE INTERATTIVO ==================== -->
+<main id="view-sim" class="view hidden">
+  <div class="sim-toolbar">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Modalità di confronto">
+        <button type="button" id="cmpBothBtn" class="active">Confronto Buffer vs Diretto</button>
+        <button type="button" id="cmpOnlyBtn">Solo Buffer</button>
+      </div>
+      <div class="seg" role="group" aria-label="Modello Op-Amp">
+        <button type="button" id="modIdealBtn" class="active">Modello ideale</button>
+        <button type="button" id="modRealBtn">Modello reale (TL081/µA741)</button>
+      </div>
+    </div>
+    <div class="preset-strip">
+      <span class="muted">Preset:</span>
+      <button type="button" class="btn sm" data-preset="sensorLoad">Sensore 10 kΩ → 1 kΩ</button>
+      <button type="button" class="btn sm" data-preset="dividerBuf">Partitore 47 kΩ → 4,7 kΩ</button>
+      <button type="button" class="btn sm" data-preset="lowAol">Effetto A_OL basso</button>
+      <button type="button" class="btn sm" data-preset="satClip">Saturazione ±Vsat</button>
+      <button type="button" class="btn sm" data-preset="currLimit">Limite corrente Imax</button>
+      <button type="button" class="btn sm" data-preset="slewDist">Slew Rate µA741</button>
+    </div>
+  </div>
+
+  <div class="sim-grid">
+    <!-- COLONNA SINISTRA: SCHEMA LIVE + CONTROLLI -->
+    <div class="sim-col">
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <div>
+            <h3>Schema elettrico sincronizzato</h3>
+            <span class="muted">Tensioni ai nodi e corrente di carico aggiornate sul cursore</span>
+          </div>
+          <div class="focus-bar" id="simFocusBar">
+            <button type="button" class="fbtn is-on" data-sim-focus="all">Tutto</button>
+            <button type="button" class="fbtn" data-sim-focus="in">Sorgente</button>
+            <button type="button" class="fbtn" data-sim-focus="fb">Reazione −</button>
+            <button type="button" class="fbtn" data-sim-focus="load">Carico</button>
+          </div>
+        </div>
+        <div id="simSchematicMount"></div>
+        <div id="simLiveStatus" class="live-status-bar"></div>
+      </section>
+
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <h3>Regolazione dei parametri</h3>
+          <span class="muted">Slider o inserimento numerico</span>
+        </div>
+
+        <!-- INGRESSO E SORGENTE (BLU) -->
+        <div class="ctrl-group in">
+          <div class="ctrl-group-head">
+            <h4>● Sorgente di ingresso (v<sub>s</sub>, R<sub>s</sub> · pin +)</h4>
+            <select id="selWave" aria-label="Forma d'onda di ingresso" style="font-size:11.5px;padding:2px 6px;border:1px solid var(--in-border);border-radius:5px;background:#fff">
+              <option value="sine">Sinusoidale</option>
+              <option value="tri">Triangolare</option>
+              <option value="square">Onda quadra</option>
+            </select>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sVp">Ampiezza di picco V<sub>p</sub></label>
+              <span class="param-input-wrap"><input id="nVp" class="num-in" type="number" min="0.5" max="18" step="0.1"><span class="unit-tag">V</span></span>
+            </div>
+            <input id="sVp" type="range" min="0.5" max="18" step="0.1">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sVdc">Componente continua (Offset DC)</label>
+              <span class="param-input-wrap"><input id="nVdc" class="num-in" type="number" min="-10" max="10" step="0.1"><span class="unit-tag">V</span></span>
+            </div>
+            <input id="sVdc" type="range" min="-10" max="10" step="0.1">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sFreq">Frequenza segnale f</label>
+              <span class="param-input-wrap"><input id="nFreq" class="num-in" type="number" min="0.1" max="100" step="0.1"><span class="unit-tag">kHz</span></span>
+            </div>
+            <input id="sFreq" type="range" min="0.1" max="60" step="0.1">
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sRs">Resistenza interna sorgente R<sub>s</sub></label>
+              <span class="param-input-wrap"><input id="nRs" class="num-in" type="number" min="0" max="200" step="0.5"><span class="unit-tag">kΩ</span></span>
+            </div>
+            <input id="sRs" type="range" min="0" max="100" step="0.5">
+          </div>
+        </div>
+
+        <!-- CARICO (ROSSO) -->
+        <div class="ctrl-group load">
+          <div class="ctrl-group-head">
+            <h4>● Resistenza di carico R<sub>L</sub></h4>
+            <select id="rlUnit" aria-label="Unità carico RL" style="font-size:11.5px;padding:2px 5px;border:1px solid var(--load-border);border-radius:5px;background:#fff">
+              <option value="ohm">Ω</option>
+              <option value="kohm" selected>kΩ</option>
+            </select>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sRl">Carico R<sub>L</sub></label>
+              <span class="param-input-wrap"><input id="nRl" class="num-in" type="number" min="10" max="1000" step="0.1"><span class="unit-tag" id="rlUnitLbl">kΩ</span></span>
+            </div>
+            <input id="sRl" type="range" min="0.1" max="100" step="0.1">
+          </div>
+          <div class="param-subrow" id="loadDerived"></div>
+        </div>
+
+        <!-- REAZIONE NEGATIVA (VERDE) -->
+        <div class="ctrl-group fb">
+          <div class="ctrl-group-head">
+            <h4>● Anello di reazione negativa (β = 1)</h4>
+            <button type="button" class="btn sm" id="btnResetAol" title="Ripristina guadagno tipico 100.000">A<sub>OL</sub> = 10⁵</button>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sAolExp">Guadagno ad anello aperto A<sub>OL</sub> (scala log)</label>
+              <span class="param-input-wrap"><strong id="aolRead" style="color:var(--fb-dark);font-variant-numeric:tabular-nums">100 000</strong></span>
+            </div>
+            <input id="sAolExp" type="range" min="0.7" max="6" step="0.05">
+          </div>
+          <div class="param-subrow" id="fbDerived"></div>
+        </div>
+
+        <!-- PARAMETRI REALI OP-AMP (SCURO) -->
+        <div class="ctrl-group out">
+          <div class="ctrl-group-head">
+            <h4>● Limiti fisici Op-Amp</h4>
+            <span class="badge out" id="modelBadge">Ideale</span>
+          </div>
+          <div class="param">
+            <div class="param-top">
+              <label for="sVsat">Saturazione uscita ±V<sub>sat</sub></label>
+              <span class="param-input-wrap"><input id="nVsat" class="num-in" type="number" min="3" max="18" step="0.1"><span class="unit-tag">V</span></span>
+            </div>
+            <input id="sVsat" type="range" min="3" max="18" step="0.1">
+          </div>
+
+          <div id="realParamsWrap" class="hidden" style="margin-top:8px;padding-top:8px;border-top:1px dashed #c0ced8">
+            <div class="row spread" style="margin-bottom:6px">
+              <span style="font-size:12px;font-weight:650">Integrato reale:</span>
+              <div class="row" style="gap:4px">
+                <button type="button" class="btn sm" data-ic="tl081">TL081 (13 V/µs)</button>
+                <button type="button" class="btn sm" data-ic="ua741">µA741 (0,5 V/µs)</button>
+                <button type="button" class="btn sm" data-ic="lm358">LM358 (0,6 V/µs)</button>
+              </div>
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="sImax">Corrente massima uscita I<sub>max</sub></label>
+                <span class="param-input-wrap"><input id="nImax" class="num-in" type="number" min="5" max="100" step="1"><span class="unit-tag">mA</span></span>
+              </div>
+              <input id="sImax" type="range" min="5" max="60" step="1">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="sSR">Slew Rate (SR)</label>
+                <span class="param-input-wrap"><input id="nSR" class="num-in" type="number" min="0.1" max="50" step="0.1"><span class="unit-tag">V/µs</span></span>
+              </div>
+              <input id="sSR" type="range" min="0.1" max="20" step="0.1">
+            </div>
+            <div class="param">
+              <div class="param-top">
+                <label for="sVos">Tensione di offset in ingresso V<sub>OS</sub></label>
+                <span class="param-input-wrap"><input id="nVos" class="num-in" type="number" min="-50" max="50" step="1"><span class="unit-tag">mV</span></span>
+              </div>
+              <input id="sVos" type="range" min="-50" max="50" step="1">
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- COLONNA DESTRA: OSCILLOSCOPIO + DIAGNOSTICA + METRICHE -->
+    <div class="sim-col">
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:8px">
+          <div>
+            <h3 id="scopeHeading">Oscilloscopio virtuale · Dominio del tempo</h3>
+          </div>
+          <div class="row" style="gap:6px">
+            <div class="seg" role="group" aria-label="Vista grafico">
+              <button type="button" id="tabWaveBtn" class="active">v(t)</button>
+              <button type="button" id="tabXYBtn">v<sub>out</sub>(v<sub>s</sub>)</button>
+            </div>
+            <div class="tb-ctrl" id="tbCtrl" title="Base dei tempi">
+              <button type="button" class="btn sm" id="tbMinus" aria-label="Zoom tempi">−</button>
+              <span class="tb-read" id="tbRead">Auto</span>
+              <button type="button" class="btn sm" id="tbPlus" aria-label="Allarga tempi">+</button>
+              <button type="button" class="btn sm" id="tbAuto">Auto</button>
+            </div>
+          </div>
+        </div>
+
+        <svg id="simScope" class="scope-svg" viewBox="0 0 680 350" role="img" aria-label="Oscilloscopio virtuale del Buffer"></svg>
+
+        <div class="scope-legend">
+          <label><input type="checkbox" id="chkIn" checked><i class="lchip in"></i> Sorgente v<sub>s</sub>(t)</label>
+          <label><input type="checkbox" id="chkOut" checked><i class="lchip"></i> Uscita Buffer v<sub>out</sub>(t)</label>
+          <label id="lblDirect"><input type="checkbox" id="chkDirect" checked><i class="lchip direct"></i> Senza Buffer v<sub>L,dir</sub>(t)</label>
+          <label><input type="checkbox" id="chkVd"><i class="lchip vd"></i> Errore v<sub>d</sub> = v<sub>+</sub>−v<sub>−</sub></label>
+          <label><input type="checkbox" id="chkSat" checked><i class="lchip sat"></i> Limiti ±V<sub>sat</sub></label>
+        </div>
+
+        <div class="cursor-bar">
+          <button type="button" class="btn sm" id="btnPlay">▶ Anima</button>
+          <label for="scopeCursor" style="font-size:12px;font-weight:650">Cursore:</label>
+          <input id="scopeCursor" type="range" min="0" max="1000" value="180">
+          <span class="cursor-read" id="cursorRead">t = 0 ms</span>
+        </div>
+
+        <div class="instant-grid" id="instantCards"></div>
+      </section>
+
+      <section class="panel" style="padding:13px">
+        <div class="row spread" style="margin-bottom:4px">
+          <h3>Misure e grandezze di progetto</h3>
+          <span class="muted" id="regimeBadge">Regime lineare</span>
+        </div>
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- ==================== VISTA 3: PROGETTO E COLLAUDO GUIDATO ==================== -->
+<main id="view-design" class="view hidden">
+  <div class="design-grid">
+    <section class="panel">
+      <div class="eyebrow">Laboratorio di dimensionamento</div>
+      <h2 style="margin:4px 0 6px">Verifica di un Buffer tra sorgente e carico</h2>
+      <p class="muted" style="margin-bottom:12px">Inserisci le specifiche del sensore/sorgente, del carico e dell’Op-Amp scelto: il calcolatore verifica se il Buffer è necessario e se opera senza distorsioni.</p>
+
+      <div class="ctrl-group in">
+        <div class="ctrl-group-head"><h4>1. Specifiche sorgente (sensore / stadio precedente)</h4></div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dVp">Tensione di picco V<sub>p</sub></label>
+            <span class="param-input-wrap"><input id="dVp" class="num-in" type="number" min="0.1" max="18" step="0.1" value="5"><span class="unit-tag">V</span></span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dFreq">Frequenza massima f<sub>max</sub></label>
+            <span class="param-input-wrap"><input id="dFreq" class="num-in" type="number" min="0.01" max="500" step="0.5" value="10"><span class="unit-tag">kHz</span></span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dRs">Resistenza interna sorgente R<sub>s</sub></label>
+            <span class="param-input-wrap"><input id="dRs" class="num-in" type="number" min="0.05" max="1000" step="0.5" value="22"><span class="unit-tag">kΩ</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-group load">
+        <div class="ctrl-group-head"><h4>2. Carico da pilotare</h4></div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dRl">Resistenza di carico R<sub>L</sub></label>
+            <span class="param-input-wrap"><input id="dRl" class="num-in" type="number" min="10" max="100000" step="50" value="1000"><span class="unit-tag">Ω</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ctrl-group out">
+        <div class="ctrl-group-head">
+          <h4>3. Amplificatore operazionale scelto</h4>
+          <select id="dIc" style="font-size:12px;padding:3px 7px;border:1px solid #c3d1dc;border-radius:6px;background:#fff">
+            <option value="tl081">TL081 (JFET · 13 V/µs · 25 mA)</option>
+            <option value="ua741">µA741 (BJT · 0,5 V/µs · 25 mA)</option>
+            <option value="lm358">LM358 (0,6 V/µs · 20 mA)</option>
+            <option value="custom">Personalizzato</option>
+          </select>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dVsat">Tensione di saturazione ±V<sub>sat</sub></label>
+            <span class="param-input-wrap"><input id="dVsat" class="num-in" type="number" min="2" max="18" step="0.5" value="13"><span class="unit-tag">V</span></span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dImax">Corrente max uscita I<sub>max</sub></label>
+            <span class="param-input-wrap"><input id="dImax" class="num-in" type="number" min="5" max="200" step="1" value="25"><span class="unit-tag">mA</span></span>
+          </div>
+        </div>
+        <div class="param">
+          <div class="param-top">
+            <label for="dSR">Slew Rate SR</label>
+            <span class="param-input-wrap"><input id="dSR" class="num-in" type="number" min="0.1" max="100" step="0.1" value="13"><span class="unit-tag">V/µs</span></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn primary" id="btnSendToSim">Carica nel simulatore →</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="eyebrow">Esito del collaudo analitico</div>
+      <h2 style="margin:4px 0 8px">Bilancio di tensione, corrente, potenza e banda</h2>
+      <div class="res-grid" id="designStats"></div>
+      <div class="check-list" id="designChecks"></div>
+      <div class="note-callout" id="designSummary" style="margin-top:12px"></div>
+    </section>
+  </div>
+</main>
+
+<!-- ==================== VISTA 4: VERIFICA (6 DOMANDE) ==================== -->
+<main id="view-quiz" class="view hidden">
+  <div class="quiz-wrap">
+    <div class="score-bar">
+      <div>
+        <div class="eyebrow">Autoverifica · Applicazioni lineari</div>
+        <h2 style="margin-top:2px">Reazione negativa e Buffer (6 domande)</h2>
+      </div>
+      <div class="row">
+        <strong id="quizScore" style="font-size:15px;color:var(--head)">Risposte corrette: 0 / 6</strong>
+        <button type="button" class="btn sm" id="btnResetQuiz">Ricomincia verifica</button>
+      </div>
+    </div>
+    <div id="quizMount"></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 2) => Number(v).toLocaleString('it-IT', { minimumFractionDigits: 0, maximumFractionDigits: d });
+const fmtSign = (v, d = 2) => (v >= 0 ? '+' : '−') + fmt(Math.abs(v), d);
+
+function fmtOhms(r){
+  if(r >= 1e9) return fmt(r / 1e9, 2) + ' GΩ';
+  if(r >= 1e6) return fmt(r / 1e6, 2) + ' MΩ';
+  if(r >= 1e3) return fmt(r / 1e3, 2) + ' kΩ';
+  if(r >= 1) return fmt(r, 1) + ' Ω';
+  return fmt(r * 1e3, 2) + ' mΩ';
+}
+function fmtCurrent(iA){
+  const abs = Math.abs(iA);
+  if(abs >= 1) return fmtSign(iA, 2) + ' A';
+  if(abs >= 1e-3) return fmtSign(iA * 1e3, 2) + ' mA';
+  if(abs >= 1e-6) return fmtSign(iA * 1e6, 2) + ' µA';
+  return fmtSign(iA * 1e9, 1) + ' nA';
+}
+function fmtPower(pW){
+  if(pW >= 1) return fmt(pW, 2) + ' W';
+  if(pW >= 1e-3) return fmt(pW * 1e3, 2) + ' mW';
+  if(pW >= 1e-6) return fmt(pW * 1e6, 2) + ' µW';
+  return fmt(pW * 1e9, 2) + ' nW';
+}
+function fmtFreq(fHz){
+  if(fHz >= 1e6) return fmt(fHz / 1e6, 2) + ' MHz';
+  if(fHz >= 1e3) return fmt(fHz / 1e3, 2) + ' kHz';
+  return fmt(fHz, 1) + ' Hz';
+}
+function fmtTime(tS){
+  if(tS >= 1) return fmt(tS, 3) + ' s';
+  if(tS >= 1e-3) return fmt(tS * 1e3, 3) + ' ms';
+  return fmt(tS * 1e6, 1) + ' µs';
+}
+
+/* ==================== NAVIGAZIONE SCHEDE ==================== */
+const tabHints = {
+  theory: 'Stesso codice colore in schemi, formule, oscilloscopio e controlli.',
+  sim: 'Regola R_s, R_L, A_OL e i limiti reali per osservare zona lineare, effetto di carico e distorsioni.',
+  design: 'Inserisci i dati di sensore, carico e Op-Amp per il collaudo completo del Buffer.',
+  quiz: 'Rispondi alle 6 domande ragionate: ricevi spiegazione immediata dopo ogni scelta.'
+};
+
+function switchTab(name){
+  ['theory','sim','design','quiz'].forEach(t => {
+    $('view-' + t).classList.toggle('hidden', t !== name);
+  });
+  document.querySelectorAll('.mod-nav button[data-tab]').forEach(btn => {
+    const on = btn.dataset.tab === name;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  $('tabHint').textContent = tabHints[name] || '';
+  if(name === 'sim') updateSim();
+  if(name === 'design') updateDesign();
+  if(name !== 'sim') stopAnim();
+}
+
+document.querySelectorAll('.mod-nav button[data-tab]').forEach(b => {
+  b.addEventListener('click', () => switchTab(b.dataset.tab));
+});
+document.querySelectorAll('[data-goto]').forEach(b => {
+  b.addEventListener('click', () => switchTab(b.dataset.goto));
+});
+$('btnPrint').addEventListener('click', () => {
+  switchTab('theory');
+  setTimeout(() => window.print(), 60);
+});
+
+/* ==================== FIGURE TEORIA SVG ==================== */
+function renderFig1(){
+  $('fig1-mount').innerHTML = `
+  <svg id="fig1-svg" class="sch-svg" data-focus="all" viewBox="0 0 740 240" role="img" aria-label="Schema a blocchi della reazione negativa">
+    <defs>
+      <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1 L9 5 L1 9 Z" fill="#126aab"/>
+      </marker>
+      <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1 L9 5 L1 9 Z" fill="#15803d"/>
+      </marker>
+      <marker id="arrD" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M1 1 L9 5 L1 9 Z" fill="#142c40"/>
+      </marker>
+    </defs>
+
+    <!-- Ingresso blu -->
+    <g class="sch-zone z-in">
+      <line x1="30" y1="80" x2="144" y2="80" stroke="#126aab" stroke-width="2.8" marker-end="url(#arrB)"/>
+      <text x="40" y="68" fill="#0b4b7c" font-size="14" font-weight="700">vᵢ (ingresso)</text>
+      <text x="142" y="66" fill="#0b4b7c" font-size="13" font-weight="700">+</text>
+    </g>
+
+    <!-- Sommatore + blocco A_OL -->
+    <g class="sch-zone z-op">
+      <circle cx="170" cy="80" r="22" fill="#f7fafc" stroke="#142c40" stroke-width="2.3"/>
+      <text x="170" y="85" text-anchor="middle" fill="#142c40" font-size="18" font-weight="700">Σ</text>
+
+      <line x1="192" y1="80" x2="314" y2="80" stroke="#142c40" stroke-width="2.5" marker-end="url(#arrD)"/>
+      <text x="253" y="66" text-anchor="middle" fill="#0f5a2b" font-size="13" font-weight="700">v_d = vᵢ − v_f</text>
+      <text x="253" y="98" text-anchor="middle" fill="#526878" font-size="11.5">(tensione errore ≈ 0)</text>
+
+      <rect x="320" y="45" width="170" height="70" rx="10" fill="#eef2f5" stroke="#142c40" stroke-width="2.4"/>
+      <text x="405" y="75" text-anchor="middle" fill="#142c40" font-size="16" font-weight="750">Op-Amp (A_OL)</text>
+      <text x="405" y="96" text-anchor="middle" fill="#526878" font-size="12">Guadagno ≈ 10⁵ ÷ 10⁶</text>
+    </g>
+
+    <!-- Uscita -->
+    <g class="sch-zone z-load">
+      <line x1="490" y1="80" x2="680" y2="80" stroke="#142c40" stroke-width="2.8" marker-end="url(#arrD)"/>
+      <circle cx="575" cy="80" r="4.5" fill="#15803d"/>
+      <text x="615" y="66" fill="#142c40" font-size="15" font-weight="750">v_out</text>
+      <text x="615" y="99" fill="#526878" font-size="11.5">v_out ≈ vᵢ / β</text>
+    </g>
+
+    <!-- Anello retroazione negativa verde -->
+    <g class="sch-zone z-fb">
+      <rect x="295" y="150" width="220" height="62" rx="10" fill="#e9f7ee" stroke="#15803d" stroke-width="2.4"/>
+      <text x="405" y="177" text-anchor="middle" fill="#0f5a2b" font-size="15" font-weight="750">Rete di retroazione β</text>
+      <text x="405" y="198" text-anchor="middle" fill="#0f5a2b" font-size="12">Nel Buffer: β = 1 (filo diretto)</text>
+
+      <path d="M575 80 V181 H521" fill="none" stroke="#15803d" stroke-width="2.6" marker-end="url(#arrG)"/>
+      <path d="M295 181 H170 V108" fill="none" stroke="#15803d" stroke-width="2.6" marker-end="url(#arrG)"/>
+      <text x="152" y="122" fill="#0f5a2b" font-size="18" font-weight="800">−</text>
+      <text x="232" y="171" text-anchor="middle" fill="#0f5a2b" font-size="13" font-weight="700">v_f = β · v_out</text>
+    </g>
+  </svg>`;
+}
+
+function buildBufferSchematicSVG(opts){
+  const {
+    id = 'fig2-svg',
+    focus = 'all',
+    rsLabel = 'Rₛ',
+    rlLabel = 'R_L',
+    vsText = 'vₛ',
+    vPlusText = 'v₊ = vₛ',
+    vMinusText = 'v₋ = v_out',
+    vOutText = 'v_out',
+    vdText = 'v_d ≈ 0',
+    iLoadText = 'i_L = v_out / R_L',
+    iInText = 'i₊ ≈ 0',
+    animateFlow = false,
+    flowSign = 1,
+    isLinear = true
+  } = opts;
+
+  const flowClass = animateFlow ? (flowSign >= 0 ? 'current-flow' : 'current-flow-rev') : '';
+  const fbStroke = isLinear ? '#15803d' : '#c62828';
+  const fbFill = isLinear ? '#e9f7ee' : '#fdeeee';
+  const fbText = isLinear ? '#0f5a2b' : '#8e1b1b';
+
+  return `
+  <svg id="${id}" class="sch-svg" data-focus="${focus}" viewBox="0 0 740 315" role="img" aria-label="Schema elettrico del Buffer inseguitore di tensione">
+    <defs>
+      <marker id="${id}-arrIn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M1 1 L9 5 L1 9 Z" fill="#126aab"/>
+      </marker>
+      <marker id="${id}-arrLoad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M1 1 L9 5 L1 9 Z" fill="#c62828"/>
+      </marker>
+    </defs>
+
+    <!-- Area sfondo azzurra: Sorgente reale -->
+    <g class="sch-zone z-in">
+      <rect x="16" y="34" width="248" height="248" rx="12" fill="#ebf4fc" fill-opacity=".62" stroke="#92bee0" stroke-dasharray="5 4"/>
+      <text x="28" y="54" fill="#0b4b7c" font-size="11.5" font-weight="750">SORGENTE REALE (PIN +)</text>
+
+      <!-- Generatore vs -->
+      <circle cx="72" cy="175" r="24" fill="#ffffff" stroke="#126aab" stroke-width="2.4"/>
+      <path d="M59 175 Q65.5 162 72 175 T85 175" fill="none" stroke="#126aab" stroke-width="2.2"/>
+      <text x="72" y="218" text-anchor="middle" fill="#0b4b7c" font-size="13.5" font-weight="750">${vsText}</text>
+
+      <!-- Massa generatore -->
+      <path d="M72 199 V244 M56 244 H88 M61 251 H83 M67 258 H77" stroke="#126aab" stroke-width="2" fill="none"/>
+
+      <!-- Collegamento a Rs -->
+      <path d="M72 151 V112 H116" fill="none" stroke="#126aab" stroke-width="2.4"/>
+      <!-- Resistenza Rs -->
+      <rect x="116" y="100" width="66" height="24" rx="4" fill="#ffffff" stroke="#126aab" stroke-width="2.3"/>
+      <text x="149" y="92" text-anchor="middle" fill="#0b4b7c" font-size="12.5" font-weight="700">${rsLabel}</text>
+      <!-- Filo verso ingresso + -->
+      <path d="M182 112 H316" fill="none" stroke="#126aab" stroke-width="2.4"/>
+      <circle cx="242" cy="112" r="3.5" fill="#126aab"/>
+      <text x="242" y="97" text-anchor="middle" fill="#0b4b7c" font-size="12" font-weight="700">${vPlusText}</text>
+      <text x="282" y="130" text-anchor="middle" fill="#0b4b7c" font-size="11.5" font-weight="650">${iInText}</text>
+    </g>
+
+    <!-- Area sfondo verde: Anello di reazione negativa -->
+    <g class="sch-zone z-fb">
+      <rect x="276" y="198" width="276" height="84" rx="12" fill="${fbFill}" fill-opacity=".85" stroke="${fbStroke}" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="414" y="272" text-anchor="middle" fill="${fbText}" font-size="11.5" font-weight="750">ANELLO DI REAZIONE NEGATIVA (β = 1)</text>
+      <!-- Filo reazione da uscita a pin - -->
+      <path d="M518 145 V234 H296 V178 H316" fill="none" stroke="${fbStroke}" stroke-width="3.2" stroke-linejoin="round"/>
+      <circle cx="518" cy="145" r="4.5" fill="${fbStroke}"/>
+      <text x="414" y="224" text-anchor="middle" fill="${fbText}" font-size="12.5" font-weight="750">${vMinusText}</text>
+      <text x="414" y="252" text-anchor="middle" fill="${fbText}" font-size="11.5" font-weight="650">${vdText}</text>
+    </g>
+
+    <!-- Op-Amp centrale (Scuro) -->
+    <g class="sch-zone z-op">
+      <!-- Alimentazioni -->
+      <line x1="376" y1="68" x2="376" y2="112" stroke="#526878" stroke-width="1.8"/>
+      <text x="376" y="60" text-anchor="middle" fill="#526878" font-size="11.5" font-weight="700">+V_CC</text>
+      <line x1="376" y1="178" x2="376" y2="205" stroke="#526878" stroke-width="1.8"/>
+      <text x="376" y="218" text-anchor="middle" fill="#526878" font-size="11.5" font-weight="700">−V_CC</text>
+
+      <!-- Triangolo Op-Amp -->
+      <polygon points="316,80 316,210 448,145" fill="#ffffff" stroke="#142c40" stroke-width="2.8" stroke-linejoin="round"/>
+      <text x="331" y="119" fill="#126aab" font-size="20" font-weight="800">+</text>
+      <text x="332" y="185" fill="${fbStroke}" font-size="22" font-weight="800">−</text>
+      <text x="369" y="150" fill="#142c40" font-size="12" font-weight="750">A_OL</text>
+
+      <!-- Uscita -->
+      <line x1="448" y1="145" x2="562" y2="145" stroke="#142c40" stroke-width="2.8"/>
+      <text x="488" y="131" text-anchor="middle" fill="#142c40" font-size="13" font-weight="750">${vOutText}</text>
+    </g>
+
+    <!-- Area sfondo rossa: Carico RL -->
+    <g class="sch-zone z-load">
+      <rect x="562" y="34" width="160" height="248" rx="12" fill="#fdeeee" fill-opacity=".65" stroke="#e6a3a3" stroke-dasharray="5 4"/>
+      <text x="642" y="54" text-anchor="middle" fill="#8e1b1b" font-size="11.5" font-weight="750">CARICO R_L</text>
+
+      <path d="M562 145 H642 V160" fill="none" stroke="#c62828" stroke-width="2.6" class="${flowClass}"/>
+      <rect x="630" y="160" width="24" height="62" rx="4" fill="#ffffff" stroke="#c62828" stroke-width="2.4"/>
+      <text x="665" y="195" fill="#8e1b1b" font-size="13" font-weight="750">${rlLabel}</text>
+      <path d="M642 222 V244 M626 244 H658 M631 251 H653 M637 258 H647" stroke="#c62828" stroke-width="2" fill="none"/>
+
+      <!-- Freccia corrente di carico -->
+      <line x1="590" y1="132" x2="626" y2="132" stroke="#c62828" stroke-width="2" marker-end="url(#${id}-arrLoad)"/>
+      <text x="642" y="114" text-anchor="middle" fill="#8e1b1b" font-size="11.5" font-weight="700">${iLoadText}</text>
+      <text x="642" y="96" text-anchor="middle" fill="#526878" font-size="10.5">(erogata da ±V_CC)</text>
+    </g>
+  </svg>`;
+}
+
+function renderFig2(){
+  $('fig2-mount').innerHTML = buildBufferSchematicSVG({ id: 'fig2-svg' });
+}
+
+function renderFig3(){
+  // Confronto grafico statico: vs = 5V sin, Buffer = 5V, Diretto (Rs=10k, RL=1k) = 0.4545V
+  const L = 58, R = 680, T = 24, B = 232, W = R - L, H = B - T;
+  const yr = 6;
+  const X = u => L + W * u;
+  const Y = v => T + H * (yr - v) / (2 * yr);
+
+  let grid = `<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#fafcfd" stroke="#cad6df"/>`;
+  for(let v = -6; v <= 6; v += 2){
+    const y = Y(v);
+    grid += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${v === 0 ? '#7c92a2' : '#e2eaef'}" stroke-width="${v === 0 ? 1.4 : 1}"/>`;
+    grid += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#526878">${v} V</text>`;
+  }
+  for(let j = 0; j <= 8; j++){
+    const x = X(j / 8);
+    grid += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="#e7eef2"/>`;
+    grid += `<text x="${x}" y="${B + 17}" text-anchor="middle" font-size="11" fill="#526878">${fmt(j * 0.25, 2)} ms</text>`;
+  }
+
+  let pOut = '', pIn = '', pDir = '';
+  for(let k = 0; k <= 360; k++){
+    const u = k / 360;
+    const vs = 5 * Math.sin(4 * Math.PI * u);
+    const vdir = vs * (1 / 11);
+    const x = X(u).toFixed(1);
+    pOut += (k ? 'L' : 'M') + x + ' ' + Y(vs).toFixed(1) + ' ';
+    pIn += (k ? 'L' : 'M') + x + ' ' + Y(vs).toFixed(1) + ' ';
+    pDir += (k ? 'L' : 'M') + x + ' ' + Y(vdir).toFixed(1) + ' ';
+  }
+
+  $('fig3-mount').innerHTML = `
+  <svg viewBox="0 0 720 272" role="img" aria-label="Confronto forme d'onda con e senza buffer">
+    ${grid}
+    <path d="${pOut}" fill="none" stroke="#142c40" stroke-width="3.2"/>
+    <path d="${pIn}" fill="none" stroke="#126aab" stroke-width="2.2" stroke-dasharray="7 5"/>
+    <path d="${pDir}" fill="none" stroke="#c62828" stroke-width="2.6" stroke-dasharray="6 4"/>
+    <g font-size="12" font-weight="700">
+      <rect x="445" y="34" width="224" height="66" rx="7" fill="#ffffff" fill-opacity=".93" stroke="#d5e0e8"/>
+      <line x1="457" y1="50" x2="482" y2="50" stroke="#142c40" stroke-width="3.2"/>
+      <text x="490" y="54" fill="#142c40">Con Buffer: v_out = ±5,00 V</text>
+      <line x1="457" y1="70" x2="482" y2="70" stroke="#126aab" stroke-width="2.2" stroke-dasharray="5 3"/>
+      <text x="490" y="74" fill="#0b4b7c">Sorgente v_s (sovrapposta)</text>
+      <line x1="457" y1="90" x2="482" y2="90" stroke="#c62828" stroke-width="2.6" stroke-dasharray="5 3"/>
+      <text x="490" y="94" fill="#8e1b1b">Senza Buffer: ±0,45 V (−91%)</text>
+    </g>
+    <text x="${(L + R) / 2}" y="266" text-anchor="middle" font-size="11.5" fill="#526878">Tempo t [ms] (f = 1 kHz, R_s = 10 kΩ, R_L = 1 kΩ)</text>
+  </svg>`;
+}
+
+// Binding pulsanti focus figure teoria
+document.querySelectorAll('.focus-bar[data-target]').forEach(bar => {
+  bar.addEventListener('click', e => {
+    const btn = e.target.closest('.fbtn');
+    if(!btn) return;
+    const svg = $(bar.dataset.target);
+    if(!svg) return;
+    bar.querySelectorAll('.fbtn').forEach(b => b.classList.remove('is-on'));
+    btn.classList.add('is-on');
+    svg.dataset.focus = btn.dataset.focus || 'all';
+  });
+});
+
+/* ==================== STATO SIMULATORE ==================== */
+const sim = {
+  compareDirect: true,
+  realModel: false,
+  wave: 'sine',
+  vp: 5.0,
+  vdc: 0.0,
+  freqKHz: 1.0,
+  rsKOhm: 10.0,
+  rlVal: 1.0,
+  rlUnit: 'kohm',
+  aolExp: 5.0, // 10^5 = 100000
+  vsat: 13.0,
+  imaxMa: 25.0,
+  srVus: 13.0,
+  vosMv: 0.0,
+  rinOhm: 2e6,
+  routOhm: 75,
+  scopeMode: 'wave', // 'wave' | 'xy'
+  tbManualIdx: null, // null = Auto (2 periodi)
+  cursor: 180, // 0..1000
+  simFocus: 'all',
+  showIn: true,
+  showOut: true,
+  showDirect: true,
+  showVd: false,
+  showSat: true
+};
+
+const tbStepsSecPerDiv = [5e-6, 10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3];
+
+function getRlOhm(){
+  return sim.rlUnit === 'kohm' ? sim.rlVal * 1000 : sim.rlVal;
+}
+function getRsOhm(){
+  return sim.rsKOhm * 1000;
+}
+function getAol(){
+  return Math.pow(10, sim.aolExp);
+}
+
+function sourceWave(phase01){
+  const p = ((phase01 % 1) + 1) % 1;
+  let core = 0;
+  if(sim.wave === 'sine'){
+    core = Math.sin(2 * Math.PI * p);
+  } else if(sim.wave === 'tri'){
+    core = p < 0.25 ? 4 * p : (p < 0.75 ? 2 - 4 * p : 4 * p - 4);
+  } else {
+    core = p < 0.5 ? 1 : -1;
+  }
+  return sim.vdc + sim.vp * core;
+}
+
+/* Calcolo forma d'onda fisica (include effetto A_OL, saturazione, I_max e Slew Rate in dominio del tempo) */
+function computeWaveforms(){
+  const f = sim.freqKHz * 1000;
+  const T = 1 / f;
+  const winT = sim.tbManualIdx === null ? 2 * T : tbStepsSecPerDiv[sim.tbManualIdx] * 8;
+  const aol = getAol();
+  const rs = getRsOhm();
+  const rl = getRlOhm();
+  const rin = sim.realModel ? sim.rinOhm : 1e12;
+  const rout = sim.realModel ? sim.routOhm : 0;
+  const vos = sim.realModel ? sim.vosMv * 1e-3 : 0;
+
+  // Guadagno effettivo ad anello chiuso con impedenza ingresso/uscita
+  const rinClosed = rin * (1 + aol);
+  const inDiv = rinClosed / (rs + rinClosed);
+  const routClosed = rout / (1 + aol);
+  const loadDiv = rl / (rl + routClosed);
+  const avLinear = (aol / (1 + aol)) * inDiv * loadDiv;
+
+  // Limite di tensione in uscita (min tra Vsat e Imax*RL in modello reale)
+  const vLimitI = sim.realModel ? (sim.imaxMa * 1e-3) * rl : Infinity;
+  const vMaxOut = Math.min(sim.vsat, vLimitI);
+
+  // Slew rate in V/s
+  const srVs = sim.realModel ? sim.srVus * 1e6 : Infinity;
+
+  // Simuliamo 3 periodi (o 1 periodo di riscaldamento + finestra) per eliminare transitori SR
+  const N = 600;
+  const warmSteps = 200;
+  const totalSteps = warmSteps + N;
+  const dt = winT / N;
+  const tStart = -warmSteps * dt;
+
+  // Stato iniziale
+  const targetAt = t => {
+    const vs = sourceWave(t * f);
+    const vIdeal = (vs + vos) * avLinear;
+    return Math.max(-vMaxOut, Math.min(vMaxOut, vIdeal));
+  };
+
+  let vOutCur = targetAt(tStart);
+  const samples = [];
+  let maxOut = -Infinity, minOut = Infinity;
+  let maxIn = -Infinity, minIn = Infinity;
+  let maxDir = -Infinity, minDir = Infinity;
+  let maxVd = 0;
+  let anySatClip = false, anyIClip = false, anySR = false;
+
+  const kDirect = rl / (rs + rl);
+
+  for(let i = 0; i <= totalSteps; i++){
+    const t = tStart + i * dt;
+    const vs = sourceWave(t * f);
+    const vPlus = vs * inDiv;
+    const vTargetRaw = (vPlus + vos) * (aol / (1 + aol)) * loadDiv;
+    const satHit = Math.abs(vTargetRaw) > sim.vsat + 1e-6;
+    const iHit = sim.realModel && Math.abs(vTargetRaw) > vLimitI + 1e-6 && vLimitI < sim.vsat;
+    const vTarget = Math.max(-vMaxOut, Math.min(vMaxOut, vTargetRaw));
+
+    let srHit = false;
+    if(i > 0 && Number.isFinite(srVs)){
+      const maxDv = srVs * dt;
+      const dv = vTarget - vOutCur;
+      if(Math.abs(dv) > maxDv + 1e-9){
+        vOutCur += Math.sign(dv) * maxDv;
+        srHit = true;
+      } else {
+        vOutCur = vTarget;
+      }
+    } else {
+      vOutCur = vTarget;
+    }
+
+    if(i >= warmSteps){
+      const vMinus = vOutCur;
+      const vd = vPlus - vMinus;
+      const vDirect = vs * kDirect;
+      const iLoad = vOutCur / rl;
+      const state = srHit ? 'sr' : (iHit ? 'ilim' : (satHit ? 'sat' : 'lin'));
+
+      if(satHit) anySatClip = true;
+      if(iHit) anyIClip = true;
+      if(srHit) anySR = true;
+      if(vOutCur > maxOut) maxOut = vOutCur;
+      if(vOutCur < minOut) minOut = vOutCur;
+      if(vs > maxIn) maxIn = vs;
+      if(vs < minIn) minIn = vs;
+      if(vDirect > maxDir) maxDir = vDirect;
+      if(vDirect < minDir) minDir = vDirect;
+      if(Math.abs(vd) > maxVd) maxVd = Math.abs(vd);
+
+      samples.push({ t: t, vs, vPlus, vMinus, vOut: vOutCur, vd, vDirect, iLoad, state });
+    }
+  }
+
+  return {
+    samples, winT, T, f, aol, rs, rl, kDirect, avLinear, rinClosed, routClosed,
+    vMaxOut, vLimitI, anySatClip, anyIClip, anySR,
+    maxOut, minOut, maxIn, minIn, maxDir, minDir, maxVd
+  };
+}
+
+function renderScope(data){
+  const svg = $('simScope');
+  const L = 58, R = 660, T = 20, B = 310, W = R - L, H = B - T;
+  const maxAbs = Math.max(sim.vp + Math.abs(sim.vdc), sim.vsat * 1.05, Math.abs(data.maxOut), Math.abs(data.minOut), 2);
+  const tickV = maxAbs <= 4 ? 1 : maxAbs <= 10 ? 2 : maxAbs <= 16 ? 4 : 5;
+  const yr = Math.ceil(maxAbs / tickV) * tickV;
+  const Y = v => T + H * (yr - v) / (2 * yr);
+
+  const curIdx = Math.round((sim.cursor / 1000) * (data.samples.length - 1));
+  const cur = data.samples[curIdx];
+
+  let h = `<defs><clipPath id="scClip"><rect x="${L}" y="${T}" width="${W}" height="${H}"/></clipPath></defs>`;
+  h += `<rect x="${L}" y="${T}" width="${W}" height="${H}" fill="#fafcfd" stroke="#cad6df"/>`;
+
+  // Griglia Y
+  for(let v = -yr; v <= yr + 1e-6; v += tickV){
+    const y = Y(v);
+    h += `<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${Math.abs(v) < 1e-6 ? '#7b90a0' : '#e2eaef'}" stroke-width="${Math.abs(v) < 1e-6 ? 1.4 : 1}"/>`;
+    h += `<text x="${L - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#526878">${fmt(v, 1)}</text>`;
+  }
+
+  if(sim.scopeMode === 'wave'){
+    $('scopeHeading').textContent = 'Oscilloscopio virtuale · Dominio del tempo';
+    $('tbCtrl').classList.remove('hidden');
+    const X = t => L + W * (t / data.winT);
+    const divT = data.winT / 8;
+    $('tbRead').textContent = sim.tbManualIdx === null ? ('Auto · ' + fmtTime(divT).replace(/\s/g,'') + '/d') : (fmtTime(divT) + '/div');
+
+    for(let j = 0; j <= 8; j++){
+      const x = L + W * (j / 8);
+      h += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="#e7eef2"/>`;
+      h += `<text x="${x}" y="${B + 17}" text-anchor="middle" font-size="10.8" fill="#526878">${fmtTime(j * divT)}</text>`;
+    }
+    h += `<text x="${L - 8}" y="13" text-anchor="end" font-size="11" fill="#526878">v [V]</text>`;
+    h += `<text x="${(L + R) / 2}" y="343" text-anchor="middle" font-size="11.5" fill="#526878">Tempo t</text>`;
+
+    h += `<g clip-path="url(#scClip)">`;
+
+    // Linee saturazione
+    if(sim.showSat){
+      for(const lv of [sim.vsat, -sim.vsat]){
+        if(Math.abs(lv) <= yr){
+          h += `<line x1="${L}" y1="${Y(lv)}" x2="${R}" y2="${Y(lv)}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+        }
+      }
+      if(sim.realModel && data.vLimitI < sim.vsat){
+        for(const lv of [data.vLimitI, -data.vLimitI]){
+          h += `<line x1="${L}" y1="${Y(lv)}" x2="${R}" y2="${Y(lv)}" stroke="#c62828" stroke-width="1.3" stroke-dasharray="2 3"/>`;
+        }
+      }
+    }
+
+    const mkPath = getter => {
+      let d = '';
+      for(let i = 0; i < data.samples.length; i++){
+        const s = data.samples[i];
+        d += (i ? 'L' : 'M') + X(s.t).toFixed(2) + ' ' + Y(getter(s)).toFixed(2) + ' ';
+      }
+      return d;
+    };
+
+    if(sim.showOut){
+      h += `<path d="${mkPath(s => s.vOut)}" fill="none" stroke="#142c40" stroke-width="3.2" stroke-linejoin="round"/>`;
+    }
+    if(sim.showIn){
+      h += `<path d="${mkPath(s => s.vs)}" fill="none" stroke="#126aab" stroke-width="2.2" stroke-dasharray="7 4" stroke-linejoin="round"/>`;
+    }
+    if(sim.compareDirect && sim.showDirect){
+      h += `<path d="${mkPath(s => s.vDirect)}" fill="none" stroke="#c62828" stroke-width="2.3" stroke-dasharray="5 4" stroke-linejoin="round"/>`;
+    }
+    if(sim.showVd){
+      h += `<path d="${mkPath(s => s.vd)}" fill="none" stroke="#15803d" stroke-width="2.2" stroke-dasharray="3 3" stroke-linejoin="round"/>`;
+    }
+
+    // Cursore verticale
+    const cx = X(cur.t);
+    h += `<line x1="${cx}" y1="${T}" x2="${cx}" y2="${B}" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    if(sim.showIn) h += `<circle cx="${cx}" cy="${Y(cur.vs)}" r="4.2" fill="#126aab" stroke="#fff" stroke-width="1.5"/>`;
+    if(sim.showOut) h += `<circle cx="${cx}" cy="${Y(cur.vOut)}" r="4.8" fill="#142c40" stroke="#fff" stroke-width="1.5"/>`;
+    if(sim.compareDirect && sim.showDirect) h += `<circle cx="${cx}" cy="${Y(cur.vDirect)}" r="4" fill="#c62828" stroke="#fff" stroke-width="1.4"/>`;
+    h += `</g>`;
+
+    // Etichette limiti a destra
+    if(sim.showSat && sim.vsat <= yr){
+      h += `<text x="${R - 4}" y="${Math.max(T + 12, Y(sim.vsat) - 4)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">+V_sat (${fmt(sim.vsat,1)} V)</text>`;
+      h += `<text x="${R - 4}" y="${Math.min(B - 4, Y(-sim.vsat) + 12)}" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">−V_sat</text>`;
+    }
+    if(sim.realModel && data.vLimitI < sim.vsat){
+      h += `<text x="${L + 6}" y="${Math.max(T + 13, Y(data.vLimitI) - 4)}" font-size="10.5" font-weight="700" fill="#c62828">Limite I_max·R_L = ±${fmt(data.vLimitI,2)} V</text>`;
+    }
+
+    $('cursorRead').textContent = `t = ${fmtTime(cur.t)}`;
+  } else {
+    // Modalità XY: caratteristica di trasferimento v_out(v_s)
+    $('scopeHeading').textContent = 'Caratteristica di trasferimento · v_out in funzione di v_s';
+    $('tbCtrl').classList.add('hidden');
+    const Xv = v => L + W * (v + yr) / (2 * yr);
+
+    for(let v = -yr; v <= yr + 1e-6; v += tickV){
+      const x = Xv(v);
+      h += `<line x1="${x}" y1="${T}" x2="${x}" y2="${B}" stroke="${Math.abs(v) < 1e-6 ? '#7b90a0' : '#e7eef2'}" stroke-width="${Math.abs(v) < 1e-6 ? 1.4 : 1}"/>`;
+      h += `<text x="${x}" y="${B + 17}" text-anchor="middle" font-size="11" fill="#526878">${fmt(v, 1)}</text>`;
+    }
+    h += `<text x="${L - 8}" y="13" text-anchor="end" font-size="11" fill="#526878">v_out [V]</text>`;
+    h += `<text x="${(L + R) / 2}" y="343" text-anchor="middle" font-size="11.5" fill="#526878">Tensione sorgente v_s [V]</text>`;
+
+    h += `<g clip-path="url(#scClip)">`;
+    // Bisettrice ideale v_out = v_s
+    h += `<line x1="${Xv(-yr)}" y1="${Y(-yr)}" x2="${Xv(yr)}" y2="${Y(yr)}" stroke="#126aab" stroke-width="1.8" stroke-dasharray="6 4"/>`;
+    // Retta senza buffer (partitore)
+    if(sim.compareDirect && sim.showDirect){
+      h += `<line x1="${Xv(-yr)}" y1="${Y(-yr * data.kDirect)}" x2="${Xv(yr)}" y2="${Y(yr * data.kDirect)}" stroke="#c62828" stroke-width="2.2" stroke-dasharray="5 4"/>`;
+    }
+    // Curva effettiva campionata (mostra anche l'eventuale anello isteretico da slew rate!)
+    let dXY = '';
+    for(let i = 0; i < data.samples.length; i++){
+      const s = data.samples[i];
+      dXY += (i ? 'L' : 'M') + Xv(s.vs).toFixed(2) + ' ' + Y(s.vOut).toFixed(2) + ' ';
+    }
+    h += `<path d="${dXY}" fill="none" stroke="#142c40" stroke-width="3"/>`;
+    h += `<circle cx="${Xv(cur.vs)}" cy="${Y(cur.vOut)}" r="5.2" fill="#142c40" stroke="#fff" stroke-width="1.8"/>`;
+    h += `</g>`;
+    $('cursorRead').textContent = `v_s = ${fmtSign(cur.vs, 2)} V`;
+  }
+
+  svg.innerHTML = h;
+  return cur;
+}
+
+function updateSim(){
+  const data = computeWaveforms();
+  const cur = renderScope(data);
+
+  // Aggiorna schema elettrico live
+  const isLin = cur.state === 'lin';
+  $('simSchematicMount').innerHTML = buildBufferSchematicSVG({
+    id: 'sim-sch-svg',
+    focus: sim.simFocus,
+    rsLabel: `Rₛ = ${fmt(sim.rsKOhm, 1)} kΩ`,
+    rlLabel: `R_L = ${fmtOhms(data.rl)}`,
+    vsText: `vₛ = ${fmtSign(cur.vs, 2)} V`,
+    vPlusText: `v₊ = ${fmtSign(cur.vPlus, 2)} V`,
+    vMinusText: `v₋ = ${fmtSign(cur.vMinus, 2)} V`,
+    vOutText: `v_out = ${fmtSign(cur.vOut, 2)} V`,
+    vdText: `v_d = ${Math.abs(cur.vd) < 0.01 ? fmtSign(cur.vd * 1000, 2) + ' mV' : fmtSign(cur.vd, 3) + ' V'}`,
+    iLoadText: `i_L = ${fmtCurrent(cur.iLoad)}`,
+    iInText: `i₊ ≈ ${fmtCurrent(cur.vs / (data.rs + data.rinClosed))}`,
+    animateFlow: Math.abs(cur.iLoad) > 1e-6,
+    flowSign: cur.iLoad >= 0 ? 1 : -1,
+    isLinear: isLin
+  });
+
+  // Barra stato live
+  const stEl = $('simLiveStatus');
+  if(cur.state === 'lin'){
+    stEl.className = 'live-status-bar is-linear';
+    stEl.innerHTML = `<span>● <strong>ZONA LINEARE ATTIVA</strong> — Reazione negativa in controllo: v₊ ≈ v₋ (v_d = ${Math.abs(cur.vd) < 0.01 ? fmtSign(cur.vd * 1000, 2) + ' mV' : fmtSign(cur.vd, 3) + ' V'})</span><span>A_v = ${fmt(data.avLinear, 5)}</span>`;
+  } else if(cur.state === 'sr'){
+    stEl.className = 'live-status-bar is-warn';
+    stEl.innerHTML = `<span>▲ <strong>DISTORSIONE SLEW RATE</strong> — L’uscita non riesce a inseguire la pendenza di v_s (v_d = ${fmtSign(cur.vd, 2)} V)</span><span>SR = ${fmt(sim.srVus, 1)} V/µs</span>`;
+  } else if(cur.state === 'ilim'){
+    stEl.className = 'live-status-bar is-clip';
+    stEl.innerHTML = `<span>■ <strong>LIMITE CORRENTE USCITA (I_max)</strong> — Carico R_L troppo basso: uscita bloccata a ±${fmt(data.vLimitI, 2)} V, v₊ ≠ v₋!</span><span>I_max = ${fmt(sim.imaxMa, 0)} mA</span>`;
+  } else {
+    stEl.className = 'live-status-bar is-clip';
+    stEl.innerHTML = `<span>■ <strong>SATURAZIONE (±V_sat)</strong> — Reazione negativa persa: uscita bloccata a ±${fmt(sim.vsat, 1)} V (v_d = ${fmtSign(cur.vd, 2)} V)</span><span>Clipping attivo</span>`;
+  }
+
+  // Subrow derivate controlli
+  $('loadDerived').innerHTML = `<span>Partitore diretto R_L/(R_s+R_L): <strong>${fmt(data.kDirect * 100, 1)}%</strong></span><span>Perdita senza buffer: <strong>−${fmt((1 - data.kDirect) * 100, 1)}%</strong></span>`;
+  $('aolRead').textContent = data.aol >= 1000 ? Math.round(data.aol).toLocaleString('it-IT') : fmt(data.aol, 1);
+  const errPct = (1 - data.aol / (1 + data.aol)) * 100;
+  $('fbDerived').innerHTML = `<span>A_v = A_OL/(1+A_OL): <strong>${fmt(data.aol / (1 + data.aol), 5)}</strong></span><span>Errore ideale: <strong>${errPct < 0.01 ? fmt(errPct, 4) : fmt(errPct, 2)}%</strong></span>`;
+
+  // Schede istantanee
+  const attenDir = Math.abs(cur.vs) > 1e-4 ? (cur.vDirect / cur.vs) * 100 : data.kDirect * 100;
+  $('instantCards').innerHTML = `
+    <div class="icard in">
+      <small>Ingresso &amp; Errore v_d</small>
+      <strong>v_s = ${fmtSign(cur.vs, 2)} V</strong>
+      <span>v_d = v₊ − v₋ = ${Math.abs(cur.vd) < 0.01 ? fmtSign(cur.vd * 1000, 2) + ' mV' : fmtSign(cur.vd, 3) + ' V'}</span>
+    </div>
+    <div class="icard fb">
+      <small>Uscita Buffer (con Op-Amp)</small>
+      <strong>v_out = ${fmtSign(cur.vOut, 2)} V</strong>
+      <span>Corrente sul carico: ${fmtCurrent(cur.iLoad)}</span>
+    </div>
+    <div class="icard load">
+      <small>Collegamento diretto (senza Buffer)</small>
+      <strong>v_L,dir = ${fmtSign(cur.vDirect, 2)} V</strong>
+      <span>Frazione trasmessa: ${fmt(attenDir, 1)}%</span>
+    </div>`;
+
+  // Metriche globali
+  const vppOut = data.maxOut - data.minOut;
+  const vppIn = data.maxIn - data.minIn;
+  const vppDir = data.maxDir - data.minDir;
+  const iPeak = Math.max(Math.abs(data.maxOut), Math.abs(data.minOut)) / data.rl;
+  const pLoad = (Math.pow(vppOut / (2 * Math.SQRT2), 2)) / data.rl;
+  const fFP = sim.realModel ? (sim.srVus * 1e6) / (2 * Math.PI * Math.max(sim.vp, 0.01)) : Infinity;
+
+  const badge = $('regimeBadge');
+  if(data.anySatClip || data.anyIClip || data.anySR){
+    const causes = [];
+    if(data.anySatClip) causes.push('Saturazione');
+    if(data.anyIClip) causes.push('Limite I_max');
+    if(data.anySR) causes.push('Slew Rate');
+    badge.textContent = 'Distorsione attiva: ' + causes.join(' + ');
+    badge.style.color = '#8e1b1b';
+    badge.style.fontWeight = '700';
+  } else {
+    badge.textContent = 'Funzionamento lineare regolare';
+    badge.style.color = '#0f5a2b';
+    badge.style.fontWeight = '700';
+  }
+
+  $('metricsGrid').innerHTML = `
+    <div class="metric m-fb">
+      <small>Guadagno effettivo A_v</small>
+      <strong>${fmt(data.avLinear, 5)}</strong>
+      <div class="sub">v_out,pp / v_s,pp = ${vppIn > 0 ? fmt(vppOut / vppIn, 3) : '—'}</div>
+    </div>
+    <div class="metric m-out">
+      <small>Uscita Buffer V_pp</small>
+      <strong>${fmt(vppOut, 2)} V</strong>
+      <div class="sub">Sorgente: ${fmt(vppIn, 2)} V_pp</div>
+    </div>
+    <div class="metric m-load">
+      <small>Senza Buffer V_pp</small>
+      <strong>${fmt(vppDir, 2)} V</strong>
+      <div class="sub">Attenuazione: ${fmt(20 * Math.log10(Math.max(data.kDirect, 1e-6)), 1)} dB</div>
+    </div>
+    <div class="metric m-load">
+      <small>Corrente picco su R_L</small>
+      <strong>${fmtCurrent(iPeak)}</strong>
+      <div class="sub">Potenza RMS su R_L: ${fmtPower(pLoad)}</div>
+    </div>
+    <div class="metric m-in">
+      <small>Impedenze con reazione</small>
+      <strong>R_in,f = ${fmtOhms(data.rinClosed)}</strong>
+      <div class="sub">R_out,f = ${fmtOhms(data.routClosed)}</div>
+    </div>
+    <div class="metric m-fb">
+      <small>Banda piena potenza f_FP</small>
+      <strong>${Number.isFinite(fFP) ? fmtFreq(fFP) : '∞ (ideale)'}</strong>
+      <div class="sub">Errore max |v_d|: ${data.maxVd < 0.01 ? fmt(data.maxVd * 1000, 2) + ' mV' : fmt(data.maxVd, 2) + ' V'}</div>
+    </div>`;
+}
+
+/* ==================== SYNC CONTROLLI SIMULATORE ==================== */
+function syncInputsFromState(){
+  $('selWave').value = sim.wave;
+  $('sVp').value = $('nVp').value = sim.vp;
+  $('sVdc').value = $('nVdc').value = sim.vdc;
+  $('sFreq').value = $('nFreq').value = sim.freqKHz;
+  $('sRs').value = $('nRs').value = sim.rsKOhm;
+  $('rlUnit').value = sim.rlUnit;
+  $('rlUnitLbl').textContent = sim.rlUnit === 'kohm' ? 'kΩ' : 'Ω';
+  if(sim.rlUnit === 'ohm'){
+    $('sRl').min = 20; $('sRl').max = 1000; $('sRl').step = 10;
+    $('nRl').min = 10; $('nRl').max = 1000; $('nRl').step = 10;
+  } else {
+    $('sRl').min = 0.1; $('sRl').max = 100; $('sRl').step = 0.1;
+    $('nRl').min = 0.1; $('nRl').max = 500; $('nRl').step = 0.1;
+  }
+  $('sRl').value = $('nRl').value = sim.rlVal;
+  $('sAolExp').value = sim.aolExp;
+  $('sVsat').value = $('nVsat').value = sim.vsat;
+  $('sImax').value = $('nImax').value = sim.imaxMa;
+  $('sSR').value = $('nSR').value = sim.srVus;
+  $('sVos').value = $('nVos').value = sim.vosMv;
+  $('scopeCursor').value = sim.cursor;
+
+  $('cmpBothBtn').classList.toggle('active', sim.compareDirect);
+  $('cmpOnlyBtn').classList.toggle('active', !sim.compareDirect);
+  $('lblDirect').classList.toggle('hidden', !sim.compareDirect);
+  $('modIdealBtn').classList.toggle('active', !sim.realModel);
+  $('modRealBtn').classList.toggle('active', sim.realModel);
+  $('realParamsWrap').classList.toggle('hidden', !sim.realModel);
+  $('modelBadge').textContent = sim.realModel ? 'Reale' : 'Ideale';
+  $('tabWaveBtn').classList.toggle('active', sim.scopeMode === 'wave');
+  $('tabXYBtn').classList.toggle('active', sim.scopeMode === 'xy');
+
+  $('chkIn').checked = sim.showIn;
+  $('chkOut').checked = sim.showOut;
+  $('chkDirect').checked = sim.showDirect;
+  $('chkVd').checked = sim.showVd;
+  $('chkSat').checked = sim.showSat;
+}
+
+function bindPair(sliderId, numId, key, clampMin, clampMax){
+  const sEl = $(sliderId), nEl = $(numId);
+  const apply = val => {
+    const v = Math.max(clampMin, Math.min(clampMax, Number(val)));
+    if(!Number.isFinite(v)) return;
+    sim[key] = v;
+    sEl.value = v;
+    nEl.value = v;
+    updateSim();
+  };
+  sEl.addEventListener('input', () => apply(sEl.value));
+  nEl.addEventListener('input', () => apply(nEl.value));
+}
+
+bindPair('sVp', 'nVp', 'vp', 0.5, 18);
+bindPair('sVdc', 'nVdc', 'vdc', -10, 10);
+bindPair('sFreq', 'nFreq', 'freqKHz', 0.1, 100);
+bindPair('sRs', 'nRs', 'rsKOhm', 0, 200);
+bindPair('sVsat', 'nVsat', 'vsat', 3, 18);
+bindPair('sImax', 'nImax', 'imaxMa', 5, 100);
+bindPair('sSR', 'nSR', 'srVus', 0.1, 50);
+bindPair('sVos', 'nVos', 'vosMv', -50, 50);
+
+$('sRl').addEventListener('input', () => { sim.rlVal = +$('sRl').value; $('nRl').value = sim.rlVal; updateSim(); });
+$('nRl').addEventListener('input', () => {
+  const v = +$('nRl').value;
+  if(Number.isFinite(v) && v > 0){ sim.rlVal = v; $('sRl').value = Math.min(+$('sRl').max, v); updateSim(); }
+});
+$('rlUnit').addEventListener('change', () => {
+  const prevOhm = getRlOhm();
+  sim.rlUnit = $('rlUnit').value;
+  sim.rlVal = sim.rlUnit === 'kohm' ? Math.max(0.1, +(prevOhm / 1000).toFixed(2)) : Math.max(20, Math.min(1000, Math.round(prevOhm)));
+  syncInputsFromState();
+  updateSim();
+});
+$('selWave').addEventListener('change', () => { sim.wave = $('selWave').value; updateSim(); });
+$('sAolExp').addEventListener('input', () => { sim.aolExp = +$('sAolExp').value; updateSim(); });
+$('btnResetAol').addEventListener('click', () => { sim.aolExp = 5.0; $('sAolExp').value = 5.0; updateSim(); });
+
+$('cmpBothBtn').addEventListener('click', () => { sim.compareDirect = true; syncInputsFromState(); updateSim(); });
+$('cmpOnlyBtn').addEventListener('click', () => { sim.compareDirect = false; syncInputsFromState(); updateSim(); });
+$('modIdealBtn').addEventListener('click', () => { sim.realModel = false; syncInputsFromState(); updateSim(); });
+$('modRealBtn').addEventListener('click', () => { sim.realModel = true; syncInputsFromState(); updateSim(); });
+$('tabWaveBtn').addEventListener('click', () => { sim.scopeMode = 'wave'; syncInputsFromState(); updateSim(); });
+$('tabXYBtn').addEventListener('click', () => { sim.scopeMode = 'xy'; syncInputsFromState(); updateSim(); });
+
+$('chkIn').addEventListener('change', () => { sim.showIn = $('chkIn').checked; updateSim(); });
+$('chkOut').addEventListener('change', () => { sim.showOut = $('chkOut').checked; updateSim(); });
+$('chkDirect').addEventListener('change', () => { sim.showDirect = $('chkDirect').checked; updateSim(); });
+$('chkVd').addEventListener('change', () => { sim.showVd = $('chkVd').checked; updateSim(); });
+$('chkSat').addEventListener('change', () => { sim.showSat = $('chkSat').checked; updateSim(); });
+
+$('tbAuto').addEventListener('click', () => { sim.tbManualIdx = null; updateSim(); });
+$('tbMinus').addEventListener('click', () => {
+  if(sim.tbManualIdx === null){
+    const curDiv = (2 / (sim.freqKHz * 1000)) / 8;
+    sim.tbManualIdx = Math.max(0, tbStepsSecPerDiv.findIndex(x => x >= curDiv) - 1);
+  } else {
+    sim.tbManualIdx = Math.max(0, sim.tbManualIdx - 1);
+  }
+  updateSim();
+});
+$('tbPlus').addEventListener('click', () => {
+  if(sim.tbManualIdx === null){
+    const curDiv = (2 / (sim.freqKHz * 1000)) / 8;
+    const idx = tbStepsSecPerDiv.findIndex(x => x > curDiv);
+    sim.tbManualIdx = idx < 0 ? tbStepsSecPerDiv.length - 1 : idx;
+  } else {
+    sim.tbManualIdx = Math.min(tbStepsSecPerDiv.length - 1, sim.tbManualIdx + 1);
+  }
+  updateSim();
+});
+
+// Focus schema simulatore
+$('simFocusBar').addEventListener('click', e => {
+  const b = e.target.closest('.fbtn');
+  if(!b) return;
+  sim.simFocus = b.dataset.simFocus || 'all';
+  $('simFocusBar').querySelectorAll('.fbtn').forEach(x => x.classList.toggle('is-on', x === b));
+  updateSim();
+});
+
+// Preset IC nel simulatore
+const icModels = {
+  tl081: { vsat: 13.0, imaxMa: 25, srVus: 13.0, vosMv: 3, rinOhm: 1e12, routOhm: 75 },
+  ua741: { vsat: 12.5, imaxMa: 25, srVus: 0.5, vosMv: 2, rinOhm: 2e6, routOhm: 75 },
+  lm358: { vsat: 12.0, imaxMa: 20, srVus: 0.6, vosMv: 2, rinOhm: 2e6, routOhm: 100 }
+};
+document.querySelectorAll('[data-ic]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const m = icModels[btn.dataset.ic];
+    if(!m) return;
+    Object.assign(sim, m);
+    syncInputsFromState();
+    updateSim();
+  });
+});
+
+// Cursore + trascinamento sull'oscilloscopio + animazione
+$('scopeCursor').addEventListener('input', () => {
+  sim.cursor = +$('scopeCursor').value;
+  updateSim();
+});
+let dragScope = false;
+function setCursorFromEvent(e){
+  const svg = $('simScope');
+  const pt = svg.createSVGPoint();
+  pt.x = e.clientX; pt.y = e.clientY;
+  const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+  const u = Math.max(0, Math.min(1, (p.x - 58) / (660 - 58)));
+  sim.cursor = Math.round(u * 1000);
+  $('scopeCursor').value = sim.cursor;
+  updateSim();
+}
+$('simScope').addEventListener('pointerdown', e => {
+  if(sim.scopeMode !== 'wave') return;
+  dragScope = true;
+  $('simScope').setPointerCapture(e.pointerId);
+  setCursorFromEvent(e);
+});
+$('simScope').addEventListener('pointermove', e => { if(dragScope) setCursorFromEvent(e); });
+$('simScope').addEventListener('pointerup', () => { dragScope = false; });
+$('simScope').addEventListener('pointercancel', () => { dragScope = false; });
+
+let animId = null;
+function stopAnim(){
+  if(animId){ cancelAnimationFrame(animId); animId = null; $('btnPlay').textContent = '▶ Anima'; }
+}
+$('btnPlay').addEventListener('click', () => {
+  if(animId){ stopAnim(); return; }
+  $('btnPlay').textContent = '❚❚ Pausa';
+  let last = performance.now();
+  const tick = now => {
+    const dt = (now - last) / 1000;
+    last = now;
+    sim.cursor = (sim.cursor + dt * 220) % 1000;
+    $('scopeCursor').value = Math.round(sim.cursor);
+    updateSim();
+    animId = requestAnimationFrame(tick);
+  };
+  animId = requestAnimationFrame(tick);
+});
+
+// Preset didattici
+const presets = {
+  sensorLoad: { compareDirect: true, realModel: false, wave: 'sine', vp: 5, vdc: 0, freqKHz: 1, rsKOhm: 10, rlVal: 1, rlUnit: 'kohm', aolExp: 5, vsat: 13, showVd: false, scopeMode: 'wave', tbManualIdx: null },
+  dividerBuf: { compareDirect: true, realModel: false, wave: 'sine', vp: 6, vdc: 2, freqKHz: 1, rsKOhm: 47, rlVal: 4.7, rlUnit: 'kohm', aolExp: 5, vsat: 13, showVd: false, scopeMode: 'wave', tbManualIdx: null },
+  lowAol:     { compareDirect: false, realModel: false, wave: 'sine', vp: 5, vdc: 0, freqKHz: 1, rsKOhm: 1, rlVal: 10, rlUnit: 'kohm', aolExp: 1.0, vsat: 13, showVd: true, scopeMode: 'wave', tbManualIdx: null },
+  satClip:    { compareDirect: false, realModel: true, wave: 'sine', vp: 15, vdc: 0, freqKHz: 1, rsKOhm: 1, rlVal: 10, rlUnit: 'kohm', aolExp: 5, vsat: 12, imaxMa: 25, srVus: 13, vosMv: 0, showVd: true, scopeMode: 'wave', tbManualIdx: null },
+  currLimit:  { compareDirect: false, realModel: true, wave: 'sine', vp: 8, vdc: 0, freqKHz: 1, rsKOhm: 1, rlVal: 100, rlUnit: 'ohm', aolExp: 5, vsat: 13, imaxMa: 25, srVus: 13, vosMv: 0, showVd: true, scopeMode: 'wave', tbManualIdx: null },
+  slewDist:   { compareDirect: false, realModel: true, wave: 'sine', vp: 10, vdc: 0, freqKHz: 25, rsKOhm: 1, rlVal: 10, rlUnit: 'kohm', aolExp: 5, vsat: 13, imaxMa: 25, srVus: 0.5, vosMv: 0, showVd: true, scopeMode: 'wave', tbManualIdx: null }
+};
+
+function applyPreset(name){
+  const p = presets[name];
+  if(!p) return;
+  Object.assign(sim, p);
+  syncInputsFromState();
+  updateSim();
+}
+
+document.querySelectorAll('[data-preset]').forEach(b => {
+  b.addEventListener('click', () => applyPreset(b.dataset.preset));
+});
+document.querySelectorAll('[data-load-preset]').forEach(b => {
+  b.addEventListener('click', () => {
+    switchTab('sim');
+    applyPreset(b.dataset.loadPreset);
+  });
+});
+
+/* ==================== TAB 3: PROGETTO E COLLAUDO ==================== */
+function updateDesign(){
+  const vp = Math.max(0.1, +$('dVp').value || 5);
+  const fHz = Math.max(10, (+$('dFreq').value || 1) * 1000);
+  const rs = Math.max(0, (+$('dRs').value || 1) * 1000);
+  const rl = Math.max(10, +$('dRl').value || 1000);
+  const vsat = Math.max(1, +$('dVsat').value || 13);
+  const imax = Math.max(1, +$('dImax').value || 25) * 1e-3;
+  const sr = Math.max(0.05, +$('dSR').value || 13) * 1e6;
+
+  const kDir = rl / (rs + rl);
+  const lossPct = (1 - kDir) * 100;
+  const iPeak = vp / rl;
+  const rlMin = vp / imax;
+  const srReq = 2 * Math.PI * fHz * vp;
+  const fFP = sr / (2 * Math.PI * vp);
+
+  const okSat = vp <= vsat;
+  const okCur = iPeak <= imax;
+  const okSR = srReq <= sr;
+
+  $('designStats').innerHTML = `
+    <div class="res-stat">
+      <small>Attenuazione senza Buffer</small>
+      <strong style="color:${lossPct > 5 ? '#8e1b1b' : '#0f5a2b'}">−${fmt(lossPct, 1)}%</strong>
+      <span>Su R_L arriverebbe ${fmt(vp * kDir, 2)} V su ${fmt(vp, 2)} V</span>
+    </div>
+    <div class="res-stat">
+      <small>Corrente di picco richiesta</small>
+      <strong style="color:${okCur ? '#0f5a2b' : '#8e1b1b'}">${fmtCurrent(iPeak)}</strong>
+      <span>Carico minimo ammissibile: ${fmtOhms(rlMin)}</span>
+    </div>
+    <div class="res-stat">
+      <small>Slew Rate richiesto (2πfV_p)</small>
+      <strong style="color:${okSR ? '#0f5a2b' : '#8e1b1b'}">${fmt(srReq / 1e6, 2)} V/µs</strong>
+      <span>Disponibile: ${fmt(sr / 1e6, 2)} V/µs</span>
+    </div>
+    <div class="res-stat">
+      <small>Frequenza piena potenza f_FP</small>
+      <strong>${fmtFreq(fFP)}</strong>
+      <span>Massima frequenza senza distorsione a ±${fmt(vp, 1)} V</span>
+    </div>`;
+
+  const checks = [];
+  checks.push({
+    cls: lossPct > 5 ? 'ok' : 'warn',
+    title: lossPct > 5 ? '✓ Buffer fortemente consigliato (effetto di carico elevato)' : 'ℹ Effetto di carico ridotto (< 5%)',
+    text: `Senza buffer il partitore R_s–R_L trasmette solo il ${fmt(kDir * 100, 1)}% della tensione (${fmt(20 * Math.log10(Math.max(kDir, 1e-6)), 1)} dB). Inserendo il Buffer l’attenuazione scende praticamente a 0%.`
+  });
+  checks.push({
+    cls: okSat ? 'ok' : 'ko',
+    title: okSat ? '✓ Verifica saturazione superata' : '✗ Attenzione: clipping per saturazione!',
+    text: okSat
+      ? `Ampiezza di picco V_p = ${fmt(vp, 2)} V ≤ V_sat = ${fmt(vsat, 2)} V (margine ${fmt(vsat - vp, 2)} V).`
+      : `V_p = ${fmt(vp, 2)} V supera V_sat = ${fmt(vsat, 2)} V: occorre aumentare l’alimentazione ±V_CC o attenuare il segnale prima del buffer.`
+  });
+  checks.push({
+    cls: okCur ? 'ok' : 'ko',
+    title: okCur ? '✓ Verifica corrente d’uscita superata' : '✗ Attenzione: limite di corrente superato!',
+    text: okCur
+      ? `La corrente di picco sul carico (${fmtCurrent(iPeak)}) rientra nel limite I_max = ${fmt(imax * 1000, 0)} mA.`
+      : `Con R_L = ${fmtOhms(rl)} servirebbero ${fmtCurrent(iPeak)} > ${fmt(imax * 1000, 0)} mA: l’uscita si limiterà a ±${fmt(imax * rl, 2)} V. Serve R_L ≥ ${fmtOhms(rlMin)} oppure uno stadio di potenza (push-pull / buffer di corrente).`
+  });
+  checks.push({
+    cls: okSR ? 'ok' : 'ko',
+    title: okSR ? '✓ Verifica Slew Rate superata' : '✗ Attenzione: distorsione da Slew Rate!',
+    text: okSR
+      ? `La pendenza massima del segnale (${fmt(srReq / 1e6, 2)} V/µs) è inferiore allo Slew Rate dell’Op-Amp (${fmt(sr / 1e6, 2)} V/µs).`
+      : `La pendenza richiesta (${fmt(srReq / 1e6, 2)} V/µs) supera SR = ${fmt(sr / 1e6, 2)} V/µs: la sinusoide si distorcerà in triangolare. Scegli un Op-Amp più veloce (es. TL081 con 13 V/µs).`
+  });
+
+  $('designChecks').innerHTML = checks.map(c => `<div class="check-item ${c.cls}"><strong>${c.title}</strong>${c.text}</div>`).join('');
+
+  const allOk = okSat && okCur && okSR;
+  $('designSummary').innerHTML = allOk
+    ? `<b class="title">Esito globale: PROGETTO CONFORME</b>Il Buffer disaccoppia correttamente la sorgente (${fmtOhms(rs)}) dal carico (${fmtOhms(rl)}) lavorando stabilmente in zona lineare con reazione negativa attiva su tutto il periodo.`
+    : `<b class="title">Esito globale: SPECIFICHE NON RISPETTATE</b>Uno o più limiti fisici dell’Op-Amp vengono superati: in quei tratti il cortocircuito virtuale v₊ ≈ v₋ viene meno. Premi «Carica nel simulatore» per osservare la distorsione all’oscilloscopio.`;
+}
+
+$('dIc').addEventListener('change', () => {
+  const v = $('dIc').value;
+  if(icModels[v]){
+    $('dVsat').value = icModels[v].vsat;
+    $('dImax').value = icModels[v].imaxMa;
+    $('dSR').value = icModels[v].srVus;
+  }
+  updateDesign();
+});
+['dVp','dFreq','dRs','dRl','dVsat','dImax','dSR'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    if(['dVsat','dImax','dSR'].includes(id)) $('dIc').value = 'custom';
+    updateDesign();
+  });
+});
+
+$('btnSendToSim').addEventListener('click', () => {
+  const rlOhm = Math.max(10, +$('dRl').value || 1000);
+  sim.realModel = true;
+  sim.compareDirect = true;
+  sim.wave = 'sine';
+  sim.vp = Math.min(18, Math.max(0.5, +$('dVp').value || 5));
+  sim.vdc = 0;
+  sim.freqKHz = Math.min(100, Math.max(0.1, +$('dFreq').value || 1));
+  sim.rsKOhm = Math.min(200, Math.max(0, +$('dRs').value || 10));
+  if(rlOhm >= 1000){
+    sim.rlUnit = 'kohm';
+    sim.rlVal = +(rlOhm / 1000).toFixed(2);
+  } else {
+    sim.rlUnit = 'ohm';
+    sim.rlVal = Math.round(rlOhm);
+  }
+  sim.vsat = Math.min(18, Math.max(3, +$('dVsat').value || 13));
+  sim.imaxMa = Math.min(100, Math.max(5, +$('dImax').value || 25));
+  sim.srVus = Math.min(50, Math.max(0.1, +$('dSR').value || 13));
+  sim.vosMv = 0;
+  sim.tbManualIdx = null;
+  sim.scopeMode = 'wave';
+  switchTab('sim');
+  syncInputsFromState();
+  updateSim();
+});
+
+/* ==================== TAB 4: VERIFICA (6 DOMANDE) ==================== */
+const quizData = [
+  {
+    q: 'Qual è l’effetto principale della reazione negativa (collegamento dall’uscita verso il morsetto invertente −) in un Op-Amp?',
+    opts: [
+      'Forza l’uscita a commutare bruscamente tra +V_sat e −V_sat creando isteresi.',
+      'Stabilizza l’Op-Amp in zona lineare, rendendo il guadagno dipendente solo dalla rete esterna β.',
+      'Riduce a zero la resistenza di ingresso del circuito.',
+      'Impedisce al circuito di funzionare con segnali sinusoidali.'
+    ],
+    ans: 1,
+    exp: 'La reazione negativa si oppone alle variazioni dell’uscita e porta l’Op-Amp in zona lineare: per la formula di Black A_f = A_OL / (1 + β·A_OL) ≈ 1/β. La commutazione con isteresi è invece tipica della reazione positiva (Trigger di Schmitt).'
+  },
+  {
+    q: 'In quali condizioni è lecito applicare il principio del cortocircuito virtuale (v₊ ≈ v₋)?',
+    opts: [
+      'Sempre, in qualunque circuito contenente un amplificatore operazionale.',
+      'Solo nei comparatori e nel Trigger di Schmitt.',
+      'Solo in presenza di reazione negativa e finché l’uscita non è in saturazione (o limitazione).',
+      'Solo quando il guadagno ad anello aperto A_OL è uguale a 1.'
+    ],
+    ans: 2,
+    exp: 'Il cortocircuito virtuale v_d = v₊ − v₋ = v_out / A_OL ≈ 0 vale solo se la reazione negativa è attiva e l’uscita riesce effettivamente a raggiungere il valore richiesto senza saturare.'
+  },
+  {
+    q: 'Perché un Buffer (inseguitore di tensione) è molto utile nei circuiti reali anche se ha guadagno di tensione A_v = 1?',
+    opts: [
+      'Perché trasforma una corrente alternata in una corrente continua.',
+      'Perché isola (disaccoppia) una sorgente ad alta resistenza interna da un carico a bassa resistenza, fornendo guadagno di corrente e potenza.',
+      'Perché raddoppia la frequenza del segnale di ingresso.',
+      'Perché elimina la necessità di alimentare l’amplificatore operazionale.'
+    ],
+    ans: 1,
+    exp: 'Il Buffer presenta altissima impedenza di ingresso (non carica la sorgente) e bassissima impedenza di uscita (pilota il carico senza caduta di tensione), fornendo corrente direttamente dall’alimentazione ±V_CC.'
+  },
+  {
+    q: 'Un sensore con v_s = 4 V e resistenza interna R_s = 10 kΩ viene collegato a un carico R_L = 10 kΩ. Cosa cambia inserendo un Buffer ideale tra sensore e carico?',
+    opts: [
+      'Senza buffer sul carico arrivano 2 V; con il buffer arrivano 4 V.',
+      'Senza buffer sul carico arrivano 4 V; con il buffer arrivano 2 V.',
+      'In entrambi i casi sul carico arrivano 4 V.',
+      'Con il buffer la tensione sul carico sale a 8 V.'
+    ],
+    ans: 0,
+    exp: 'Senza buffer R_s e R_L formano un partitore 10 kΩ / (10 kΩ + 10 kΩ) = 0,5, quindi v_L = 2 V. Con il buffer non circola corrente in R_s (v₊ = 4 V) e l’uscita insegue fedelmente v_out = 4 V.'
+  },
+  {
+    q: 'Applicando la formula di Black a un Buffer (β = 1) con guadagno ad anello aperto volutamente ridotto a A_OL = 99, quanto vale il guadagno di tensione esatto A_v?',
+    opts: [
+      'A_v = 99',
+      'A_v = 0,50',
+      'A_v = 99 / 100 = 0,99 (errore dell’1%)',
+      'A_v = 100 / 99 ≈ 1,01'
+    ],
+    ans: 2,
+    exp: 'Con β = 1 la formula di Black dà A_v = A_OL / (1 + A_OL) = 99 / 100 = 0,99. Con un Op-Amp reale (A_OL ≈ 10⁵) il guadagno è 0,99999, praticamente indistinguibile da 1.'
+  },
+  {
+    q: 'Un Buffer con µA741 (V_sat = ±12,5 V, I_max = 25 mA, SR = 0,5 V/µs) riceve una sinusoide da V_p = 8 V a f = 1 kHz su un carico R_L = 100 Ω. Cosa succede in uscita?',
+    opts: [
+      'L’uscita è una sinusoide perfetta di picco 8 V perché 8 V < 12,5 V.',
+      'L’uscita si distorce per Slew Rate diventando triangolare.',
+      'L’uscita viene limitata a circa ±2,5 V perché il carico richiederebbe 80 mA, superando I_max = 25 mA.',
+      'La tensione di uscita diventa esattamente zero.'
+    ],
+    ans: 2,
+    exp: 'A 1 kHz lo slew rate richiesto è solo 0,05 V/µs (ampio margine) e 8 V < V_sat, ma 8 V / 100 Ω = 80 mA supera I_max = 25 mA! L’Op-Amp limita la corrente e la tensione su 100 Ω si ferma a ±25 mA × 100 Ω = ±2,5 V.'
+  }
+];
+
+let quizAnswers = Array(quizData.length).fill(null);
+
+function renderQuiz(){
+  const correctCount = quizAnswers.filter((a, i) => a === quizData[i].ans).length;
+  $('quizScore').textContent = `Risposte corrette: ${correctCount} / ${quizData.length}`;
+  $('quizMount').innerHTML = quizData.map((item, idx) => {
+    const chosen = quizAnswers[idx];
+    const answered = chosen !== null;
+    const isOk = chosen === item.ans;
+    return `
+      <article class="qcard">
+        <div class="qcard-head">
+          <span class="qnum">Domanda ${idx + 1} di ${quizData.length}</span>
+          ${answered ? `<span class="badge ${isOk ? 'fb' : 'load'}">${isOk ? 'Corretta' : 'Da rivedere'}</span>` : ''}
+        </div>
+        <p class="qprompt">${item.q}</p>
+        <div class="qopts">
+          ${item.opts.map((opt, j) => {
+            let cls = 'qopt';
+            if(answered){
+              if(j === item.ans) cls += ' correct';
+              else if(j === chosen) cls += ' wrong';
+            }
+            return `<button type="button" class="${cls}" data-q="${idx}" data-opt="${j}" ${answered ? 'disabled' : ''}><strong>${String.fromCharCode(65 + j)}.</strong><span>${opt}</span></button>`;
+          }).join('')}
+        </div>
+        ${answered ? `<div class="qfeedback ${isOk ? 'ok' : 'ko'}"><strong>${isOk ? 'Esatto!' : 'Spiegazione:'}</strong> ${item.exp}</div>` : ''}
+      </article>`;
+  }).join('');
+}
+
+$('quizMount').addEventListener('click', e => {
+  const btn = e.target.closest('.qopt[data-q]');
+  if(!btn || btn.disabled) return;
+  const qi = +btn.dataset.q, oi = +btn.dataset.opt;
+  if(quizAnswers[qi] === null){
+    quizAnswers[qi] = oi;
+    renderQuiz();
+  }
+});
+$('btnResetQuiz').addEventListener('click', () => {
+  quizAnswers = Array(quizData.length).fill(null);
+  renderQuiz();
+});
+
+/* ==================== INIZIALIZZAZIONE ==================== */
+renderFig1();
+renderFig2();
+renderFig3();
+syncInputsFromState();
+updateSim();
+updateDesign();
+renderQuiz();
+</script>
+</body>
+</html>
