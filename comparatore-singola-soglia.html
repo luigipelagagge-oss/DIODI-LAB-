@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="it">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comparatore a Singola Soglia · DIODI-LAB</title>
@@ -417,6 +417,19 @@ th{
   .page-head{padding:12px 14px}
   .page-head h1{font-size:19px}
 }
+
+/* Dispense delle lezioni 4, 5 e 6, coerenti con limitatori.html */
+.pdf-ref{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:#eaf4fc;border-left:4px solid #146c95;padding:12px 14px;margin:10px 0;border-radius:7px}
+.pdf-ref-meta{flex:1 1 260px;min-width:0;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878;overflow-wrap:anywhere}
+.pdf-ref-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pdf-btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap}
+.pdf-btn:hover{background:#0f5678;color:#fff}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn:focus-visible{outline:3px solid #e6a538;outline-offset:2px}
+@media(max-width:420px){.pdf-ref-actions{width:100%}.pdf-btn{flex:1}}
 </style>
 <style>
 .sim-grid{grid-template-columns:minmax(0,1fr)}
@@ -442,7 +455,8 @@ th{
       <p>Principio di funzionamento dell'amplificatore operazionale ad anello aperto, caratteristiche statiche e oscilloscopio virtuale</p>
     </div>
     <nav class="head-nav" aria-label="Sezioni della pagina">
-      <a href="#principio">1. Principio</a>
+      <a href="#dispense">Dispense PDF</a>
+        <a href="#principio">1. Principio</a>
       <a href="#configurazioni">2. Configurazioni</a>
       <a href="#trasferimento">3. Trasferimento</a>
       <a href="#laboratorio">4. Oscilloscopio Live</a>
@@ -452,7 +466,39 @@ th{
 
 <main class="wrap">
 
-  <!-- SEZIONE 1 -->
+      <section class="card" id="dispense">
+      <div class="card-eyebrow">Materiale didattico stampabile</div>
+      <h2 class="sec-title">Dispense delle lezioni sui comparatori</h2>
+      <p class="muted">Il comparatore a singola soglia è il punto di partenza. I documenti seguenti sviluppano, nell'ordine, il comparatore a finestra, il Trigger di Schmitt e l'immunità ai disturbi.</p>
+      <div class="pdf-ref" role="region" aria-label="Dispensa Lezione 4">
+        <div class="pdf-ref-meta"><strong>Lezione 4 · Comparatori a finestra</strong><br>Dal comparatore a soglia singola al controllo di un intervallo di tensione.
+          <span class="small">File: <code>Comparatori_a_FINESTRA (1).pdf</code> · 7 pagine</span>
+        </div>
+        <div class="pdf-ref-actions">
+          <a class="pdf-btn" href="Comparatori_a_FINESTRA%20(1).pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+          <a class="pdf-btn secondary" href="Comparatori_a_FINESTRA%20(1).pdf" download="Comparatori_a_FINESTRA (1).pdf">Scarica</a>
+        </div>
+      </div>
+      <div class="pdf-ref" role="region" aria-label="Dispensa Lezione 5">
+        <div class="pdf-ref-meta"><strong>Lezione 5 · Trigger di Schmitt</strong><br>Retroazione positiva e due soglie di commutazione con isteresi.
+          <span class="small">File: <code>Trigger_di_Schmitt (2).pdf</code> · 6 pagine</span>
+        </div>
+        <div class="pdf-ref-actions">
+          <a class="pdf-btn" href="Trigger_di_Schmitt%20(2).pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+          <a class="pdf-btn secondary" href="Trigger_di_Schmitt%20(2).pdf" download="Trigger_di_Schmitt (2).pdf">Scarica</a>
+        </div>
+      </div>
+      <div class="pdf-ref" role="region" aria-label="Dispensa Lezione 6">
+        <div class="pdf-ref-meta"><strong>Lezione 6 · Robustezza di sistema e immunità ai disturbi</strong><br>Rumore, falsi scatti e confronto con un comparatore dotato di isteresi.
+          <span class="small">File: <code>Robustezza_di_sistema_e_immunit_a_ai_disturbi (1).pdf</code> · 4 pagine</span>
+        </div>
+        <div class="pdf-ref-actions">
+          <a class="pdf-btn" href="Robustezza_di_sistema_e_immunit_a_ai_disturbi%20(1).pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+          <a class="pdf-btn secondary" href="Robustezza_di_sistema_e_immunit_a_ai_disturbi%20(1).pdf" download="Robustezza_di_sistema_e_immunit_a_ai_disturbi (1).pdf">Scarica</a>
+        </div>
+      </div>
+    </section>
+<!-- SEZIONE 1 -->
   <section class="card" id="principio">
     <div class="card-eyebrow">Fondamenti teorici</div>
     <h2 class="sec-title">1. Il Principio dell'Anello Aperto (Open-Loop)</h2>
@@ -1472,3 +1518,4 @@ th{
 </script>
 </body>
 </html>
+
