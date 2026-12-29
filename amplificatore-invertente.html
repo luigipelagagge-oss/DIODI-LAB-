@@ -1,0 +1,1046 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplificatore Invertente · DIODI-LAB</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --navy:#142c40;
+  --accent:#2498b2;
+  --blue:#126aab;
+  --teal:#087f76;
+  --orange:#b65a19;
+  --violet:#7c3aed;
+  --op-red:#c81e1e;
+  --op-fill:#fef2f2;
+  --mag:#c0266a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+sub,sup{font-size:.74em;line-height:0}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid #c7d7e1;
+  background:#fff;
+  color:var(--ink);
+  border-radius:7px;
+  padding:6px 11px;
+  font-weight:600;
+  font-size:12px;
+  transition:background .15s,border-color .15s;
+}
+button:hover{background:#eaf4fb;border-color:#82b5d8}
+button.active,button.primary{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#82b5d8;
+}
+button.teal-btn{
+  background:var(--teal);
+  color:#fff;
+  border-color:var(--teal);
+}
+button.teal-btn:hover{background:#066860}
+
+.page-head{
+  background:var(--navy);
+  color:#fff;
+  padding:16px 24px;
+  border-bottom:3px solid var(--accent);
+}
+.page-head-inner{
+  max-width:1320px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#b5dce7;
+  font-weight:750;
+  display:block;
+  margin-bottom:3px;
+}
+.page-head h1{font-size:24px;letter-spacing:-.01em}
+.page-head p{color:#d2e6f0;font-size:13px;margin-top:3px}
+.head-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.head-nav a,.head-nav .print-btn{
+  text-decoration:none;
+  color:#fff;
+  background:#234359;
+  border:1px solid #4d6f85;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+}
+.head-nav a:hover,.head-nav .print-btn:hover{background:#345970}
+
+.wrap{
+  max-width:1320px;
+  margin:0 auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:18px 20px;
+}
+.card-eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--blue);
+  font-weight:750;
+  margin-bottom:4px;
+}
+.sec-title{
+  font-size:18px;
+  color:var(--navy);
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* Dispensa PDF */
+.pdf-ref{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#eaf4fc;
+  border-left:4px solid #146c95;
+  padding:12px 14px;
+  margin:10px 0 0;
+  border-radius:7px;
+}
+.pdf-ref-meta{flex:1 1 260px;min-width:0;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878}
+.pdf-ref-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pdf-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;
+  text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap;
+}
+.pdf-btn:hover{background:#0f5678}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+
+/* Formule */
+.formula-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--blue);
+  border-radius:8px;
+  padding:12px 16px;
+  margin-top:12px;
+}
+.eq{
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:19px;
+  color:var(--navy);
+  font-weight:600;
+}
+.eq-box{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px 14px;
+  margin:8px 0;
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:17px;
+  color:var(--navy);
+}
+.v{font-style:italic;font-family:Cambria,"Times New Roman",Georgia,serif}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  vertical-align:middle;
+  margin:0 4px;
+  line-height:1.15;
+}
+.frac > .num{border-bottom:1.5px solid currentColor;padding:0 5px 2px;text-align:center}
+.frac > .den{padding:2px 5px 0;text-align:center}
+
+/* Grid & Subcards */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.subcard{
+  background:#fbfdff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.subcard-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.subcard h3{font-size:15.5px;color:var(--navy)}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.badge-teal{background:#e3f5f2;color:#0b5e57;border:1px solid #a7dfd7}
+.badge-orange{background:#fff3e6;color:#9a4412;border:1px solid #f4caa2}
+.badge-blue{background:#e5f1fb;color:#064e84;border:1px solid #b3d4ee}
+.badge-mag{background:#fdf2f7;color:#9d174d;border:1px solid #f5b8d2}
+
+.step-list{
+  margin:0;
+  padding-left:18px;
+  display:grid;
+  gap:8px;
+  font-size:13.5px;
+}
+.step-list li strong{color:var(--navy)}
+
+.schem-box{
+  background-color:#fafcfe;
+  background-image:
+    linear-gradient(to right,#e6eef4 1px,transparent 1px),
+    linear-gradient(to bottom,#e6eef4 1px,transparent 1px);
+  background-size:18px 18px;
+  border:1px solid #d5e2eb;
+  border-radius:8px;
+  padding:8px;
+  overflow:hidden;
+}
+.schem-box svg{display:block;width:100%;height:auto}
+
+/* Simulatore */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(320px,0.92fr) minmax(0,1.25fr);
+  gap:14px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctrl-box{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ctrl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.seg{
+  display:inline-flex;background:#e6eef4;padding:3px;border-radius:8px;gap:3px;flex-wrap:wrap;
+}
+.seg button{
+  border:0;background:transparent;color:var(--muted);padding:5px 10px;border-radius:6px;font-size:12px;
+}
+.seg button.active{
+  background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap}
+.preset-bar button{font-size:11.5px;padding:4px 9px}
+
+.sliders-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+}
+.slider-field{display:flex;flex-direction:column;gap:3px}
+.slider-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:600;
+}
+.slider-val{font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums}
+.slider-val.orange{color:var(--orange)}
+.slider-val.teal{color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0;cursor:pointer}
+
+.scope-card{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.scope-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:0;vertical-align:middle}
+.sw-in{border-top:2.5px solid var(--blue)}
+.sw-out{border-top:3px solid var(--teal)}
+.sw-sat{border-top:2px dashed var(--orange)}
+.sw-cur{border-top:2px dotted var(--mag)}
+
+.canvas-wrap{
+  position:relative;width:100%;background:#fafcfe;border:1px solid #d5e2eb;border-radius:7px;overflow:hidden;
+}
+canvas{display:block;width:100%;height:auto}
+#scopeCanvas{cursor:ew-resize;touch-action:none}
+
+.dual-plots{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:12px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  background:#f8fbfd;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;
+}
+.metric small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.metric strong{display:block;font-size:16px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.metric.m-lin{background:#eefaf7;border-color:#9bd9cf}
+.metric.m-lin strong{color:var(--teal)}
+.metric.m-sat{background:#fdf2f7;border-color:#eab5ce}
+.metric.m-sat strong{color:var(--mag)}
+
+.note-box{
+  background:#f4f8fb;border-left:3px solid var(--accent);border-radius:6px;
+  padding:9px 12px;font-size:12.5px;color:#334e61;
+}
+
+@media(max-width:980px){
+  .sim-grid,.dual-plots{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .grid-2,.sliders-2{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:10px}
+  .card{padding:14px}
+  .page-head{padding:12px 14px}
+  .page-head h1{font-size:19px}
+}
+@media print{
+  body{background:#fff;font-size:11pt}
+  .head-nav,.pdf-ref-actions,#laboratorio{display:none!important}
+  .page-head{background:#fff;color:#000;border-bottom:2px solid #000;padding:8px 0}
+  .page-head p,.eyebrow{color:#333}
+  .card,.subcard{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div>
+      <span class="eyebrow">DIODI-LAB · Amplificatori Operazionali in Zona Lineare</span>
+      <h1>Amplificatore Invertente</h1>
+      <p>Retroazione negativa, massa virtuale, doppia dimostrazione del guadagno e simulatore interattivo con saturazione</p>
+    </div>
+    <nav class="head-nav" aria-label="Sezioni della pagina">
+      <a href="#dispensa">Dispensa PDF</a>
+      <a href="#circuito">1. Schema</a>
+      <a href="#dimostrazioni">2. Dimostrazioni</a>
+      <a href="#laboratorio">3. Simulatore Live</a>
+      <button type="button" class="print-btn" onclick="window.print()">Stampa / PDF teoria</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- DISPENSA PDF -->
+  <section class="card" id="dispensa">
+    <div class="card-eyebrow">Materiale didattico stampabile</div>
+    <h2 class="sec-title">Dispensa di riferimento · Amplificatori in zona lineare</h2>
+    <p class="muted">Documento teorico di accompagnamento per lo studio dell'amplificatore operazionale in configurazione lineare invertente.</p>
+    <div class="pdf-ref" role="region" aria-label="Dispensa Amplificatori Lineari 1">
+      <div class="pdf-ref-meta">
+        <strong>Amplificatori Operazionali in Zona Lineare · Parte 1</strong><br>
+        Configurazione invertente, principio del cortocircuito virtuale, teoria della retroazione negativa e impedenza di ingresso.
+        <span class="small">File: <code>AmpOpLineari_1.pdf</code></span>
+      </div>
+      <div class="pdf-ref-actions">
+        <a class="pdf-btn" href="AmpOpLineari_1.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+        <a class="pdf-btn secondary" href="AmpOpLineari_1.pdf" download="AmpOpLineari_1.pdf">Scarica</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 1: SCHEMA E PROPRIETÀ -->
+  <section class="card" id="circuito">
+    <div class="card-eyebrow">Topologia circuitale</div>
+    <h2 class="sec-title">1. Configurazione dell'Amplificatore Invertente</h2>
+    <div class="grid-2">
+      <div class="subcard">
+        <h3>Schema elettrico fondamentale</h3>
+        <div class="schem-box">
+          <svg viewBox="0 0 460 225" role="img" aria-label="Schema amplificatore invertente">
+            <!-- Nodo Vin e R1 -->
+            <circle cx="34" cy="110" r="4.5" fill="#fff" stroke="#126aab" stroke-width="2.5"/>
+            <text x="20" y="96" font-size="13" font-weight="700" fill="#126aab">Vin</text>
+            <line x1="39" y1="110" x2="78" y2="110" stroke="#126aab" stroke-width="2.8"/>
+            <rect x="78" y="100" width="56" height="20" rx="3" fill="#e5f1fb" stroke="#126aab" stroke-width="2.2"/>
+            <text x="106" y="114" text-anchor="middle" font-size="12" font-weight="700" fill="#064e84">R1</text>
+            <line x1="134" y1="110" x2="210" y2="110" stroke="#126aab" stroke-width="2.8"/>
+            <!-- Freccia I1 -->
+            <text x="148" y="102" font-size="11" font-weight="700" fill="#126aab">I1 →</text>
+
+            <!-- Nodo invertente V- (Massa virtuale) -->
+            <circle cx="176" cy="110" r="4.5" fill="#b65a19"/>
+            <text x="176" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#b65a19">V⁻ ≈ 0 V</text>
+
+            <!-- Ramo retroazione R2 -->
+            <polyline points="176,110 176,42 232,42" fill="none" stroke="#087f76" stroke-width="2.6"/>
+            <rect x="232" y="32" width="64" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2.2"/>
+            <text x="264" y="46" text-anchor="middle" font-size="12" font-weight="700" fill="#0b5e57">R2</text>
+            <text x="264" y="25" text-anchor="middle" font-size="11" font-weight="700" fill="#087f76">I2 → (Retroazione negativa)</text>
+            <polyline points="296,42 360,42 360,136" fill="none" stroke="#087f76" stroke-width="2.6"/>
+            <circle cx="360" cy="136" r="4" fill="#087f76"/>
+
+            <!-- Ingresso non invertente (+) a massa -->
+            <polyline points="210,162 176,162 176,192" fill="none" stroke="#526878" stroke-width="2.5"/>
+            <line x1="162" y1="192" x2="190" y2="192" stroke="#526878" stroke-width="2.5"/>
+            <line x1="167" y1="198" x2="185" y2="198" stroke="#526878" stroke-width="2"/>
+            <line x1="172" y1="204" x2="180" y2="204" stroke="#526878" stroke-width="1.8"/>
+            <text x="195" y="182" font-size="11" font-weight="700" fill="#526878">V⁺ = 0 V</text>
+
+            <!-- Op-Amp -->
+            <polygon points="210,76 210,196 322,136" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+            <text x="223" y="117" font-size="22" font-weight="800" fill="#126aab">−</text>
+            <text x="222" y="169" font-size="20" font-weight="800" fill="#526878">+</text>
+            <text x="248" y="140" font-size="11" font-weight="700" fill="#991b1b">OP-AMP</text>
+
+            <!-- Uscita -->
+            <line x1="322" y1="136" x2="395" y2="136" stroke="#087f76" stroke-width="3"/>
+            <circle cx="395" cy="136" r="4.5" fill="#fff" stroke="#087f76" stroke-width="2.5"/>
+            <text x="418" y="140" font-size="13" font-weight="700" fill="#087f76">Vout</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="subcard">
+        <h3>Caratteristiche principali in zona lineare</h3>
+        <p>Collegando il resistore <span class="v">R</span><sub>2</sub> tra l'uscita e il morsetto invertente (&minus;), si realizza una <strong>retroazione negativa</strong> che stabilizza il funzionamento in zona lineare (fintanto che |<span class="v">V</span><sub>out</sub>| &lt; <span class="v">V</span><sub>sat</sub>).</p>
+        <div class="formula-strip">
+          <div class="eq">
+            <span class="v">A</span><sub>v</sub> =
+            <span class="frac"><span class="num"><span class="v">V</span><sub>out</sub></span><span class="den"><span class="v">V</span><sub>in</sub></span></span>
+            = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span>
+          </div>
+          <span class="badge badge-teal">Sfasamento 180&deg;</span>
+        </div>
+        <ul class="step-list" style="margin-top:6px">
+          <li><strong>Guadagno programmabile:</strong> dipende esclusivamente dal rapporto resistivo <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub> e può essere maggiore, uguale o minore di 1 (attenuatore).</li>
+          <li><strong>Inversione di fase:</strong> il segno meno indica che il segnale di uscita è in opposizione di fase rispetto all'ingresso.</li>
+          <li><strong>Resistenza di ingresso:</strong> poiché il nodo (&minus;) è a potenziale nullo (<em>massa virtuale</em>), la sorgente vede esattamente <strong><span class="v">R</span><sub>in</sub> = <span class="v">R</span><sub>1</sub></strong>.</li>
+          <li><strong>Resistenza di uscita:</strong> ideale nulla (<strong><span class="v">R</span><sub>out</sub> &approx; 0 &Omega;</strong>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: DOPPIA DIMOSTRAZIONE -->
+  <section class="card" id="dimostrazioni">
+    <div class="card-eyebrow">Analisi analitica a confronto</div>
+    <h2 class="sec-title">2. Dimostrazione della Formula Generale nei Due Modi</h2>
+
+    <div class="grid-2">
+      <!-- METODO 1: CORTOCIRCUITO VIRTUALE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>Metodo A · Principio del Cortocircuito Virtuale</h3>
+          <span class="badge badge-teal">Rapido · Ideale</span>
+        </div>
+        <p class="muted">Si assumono le ipotesi di Op-Amp ideale in retroazione negativa: guadagno ad anello aperto <span class="v">A</span><sub>OL</sub> &rarr; &infin; e resistenza di ingresso infinita (<span class="v">I</span><sup>+</sup> = <span class="v">I</span><sup>&minus;</sup> = 0).</p>
+        <ol class="step-list">
+          <li><strong>Massa virtuale:</strong> poiché l'uscita è finita e <span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>OL</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>), per <span class="v">A</span><sub>OL</sub> &rarr; &infin; deve risultare <span class="v">V</span><sup>&minus;</sup> &approx; <span class="v">V</span><sup>+</sup>. Essendo il morsetto (+) a massa, si ha <strong><span class="v">V</span><sup>&minus;</sup> = 0 V</strong>.</li>
+          <li><strong>Legge di Kirchhoff al nodo (&minus;):</strong> la corrente entrante nel morsetto invertente è nulla (<span class="v">I</span><sup>&minus;</sup> = 0), quindi tutta la corrente che attraversa <span class="v">R</span><sub>1</sub> prosegue in <span class="v">R</span><sub>2</sub>:
+            <div class="eq-box"><span class="v">I</span><sub>1</sub> = <span class="v">I</span><sub>2</sub></div>
+          </li>
+          <li><strong>Legge di Ohm sui due resistori:</strong> sostituendo <span class="v">V</span><sup>&minus;</sup> = 0 V:
+            <div class="eq-box">
+              <span class="frac"><span class="num"><span class="v">V</span><sub>in</sub> &minus; 0</span><span class="den"><span class="v">R</span><sub>1</sub></span></span>
+              =
+              <span class="frac"><span class="num">0 &minus; <span class="v">V</span><sub>out</sub></span><span class="den"><span class="v">R</span><sub>2</sub></span></span>
+            </div>
+          </li>
+          <li><strong>Formula finale:</strong> isolando <span class="v">V</span><sub>out</sub> si ottiene immediatamente:
+            <div class="eq-box" style="border-color:var(--teal);background:#eefaf7">
+              <span class="v">V</span><sub>out</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span> &middot; <span class="v">V</span><sub>in</sub>
+              &nbsp;&rArr;&nbsp;
+              <strong><span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
+            </div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- METODO 2: TEORIA DELLA REAZIONE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>Metodo B · Teoria della Reazione Negativa</h3>
+          <span class="badge badge-blue">Rigore · <span class="v">A</span><sub>OL</sub> finito</span>
+        </div>
+        <p class="muted">Si mantiene il guadagno ad anello aperto <span class="v">A</span><sub>OL</sub> finito per ricavare la formula esatta e verificare il passaggio al limite ideale.</p>
+        <ol class="step-list">
+          <li><strong>Equazione dell'Op-Amp:</strong> con <span class="v">V</span><sup>+</sup> = 0 V, l'uscita vale:
+            <div class="eq-box"><span class="v">V</span><sub>out</sub> = <span class="v">A</span><sub>OL</sub>(<span class="v">V</span><sup>+</sup> &minus; <span class="v">V</span><sup>&minus;</sup>) = &minus;<span class="v">A</span><sub>OL</sub> &middot; <span class="v">V</span><sup>&minus;</sup></div>
+          </li>
+          <li><strong>Sovrapposizione degli effetti sul nodo (&minus;):</strong> con <span class="v">I</span><sup>&minus;</sup> = 0, il nodo (&minus;) è il centro del partitore tra <span class="v">V</span><sub>in</sub> e <span class="v">V</span><sub>out</sub>:
+            <div class="eq-box">
+              <span class="v">V</span><sup>&minus;</sup> =
+              <span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>in</sub>
+              +
+              <span class="frac"><span class="num"><span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub></span></span><span class="v">V</span><sub>out</sub>
+              = (1 &minus; &beta;)<span class="v">V</span><sub>in</sub> + &beta;<span class="v">V</span><sub>out</sub>
+            </div>
+            dove <strong>&beta; = <span class="v">R</span><sub>1</sub> / (<span class="v">R</span><sub>1</sub> + <span class="v">R</span><sub>2</sub>)</strong> è il fattore di retroazione.
+          </li>
+          <li><strong>Sostituzione e raccolta di <span class="v">V</span><sub>out</sub>:</strong> inserendo <span class="v">V</span><sup>&minus;</sup> nella prima equazione:
+            <div class="eq-box">
+              <span class="v">V</span><sub>out</sub>(1 + <span class="v">A</span><sub>OL</sub>&beta;) = &minus;<span class="v">A</span><sub>OL</sub>(1 &minus; &beta;)<span class="v">V</span><sub>in</sub>
+              &nbsp;&rArr;&nbsp;
+              <span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span> &middot;
+              <span class="frac"><span class="num">1</span><span class="den">1 + <span class="frac"><span class="num">1 + <span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span><span class="den"><span class="v">A</span><sub>OL</sub></span></span></span></span>
+            </div>
+          </li>
+          <li><strong>Passaggio al limite (<span class="v">A</span><sub>OL</sub> &rarr; &infin;):</strong> il termine di errore al denominatore tende a zero e si ritrova:
+            <div class="eq-box" style="border-color:var(--blue);background:#eef6fc">
+              lim<sub><span class="v">A</span><sub>OL</sub>&rarr;&infin;</sub> <span class="v">A</span><sub>v</sub> = &minus;<span class="frac"><span class="num">1 &minus; &beta;</span><span class="den">&beta;</span></span> = <strong>&minus;<span class="frac"><span class="num"><span class="v">R</span><sub>2</sub></span><span class="den"><span class="v">R</span><sub>1</sub></span></span></strong>
+            </div>
+          </li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- SEZIONE 3: LABORATORIO VIRTUALE -->
+  <section class="card" id="laboratorio">
+    <div class="card-eyebrow">Simulazione interattiva in tempo reale</div>
+    <h2 class="sec-title">
+      <span>3. Laboratorio Virtuale &amp; Oscilloscopio</span>
+      <div class="preset-bar" aria-label="Preset didattici">
+        <button type="button" data-preset="unit">Invertitore unitario (&minus;1)</button>
+        <button type="button" data-preset="gain5">Amplificatore (&minus;5)</button>
+        <button type="button" data-preset="att">Attenuatore (&minus;0.5)</button>
+        <button type="button" data-preset="clip">Saturazione (Clipping)</button>
+      </div>
+    </h2>
+
+    <div class="sim-grid">
+      <!-- CONTROLLI + SCHEMA LIVE -->
+      <div class="sim-col">
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <span class="muted" style="font-weight:700;color:var(--navy)">Segnale <span class="v">v</span><sub>in</sub>(t):</span>
+            <div class="seg" role="group" aria-label="Forma d'onda">
+              <button type="button" class="wf-btn active" data-wf="sine">Sinusoide</button>
+              <button type="button" class="wf-btn" data-wf="tri">Triangolare</button>
+              <button type="button" class="wf-btn" data-wf="dc">DC Manuale</button>
+            </div>
+          </div>
+
+          <div class="sliders-2">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR1">Resistenza <span class="v">R</span><sub>1</sub></label>
+                <span id="outR1" class="slider-val">10 k&Omega;</span>
+              </div>
+              <input id="slR1" type="range" min="1" max="100" step="1" value="10">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR2">Retroazione <span class="v">R</span><sub>2</sub></label>
+                <span id="outR2" class="slider-val teal">20 k&Omega;</span>
+              </div>
+              <input id="slR2" type="range" min="1" max="100" step="1" value="20">
+            </div>
+
+            <div class="slider-field" id="boxAmp">
+              <div class="slider-head">
+                <label for="slAmp">Ampiezza <span class="v">V</span><sub>pk</sub></label>
+                <span id="outAmp" class="slider-val">3.0 V</span>
+              </div>
+              <input id="slAmp" type="range" min="0.5" max="10" step="0.5" value="3">
+            </div>
+
+            <div class="slider-field" id="boxDc" style="display:none">
+              <div class="slider-head">
+                <label for="slDc">Tensione DC <span class="v">V</span><sub>in</sub></label>
+                <span id="outDc" class="slider-val">+2.0 V</span>
+              </div>
+              <input id="slDc" type="range" min="-10" max="10" step="0.5" value="2">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slVsat">Saturazione &plusmn;<span class="v">V</span><sub>sat</sub></label>
+                <span id="outVsat" class="slider-val orange">&plusmn;12.0 V</span>
+              </div>
+              <input id="slVsat" type="range" min="5" max="15" step="1" value="12">
+            </div>
+          </div>
+        </div>
+
+        <!-- SCHEMA LIVE -->
+        <div class="scope-card">
+          <div class="scope-head">
+            <h3 style="font-size:14px;color:var(--navy)">Schema Elettrico Live</h3>
+            <span id="liveModeBadge" class="badge badge-teal">ZONA LINEARE</span>
+          </div>
+          <div class="schem-box">
+            <svg viewBox="0 0 460 225" role="img" aria-label="Schema dinamico amplificatore invertente">
+              <!-- Vin -->
+              <rect x="6" y="92" width="66" height="36" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+              <text x="39" y="107" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e84">Vin</text>
+              <text id="svgVin" x="39" y="122" text-anchor="middle" font-size="12" font-weight="800" fill="#126aab">+0.00 V</text>
+              <line x1="72" y1="110" x2="94" y2="110" stroke="#126aab" stroke-width="2.6"/>
+
+              <!-- R1 -->
+              <rect x="94" y="100" width="54" height="20" rx="3" fill="#fff" stroke="#126aab" stroke-width="2"/>
+              <text id="svgR1" x="121" y="114" text-anchor="middle" font-size="11" font-weight="700" fill="#064e84">10 kΩ</text>
+              <line x1="148" y1="110" x2="210" y2="110" stroke="#126aab" stroke-width="2.6"/>
+
+              <!-- Nodo V- -->
+              <circle cx="176" cy="110" r="4.5" fill="#b65a19"/>
+              <text id="svgCurr" x="121" y="94" text-anchor="middle" font-size="10.5" font-weight="700" fill="#126aab">I1 = 0.00 mA</text>
+              <text x="176" y="128" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65a19">V⁻ = 0 V</text>
+
+              <!-- Retroazione R2 -->
+              <polyline points="176,110 176,40 230,40" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <rect x="230" y="30" width="66" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+              <text id="svgR2" x="263" y="44" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5e57">20 kΩ</text>
+              <polyline points="296,40 352,40 352,136" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <circle cx="352" cy="136" r="4" fill="#087f76"/>
+
+              <!-- (+) a GND -->
+              <polyline points="210,162 176,162 176,192" fill="none" stroke="#526878" stroke-width="2.4"/>
+              <line x1="162" y1="192" x2="190" y2="192" stroke="#526878" stroke-width="2.4"/>
+              <line x1="167" y1="198" x2="185" y2="198" stroke="#526878" stroke-width="2"/>
+              <line x1="172" y1="204" x2="180" y2="204" stroke="#526878" stroke-width="1.6"/>
+
+              <!-- Op-Amp -->
+              <polygon points="210,76 210,196 320,136" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+              <text x="223" y="117" font-size="22" font-weight="800" fill="#126aab">−</text>
+              <text x="222" y="169" font-size="20" font-weight="800" fill="#526878">+</text>
+              <text id="svgGainLbl" x="244" y="140" font-size="11" font-weight="700" fill="#991b1b">Av = −2.0</text>
+
+              <!-- Uscita -->
+              <line id="svgOutWire" x1="320" y1="136" x2="368" y2="136" stroke="#087f76" stroke-width="3"/>
+              <rect id="svgOutBox" x="368" y="115" width="84" height="42" rx="6" fill="#087f76"/>
+              <text x="410" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#d7f7f3">Vout</text>
+              <text id="svgVout" x="410" y="148" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">+0.00 V</text>
+            </svg>
+          </div>
+          <div class="note-box">
+            <strong>Osserva la saturazione:</strong> se |<span class="v">A</span><sub>v</sub> &middot; <span class="v">v</span><sub>in</sub>(t)| supera <span class="v">V</span><sub>sat</sub>, l'uscita viene tagliata (<em>clipping</em>) e il cortocircuito virtuale non è più valido.
+          </div>
+        </div>
+      </div>
+
+      <!-- OSCILLOSCOPIO + TRASFERIMENTO + METRICHE -->
+      <div class="sim-col">
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <h3 style="font-size:15px;color:var(--navy)">Oscilloscopio &amp; Caratteristica di Trasferimento</h3>
+              <div class="legend" style="margin-top:4px">
+                <span><i class="sw sw-in"></i>Ingresso <span class="v">v</span><sub>in</sub>(t)</span>
+                <span><i class="sw sw-out"></i>Uscita <span class="v">v</span><sub>out</sub>(t)</span>
+                <span><i class="sw sw-sat"></i>Limiti &plusmn;<span class="v">V</span><sub>sat</sub></span>
+                <span><i class="sw sw-cur"></i>Istante attuale</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button type="button" id="btnPlay" class="teal-btn">&#10074;&#10074; Pausa</button>
+              <button type="button" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="dual-plots">
+            <div class="canvas-wrap"><canvas id="scopeCanvas" width="560" height="290"></canvas></div>
+            <div class="canvas-wrap"><canvas id="transferCanvas" width="320" height="290"></canvas></div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <small>Guadagno <span class="v">A</span><sub>v</sub> = &minus;<span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></small>
+              <strong id="mAv">&minus;2.00</strong>
+            </div>
+            <div class="metric">
+              <small>Resistenza ingresso <span class="v">R</span><sub>in</sub></small>
+              <strong id="mRin">10 k&Omega;</strong>
+            </div>
+            <div class="metric">
+              <small>Ingresso <span class="v">v</span><sub>in</sub>(t)</small>
+              <strong id="mVin">+0.00 V</strong>
+            </div>
+            <div class="metric m-lin" id="cardVout">
+              <small>Uscita <span class="v">v</span><sub>out</sub>(t)</small>
+              <strong id="mVout">+0.00 V</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const state = {
+    wf: 'sine',
+    r1: 10,
+    r2: 20,
+    amp: 3.0,
+    vinDc: 2.0,
+    vsat: 12.0,
+    playing: true,
+    cursorT: 0.25
+  };
+
+  const el = {
+    wfBtns: Array.from(document.querySelectorAll('.wf-btn')),
+    presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+    slR1: document.getElementById('slR1'),
+    slR2: document.getElementById('slR2'),
+    slAmp: document.getElementById('slAmp'),
+    slDc: document.getElementById('slDc'),
+    slVsat: document.getElementById('slVsat'),
+    outR1: document.getElementById('outR1'),
+    outR2: document.getElementById('outR2'),
+    outAmp: document.getElementById('outAmp'),
+    outDc: document.getElementById('outDc'),
+    outVsat: document.getElementById('outVsat'),
+    boxAmp: document.getElementById('boxAmp'),
+    boxDc: document.getElementById('boxDc'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnReset: document.getElementById('btnReset'),
+    scope: document.getElementById('scopeCanvas'),
+    transfer: document.getElementById('transferCanvas'),
+    mAv: document.getElementById('mAv'),
+    mRin: document.getElementById('mRin'),
+    mVin: document.getElementById('mVin'),
+    mVout: document.getElementById('mVout'),
+    cardVout: document.getElementById('cardVout'),
+    liveModeBadge: document.getElementById('liveModeBadge'),
+    svgVin: document.getElementById('svgVin'),
+    svgR1: document.getElementById('svgR1'),
+    svgR2: document.getElementById('svgR2'),
+    svgCurr: document.getElementById('svgCurr'),
+    svgGainLbl: document.getElementById('svgGainLbl'),
+    svgVout: document.getElementById('svgVout'),
+    svgOutWire: document.getElementById('svgOutWire'),
+    svgOutBox: document.getElementById('svgOutBox')
+  };
+
+  function fmtV(v, d = 2){
+    const s = Math.abs(v) < 0.005 ? 0 : v;
+    return (s > 0 ? '+' : (s < 0 ? '−' : '')) + Math.abs(s).toFixed(d) + ' V';
+  }
+
+  function evalVin(t){
+    if(state.wf === 'dc') return state.vinDc;
+    const p = ((t % 1) + 1) % 1;
+    const norm = state.wf === 'sine'
+      ? Math.sin(2 * Math.PI * p)
+      : (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * p));
+    return state.amp * norm;
+  }
+
+  function evalOut(vin){
+    const av = -state.r2 / state.r1;
+    const ideal = av * vin;
+    const saturated = Math.abs(ideal) >= state.vsat;
+    const vout = Math.max(-state.vsat, Math.min(state.vsat, ideal));
+    return { av, vout, saturated };
+  }
+
+  function updateUI(){
+    el.wfBtns.forEach(b => b.classList.toggle('active', b.dataset.wf === state.wf));
+    const isDc = state.wf === 'dc';
+    el.boxAmp.style.display = isDc ? 'none' : '';
+    el.boxDc.style.display = isDc ? '' : 'none';
+    el.outR1.textContent = state.r1 + ' kΩ';
+    el.outR2.textContent = state.r2 + ' kΩ';
+    el.outAmp.textContent = state.amp.toFixed(1) + ' V';
+    el.outDc.textContent = fmtV(state.vinDc, 1);
+    el.outVsat.textContent = '±' + state.vsat.toFixed(1) + ' V';
+    el.btnPlay.innerHTML = state.playing && !isDc ? '&#10074;&#10074; Pausa' : '&#9654; Avvia';
+  }
+
+  function setupHiDPI(canvas, h){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(canvas.parentElement.clientWidth));
+    if(canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)){
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.height = h + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function drawScope(vinNow, resNow){
+    const { ctx, w, h } = setupHiDPI(el.scope, 285);
+    const pad = { l: 44, r: 16, t: 24, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yMax = 16, yMin = -16;
+    const xOf = t => pad.l + (t / 2) * pw;
+    const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.font = '11px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for(let v = -16; v <= 16; v += 4){
+      const y = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y);
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e2ebf1';
+      ctx.lineWidth = v === 0 ? 1.4 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#526878';
+      ctx.fillText(v + 'V', pad.l - 6, y);
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for(let i = 0; i <= 8; i++){
+      const x = xOf(i * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b);
+      ctx.strokeStyle = (i % 4 === 0) ? '#cbd5e1' : '#e8eff4';
+      ctx.stroke();
+      if(i % 2 === 0){
+        ctx.fillStyle = '#526878';
+        ctx.fillText(i === 0 ? '0' : (i === 4 ? 'T' : (i === 8 ? '2T' : (i / 4) + 'T')), x, h - pad.b + 6);
+      }
+    }
+
+    // Limiti ±Vsat
+    ctx.save();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = '#b65a19';
+    ctx.lineWidth = 1.4;
+    [state.vsat, -state.vsat].forEach(vs => {
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(vs)); ctx.lineTo(w - pad.r, yOf(vs)); ctx.stroke();
+    });
+    ctx.restore();
+
+    // v_out(t)
+    const N = 360;
+    ctx.beginPath();
+    for(let i = 0; i <= N; i++){
+      const t = (i / N) * 2;
+      const y = yOf(evalOut(evalVin(t)).vout);
+      if(i === 0) ctx.moveTo(xOf(t), y); else ctx.lineTo(xOf(t), y);
+    }
+    ctx.strokeStyle = '#087f76'; ctx.lineWidth = 2.8; ctx.stroke();
+
+    // v_in(t)
+    ctx.beginPath();
+    for(let i = 0; i <= N; i++){
+      const t = (i / N) * 2;
+      const y = yOf(evalVin(t));
+      if(i === 0) ctx.moveTo(xOf(t), y); else ctx.lineTo(xOf(t), y);
+    }
+    ctx.strokeStyle = '#126aab'; ctx.lineWidth = 2.2; ctx.stroke();
+
+    // Cursore
+    const xc = xOf(state.cursorT);
+    ctx.save();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = '#c0266a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, h - pad.b); ctx.stroke();
+    ctx.restore();
+
+    [[vinNow, '#126aab'], [resNow.vout, resNow.saturated ? '#c0266a' : '#087f76']].forEach(([val, col]) => {
+      ctx.beginPath(); ctx.arc(xc, yOf(val), 5, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+    });
+  }
+
+  function drawTransfer(vinNow, resNow){
+    const { ctx, w, h } = setupHiDPI(el.transfer, 285);
+    const pad = { l: 42, r: 16, t: 24, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const xMin = -12, xMax = 12, yMin = -16, yMax = 16;
+    const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+    const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.font = '10.5px system-ui, sans-serif';
+    for(let v = -12; v <= 12; v += 4){
+      const x = xOf(v);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b);
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e4edf3'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(v + 'V', x, h - pad.b + 6);
+    }
+    for(let v = -16; v <= 16; v += 4){
+      const y = yOf(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y);
+      ctx.strokeStyle = v === 0 ? '#94a3b8' : '#e4edf3'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(v + 'V', pad.l - 5, y);
+    }
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#172b3b';
+    ctx.font = 'bold 11.5px system-ui, sans-serif';
+    ctx.fillText('Trasferimento Vout(Vin)', pad.l, 6);
+
+    // Curva Vout(Vin)
+    ctx.beginPath();
+    for(let i = 0; i <= 200; i++){
+      const vi = xMin + (i / 200) * (xMax - xMin);
+      const vo = evalOut(vi).vout;
+      if(i === 0) ctx.moveTo(xOf(vi), yOf(vo)); else ctx.lineTo(xOf(vi), yOf(vo));
+    }
+    ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Punto di lavoro
+    const px = xOf(Math.max(xMin, Math.min(xMax, vinNow)));
+    const py = yOf(resNow.vout);
+    ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = resNow.saturated ? '#c0266a' : '#087f76'; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+  }
+
+  function render(){
+    const vinNow = evalVin(state.cursorT);
+    const resNow = evalOut(vinNow);
+    const currMa = vinNow / state.r1; // mA (V / kOhm)
+
+    el.svgVin.textContent = fmtV(vinNow, 2);
+    el.svgR1.textContent = state.r1 + ' kΩ';
+    el.svgR2.textContent = state.r2 + ' kΩ';
+    el.svgCurr.textContent = 'I1 = ' + currMa.toFixed(2) + ' mA';
+    el.svgGainLbl.textContent = 'Av = ' + resNow.av.toFixed(2);
+    el.svgVout.textContent = fmtV(resNow.vout, 2);
+
+    const col = resNow.saturated ? '#c0266a' : '#087f76';
+    el.svgOutWire.setAttribute('stroke', col);
+    el.svgOutBox.setAttribute('fill', col);
+    el.liveModeBadge.textContent = resNow.saturated ? 'SATURAZIONE (CLIPPING)' : 'ZONA LINEARE';
+    el.liveModeBadge.className = 'badge ' + (resNow.saturated ? 'badge-mag' : 'badge-teal');
+
+    el.mAv.textContent = resNow.av.toFixed(2);
+    el.mRin.textContent = state.r1 + ' kΩ';
+    el.mVin.textContent = fmtV(vinNow, 2);
+    el.mVout.textContent = fmtV(resNow.vout, 2);
+    el.cardVout.className = 'metric ' + (resNow.saturated ? 'm-sat' : 'm-lin');
+
+    drawScope(vinNow, resNow);
+    drawTransfer(vinNow, resNow);
+  }
+
+  el.wfBtns.forEach(b => b.addEventListener('click', () => { state.wf = b.dataset.wf; updateUI(); render(); }));
+  el.slR1.addEventListener('input', e => { state.r1 = +e.target.value; updateUI(); render(); });
+  el.slR2.addEventListener('input', e => { state.r2 = +e.target.value; updateUI(); render(); });
+  el.slAmp.addEventListener('input', e => { state.amp = +e.target.value; updateUI(); render(); });
+  el.slDc.addEventListener('input', e => { state.vinDc = +e.target.value; updateUI(); render(); });
+  el.slVsat.addEventListener('input', e => { state.vsat = +e.target.value; updateUI(); render(); });
+
+  el.btnPlay.addEventListener('click', () => {
+    if(state.wf === 'dc') return;
+    state.playing = !state.playing;
+    updateUI();
+  });
+
+  el.btnReset.addEventListener('click', () => {
+    Object.assign(state, { wf:'sine', r1:10, r2:20, amp:3, vinDc:2, vsat:12, playing:true, cursorT:0.25 });
+    el.slR1.value = 10; el.slR2.value = 20; el.slAmp.value = 3; el.slDc.value = 2; el.slVsat.value = 12;
+    updateUI(); render();
+  });
+
+  el.presetBtns.forEach(b => b.addEventListener('click', () => {
+    const p = b.dataset.preset;
+    state.wf = 'sine'; state.playing = true; state.vsat = 12;
+    if(p === 'unit'){ state.r1 = 10; state.r2 = 10; state.amp = 5; }
+    else if(p === 'gain5'){ state.r1 = 10; state.r2 = 50; state.amp = 2; }
+    else if(p === 'att'){ state.r1 = 20; state.r2 = 10; state.amp = 8; }
+    else if(p === 'clip'){ state.r1 = 10; state.r2 = 50; state.amp = 4; }
+    el.slR1.value = state.r1; el.slR2.value = state.r2; el.slAmp.value = state.amp; el.slVsat.value = state.vsat;
+    updateUI(); render();
+  }));
+
+  let dragging = false;
+  function scrub(e){
+    const rect = el.scope.getBoundingClientRect();
+    const rel = (e.clientX - rect.left - 44) / Math.max(1, rect.width - 60);
+    state.cursorT = Math.min(2, Math.max(0, rel * 2));
+    state.playing = false;
+    updateUI(); render();
+  }
+  el.scope.addEventListener('pointerdown', e => { dragging = true; el.scope.setPointerCapture(e.pointerId); scrub(e); });
+  el.scope.addEventListener('pointermove', e => { if(dragging) scrub(e); });
+  el.scope.addEventListener('pointerup', () => { dragging = false; });
+
+  let lastTs = performance.now();
+  function tick(ts){
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if(state.playing && state.wf !== 'dc'){
+      state.cursorT = (state.cursorT + dt * 0.35) % 2;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', render);
+  updateUI(); render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
