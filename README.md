@@ -50,6 +50,15 @@ Contenuti della pagina:
 
 Il modulo è raggiungibile dal menu di `index.html` alla voce **Amplificatore sommatore** e può essere aperto anche autonomamente.
 
+## Buffer e diagrammi di Bode
+
+Oltre ai moduli dedicati agli amplificatori, il laboratorio comprende due pagine di supporto sulle applicazioni lineari.
+
+- **Buffer e reazione negativa** (`buffer-reazione-negativa.html`): percorso che dalla reazione negativa e dalla formula di Black arriva al principio del cortocircuito virtuale e al buffer come inseguitore di tensione a guadagno unitario. La pagina tratta l'effetto di carico e l'adattamento di impedenza, il passaggio dal modello ideale al comportamento reale di TL081 e μA741, la verifica di un buffer tra sorgente e carico con bilancio di tensione, corrente, potenza e banda, un questionario di sei domande e la dispensa `BufferUnitario.pdf` (4 pagine), accessibile con **Apri PDF** e **Scarica**.
+- **Diagrammi di Bode** (`diagrammi-di-bode-collaudo.html`): simulatore per costruire la funzione di trasferimento e tracciarne i diagrammi, con tabella dei contributi e somma algebrica dei fattori, richiami sui fattori elementari in forma normalizzata, regole di tracciamento rapido, fattori del secondo ordine e classi di smorzamento ζ.
+
+Entrambe le pagine sono raggiungibili dal menu di `index.html`, alle voci **Buffer · reazione negativa** e **Diagrammi di Bode**, e possono essere aperte anche autonomamente.
+
 ## Apertura del laboratorio
 
 Clonare il repository:
