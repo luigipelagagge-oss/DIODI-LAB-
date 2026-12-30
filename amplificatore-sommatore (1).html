@@ -1,0 +1,2025 @@
+<!doctype html>
+<!-- DIODI-LAB · Amplificatore Sommatore -->
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplificatore Sommatore · DIODI-LAB</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --navy:#142c40;
+  --accent:#2498b2;
+  --blue:#126aab;
+  --teal:#087f76;
+  --orange:#b65a19;
+  --violet:#7c3aed;
+  --op-red:#c81e1e;
+  --op-fill:#fef2f2;
+  --mag:#c0266a;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+sub,sup{font-size:.74em;line-height:0}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid #c7d7e1;
+  background:#fff;
+  color:var(--ink);
+  border-radius:7px;
+  padding:6px 11px;
+  font-weight:600;
+  font-size:12px;
+  transition:background .15s,border-color .15s;
+}
+button:hover{background:#eaf4fb;border-color:#82b5d8}
+button.active,button.primary{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#82b5d8;
+}
+button.teal-btn{
+  background:var(--teal);
+  color:#fff;
+  border-color:var(--teal);
+}
+button.teal-btn:hover{background:#066860}
+
+.page-head{
+  background:var(--navy);
+  color:#fff;
+  padding:16px 24px;
+  border-bottom:3px solid var(--accent);
+}
+.page-head-inner{
+  max-width:1320px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#b5dce7;
+  font-weight:750;
+  display:block;
+  margin-bottom:3px;
+}
+.page-head h1{font-size:24px;letter-spacing:-.01em}
+.page-head p{color:#d2e6f0;font-size:13px;margin-top:3px}
+.head-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.head-nav a,.head-nav .print-btn{
+  text-decoration:none;
+  color:#fff;
+  background:#234359;
+  border:1px solid #4d6f85;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+}
+.head-nav a:hover,.head-nav .print-btn:hover{background:#345970}
+
+.wrap{
+  max-width:1320px;
+  margin:0 auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:18px 20px;
+}
+.card-eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--blue);
+  font-weight:750;
+  margin-bottom:4px;
+}
+.sec-title{
+  font-size:18px;
+  color:var(--navy);
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* Dispensa / Esercizio PDF */
+.pdf-ref{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#eaf4fc;
+  border-left:4px solid #146c95;
+  padding:12px 14px;
+  margin:10px 0 0;
+  border-radius:7px;
+}
+.pdf-ref-meta{flex:1 1 260px;min-width:0;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878}
+.pdf-ref-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pdf-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;
+  text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap;
+}
+.pdf-btn:hover{background:#0f5678}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.pdf-btn.teal:hover{background:#066860}
+
+/* Formule */
+.formula-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--blue);
+  border-radius:8px;
+  padding:11px 14px;
+  margin-top:8px;
+}
+.eq{
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:17.5px;
+  color:var(--navy);
+  font-weight:600;
+  white-space:nowrap;
+  overflow-x:auto;
+}
+.eq-box{
+  display:block;
+  text-align:center;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 10px;
+  margin:7px 0;
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:15.5px;
+  line-height:1.55;
+  color:var(--navy);
+  overflow-x:auto;
+}
+.eq-row{
+  display:block;
+  margin:3px 0;
+  white-space:nowrap;
+}
+.eq-row + .eq-row{margin-top:7px}
+.eq-subnote{
+  display:block;
+  margin:5px 0 3px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:11.5px;
+  color:var(--muted);
+  font-style:italic;
+  white-space:normal;
+}
+.sym{white-space:nowrap}
+.v{font-style:italic;font-family:Cambria,"Times New Roman",Georgia,serif}
+.eq-box sub,.eq-box sup,.eq sub,.eq sup,.equiv-line sub,.equiv-line sup{
+  font-size:.72em;
+  line-height:0;
+  position:relative;
+  vertical-align:baseline;
+}
+.eq-box sub,.eq sub,.equiv-line sub{bottom:-.25em}
+.eq-box sup,.eq sup,.equiv-line sup{top:-.42em}
+
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:stretch;
+  vertical-align:middle;
+  margin:0 2px;
+  line-height:1.18;
+  font-size:.95em;
+}
+.frac > .num{
+  display:block;
+  border-bottom:1.3px solid currentColor;
+  padding:0 5px 2px;
+  text-align:center;
+  white-space:nowrap;
+}
+.frac > .den{
+  display:block;
+  padding:2px 5px 0;
+  text-align:center;
+  white-space:nowrap;
+}
+.frac .frac{margin:1px 2px;font-size:.88em}
+.paren-lg{
+  display:inline-block;
+  font-size:1.35em;
+  line-height:1;
+  vertical-align:middle;
+  margin:0 1px;
+}
+
+/* Grid & Subcards */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.grid-3 .eq-box{
+  font-size:14.6px;
+  padding:9px 8px;
+}
+.subcard{
+  background:#fbfdff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.subcard-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.subcard h3{font-size:15px;color:var(--navy)}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+}
+.badge-teal{background:#e3f5f2;color:#0b5e57;border:1px solid #a7dfd7}
+.badge-orange{background:#fff3e6;color:#9a4412;border:1px solid #f4caa2}
+.badge-blue{background:#e5f1fb;color:#064e84;border:1px solid #b3d4ee}
+.badge-violet{background:#f3efff;color:#5b21b6;border:1px solid #d4c4fb}
+.badge-mag{background:#fdf2f7;color:#9d174d;border:1px solid #f5b8d2}
+
+.step-list{
+  margin:0;
+  padding-left:18px;
+  display:grid;
+  gap:8px;
+  font-size:13.2px;
+}
+.step-list li strong{color:var(--navy)}
+
+.bridge-note{
+  background:#fff8f0;
+  border:1px solid #f3d5b5;
+  border-left:3px solid var(--orange);
+  border-radius:6px;
+  padding:8px 10px;
+  font-size:12.2px;
+  color:#4c3319;
+  margin-top:auto;
+}
+
+.compare-strip{
+  margin-top:14px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--navy);
+  border-radius:8px;
+  padding:12px 15px;
+  display:grid;
+  gap:8px;
+}
+.compare-strip h4{font-size:13.5px;color:var(--navy)}
+.compare-cols{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  font-size:12.5px;
+  color:#334e61;
+}
+.compare-item{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:8px 10px;
+}
+.compare-item strong{display:block;color:var(--navy);margin-bottom:2px}
+
+.schem-box{
+  background-color:#fafcfe;
+  background-image:
+    linear-gradient(to right,#e6eef4 1px,transparent 1px),
+    linear-gradient(to bottom,#e6eef4 1px,transparent 1px);
+  background-size:18px 18px;
+  border:1px solid #d5e2eb;
+  border-radius:8px;
+  padding:8px;
+  overflow:hidden;
+}
+.schem-box svg{display:block;width:100%;height:auto}
+
+/* Tabelle confronto ed esercizio */
+.ex-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+.ex-table th,.ex-table td{
+  text-align:left;
+  padding:8px 10px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.ex-table th{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+  background:#f4f8fb;
+}
+.ex-table tr:last-child td{border-bottom:0}
+.ex-val{
+  font-weight:700;
+  color:var(--navy);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.ex-pills{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:4px;
+}
+.ex-pill{
+  background:#f0f6fa;
+  border:1px solid #cddfe9;
+  border-radius:6px;
+  padding:4px 8px;
+  font-size:12px;
+  color:var(--navy);
+  font-weight:600;
+}
+
+/* Simulatore — identico stile a amplificatore-invertente / non-invertente */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(330px,0.94fr) minmax(0,1.26fr);
+  gap:14px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctrl-box{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ctrl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.ctrl-label{
+  font-size:12px;
+  font-weight:700;
+  color:var(--navy);
+}
+.seg{
+  display:inline-flex;background:#e6eef4;padding:3px;border-radius:8px;gap:3px;flex-wrap:wrap;
+}
+.seg button{
+  border:0;background:transparent;color:var(--muted);padding:4px 9px;border-radius:6px;font-size:11.8px;
+}
+.seg button.active{
+  background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap}
+.preset-bar button{font-size:11.5px;padding:4px 9px}
+
+.sliders-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px 14px;
+}
+.slider-field{display:flex;flex-direction:column;gap:3px}
+.slider-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.2px;font-weight:600;
+}
+.slider-val{font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.slider-val.orange{color:var(--orange)}
+.slider-val.teal{color:var(--teal)}
+.slider-val.violet{color:var(--violet)}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0;cursor:pointer}
+
+.scope-card{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.scope-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:0;vertical-align:middle}
+.sw-s1{border-top:2.3px solid var(--blue)}
+.sw-s2{border-top:2.3px solid var(--violet)}
+.sw-out{border-top:3.2px solid var(--teal)}
+.sw-ideal{border-top:2px dashed #64748b}
+.sw-sat{border-top:2px dashed var(--orange)}
+.sw-cur{border-top:2px dotted var(--mag)}
+
+.canvas-wrap{
+  position:relative;width:100%;background:#fafcfe;border:1px solid #d5e2eb;border-radius:7px;overflow:hidden;
+}
+canvas{display:block;width:100%;height:auto}
+#scopeCanvas{cursor:ew-resize;touch-action:none}
+
+.dual-plots{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:12px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  background:#f8fbfd;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;
+}
+.metric small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.metric strong{display:block;font-size:15px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.metric .sub-m{display:block;font-size:11px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.metric.m-lin{background:#eefaf7;border-color:#9bd9cf}
+.metric.m-lin strong{color:var(--teal)}
+.metric.m-warn{background:#fff6eb;border-color:#f3c593}
+.metric.m-warn strong{color:var(--orange)}
+.metric.m-sat{background:#fdf2f7;border-color:#eab5ce}
+.metric.m-sat strong{color:var(--mag)}
+
+.note-box{
+  background:#f4f8fb;border-left:3px solid var(--accent);border-radius:6px;
+  padding:9px 12px;font-size:12.5px;color:#334e61;
+}
+
+@media(max-width:1120px){
+  .grid-3,.compare-cols{grid-template-columns:1fr}
+  .grid-3 .eq-box{font-size:15.5px;padding:9px 12px}
+}
+@media(max-width:980px){
+  .sim-grid,.dual-plots{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .grid-2,.sliders-2{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:10px}
+  .card{padding:14px}
+  .page-head{padding:12px 14px}
+  .page-head h1{font-size:19px}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .head-nav,.pdf-ref-actions,#laboratorio{display:none!important}
+  .page-head{background:#fff;color:#000;border-bottom:2px solid #000;padding:8px 0}
+  .page-head p,.eyebrow{color:#333}
+  .card,.subcard,.compare-strip{box-shadow:none;break-inside:avoid}
+  .grid-3,.compare-cols{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div>
+      <span class="eyebrow">DIODI-LAB · Amplificatori Operazionali in Zona Lineare</span>
+      <h1>Amplificatore Sommatore</h1>
+      <p>Sommatori invertente e non invertente, dimostrazioni analitiche, confronto critico, Noise Gain, banda passante (GBW), Slew Rate e laboratorio interattivo</p>
+    </div>
+    <nav class="head-nav" aria-label="Sezioni della pagina">
+      <a href="#schemi">1. Schemi</a>
+      <a href="#dimostrazioni">2. Dimostrazioni</a>
+      <a href="#confronto">3. Confronto &amp; Limiti</a>
+      <a href="#esercizi">4. Dispense PDF</a>
+      <a href="#laboratorio">5. Laboratorio Live</a>
+      <button type="button" class="print-btn" onclick="window.print()">Stampa / PDF teoria</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SEZIONE 1: SCHEMI E TOPOLOGIE -->
+  <section class="card" id="schemi">
+    <div class="card-eyebrow">Topologie circuitali</div>
+    <h2 class="sec-title">1. Configurazioni del Sommatore di Tensione</h2>
+    <div class="grid-2">
+      <!-- SOMMATORE INVERTENTE -->
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Sommatore Invertente</h3>
+          <span class="badge badge-blue">Massa virtuale · 180&deg;</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 460 225" role="img" aria-label="Schema elettrico sommatore invertente">
+            <!-- Ramo vs1 - R1 -->
+            <circle cx="30" cy="84" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+            <text x="20" y="72" font-size="12.5" font-weight="700" fill="#126aab">v<tspan dy="3" font-size="76%">s1</tspan></text>
+            <line x1="34" y1="84" x2="72" y2="84" stroke="#126aab" stroke-width="2.6"/>
+            <rect x="72" y="74" width="54" height="20" rx="3" fill="#e5f1fb" stroke="#126aab" stroke-width="2.1"/>
+            <text x="99" y="88" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064e84">R<tspan dy="2.5" font-size="76%">1</tspan></text>
+            <polyline points="126,84 166,84 166,110" fill="none" stroke="#126aab" stroke-width="2.5"/>
+
+            <!-- Ramo vs2 - R2 -->
+            <circle cx="30" cy="136" r="4.2" fill="#fff" stroke="#7c3aed" stroke-width="2.4"/>
+            <text x="20" y="156" font-size="12.5" font-weight="700" fill="#7c3aed">v<tspan dy="3" font-size="76%">s2</tspan></text>
+            <line x1="34" y1="136" x2="72" y2="136" stroke="#7c3aed" stroke-width="2.6"/>
+            <rect x="72" y="126" width="54" height="20" rx="3" fill="#f3efff" stroke="#7c3aed" stroke-width="2.1"/>
+            <text x="99" y="140" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">R<tspan dy="2.5" font-size="76%">2</tspan></text>
+            <polyline points="126,136 166,136 166,110" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+
+            <!-- Nodo sommatore V- -->
+            <line x1="166" y1="110" x2="212" y2="110" stroke="#142c40" stroke-width="2.6"/>
+            <circle cx="166" cy="110" r="4.5" fill="#b65a19"/>
+            <text x="190" y="127" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b65a19">V<tspan dy="-3" font-size="76%">&minus;</tspan><tspan dy="3"> &approx; 0 V</tspan></text>
+
+            <!-- Retroazione Rf -->
+            <polyline points="166,110 166,38 232,38" fill="none" stroke="#087f76" stroke-width="2.5"/>
+            <rect x="232" y="28" width="60" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2.1"/>
+            <text x="262" y="42" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5e57">R<tspan dy="2.5" font-size="76%">f</tspan></text>
+            <text x="262" y="21" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087f76">I<tspan dy="2.5" font-size="76%">f</tspan><tspan dy="-2.5"> = I</tspan><tspan dy="2.5" font-size="76%">1</tspan><tspan dy="-2.5"> + I</tspan><tspan dy="2.5" font-size="76%">2</tspan></text>
+            <polyline points="292,38 358,38 358,134" fill="none" stroke="#087f76" stroke-width="2.5"/>
+            <circle cx="358" cy="134" r="4" fill="#087f76"/>
+
+            <!-- (+) a massa -->
+            <polyline points="212,158 180,158 180,190" fill="none" stroke="#526878" stroke-width="2.4"/>
+            <line x1="167" y1="190" x2="193" y2="190" stroke="#526878" stroke-width="2.4"/>
+            <line x1="172" y1="195" x2="188" y2="195" stroke="#526878" stroke-width="2"/>
+            <line x1="176" y1="200" x2="184" y2="200" stroke="#526878" stroke-width="1.6"/>
+            <text x="198" y="182" font-size="10.5" font-weight="700" fill="#526878">V<tspan dy="-3" font-size="76%">+</tspan><tspan dy="3"> = 0 V</tspan></text>
+
+            <!-- Op-Amp -->
+            <polygon points="212,74 212,194 322,134" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+            <text x="224" y="116" font-size="21" font-weight="800" fill="#126aab">&minus;</text>
+            <text x="223" y="165" font-size="19" font-weight="800" fill="#526878">+</text>
+            <text x="249" y="138" font-size="11" font-weight="700" fill="#991b1b">&mu;A741</text>
+
+            <!-- Uscita e carico RL -->
+            <line x1="322" y1="134" x2="404" y2="134" stroke="#087f76" stroke-width="2.8"/>
+            <circle cx="404" cy="134" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+            <text x="415" y="138" font-size="13" font-weight="700" fill="#087f76">v<tspan dy="3" font-size="76%">u</tspan></text>
+            <line x1="380" y1="134" x2="380" y2="152" stroke="#526878" stroke-width="2"/>
+            <circle cx="380" cy="134" r="3" fill="#087f76"/>
+            <rect x="371" y="152" width="18" height="36" rx="2" fill="#f8fbfd" stroke="#526878" stroke-width="1.8"/>
+            <text x="404" y="174" font-size="10.5" font-weight="700" fill="#526878">R<tspan dy="2.5" font-size="76%">L</tspan></text>
+            <line x1="380" y1="188" x2="380" y2="202" stroke="#526878" stroke-width="2"/>
+            <line x1="369" y1="202" x2="391" y2="202" stroke="#526878" stroke-width="2.2"/>
+            <line x1="373" y1="207" x2="387" y2="207" stroke="#526878" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div class="formula-strip">
+          <div class="eq">
+            <span class="sym"><span class="v">v</span><sub>u</sub></span> = &minus;<span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span><span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span><span class="sym"><span class="v">v</span><sub>s2</sub></span><span class="paren-lg">)</span>
+          </div>
+          <span class="badge badge-teal">Sorgenti isolate</span>
+        </div>
+        <ul class="step-list">
+          <li><strong>Isolamento completo:</strong> la massa virtuale (<span class="sym"><span class="v">V</span><sup>&minus;</sup></span> &approx; 0 V) disaccoppia i due ingressi; la regolazione di un ramo non altera l'altro.</li>
+          <li><strong>Media invertita:</strong> scegliendo <span class="sym"><span class="v">R</span><sub>1</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span> = 2<span class="sym"><span class="v">R</span><sub>f</sub></span> si ottiene <span class="sym"><span class="v">v</span><sub>u</sub></span> = &minus;(<span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">v</span><sub>s2</sub></span>)/2 (esercizio <code>AmpOpLineari_6.pdf</code>).</li>
+        </ul>
+      </div>
+
+      <!-- SOMMATORE NON INVERTENTE -->
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Sommatore Non Invertente</h3>
+          <span class="badge badge-teal">In fase · 0&deg;</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 460 225" role="img" aria-label="Schema elettrico sommatore non invertente">
+            <!-- R4 verso massa sul nodo invertente -->
+            <polyline points="86,104 86,86 108,86" fill="none" stroke="#526878" stroke-width="2.2"/>
+            <line x1="74" y1="104" x2="98" y2="104" stroke="#526878" stroke-width="2.2"/>
+            <line x1="78" y1="109" x2="94" y2="109" stroke="#526878" stroke-width="1.8"/>
+            <line x1="82" y1="114" x2="90" y2="114" stroke="#526878" stroke-width="1.5"/>
+            <rect x="108" y="76" width="46" height="20" rx="3" fill="#fff3e6" stroke="#b65a19" stroke-width="2"/>
+            <text x="131" y="90" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a4412">R<tspan dy="2.5" font-size="76%">4</tspan></text>
+            <line x1="154" y1="86" x2="212" y2="86" stroke="#b65a19" stroke-width="2.4"/>
+            <circle cx="176" cy="86" r="4" fill="#b65a19"/>
+            <text x="180" y="103" text-anchor="middle" font-size="10.2" font-weight="700" fill="#b65a19">V<tspan dy="-3" font-size="76%">&minus;</tspan><tspan dy="3"> = V</tspan><tspan dy="-3" font-size="76%">+</tspan></text>
+
+            <!-- Retroazione R3 -->
+            <polyline points="176,86 176,34 234,34" fill="none" stroke="#087f76" stroke-width="2.5"/>
+            <rect x="234" y="24" width="56" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2.1"/>
+            <text x="262" y="38" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0b5e57">R<tspan dy="2.5" font-size="76%">3</tspan></text>
+            <polyline points="290,34 358,34 358,120" fill="none" stroke="#087f76" stroke-width="2.5"/>
+            <circle cx="358" cy="120" r="4" fill="#087f76"/>
+
+            <!-- Ramo vs1 - R1 verso (+) -->
+            <circle cx="30" cy="140" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+            <text x="18" y="129" font-size="12.5" font-weight="700" fill="#126aab">v<tspan dy="3" font-size="76%">s1</tspan></text>
+            <line x1="34" y1="140" x2="72" y2="140" stroke="#126aab" stroke-width="2.6"/>
+            <rect x="72" y="130" width="54" height="20" rx="3" fill="#e5f1fb" stroke="#126aab" stroke-width="2.1"/>
+            <text x="99" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#064e84">R<tspan dy="2.5" font-size="76%">1</tspan></text>
+            <polyline points="126,140 166,140 166,158" fill="none" stroke="#126aab" stroke-width="2.5"/>
+
+            <!-- Ramo vs2 - R2 verso (+) -->
+            <circle cx="30" cy="184" r="4.2" fill="#fff" stroke="#7c3aed" stroke-width="2.4"/>
+            <text x="18" y="203" font-size="12.5" font-weight="700" fill="#7c3aed">v<tspan dy="3" font-size="76%">s2</tspan></text>
+            <line x1="34" y1="184" x2="72" y2="184" stroke="#7c3aed" stroke-width="2.6"/>
+            <rect x="72" y="174" width="54" height="20" rx="3" fill="#f3efff" stroke="#7c3aed" stroke-width="2.1"/>
+            <text x="99" y="188" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">R<tspan dy="2.5" font-size="76%">2</tspan></text>
+            <polyline points="126,184 166,184 166,158" fill="none" stroke="#7c3aed" stroke-width="2.5"/>
+
+            <!-- Nodo V+ -->
+            <line x1="166" y1="158" x2="212" y2="158" stroke="#142c40" stroke-width="2.6"/>
+            <circle cx="166" cy="158" r="4.5" fill="#126aab"/>
+            <text x="188" y="175" text-anchor="middle" font-size="10.2" font-weight="700" fill="#126aab">V<tspan dy="-3" font-size="76%">+</tspan><tspan dy="3"> (Millman)</tspan></text>
+
+            <!-- Op-Amp -->
+            <polygon points="212,60 212,180 322,120" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+            <text x="224" y="92" font-size="21" font-weight="800" fill="#b65a19">&minus;</text>
+            <text x="223" y="164" font-size="19" font-weight="800" fill="#126aab">+</text>
+            <text x="249" y="124" font-size="11" font-weight="700" fill="#991b1b">&mu;A741</text>
+
+            <!-- Uscita e carico RL -->
+            <line x1="322" y1="120" x2="404" y2="120" stroke="#087f76" stroke-width="2.8"/>
+            <circle cx="404" cy="120" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+            <text x="415" y="124" font-size="13" font-weight="700" fill="#087f76">v<tspan dy="3" font-size="76%">u</tspan></text>
+            <line x1="380" y1="120" x2="380" y2="144" stroke="#526878" stroke-width="2"/>
+            <circle cx="380" cy="120" r="3" fill="#087f76"/>
+            <rect x="371" y="144" width="18" height="36" rx="2" fill="#f8fbfd" stroke="#526878" stroke-width="1.8"/>
+            <text x="404" y="166" font-size="10.5" font-weight="700" fill="#526878">R<tspan dy="2.5" font-size="76%">L</tspan></text>
+            <line x1="380" y1="180" x2="380" y2="196" stroke="#526878" stroke-width="2"/>
+            <line x1="369" y1="196" x2="391" y2="196" stroke="#526878" stroke-width="2.2"/>
+            <line x1="373" y1="201" x2="387" y2="201" stroke="#526878" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <div class="formula-strip">
+          <div class="eq">
+            <span class="sym"><span class="v">v</span><sub>u</sub></span> = <span class="paren-lg">(</span>1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>3</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>4</sub></span></span></span><span class="paren-lg">)</span> &middot; <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>2</sub></span><span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">R</span><sub>1</sub></span><span class="sym"><span class="v">v</span><sub>s2</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span> + <span class="sym"><span class="v">R</span><sub>2</sub></span></span></span>
+          </div>
+          <span class="badge badge-orange">Interazione Millman</span>
+        </div>
+        <ul class="step-list">
+          <li><strong>Segnale in fase:</strong> uscita concorde agli ingressi (0&deg;), con altissima impedenza verso il morsetto (+).</li>
+          <li><strong>Somma pura non invertita:</strong> ponendo <span class="sym"><span class="v">R</span><sub>1</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span> e <span class="sym"><span class="v">R</span><sub>3</sub></span> = <span class="sym"><span class="v">R</span><sub>4</sub></span> si ottiene <span class="sym"><span class="v">v</span><sub>u</sub></span> = 2 &middot; (<span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">v</span><sub>s2</sub></span>)/2 = <span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">v</span><sub>s2</sub></span>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: DIMOSTRAZIONI ANALITICHE -->
+  <section class="card" id="dimostrazioni">
+    <div class="card-eyebrow">Analisi circuitale e teoria della retroazione</div>
+    <h2 class="sec-title">2. Dimostrazioni Analitiche e Noise Gain</h2>
+
+    <div class="grid-3">
+      <!-- DIMOSTRAZIONE INVERTENTE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>A · Sommatore Invertente</h3>
+          <span class="badge badge-blue">Massa Virtuale · KCL</span>
+        </div>
+        <p class="muted">Con Op-Amp ideale in retroazione negativa: <span class="sym"><span class="v">V</span><sup>&minus;</sup></span> = <span class="sym"><span class="v">V</span><sup>+</sup></span> = 0 V e corrente d'ingresso <span class="sym"><span class="v">I</span><sup>&minus;</sup></span> = 0.</p>
+        <ol class="step-list">
+          <li><strong>Legge di Kirchhoff al nodo (&minus;):</strong> le correnti entranti da <span class="sym"><span class="v">R</span><sub>1</sub></span> e <span class="sym"><span class="v">R</span><sub>2</sub></span> confluiscono interamente nel ramo di retroazione <span class="sym"><span class="v">R</span><sub>f</sub></span>:
+            <div class="eq-box"><span class="sym"><span class="v">I</span><sub>1</sub></span> + <span class="sym"><span class="v">I</span><sub>2</sub></span> = <span class="sym"><span class="v">I</span><sub>f</sub></span></div>
+          </li>
+          <li><strong>Legge di Ohm sui rami:</strong> poiché il nodo comune è a 0 V:
+            <div class="eq-box">
+              <span class="frac"><span class="num"><span class="sym"><span class="v">v</span><sub>s1</sub></span> &minus; 0</span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span>
+              +
+              <span class="frac"><span class="num"><span class="sym"><span class="v">v</span><sub>s2</sub></span> &minus; 0</span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span>
+              =
+              <span class="frac"><span class="num">0 &minus; <span class="sym"><span class="v">v</span><sub>u</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>f</sub></span></span></span>
+            </div>
+          </li>
+          <li><strong>Funzione di trasferimento:</strong> moltiplicando per &minus;<span class="sym"><span class="v">R</span><sub>f</sub></span>:
+            <div class="eq-box" style="border-color:var(--blue);background:#eef6fc">
+              <strong><span class="sym"><span class="v">v</span><sub>u</sub></span> = &minus;<span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span><span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span><span class="sym"><span class="v">v</span><sub>s2</sub></span><span class="paren-lg">)</span></strong>
+            </div>
+          </li>
+        </ol>
+        <div class="bridge-note">
+          <strong>Correnti erogate dall'AO:</strong> l'uscita alimenta sia il carico <span class="sym"><span class="v">R</span><sub>L</sub></span> sia la retroazione <span class="sym"><span class="v">R</span><sub>f</sub></span>: <span class="sym"><span class="v">i</span><sub>out</sub></span> = <span class="sym"><span class="v">v</span><sub>u</sub></span>/<span class="sym"><span class="v">R</span><sub>L</sub></span> + <span class="sym"><span class="v">v</span><sub>u</sub></span>/<span class="sym"><span class="v">R</span><sub>f</sub></span>.
+        </div>
+      </article>
+
+      <!-- DIMOSTRAZIONE NON INVERTENTE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>B · Sommatore Non Invertente</h3>
+          <span class="badge badge-teal">Millman · Partitore</span>
+        </div>
+        <p class="muted">Con <span class="sym"><span class="v">I</span><sup>+</sup></span> = <span class="sym"><span class="v">I</span><sup>&minus;</sup></span> = 0, la rete d'ingresso su (+) fissa <span class="sym"><span class="v">V</span><sup>+</sup></span> e la retroazione (<span class="sym"><span class="v">R</span><sub>3</sub></span>, <span class="sym"><span class="v">R</span><sub>4</sub></span>) amplifica senza invertire.</p>
+        <ol class="step-list">
+          <li><strong>Teorema di Millman sul nodo (+):</strong>
+            <div class="eq-box">
+              <span class="sym"><span class="v">V</span><sup>+</sup></span> =
+              <span class="frac">
+                <span class="num"><span class="frac"><span class="num"><span class="sym"><span class="v">v</span><sub>s1</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span> + <span class="frac"><span class="num"><span class="sym"><span class="v">v</span><sub>s2</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span></span>
+                <span class="den"><span class="frac"><span class="num">1</span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span> + <span class="frac"><span class="num">1</span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span></span>
+              </span>
+              = <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>2</sub></span><span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">R</span><sub>1</sub></span><span class="sym"><span class="v">v</span><sub>s2</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span> + <span class="sym"><span class="v">R</span><sub>2</sub></span></span></span>
+            </div>
+          </li>
+          <li><strong>Stadio non invertente su (&minus;):</strong> dal cortocircuito virtuale <span class="sym"><span class="v">V</span><sup>&minus;</sup></span> = <span class="sym"><span class="v">V</span><sup>+</sup></span> e dal partitore <span class="sym"><span class="v">R</span><sub>3</sub></span>&ndash;<span class="sym"><span class="v">R</span><sub>4</sub></span>:
+            <div class="eq-box">
+              <span class="sym"><span class="v">v</span><sub>u</sub></span> = <span class="paren-lg">(</span>1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>3</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>4</sub></span></span></span><span class="paren-lg">)</span><span class="sym"><span class="v">V</span><sup>+</sup></span>
+            </div>
+          </li>
+          <li><strong>Caso simmetrico (<span class="sym"><span class="v">R</span><sub>1</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span>):</strong> <span class="sym"><span class="v">V</span><sup>+</sup></span> diventa la media esatta:
+            <div class="eq-box" style="border-color:var(--teal);background:#eefaf7">
+              <strong><span class="sym"><span class="v">v</span><sub>u</sub></span> = <span class="paren-lg">(</span>1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>3</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>4</sub></span></span></span><span class="paren-lg">)</span> <span class="frac"><span class="num"><span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">v</span><sub>s2</sub></span></span><span class="den">2</span></span></strong>
+            </div>
+          </li>
+        </ol>
+      </article>
+
+      <!-- NOISE GAIN E RETROAZIONE -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>C · Noise Gain &amp; Stabilità</h3>
+          <span class="badge badge-orange">Fattore &beta; · Banda GBW</span>
+        </div>
+        <p class="muted">La banda passante e la stabilità non dipendono dal solo guadagno di segnale, ma dal <strong>Guadagno di Rumore (NG)</strong> visto dall'anello di retroazione.</p>
+        <ol class="step-list">
+          <li><strong>Definizione unificata:</strong> spegnendo le sorgenti indipendenti, la resistenza vista dal nodo (&minus;) verso massa è <span class="sym"><span class="v">R</span><sub>gnd</sub></span>:
+            <div class="eq-box">
+              <span class="sym">NG</span> = <span class="frac"><span class="num">1</span><span class="den">&beta;</span></span> = 1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>fb</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>gnd</sub></span></span></span>
+            </div>
+          </li>
+          <li><strong>Invertente (<span class="sym"><span class="v">R</span><sub>gnd</sub></span> = <span class="sym"><span class="v">R</span><sub>1</sub></span> &parallel; <span class="sym"><span class="v">R</span><sub>2</sub></span>):</strong>
+            <div class="eq-box">
+              <span class="eq-row">&beta; = <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>1</sub></span> &parallel; <span class="sym"><span class="v">R</span><sub>2</sub></span></span><span class="den">(<span class="sym"><span class="v">R</span><sub>1</sub></span> &parallel; <span class="sym"><span class="v">R</span><sub>2</sub></span>) + <span class="sym"><span class="v">R</span><sub>f</sub></span></span></span></span>
+              <span class="eq-row"><span class="sym">NG</span> = 1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span> + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>f</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>2</sub></span></span></span></span>
+            </div>
+          </li>
+          <li><strong>Non Invertente (<span class="sym"><span class="v">R</span><sub>gnd</sub></span> = <span class="sym"><span class="v">R</span><sub>4</sub></span>):</strong>
+            <div class="eq-box" style="border-color:var(--orange);background:#fff8f0">
+              &beta; = <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>4</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>3</sub></span> + <span class="sym"><span class="v">R</span><sub>4</sub></span></span></span>
+              &nbsp;&rArr;&nbsp;
+              <strong><span class="sym">NG</span> = 1 + <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>3</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>4</sub></span></span></span></strong>
+            </div>
+          </li>
+        </ol>
+      </article>
+    </div>
+  </section>
+
+  <!-- SEZIONE 3: CONFRONTO CRITICO E LIMITI REALI -->
+  <section class="card" id="confronto">
+    <div class="card-eyebrow">Stabilità, banda passante e limiti dell'operazionale reale</div>
+    <h2 class="sec-title">3. Confronto Critico, Banda GBW e Slew Rate (&mu;A741)</h2>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Tabella di confronto tra le due topologie</h3>
+          <span class="badge badge-blue">AmpOpLineari_7.pdf</span>
+        </div>
+        <table class="ex-table" aria-label="Confronto sommatore invertente e non invertente">
+          <thead>
+            <tr>
+              <th>Parametro</th>
+              <th>Sommatore Invertente</th>
+              <th>Sommatore Non Invertente</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Fase uscita</strong></td>
+              <td>Invertita (180&deg;)</td>
+              <td>In fase (0&deg;)</td>
+            </tr>
+            <tr>
+              <td><strong>Impedenza <span class="sym"><span class="v">Z</span><sub>in</sub></span></strong></td>
+              <td>Bassa (<span class="sym"><span class="v">Z</span><sub>in1</sub></span> = <span class="sym"><span class="v">R</span><sub>1</sub></span>, <span class="sym"><span class="v">Z</span><sub>in2</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span>)</td>
+              <td>Molto alta sul morsetto (+) (ideale &infin;)</td>
+            </tr>
+            <tr>
+              <td><strong>Interazione ingressi</strong></td>
+              <td>Nulla (grazie alla massa virtuale)</td>
+              <td>Presente (partitore / Teorema di Millman)</td>
+            </tr>
+            <tr>
+              <td><strong>Noise Gain (NG)</strong></td>
+              <td>1 + <span class="sym"><span class="v">R</span><sub>f</sub></span>/(<span class="sym"><span class="v">R</span><sub>1</sub></span> &parallel; <span class="sym"><span class="v">R</span><sub>2</sub></span>)</td>
+              <td>1 + <span class="sym"><span class="v">R</span><sub>3</sub></span>/<span class="sym"><span class="v">R</span><sub>4</sub></span></td>
+            </tr>
+            <tr>
+              <td><strong>Uso tipico</strong></td>
+              <td>Mixer audio, medie pesate indipendenti</td>
+              <td>Somma in fase con sorgenti ad alta impedenza</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Perché <span class="sym"><span class="v">v</span><sub>u</sub></span> reale differisce da <span class="sym"><span class="v">v</span><sub>u</sub></span> ideale</h3>
+          <span class="badge badge-orange">&mu;A741 · GBW &amp; SR</span>
+        </div>
+        <ol class="step-list">
+          <li><strong>Saturazione (&plusmn;<span class="sym"><span class="v">V</span><sub>sat</sub></span>):</strong> con alimentazione a &plusmn;12 V, il &mu;A741 limita i picchi d'uscita a circa <strong>&plusmn;10.5 V</strong> (clipping piatto).</li>
+          <li><strong>Piccolo segnale &mdash; Banda Passante (GBW):</strong> con GBW = 1 MHz, il polo ad anello chiuso taglia le alte frequenze a:
+            <div class="eq-box">
+              <span class="sym"><span class="v">f</span><sub>H</sub></span> = &beta; &middot; <span class="sym">GBW</span> = <span class="frac"><span class="num"><span class="sym">GBW</span></span><span class="den"><span class="sym">NG</span></span></span>
+            </div>
+          </li>
+          <li><strong>Grande segnale &mdash; Slew Rate (SR):</strong> la derivata massima di <span class="sym"><span class="v">v</span><sub>u</sub></span>(t) = <span class="sym"><span class="v">V</span><sub>u,p</sub></span> sin(2&pi;<span class="sym"><span class="v">f</span></span>t) non può superare SR &approx; <strong>0.5 V/&mu;s</strong>:
+            <div class="eq-box">
+              <span class="eq-row">
+                <span class="paren-lg">|</span><span class="frac"><span class="num">d<span class="sym"><span class="v">v</span><sub>u</sub></span></span><span class="den">dt</span></span><span class="paren-lg">|</span><sub>max</sub>
+                = 2&pi;<span class="sym"><span class="v">f</span></span><span class="sym"><span class="v">V</span><sub>u,p</sub></span> &le; <span class="sym">SR</span>
+                &nbsp;&rArr;&nbsp;
+                <strong><span class="sym"><span class="v">f</span><sub>max</sub></span> = <span class="frac"><span class="num"><span class="sym">SR</span></span><span class="den">2&pi;<span class="sym"><span class="v">V</span><sub>u,p</sub></span></span></span></strong>
+              </span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 4: DISPENSE ED ESERCIZIO DI RIFERIMENTO -->
+  <section class="card" id="esercizi">
+    <div class="card-eyebrow">Materiale didattico stampabile e traccia di verifica</div>
+    <h2 class="sec-title">4. Esercizio Completo e Analisi Comparativa (PDF)</h2>
+
+    <div class="pdf-ref" role="region" aria-label="Esercizio Completo Sommatore di Tensione">
+      <div class="pdf-ref-meta">
+        <strong>Esercizio Completo: Sommatore di Tensione &mdash; Media di due segnali (AmpOpLineari_6.pdf)</strong><br>
+        Progetto su &mu;A741 (&plusmn;12 V) con <span class="sym"><span class="v">v</span><sub>s1</sub></span> = 20 mV, <span class="sym"><span class="v">v</span><sub>s2</sub></span> = 80 mV a 100 Hz, <span class="sym"><span class="v">R</span><sub>1</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span> = 20 k&Omega;, <span class="sym"><span class="v">R</span><sub>f</sub></span> = 10 k&Omega;, <span class="sym"><span class="v">R</span><sub>L</sub></span> = 2 k&Omega;. Svolgimento completo di correnti, Slew Rate, risposta in frequenza e analisi in opposizione di fase.
+        <span class="small">File: <code>AmpOpLineari_6.pdf</code> &middot; 4 pagine</span>
+      </div>
+      <div class="pdf-ref-actions">
+        <a class="pdf-btn" href="AmpOpLineari_6.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+        <a class="pdf-btn secondary" href="AmpOpLineari_6.pdf" download="AmpOpLineari_6.pdf">Scarica</a>
+        <button type="button" id="btnLoadPdf6" class="pdf-btn teal">Carica nel simulatore</button>
+      </div>
+    </div>
+
+    <div class="pdf-ref" role="region" aria-label="Analisi Comparativa Sommatori">
+      <div class="pdf-ref-meta">
+        <strong>Analisi Comparativa Avanzata: Sommatori di Tensione e Stabilità dei Sistemi (AmpOpLineari_7.pdf)</strong><br>
+        Confronto strutturale fra sommatore invertente e non invertente, interazione tra sorgenti (Millman) e ruolo del Guadagno di Rumore (Noise Gain).
+        <span class="small">File: <code>AmpOpLineari_7.pdf</code> &middot; 4 pagine</span>
+      </div>
+      <div class="pdf-ref-actions">
+        <a class="pdf-btn" href="AmpOpLineari_7.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+        <a class="pdf-btn secondary" href="AmpOpLineari_7.pdf" download="AmpOpLineari_7.pdf">Scarica</a>
+        <button type="button" id="btnLoadPdf7" class="pdf-btn teal">Prova Non Invertente</button>
+      </div>
+    </div>
+
+    <div class="subcard" style="margin-top:14px">
+      <div class="subcard-head">
+        <h3>Sintesi dei risultati svolti (AmpOpLineari_6.pdf)</h3>
+        <span class="badge badge-blue">&mu;A741 &middot; &plusmn;12 V</span>
+      </div>
+      <div class="ex-pills">
+        <span class="ex-pill"><span class="sym"><span class="v">v</span><sub>s1</sub></span> = 20 mV</span>
+        <span class="ex-pill"><span class="sym"><span class="v">v</span><sub>s2</sub></span> = 80 mV</span>
+        <span class="ex-pill"><span class="sym"><span class="v">f</span></span> = 100 Hz</span>
+        <span class="ex-pill"><span class="sym"><span class="v">R</span><sub>1</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub></span> = 20 k&Omega;</span>
+        <span class="ex-pill"><span class="sym"><span class="v">R</span><sub>f</sub></span> = 10 k&Omega;</span>
+        <span class="ex-pill"><span class="sym"><span class="v">R</span><sub>L</sub></span> = 2 k&Omega;</span>
+      </div>
+      <table class="ex-table" aria-label="Risultati esercizio sommatore">
+        <thead>
+          <tr>
+            <th>Punto</th>
+            <th>Relazione</th>
+            <th>Risultato</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>a&ndash;b) Uscita e picco (segnali in fase)</td>
+            <td><span class="sym"><span class="v">v</span><sub>u</sub></span> = &minus;(<span class="sym"><span class="v">v</span><sub>s1</sub></span> + <span class="sym"><span class="v">v</span><sub>s2</sub></span>)/2</td>
+            <td class="ex-val">&minus;50 sin(200&pi;t) mV (V<sub>u,p</sub> = 50 mV)</td>
+          </tr>
+          <tr>
+            <td>c) Corrente massima erogata dall'AO</td>
+            <td><span class="sym"><span class="v">i</span><sub>out</sub></span> = <span class="sym"><span class="v">V</span><sub>u,p</sub></span>/<span class="sym"><span class="v">R</span><sub>L</sub></span> + <span class="sym"><span class="v">V</span><sub>u,p</sub></span>/<span class="sym"><span class="v">R</span><sub>f</sub></span></td>
+            <td class="ex-val">25 &mu;A + 5 &mu;A = 30 &mu;A</td>
+          </tr>
+          <tr>
+            <td>d) Limite di linearità (&plusmn;12 V)</td>
+            <td>Saturazione &mu;A741</td>
+            <td class="ex-val"><span class="sym"><span class="v">V</span><sub>sat</sub></span> &approx; &plusmn;10.5 V</td>
+          </tr>
+          <tr>
+            <td>e) Banda passante (piccolo / grande segnale)</td>
+            <td>&beta; = 0.5 &rarr; <span class="sym"><span class="v">f</span><sub>H</sub></span> = &beta;&middot;GBW; <span class="sym"><span class="v">f</span><sub>max</sub></span> = SR/(2&pi;<span class="sym"><span class="v">V</span><sub>sat</sub></span>)</td>
+            <td class="ex-val">500 kHz (piccolo) &middot; 7.58 kHz (a 10.5 V)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SEZIONE 5: LABORATORIO VIRTUALE & OSCILLOSCOPIO (STILE IDENTICO AI CAPITOLI PRECEDENTI) -->
+  <section class="card" id="laboratorio">
+    <div class="card-eyebrow">Simulazione interattiva in tempo reale</div>
+    <h2 class="sec-title">
+      <span>5. Laboratorio Virtuale &amp; Oscilloscopio</span>
+      <div class="preset-bar" aria-label="Preset didattici">
+        <button type="button" data-preset="pdf6">Media PDF 6 (&minus;0.5)</button>
+        <button type="button" data-preset="opp">Opposizione (180&deg;)</button>
+        <button type="button" data-preset="noninv">Non Invertente (0&deg;)</button>
+        <button type="button" data-preset="clip">Saturazione (Clipping)</button>
+        <button type="button" data-preset="slew">Slew Rate (&mu;A741)</button>
+      </div>
+    </h2>
+
+    <div class="sim-grid">
+      <!-- COLONNA SINISTRA: CONTROLLI + SCHEMA ELETTRICO LIVE -->
+      <div class="sim-col">
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <span class="ctrl-label">Topologia:</span>
+            <div class="seg" role="group" aria-label="Configurazione sommatore">
+              <button type="button" class="topo-btn active" data-topo="inv">Invertente</button>
+              <button type="button" class="topo-btn" data-topo="noninv">Non Invertente</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="ctrl-label">Segnali <span class="sym"><span class="v">v</span><sub>s1</sub></span>, <span class="sym"><span class="v">v</span><sub>s2</sub></span>:</span>
+            <div class="seg" role="group" aria-label="Forma d'onda">
+              <button type="button" class="wf-btn active" data-wf="sine">Sinusoide</button>
+              <button type="button" class="wf-btn" data-wf="tri">Triangolare</button>
+              <button type="button" class="wf-btn" data-wf="dc">DC Manuale</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="ctrl-label">Fase <span class="sym"><span class="v">v</span><sub>s2</sub></span> &amp; Unità:</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div class="seg" id="phaseSeg" role="group" aria-label="Relazione di fase">
+                <button type="button" class="ph-btn active" data-ph="1">In fase (0&deg;)</button>
+                <button type="button" class="ph-btn" data-ph="-1">Opposta (180&deg;)</button>
+              </div>
+              <div class="seg" role="group" aria-label="Scala ingressi">
+                <button type="button" class="unit-btn active" data-unit="V">V</button>
+                <button type="button" class="unit-btn" data-unit="mV">mV</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="ctrl-label">Modello Op-Amp:</span>
+            <div class="seg" role="group" aria-label="Modello operazionale">
+              <button type="button" class="mod-btn active" data-mod="real">&mu;A741 reale (GBW + SR)</button>
+              <button type="button" class="mod-btn" data-mod="ideal">Ideale (solo &plusmn;V<sub>sat</sub>)</button>
+            </div>
+          </div>
+
+          <div class="sliders-2">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR1">Resistenza <span class="sym"><span class="v">R</span><sub>1</sub></span></label>
+                <span id="outR1" class="slider-val">20 k&Omega;</span>
+              </div>
+              <input id="slR1" type="range" min="1" max="100" step="1" value="20">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR2">Resistenza <span class="sym"><span class="v">R</span><sub>2</sub></span></label>
+                <span id="outR2" class="slider-val violet">20 k&Omega;</span>
+              </div>
+              <input id="slR2" type="range" min="1" max="100" step="1" value="20">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slRf" id="lblRf">Retroazione <span class="sym"><span class="v">R</span><sub>f</sub></span></label>
+                <span id="outRf" class="slider-val teal">10 k&Omega;</span>
+              </div>
+              <input id="slRf" type="range" min="1" max="100" step="1" value="10">
+            </div>
+
+            <div class="slider-field" id="boxR4" style="display:none">
+              <div class="slider-head">
+                <label for="slR4">Resistenza <span class="sym"><span class="v">R</span><sub>4</sub></span> (massa)</label>
+                <span id="outR4" class="slider-val orange">10 k&Omega;</span>
+              </div>
+              <input id="slR4" type="range" min="1" max="100" step="1" value="10">
+            </div>
+
+            <div class="slider-field" id="boxFreq">
+              <div class="slider-head">
+                <label for="slFreq">Frequenza <span class="sym"><span class="v">f</span></span></label>
+                <span id="outFreq" class="slider-val">1.0 kHz</span>
+              </div>
+              <input id="slFreq" type="range" min="0" max="100" step="1" value="27">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slV1" id="lblV1">Ampiezza <span class="sym"><span class="v">v</span><sub>s1</sub></span></label>
+                <span id="outV1" class="slider-val">2.0 V</span>
+              </div>
+              <input id="slV1" type="range" min="0" max="10" step="0.2" value="2">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slV2" id="lblV2">Ampiezza <span class="sym"><span class="v">v</span><sub>s2</sub></span></label>
+                <span id="outV2" class="slider-val violet">4.0 V</span>
+              </div>
+              <input id="slV2" type="range" min="0" max="10" step="0.2" value="4">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slVsat">Saturazione &plusmn;<span class="sym"><span class="v">V</span><sub>sat</sub></span></label>
+                <span id="outVsat" class="slider-val orange">&plusmn;10.5 V</span>
+              </div>
+              <input id="slVsat" type="range" min="5" max="15" step="0.5" value="10.5">
+            </div>
+          </div>
+        </div>
+
+        <!-- SCHEMA ELETTRICO LIVE -->
+        <div class="scope-card">
+          <div class="scope-head">
+            <h3 style="font-size:14px;color:var(--navy)">Schema Elettrico Live</h3>
+            <span id="liveModeBadge" class="badge badge-teal">ZONA LINEARE</span>
+          </div>
+          <div class="schem-box">
+            <!-- SVG LIVE: INVERTENTE -->
+            <svg id="svgInv" viewBox="0 0 460 225" role="img" aria-label="Schema dinamico sommatore invertente">
+              <!-- vs1 -->
+              <rect x="4" y="64" width="66" height="34" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+              <text x="37" y="77" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">v<tspan dy="2.5" font-size="76%">s1</tspan></text>
+              <text id="invVs1" x="37" y="92" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">+0.00 V</text>
+              <line x1="70" y1="81" x2="90" y2="81" stroke="#126aab" stroke-width="2.5"/>
+              <rect x="90" y="71" width="52" height="20" rx="3" fill="#fff" stroke="#126aab" stroke-width="2"/>
+              <text id="invR1" x="116" y="85" text-anchor="middle" font-size="10.8" font-weight="700" fill="#064e84">20 k&Omega;</text>
+              <text id="invI1" x="116" y="65" text-anchor="middle" font-size="9.8" font-weight="700" fill="#126aab">I<tspan dy="2" font-size="76%">1</tspan><tspan dy="-2"> = 0.00 mA</tspan></text>
+              <polyline points="142,81 172,81 172,108" fill="none" stroke="#126aab" stroke-width="2.4"/>
+
+              <!-- vs2 -->
+              <rect x="4" y="120" width="66" height="34" rx="5" fill="#f3efff" stroke="#c4b5fd"/>
+              <text x="37" y="133" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6">v<tspan dy="2.5" font-size="76%">s2</tspan></text>
+              <text id="invVs2" x="37" y="148" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7c3aed">+0.00 V</text>
+              <line x1="70" y1="137" x2="90" y2="137" stroke="#7c3aed" stroke-width="2.5"/>
+              <rect x="90" y="127" width="52" height="20" rx="3" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+              <text id="invR2" x="116" y="141" text-anchor="middle" font-size="10.8" font-weight="700" fill="#5b21b6">20 k&Omega;</text>
+              <text id="invI2" x="116" y="160" text-anchor="middle" font-size="9.8" font-weight="700" fill="#7c3aed">I<tspan dy="2" font-size="76%">2</tspan><tspan dy="-2"> = 0.00 mA</tspan></text>
+              <polyline points="142,137 172,137 172,108" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+
+              <!-- Nodo V- -->
+              <line x1="172" y1="108" x2="212" y2="108" stroke="#142c40" stroke-width="2.5"/>
+              <circle cx="172" cy="108" r="4.5" fill="#b65a19"/>
+              <text id="invVminus" x="190" y="124" text-anchor="middle" font-size="10" font-weight="700" fill="#b65a19">V<tspan dy="-3" font-size="76%">&minus;</tspan><tspan dy="3"> = 0.00 V</tspan></text>
+
+              <!-- Retroazione Rf -->
+              <polyline points="172,108 172,38 232,38" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <rect x="232" y="28" width="60" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+              <text id="invRf" x="262" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5e57">10 k&Omega;</text>
+              <text id="invIf" x="262" y="21" text-anchor="middle" font-size="9.8" font-weight="700" fill="#087f76">I<tspan dy="2" font-size="76%">f</tspan><tspan dy="-2"> = 0.00 mA</tspan></text>
+              <polyline points="292,38 352,38 352,134" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <circle cx="352" cy="134" r="4" fill="#087f76"/>
+
+              <!-- (+) a GND -->
+              <polyline points="212,158 182,158 182,188" fill="none" stroke="#526878" stroke-width="2.3"/>
+              <line x1="169" y1="188" x2="195" y2="188" stroke="#526878" stroke-width="2.3"/>
+              <line x1="173" y1="193" x2="191" y2="193" stroke="#526878" stroke-width="1.9"/>
+              <line x1="177" y1="198" x2="187" y2="198" stroke="#526878" stroke-width="1.6"/>
+
+              <!-- Op-Amp -->
+              <polygon points="212,74 212,194 320,134" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+              <text x="224" y="115" font-size="21" font-weight="800" fill="#126aab">&minus;</text>
+              <text x="223" y="165" font-size="19" font-weight="800" fill="#526878">+</text>
+              <text id="invNG" x="242" y="138" font-size="10.8" font-weight="700" fill="#991b1b">NG = 2.00</text>
+
+              <!-- Uscita Vu reale -->
+              <line id="invOutWire" x1="320" y1="134" x2="366" y2="134" stroke="#087f76" stroke-width="3"/>
+              <rect id="invOutBox" x="366" y="112" width="88" height="44" rx="6" fill="#087f76"/>
+              <text x="410" y="128" text-anchor="middle" font-size="10.2" font-weight="700" fill="#d7f7f3">v<tspan dy="2.5" font-size="76%">u</tspan><tspan dy="-2.5"> reale</tspan></text>
+              <text id="invVu" x="410" y="147" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">+0.00 V</text>
+            </svg>
+
+            <!-- SVG LIVE: NON INVERTENTE -->
+            <svg id="svgNonInv" viewBox="0 0 460 225" style="display:none" role="img" aria-label="Schema dinamico sommatore non invertente">
+              <!-- R4 verso GND -->
+              <polyline points="82,102 82,84 102,84" fill="none" stroke="#526878" stroke-width="2.2"/>
+              <line x1="70" y1="102" x2="94" y2="102" stroke="#526878" stroke-width="2.2"/>
+              <line x1="74" y1="107" x2="90" y2="107" stroke="#526878" stroke-width="1.8"/>
+              <line x1="78" y1="112" x2="86" y2="112" stroke="#526878" stroke-width="1.5"/>
+              <rect x="102" y="74" width="52" height="20" rx="3" fill="#fff3e6" stroke="#b65a19" stroke-width="2"/>
+              <text id="niR4" x="128" y="88" text-anchor="middle" font-size="10.8" font-weight="700" fill="#9a4412">10 k&Omega;</text>
+              <line x1="154" y1="84" x2="212" y2="84" stroke="#b65a19" stroke-width="2.4"/>
+              <circle cx="176" cy="84" r="4" fill="#b65a19"/>
+              <text id="niVminus" x="180" y="102" text-anchor="middle" font-size="9.8" font-weight="700" fill="#b65a19">V<tspan dy="-3" font-size="76%">&minus;</tspan><tspan dy="3"> = +0.00 V</tspan></text>
+
+              <!-- Retroazione R3 -->
+              <polyline points="176,84 176,34 232,34" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <rect x="232" y="24" width="60" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+              <text id="niR3" x="262" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5e57">10 k&Omega;</text>
+              <polyline points="292,34 352,34 352,120" fill="none" stroke="#087f76" stroke-width="2.5"/>
+              <circle cx="352" cy="120" r="4" fill="#087f76"/>
+
+              <!-- vs1 - R1 -->
+              <rect x="4" y="120" width="66" height="34" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+              <text x="37" y="133" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">v<tspan dy="2.5" font-size="76%">s1</tspan></text>
+              <text id="niVs1" x="37" y="148" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">+0.00 V</text>
+              <line x1="70" y1="137" x2="90" y2="137" stroke="#126aab" stroke-width="2.5"/>
+              <rect x="90" y="127" width="52" height="20" rx="3" fill="#fff" stroke="#126aab" stroke-width="2"/>
+              <text id="niR1" x="116" y="141" text-anchor="middle" font-size="10.8" font-weight="700" fill="#064e84">20 k&Omega;</text>
+              <polyline points="142,137 170,137 170,158" fill="none" stroke="#126aab" stroke-width="2.4"/>
+
+              <!-- vs2 - R2 -->
+              <rect x="4" y="172" width="66" height="34" rx="5" fill="#f3efff" stroke="#c4b5fd"/>
+              <text x="37" y="185" text-anchor="middle" font-size="10" font-weight="700" fill="#5b21b6">v<tspan dy="2.5" font-size="76%">s2</tspan></text>
+              <text id="niVs2" x="37" y="200" text-anchor="middle" font-size="11.5" font-weight="800" fill="#7c3aed">+0.00 V</text>
+              <line x1="70" y1="189" x2="90" y2="189" stroke="#7c3aed" stroke-width="2.5"/>
+              <rect x="90" y="179" width="52" height="20" rx="3" fill="#fff" stroke="#7c3aed" stroke-width="2"/>
+              <text id="niR2" x="116" y="193" text-anchor="middle" font-size="10.8" font-weight="700" fill="#5b21b6">20 k&Omega;</text>
+              <polyline points="142,189 170,189 170,158" fill="none" stroke="#7c3aed" stroke-width="2.4"/>
+
+              <!-- Nodo V+ -->
+              <line x1="170" y1="158" x2="212" y2="158" stroke="#142c40" stroke-width="2.5"/>
+              <circle cx="170" cy="158" r="4.5" fill="#126aab"/>
+              <text id="niVplus" x="188" y="176" text-anchor="middle" font-size="9.8" font-weight="700" fill="#126aab">V<tspan dy="-3" font-size="76%">+</tspan><tspan dy="3"> = +0.00 V</tspan></text>
+
+              <!-- Op-Amp -->
+              <polygon points="212,60 212,180 320,120" fill="#fef2f2" stroke="#c81e1e" stroke-width="3" stroke-linejoin="round"/>
+              <text x="224" y="91" font-size="21" font-weight="800" fill="#b65a19">&minus;</text>
+              <text x="223" y="164" font-size="19" font-weight="800" fill="#126aab">+</text>
+              <text id="niNG" x="242" y="124" font-size="10.8" font-weight="700" fill="#991b1b">NG = 2.00</text>
+
+              <!-- Uscita Vu reale -->
+              <line id="niOutWire" x1="320" y1="120" x2="366" y2="120" stroke="#087f76" stroke-width="3"/>
+              <rect id="niOutBox" x="366" y="98" width="88" height="44" rx="6" fill="#087f76"/>
+              <text x="410" y="114" text-anchor="middle" font-size="10.2" font-weight="700" fill="#d7f7f3">v<tspan dy="2.5" font-size="76%">u</tspan><tspan dy="-2.5"> reale</tspan></text>
+              <text id="niVu" x="410" y="133" text-anchor="middle" font-size="12.5" font-weight="800" fill="#ffffff">+0.00 V</text>
+            </svg>
+          </div>
+          <div class="note-box" id="simNote">
+            <strong>Osserva il nodo sommatore:</strong> trascina il cursore magenta sull'oscilloscopio per ispezionare <span class="sym"><span class="v">v</span><sub>s1</sub></span>, <span class="sym"><span class="v">v</span><sub>s2</sub></span> e <span class="sym"><span class="v">v</span><sub>u</sub></span> reale istante per istante.
+          </div>
+        </div>
+      </div>
+
+      <!-- COLONNA DESTRA: OSCILLOSCOPIO + TRASFERIMENTO + METRICHE -->
+      <div class="sim-col">
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <h3 style="font-size:15px;color:var(--navy)">Oscilloscopio &amp; Caratteristica di Trasferimento</h3>
+              <div class="legend" style="margin-top:4px">
+                <span><i class="sw sw-s1"></i><span class="sym"><span class="v">v</span><sub>s1</sub></span>(t)</span>
+                <span><i class="sw sw-s2"></i><span class="sym"><span class="v">v</span><sub>s2</sub></span>(t)</span>
+                <span><i class="sw sw-out"></i><strong><span class="sym"><span class="v">v</span><sub>u</sub></span>(t) reale</strong></span>
+                <span><i class="sw sw-ideal"></i><span class="sym"><span class="v">v</span><sub>u</sub></span>(t) ideale</span>
+                <span><i class="sw sw-sat"></i>Limiti &plusmn;<span class="sym"><span class="v">V</span><sub>sat</sub></span></span>
+                <span><i class="sw sw-cur"></i>Istante attuale</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" id="btnScale" title="Alterna scala verticale automatica o fissa ±16 V">Scala Y: Auto</button>
+              <button type="button" id="btnPlay" class="teal-btn">&#10074;&#10074; Pausa</button>
+              <button type="button" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="dual-plots">
+            <div class="canvas-wrap"><canvas id="scopeCanvas" width="560" height="295"></canvas></div>
+            <div class="canvas-wrap"><canvas id="transferCanvas" width="320" height="295"></canvas></div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <small>Noise Gain &middot; Retroazione</small>
+              <strong id="mNG">NG = 2.00</strong>
+              <span class="sub-m" id="mBeta">&beta; = 0.500</span>
+            </div>
+            <div class="metric">
+              <small>Banda <span class="sym"><span class="v">f</span><sub>H</sub></span> &middot; Slew <span class="sym"><span class="v">f</span><sub>max</sub></span></small>
+              <strong id="mFH">500 kHz</strong>
+              <span class="sub-m" id="mFmax">f<sub>max</sub> = 26.5 kHz</span>
+            </div>
+            <div class="metric">
+              <small>Ingressi <span class="sym"><span class="v">v</span><sub>s1</sub></span> / <span class="sym"><span class="v">v</span><sub>s2</sub></span></small>
+              <strong id="mV1">+0.00 V</strong>
+              <span class="sub-m" id="mV2">v<sub>s2</sub> = +0.00 V</span>
+            </div>
+            <div class="metric m-lin" id="cardVu">
+              <small>Uscita <span class="sym"><span class="v">v</span><sub>u</sub></span>(t) reale</small>
+              <strong id="mVu">+0.00 V</strong>
+              <span class="sub-m" id="mVuId">ideale: +0.00 V</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  const GBW = 1e6;    // 1 MHz (uA741)
+  const SR  = 5e5;    // 0.5 V/us = 500000 V/s (uA741)
+
+  const state = {
+    topo: 'inv',      // 'inv' | 'noninv'
+    wf: 'sine',       // 'sine' | 'tri' | 'dc'
+    phase2: 1,        // 1 (0 deg) | -1 (180 deg)
+    unit: 'V',        // 'V' | 'mV'
+    model: 'real',    // 'real' | 'ideal'
+    autoScale: true,
+    r1: 20,           // kOhm
+    r2: 20,           // kOhm
+    rf: 10,           // kOhm (Rf in inv, R3 in noninv)
+    r4: 10,           // kOhm (R4 in noninv)
+    v1: 2.0,          // Volts (always stored in Volts)
+    v2: 4.0,          // Volts
+    freq: 1000,       // Hz
+    vsat: 10.5,       // Volts
+    playing: true,
+    cursorT: 0.25
+  };
+
+  const el = {
+    topoBtns: Array.from(document.querySelectorAll('.topo-btn')),
+    wfBtns: Array.from(document.querySelectorAll('.wf-btn')),
+    phBtns: Array.from(document.querySelectorAll('.ph-btn')),
+    unitBtns: Array.from(document.querySelectorAll('.unit-btn')),
+    modBtns: Array.from(document.querySelectorAll('.mod-btn')),
+    presetBtns: Array.from(document.querySelectorAll('[data-preset]')),
+    btnLoadPdf6: document.getElementById('btnLoadPdf6'),
+    btnLoadPdf7: document.getElementById('btnLoadPdf7'),
+    phaseSeg: document.getElementById('phaseSeg'),
+    slR1: document.getElementById('slR1'),
+    slR2: document.getElementById('slR2'),
+    slRf: document.getElementById('slRf'),
+    slR4: document.getElementById('slR4'),
+    slFreq: document.getElementById('slFreq'),
+    slV1: document.getElementById('slV1'),
+    slV2: document.getElementById('slV2'),
+    slVsat: document.getElementById('slVsat'),
+    lblRf: document.getElementById('lblRf'),
+    lblV1: document.getElementById('lblV1'),
+    lblV2: document.getElementById('lblV2'),
+    outR1: document.getElementById('outR1'),
+    outR2: document.getElementById('outR2'),
+    outRf: document.getElementById('outRf'),
+    outR4: document.getElementById('outR4'),
+    outFreq: document.getElementById('outFreq'),
+    outV1: document.getElementById('outV1'),
+    outV2: document.getElementById('outV2'),
+    outVsat: document.getElementById('outVsat'),
+    boxR4: document.getElementById('boxR4'),
+    boxFreq: document.getElementById('boxFreq'),
+    btnScale: document.getElementById('btnScale'),
+    btnPlay: document.getElementById('btnPlay'),
+    btnReset: document.getElementById('btnReset'),
+    scope: document.getElementById('scopeCanvas'),
+    transfer: document.getElementById('transferCanvas'),
+    liveModeBadge: document.getElementById('liveModeBadge'),
+    simNote: document.getElementById('simNote'),
+    svgInv: document.getElementById('svgInv'),
+    svgNonInv: document.getElementById('svgNonInv'),
+    invVs1: document.getElementById('invVs1'),
+    invVs2: document.getElementById('invVs2'),
+    invR1: document.getElementById('invR1'),
+    invR2: document.getElementById('invR2'),
+    invRf: document.getElementById('invRf'),
+    invI1: document.getElementById('invI1'),
+    invI2: document.getElementById('invI2'),
+    invIf: document.getElementById('invIf'),
+    invVminus: document.getElementById('invVminus'),
+    invNG: document.getElementById('invNG'),
+    invOutWire: document.getElementById('invOutWire'),
+    invOutBox: document.getElementById('invOutBox'),
+    invVu: document.getElementById('invVu'),
+    niVs1: document.getElementById('niVs1'),
+    niVs2: document.getElementById('niVs2'),
+    niR1: document.getElementById('niR1'),
+    niR2: document.getElementById('niR2'),
+    niR3: document.getElementById('niR3'),
+    niR4: document.getElementById('niR4'),
+    niVplus: document.getElementById('niVplus'),
+    niVminus: document.getElementById('niVminus'),
+    niNG: document.getElementById('niNG'),
+    niOutWire: document.getElementById('niOutWire'),
+    niOutBox: document.getElementById('niOutBox'),
+    niVu: document.getElementById('niVu'),
+    mNG: document.getElementById('mNG'),
+    mBeta: document.getElementById('mBeta'),
+    mFH: document.getElementById('mFH'),
+    mFmax: document.getElementById('mFmax'),
+    mV1: document.getElementById('mV1'),
+    mV2: document.getElementById('mV2'),
+    mVu: document.getElementById('mVu'),
+    mVuId: document.getElementById('mVuId'),
+    cardVu: document.getElementById('cardVu')
+  };
+
+  // Mappatura logaritmica frequenza: 100 Hz .. 500 kHz
+  const F_MIN = 100, F_MAX = 500000;
+  function sliderToFreq(pos){
+    const raw = F_MIN * Math.pow(F_MAX / F_MIN, pos / 100);
+    if(raw < 1000) return Math.round(raw / 10) * 10;
+    if(raw < 10000) return Math.round(raw / 100) * 100;
+    if(raw < 100000) return Math.round(raw / 500) * 500;
+    return Math.round(raw / 5000) * 5000;
+  }
+  function freqToSlider(f){
+    const clamped = Math.max(F_MIN, Math.min(F_MAX, f));
+    return Math.round(100 * Math.log(clamped / F_MIN) / Math.log(F_MAX / F_MIN));
+  }
+
+  function fmtFreq(f){
+    if(f >= 1e6) return (f / 1e6).toFixed(2) + ' MHz';
+    if(f >= 1000) return (f >= 100000 ? (f/1000).toFixed(0) : (f/1000).toFixed(1)) + ' kHz';
+    return Math.round(f) + ' Hz';
+  }
+
+  function fmtV(v, forceUnit){
+    const useMv = forceUnit === 'mV' || (forceUnit !== 'V' && state.unit === 'mV');
+    if(useMv){
+      const mv = v * 1000;
+      const s = Math.abs(mv) < 0.05 ? 0 : mv;
+      return (s > 0 ? '+' : (s < 0 ? '−' : '')) + Math.abs(s).toFixed(1) + ' mV';
+    }
+    const s = Math.abs(v) < 0.0005 ? 0 : v;
+    const dec = Math.abs(s) < 0.5 && s !== 0 ? 3 : 2;
+    return (s > 0 ? '+' : (s < 0 ? '−' : '')) + Math.abs(s).toFixed(dec) + ' V';
+  }
+
+  function fmtMag(v){
+    if(state.unit === 'mV'){
+      const mv = v * 1000;
+      return (state.wf === 'dc' ? (mv > 0 ? '+' : (mv < 0 ? '−' : '')) : '') + Math.abs(mv).toFixed(0) + ' mV';
+    }
+    return (state.wf === 'dc' ? (v > 0 ? '+' : (v < 0 ? '−' : '')) : '') + Math.abs(v).toFixed(1) + ' V';
+  }
+
+  function fmtCurr(mA){
+    if(Math.abs(mA) < 0.05) return (mA * 1000).toFixed(1) + ' µA';
+    return mA.toFixed(2) + ' mA';
+  }
+
+  function circuitParams(){
+    const { topo, r1, r2, rf, r4 } = state;
+    if(topo === 'inv'){
+      const rPar = (r1 * r2) / (r1 + r2);
+      const beta = rPar / (rPar + rf);
+      const ng = 1 / beta;
+      const k1 = -rf / r1;
+      const k2 = -rf / r2;
+      const slope = -rf / rPar; // vu_id / v_eq
+      return { beta, ng, k1, k2, slope, fH: beta * GBW };
+    } else {
+      const beta = r4 / (r3Val() + r4);
+      const ng = 1 / beta;
+      const k1 = ng * (r2 / (r1 + r2));
+      const k2 = ng * (r1 / (r1 + r2));
+      const slope = ng;         // vu_id / v_eq
+      return { beta, ng, k1, k2, slope, fH: beta * GBW };
+    }
+  }
+  function r3Val(){ return state.rf; }
+
+  function evalWave(t){
+    if(state.wf === 'dc') return 1;
+    const p = ((t % 1) + 1) % 1;
+    return state.wf === 'sine'
+      ? Math.sin(2 * Math.PI * p)
+      : (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * p));
+  }
+
+  function evalInputs(t){
+    if(state.wf === 'dc'){
+      return { vs1: state.v1, vs2: state.v2 };
+    }
+    const w = evalWave(t);
+    return { vs1: state.v1 * w, vs2: state.v2 * state.phase2 * w };
+  }
+
+  function evalMillman(vs1, vs2){
+    return (state.r2 * vs1 + state.r1 * vs2) / (state.r1 + state.r2);
+  }
+
+  // Simula 2 periodi in regime permanente (con 3 periodi di riscaldamento per GBW + Slew Rate)
+  function computeTrace(){
+    const p = circuitParams();
+    const stepsPerCycle = 200;
+    const displayCycles = 2;
+    const warmupCycles = 3;
+    const Ndisp = stepsPerCycle * displayCycles;
+    const Ntot = stepsPerCycle * (warmupCycles + displayCycles);
+
+    const ts = new Float64Array(Ndisp + 1);
+    const s1 = new Float64Array(Ndisp + 1);
+    const s2 = new Float64Array(Ndisp + 1);
+    const veq = new Float64Array(Ndisp + 1);
+    const vuIdeal = new Float64Array(Ndisp + 1);
+    const vuReal = new Float64Array(Ndisp + 1);
+
+    let maxIdealPeak = 0;
+    let clipped = false;
+    let slewLimited = false;
+    let gbwAttenuated = false;
+
+    if(state.wf === 'dc'){
+      const inp = evalInputs(0);
+      const vId = p.k1 * inp.vs1 + p.k2 * inp.vs2;
+      const vR = Math.max(-state.vsat, Math.min(state.vsat, vId));
+      const vEq = evalMillman(inp.vs1, inp.vs2);
+      clipped = Math.abs(vId) > state.vsat + 1e-4;
+      maxIdealPeak = Math.abs(vId);
+      for(let i = 0; i <= Ndisp; i++){
+        ts[i] = (i / stepsPerCycle);
+        s1[i] = inp.vs1;
+        s2[i] = inp.vs2;
+        veq[i] = vEq;
+        vuIdeal[i] = vId;
+        vuReal[i] = vR;
+      }
+      return { p, ts, s1, s2, veq, vuIdeal, vuReal, clipped, slewLimited, gbwAttenuated, maxIdealPeak };
+    }
+
+    const T = 1 / state.freq;
+    const dt = T / stepsPerCycle;
+    const tau = 1 / (2 * Math.PI * p.fH);
+    const alpha = state.model === 'real' ? (1 - Math.exp(-dt / tau)) : 1.0;
+    const maxDv = state.model === 'real' ? (SR * dt) : 1e9;
+
+    let vCur = 0;
+    const startIdx = warmupCycles * stepsPerCycle;
+    let maxRealPeak = 0;
+
+    for(let i = 0; i <= Ntot; i++){
+      const tNorm = i / stepsPerCycle;
+      const inp = evalInputs(tNorm);
+      const vId = p.k1 * inp.vs1 + p.k2 * inp.vs2;
+
+      let vNext;
+      if(state.model === 'ideal'){
+        vNext = Math.max(-state.vsat, Math.min(state.vsat, vId));
+      } else {
+        let dv = (vId - vCur) * alpha;
+        if(Math.abs(dv) > maxDv){
+          if(i >= startIdx) slewLimited = true;
+          dv = Math.sign(dv) * maxDv;
+        }
+        vNext = vCur + dv;
+        if(Math.abs(vNext) > state.vsat){
+          if(i >= startIdx) clipped = true;
+          vNext = Math.sign(vNext) * state.vsat;
+        }
+      }
+      vCur = vNext;
+
+      if(i >= startIdx){
+        const k = i - startIdx;
+        ts[k] = k / stepsPerCycle;
+        s1[k] = inp.vs1;
+        s2[k] = inp.vs2;
+        veq[k] = evalMillman(inp.vs1, inp.vs2);
+        vuIdeal[k] = vId;
+        vuReal[k] = vCur;
+        if(Math.abs(vId) > maxIdealPeak) maxIdealPeak = Math.abs(vId);
+        if(Math.abs(vCur) > maxRealPeak) maxRealPeak = Math.abs(vCur);
+        if(state.model === 'ideal' && Math.abs(vId) > state.vsat + 1e-4) clipped = true;
+      }
+    }
+
+    if(state.model === 'real' && !clipped && !slewLimited && maxIdealPeak > 1e-4 && (maxRealPeak / maxIdealPeak) < 0.96){
+      gbwAttenuated = true;
+    }
+
+    return { p, ts, s1, s2, veq, vuIdeal, vuReal, clipped, slewLimited, gbwAttenuated, maxIdealPeak };
+  }
+
+  function syncSlidersToUnit(){
+    const isDc = state.wf === 'dc';
+    if(state.unit === 'mV'){
+      el.slV1.min = isDc ? -200 : 0;
+      el.slV1.max = 200;
+      el.slV1.step = 5;
+      el.slV2.min = isDc ? -200 : 0;
+      el.slV2.max = 200;
+      el.slV2.step = 5;
+      el.slV1.value = Math.round(state.v1 * 1000);
+      el.slV2.value = Math.round(state.v2 * 1000);
+    } else {
+      el.slV1.min = isDc ? -10 : 0;
+      el.slV1.max = 10;
+      el.slV1.step = 0.2;
+      el.slV2.min = isDc ? -10 : 0;
+      el.slV2.max = 10;
+      el.slV2.step = 0.2;
+      el.slV1.value = state.v1.toFixed(1);
+      el.slV2.value = state.v2.toFixed(1);
+    }
+  }
+
+  function updateUI(){
+    el.topoBtns.forEach(b => b.classList.toggle('active', b.dataset.topo === state.topo));
+    el.wfBtns.forEach(b => b.classList.toggle('active', b.dataset.wf === state.wf));
+    el.phBtns.forEach(b => b.classList.toggle('active', +b.dataset.ph === state.phase2));
+    el.unitBtns.forEach(b => b.classList.toggle('active', b.dataset.unit === state.unit));
+    el.modBtns.forEach(b => b.classList.toggle('active', b.dataset.mod === state.model));
+
+    const isInv = state.topo === 'inv';
+    const isDc = state.wf === 'dc';
+    el.svgInv.style.display = isInv ? '' : 'none';
+    el.svgNonInv.style.display = isInv ? 'none' : '';
+    el.boxR4.style.display = isInv ? 'none' : '';
+    el.boxFreq.style.display = isDc ? 'none' : '';
+    el.phaseSeg.style.opacity = isDc ? '0.45' : '1';
+    el.phaseSeg.style.pointerEvents = isDc ? 'none' : '';
+
+    el.lblRf.innerHTML = isInv
+      ? 'Retroazione <span class="sym"><span class="v">R</span><sub>f</sub></span>'
+      : 'Retroazione <span class="sym"><span class="v">R</span><sub>3</sub></span>';
+    el.lblV1.innerHTML = (isDc ? 'DC ' : 'Ampiezza ') + '<span class="sym"><span class="v">v</span><sub>s1</sub></span>';
+    el.lblV2.innerHTML = (isDc ? 'DC ' : 'Ampiezza ') + '<span class="sym"><span class="v">v</span><sub>s2</sub></span>';
+
+    syncSlidersToUnit();
+    el.slR1.value = state.r1;
+    el.slR2.value = state.r2;
+    el.slRf.value = state.rf;
+    el.slR4.value = state.r4;
+    el.slFreq.value = freqToSlider(state.freq);
+    el.slVsat.value = state.vsat;
+
+    el.outR1.textContent = state.r1 + ' kΩ';
+    el.outR2.textContent = state.r2 + ' kΩ';
+    el.outRf.textContent = state.rf + ' kΩ';
+    el.outR4.textContent = state.r4 + ' kΩ';
+    el.outFreq.textContent = fmtFreq(state.freq);
+    el.outV1.textContent = fmtMag(state.v1);
+    el.outV2.textContent = fmtMag(state.v2);
+    el.outVsat.textContent = '±' + state.vsat.toFixed(1) + ' V';
+
+    el.btnScale.textContent = state.autoScale ? 'Scala Y: Auto' : 'Scala Y: ±16 V';
+    el.btnScale.classList.toggle('active', state.autoScale);
+    el.btnPlay.innerHTML = state.playing && !isDc ? '&#10074;&#10074; Pausa' : '&#9654; Avvia';
+  }
+
+  function setupHiDPI(canvas, h){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(canvas.parentElement.clientWidth));
+    if(canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)){
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.height = h + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function chooseYMax(trace){
+    if(!state.autoScale) return 16;
+    let peak = Math.max(Math.abs(state.v1), Math.abs(state.v2), trace.maxIdealPeak);
+    if(trace.clipped) peak = Math.max(peak, state.vsat * 1.15);
+    const steps = [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 12, 16, 24];
+    const target = peak * 1.25;
+    for(const s of steps){
+      if(s >= target) return s;
+    }
+    return 24;
+  }
+
+  function fmtAxisTick(v, yMax){
+    if(yMax <= 0.5) return Math.round(v * 1000) + 'mV';
+    if(yMax <= 2) return v.toFixed(1) + 'V';
+    return Math.round(v) + 'V';
+  }
+
+  function drawScope(trace, idxNow){
+    const { ctx, w, h } = setupHiDPI(el.scope, 290);
+    const pad = { l: 48, r: 16, t: 22, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+    const yMax = chooseYMax(trace), yMin = -yMax;
+    const xOf = t => pad.l + (t / 2) * pw;
+    const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    // Griglia orizzontale (8 divisioni)
+    ctx.font = '10.5px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for(let i = -4; i <= 4; i++){
+      const v = (i / 4) * yMax;
+      const y = yOf(v);
+      ctx.beginPath();
+      ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y);
+      ctx.strokeStyle = i === 0 ? '#94a3b8' : '#e2ebf1';
+      ctx.lineWidth = i === 0 ? 1.4 : 1;
+      ctx.stroke();
+      ctx.fillStyle = '#526878';
+      ctx.fillText(fmtAxisTick(v, yMax), pad.l - 6, y);
+    }
+
+    // Griglia verticale (0..2T)
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for(let i = 0; i <= 8; i++){
+      const x = xOf(i * 0.25);
+      ctx.beginPath();
+      ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b);
+      ctx.strokeStyle = (i % 4 === 0) ? '#cbd5e1' : '#e8eff4';
+      ctx.stroke();
+      if(i % 2 === 0){
+        ctx.fillStyle = '#526878';
+        ctx.fillText(i === 0 ? '0' : (i === 4 ? 'T' : (i === 8 ? '2T' : (i / 4) + 'T')), x, h - pad.b + 6);
+      }
+    }
+
+    // Limiti ±Vsat (solo se visibili in scala)
+    if(state.vsat <= yMax * 1.02){
+      ctx.save();
+      ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = '#b65a19';
+      ctx.lineWidth = 1.4;
+      [state.vsat, -state.vsat].forEach(vs => {
+        const yy = yOf(vs);
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy); ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    const drawCurve = (arr, color, width, dash) => {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+      if(dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for(let i = 0; i < arr.length; i++){
+        const x = xOf(trace.ts[i]);
+        const y = yOf(arr[i]);
+        if(i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // Ingressi vs1 e vs2
+    drawCurve(trace.s1, '#126aab', 2.0, null);
+    drawCurve(trace.s2, '#7c3aed', 2.0, null);
+
+    // vu ideale (tratteggiata quando diversa dalla reale)
+    if(trace.clipped || trace.slewLimited || trace.gbwAttenuated){
+      drawCurve(trace.vuIdeal, '#64748b', 1.8, [5, 4]);
+    }
+
+    // vu reale (spessa e nitida)
+    const outCol = trace.clipped ? '#c0266a' : (trace.slewLimited || trace.gbwAttenuated ? '#b65a19' : '#087f76');
+    drawCurve(trace.vuReal, outCol, 3.0, null);
+
+    // Cursore temporale magenta
+    const xc = xOf(trace.ts[idxNow]);
+    ctx.save();
+    ctx.setLineDash([3, 3]); ctx.strokeStyle = '#c0266a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(xc, pad.t); ctx.lineTo(xc, h - pad.b); ctx.stroke();
+    ctx.restore();
+
+    const clampY = v => yOf(Math.max(yMin, Math.min(yMax, v)));
+    [
+      [trace.s1[idxNow], '#126aab', 4.5],
+      [trace.s2[idxNow], '#7c3aed', 4.5],
+      [trace.vuReal[idxNow], outCol, 5.5]
+    ].forEach(([val, col, rad]) => {
+      ctx.beginPath(); ctx.arc(xc, clampY(val), rad, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+    });
+  }
+
+  function drawTransfer(trace, idxNow){
+    const { ctx, w, h } = setupHiDPI(el.transfer, 290);
+    const pad = { l: 46, r: 16, t: 24, b: 28 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    const yMax = chooseYMax(trace), yMin = -yMax;
+    const xMax = Math.max(0.05, yMax / Math.max(0.8, Math.min(4, Math.abs(trace.p.slope))));
+    const xMin = -xMax;
+    const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+    const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.font = '10px system-ui, sans-serif';
+    for(let i = -2; i <= 2; i++){
+      const vx = (i / 2) * xMax;
+      const x = xOf(vx);
+      ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, h - pad.b);
+      ctx.strokeStyle = i === 0 ? '#94a3b8' : '#e4edf3'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(fmtAxisTick(vx, xMax), x, h - pad.b + 6);
+    }
+    for(let i = -2; i <= 2; i++){
+      const vy = (i / 2) * yMax;
+      const y = yOf(vy);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(w - pad.r, y);
+      ctx.strokeStyle = i === 0 ? '#94a3b8' : '#e4edf3'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmtAxisTick(vy, yMax), pad.l - 5, y);
+    }
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top'; ctx.fillStyle = '#172b3b';
+    ctx.font = 'bold 11.2px system-ui, sans-serif';
+    ctx.fillText('Trasferimento Vu(Veq)', pad.l, 6);
+
+    ctx.save();
+    ctx.beginPath(); ctx.rect(pad.l, pad.t, pw, ph); ctx.clip();
+
+    // Caratteristica statica ideale con saturazione
+    ctx.beginPath();
+    for(let i = 0; i <= 160; i++){
+      const vx = xMin + (i / 160) * (xMax - xMin);
+      const vy = Math.max(-state.vsat, Math.min(state.vsat, trace.p.slope * vx));
+      if(i === 0) ctx.moveTo(xOf(vx), yOf(vy)); else ctx.lineTo(xOf(vx), yOf(vy));
+    }
+    ctx.strokeStyle = '#087f76'; ctx.lineWidth = 2.6; ctx.stroke();
+
+    // Traiettoria dinamica (ciclo aperto in presenza di SR o sfasamento GBW)
+    if(state.wf !== 'dc' && (trace.slewLimited || trace.gbwAttenuated)){
+      ctx.beginPath();
+      const half = Math.floor(trace.ts.length / 2);
+      for(let i = 0; i <= half; i++){
+        const px = xOf(trace.veq[i]);
+        const py = yOf(trace.vuReal[i]);
+        if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = '#b65a19'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.restore();
+
+    // Punto di lavoro attuale
+    const curX = Math.max(xMin, Math.min(xMax, trace.veq[idxNow]));
+    const curY = Math.max(yMin, Math.min(yMax, trace.vuReal[idxNow]));
+    const ptCol = trace.clipped ? '#c0266a' : (trace.slewLimited || trace.gbwAttenuated ? '#b65a19' : '#087f76');
+    ctx.beginPath(); ctx.arc(xOf(curX), yOf(curY), 5.5, 0, Math.PI * 2);
+    ctx.fillStyle = ptCol; ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+  }
+
+  function render(){
+    const trace = computeTrace();
+    const idxNow = Math.max(0, Math.min(trace.ts.length - 1, Math.round((state.cursorT / 2) * (trace.ts.length - 1))));
+    const vs1Now = trace.s1[idxNow];
+    const vs2Now = trace.s2[idxNow];
+    const vuNow  = trace.vuReal[idxNow];
+    const vuIdNow = trace.vuIdeal[idxNow];
+    const p = trace.p;
+
+    // Stato operativo e colori
+    let modeText = 'ZONA LINEARE';
+    let badgeCls = 'badge-teal';
+    let cardCls  = 'm-lin';
+    let outCol   = '#087f76';
+    let noteHtml = '';
+
+    if(trace.clipped){
+      modeText = 'SATURAZIONE (CLIPPING)';
+      badgeCls = 'badge-mag';
+      cardCls  = 'm-sat';
+      outCol   = '#c0266a';
+      noteHtml = '<strong>Clipping attivo:</strong> l\'uscita ideale supera &plusmn;' + state.vsat.toFixed(1) + ' V; i picchi vengono tagliati e il cortocircuito virtuale non è più valido durante la saturazione.';
+    } else if(trace.slewLimited){
+      modeText = 'LIMITE SLEW RATE (0.5 V/µs)';
+      badgeCls = 'badge-orange';
+      cardCls  = 'm-warn';
+      outCol   = '#b65a19';
+      noteHtml = '<strong>Distorsione da Slew Rate:</strong> la pendenza richiesta supera 0.5 V/&mu;s; <strong>v<sub>u</sub> reale</strong> (arancione) insegue a rampa triangolare rispetto a <strong>v<sub>u</sub> ideale</strong> (tratteggiata).';
+    } else if(trace.gbwAttenuated){
+      modeText = 'ATTENUAZIONE GBW (f vicino a fH)';
+      badgeCls = 'badge-orange';
+      cardCls  = 'm-warn';
+      outCol   = '#b65a19';
+      noteHtml = '<strong>Taglio in frequenza (GBW):</strong> a ' + fmtFreq(state.freq) + ' il polo dominante del &mu;A741 (' + fmtFreq(p.fH) + ') attenua e sfasa <strong>v<sub>u</sub> reale</strong>.';
+    } else {
+      noteHtml = state.topo === 'inv'
+        ? '<strong>Massa virtuale attiva:</strong> V<sup>&minus;</sup> &approx; 0 V isola le sorgenti; v<sub>u</sub> = &minus;(R<sub>f</sub>/R<sub>1</sub>)v<sub>s1</sub> &minus; (R<sub>f</sub>/R<sub>2</sub>)v<sub>s2</sub>.'
+        : '<strong>Sommatore in fase (Millman):</strong> V<sup>+</sup> media i due ingressi e la rete R<sub>3</sub>&ndash;R<sub>4</sub> amplifica con guadagno NG = ' + p.ng.toFixed(2) + '.';
+    }
+
+    el.liveModeBadge.textContent = modeText;
+    el.liveModeBadge.className = 'badge ' + badgeCls;
+    el.simNote.innerHTML = noteHtml;
+
+    // Aggiorna SVG live
+    if(state.topo === 'inv'){
+      const rPar = (state.r1 * state.r2) / (state.r1 + state.r2);
+      // Stima tensione nodo V- (0 in lineare, sbilanciata in saturazione)
+      const vMinus = trace.clipped
+        ? ((vs1Now / state.r1 + vs2Now / state.r2 + vuNow / state.rf) / (1 / state.r1 + 1 / state.r2 + 1 / state.rf))
+        : 0;
+      const i1 = (vs1Now - vMinus) / state.r1; // mA
+      const i2 = (vs2Now - vMinus) / state.r2; // mA
+      const iF = (vMinus - vuNow) / state.rf;  // mA
+
+      el.invVs1.textContent = fmtV(vs1Now);
+      el.invVs2.textContent = fmtV(vs2Now);
+      el.invR1.textContent = state.r1 + ' kΩ';
+      el.invR2.textContent = state.r2 + ' kΩ';
+      el.invRf.textContent = state.rf + ' kΩ';
+      el.invI1.textContent = 'I1 = ' + fmtCurr(i1);
+      el.invI2.textContent = 'I2 = ' + fmtCurr(i2);
+      el.invIf.textContent = 'If = ' + fmtCurr(iF);
+      el.invVminus.textContent = 'V⁻ = ' + fmtV(vMinus);
+      el.invNG.textContent = 'NG = ' + p.ng.toFixed(2);
+      el.invVu.textContent = fmtV(vuNow);
+      el.invOutWire.setAttribute('stroke', outCol);
+      el.invOutBox.setAttribute('fill', outCol);
+    } else {
+      const vPlus = evalMillman(vs1Now, vs2Now);
+      const vMinus = vuNow * p.beta;
+      el.niVs1.textContent = fmtV(vs1Now);
+      el.niVs2.textContent = fmtV(vs2Now);
+      el.niR1.textContent = state.r1 + ' kΩ';
+      el.niR2.textContent = state.r2 + ' kΩ';
+      el.niR3.textContent = state.rf + ' kΩ';
+      el.niR4.textContent = state.r4 + ' kΩ';
+      el.niVplus.textContent = 'V⁺ = ' + fmtV(vPlus);
+      el.niVminus.textContent = 'V⁻ = ' + fmtV(vMinus);
+      el.niNG.textContent = 'NG = ' + p.ng.toFixed(2);
+      el.niVu.textContent = fmtV(vuNow);
+      el.niOutWire.setAttribute('stroke', outCol);
+      el.niOutBox.setAttribute('fill', outCol);
+    }
+
+    // Metriche
+    const vRefPeak = Math.min(state.vsat, Math.max(1e-4, trace.maxIdealPeak));
+    const fMaxSr = SR / (2 * Math.PI * vRefPeak);
+    el.mNG.textContent = 'NG = ' + p.ng.toFixed(2);
+    el.mBeta.textContent = 'β = ' + p.beta.toFixed(3);
+    el.mFH.textContent = fmtFreq(p.fH);
+    el.mFmax.innerHTML = 'f<sub>max</sub>(SR) = ' + (fMaxSr > 2e6 ? '> 2 MHz' : fmtFreq(fMaxSr));
+    el.mV1.textContent = fmtV(vs1Now);
+    el.mV2.innerHTML = 'v<sub>s2</sub> = ' + fmtV(vs2Now);
+    el.mVu.textContent = fmtV(vuNow);
+    el.mVuId.textContent = 'ideale: ' + fmtV(vuIdNow);
+    el.cardVu.className = 'metric ' + cardCls;
+
+    drawScope(trace, idxNow);
+    drawTransfer(trace, idxNow);
+  }
+
+  function applyPreset(name){
+    state.wf = 'sine';
+    state.playing = true;
+    state.model = 'real';
+    state.autoScale = true;
+    if(name === 'pdf6'){
+      Object.assign(state, { topo:'inv', unit:'mV', phase2:1, r1:20, r2:20, rf:10, r4:10, v1:0.02, v2:0.08, freq:100, vsat:10.5 });
+    } else if(name === 'opp'){
+      Object.assign(state, { topo:'inv', unit:'V', phase2:-1, r1:20, r2:20, rf:10, r4:10, v1:2.0, v2:6.0, freq:1000, vsat:10.5 });
+    } else if(name === 'noninv'){
+      Object.assign(state, { topo:'noninv', unit:'V', phase2:1, r1:20, r2:20, rf:10, r4:10, v1:2.0, v2:3.0, freq:1000, vsat:12.0 });
+    } else if(name === 'clip'){
+      Object.assign(state, { topo:'inv', unit:'V', phase2:1, r1:10, r2:10, rf:30, r4:10, v1:2.6, v2:2.6, freq:1000, vsat:10.5 });
+    } else if(name === 'slew'){
+      Object.assign(state, { topo:'inv', unit:'V', phase2:1, r1:10, r2:10, rf:20, r4:10, v1:2.5, v2:2.5, freq:25000, vsat:10.5 });
+    }
+    updateUI();
+    render();
+  }
+
+  // Event listeners
+  el.topoBtns.forEach(b => b.addEventListener('click', () => { state.topo = b.dataset.topo; updateUI(); render(); }));
+  el.wfBtns.forEach(b => b.addEventListener('click', () => {
+    state.wf = b.dataset.wf;
+    if(state.wf !== 'dc'){ state.v1 = Math.abs(state.v1); state.v2 = Math.abs(state.v2); }
+    updateUI(); render();
+  }));
+  el.phBtns.forEach(b => b.addEventListener('click', () => { state.phase2 = +b.dataset.ph; updateUI(); render(); }));
+  el.modBtns.forEach(b => b.addEventListener('click', () => { state.model = b.dataset.mod; updateUI(); render(); }));
+  el.unitBtns.forEach(b => b.addEventListener('click', () => {
+    if(state.unit === b.dataset.unit) return;
+    state.unit = b.dataset.unit;
+    if(state.unit === 'mV'){ state.v1 = 0.02; state.v2 = 0.08; }
+    else { state.v1 = 2.0; state.v2 = 4.0; }
+    updateUI(); render();
+  }));
+
+  el.slR1.addEventListener('input', e => { state.r1 = +e.target.value; updateUI(); render(); });
+  el.slR2.addEventListener('input', e => { state.r2 = +e.target.value; updateUI(); render(); });
+  el.slRf.addEventListener('input', e => { state.rf = +e.target.value; updateUI(); render(); });
+  el.slR4.addEventListener('input', e => { state.r4 = +e.target.value; updateUI(); render(); });
+  el.slFreq.addEventListener('input', e => { state.freq = sliderToFreq(+e.target.value); updateUI(); render(); });
+  el.slV1.addEventListener('input', e => { state.v1 = state.unit === 'mV' ? (+e.target.value / 1000) : (+e.target.value); updateUI(); render(); });
+  el.slV2.addEventListener('input', e => { state.v2 = state.unit === 'mV' ? (+e.target.value / 1000) : (+e.target.value); updateUI(); render(); });
+  el.slVsat.addEventListener('input', e => { state.vsat = +e.target.value; updateUI(); render(); });
+
+  el.btnScale.addEventListener('click', () => { state.autoScale = !state.autoScale; updateUI(); render(); });
+  el.btnPlay.addEventListener('click', () => {
+    if(state.wf === 'dc') return;
+    state.playing = !state.playing;
+    updateUI();
+  });
+  el.btnReset.addEventListener('click', () => {
+    Object.assign(state, {
+      topo:'inv', wf:'sine', phase2:1, unit:'V', model:'real', autoScale:true,
+      r1:20, r2:20, rf:10, r4:10, v1:2.0, v2:4.0, freq:1000, vsat:10.5, playing:true, cursorT:0.25
+    });
+    updateUI(); render();
+  });
+
+  el.presetBtns.forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+
+  if(el.btnLoadPdf6){
+    el.btnLoadPdf6.addEventListener('click', () => {
+      applyPreset('pdf6');
+      document.getElementById('laboratorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  if(el.btnLoadPdf7){
+    el.btnLoadPdf7.addEventListener('click', () => {
+      applyPreset('noninv');
+      document.getElementById('laboratorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Dragging cursore sull'oscilloscopio
+  let dragging = false;
+  function scrub(e){
+    const rect = el.scope.getBoundingClientRect();
+    const rel = (e.clientX - rect.left - 48) / Math.max(1, rect.width - 64);
+    state.cursorT = Math.min(2, Math.max(0, rel * 2));
+    state.playing = false;
+    updateUI(); render();
+  }
+  el.scope.addEventListener('pointerdown', e => { dragging = true; el.scope.setPointerCapture(e.pointerId); scrub(e); });
+  el.scope.addEventListener('pointermove', e => { if(dragging) scrub(e); });
+  el.scope.addEventListener('pointerup', () => { dragging = false; });
+
+  let lastTs = performance.now();
+  function tick(ts){
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if(state.playing && state.wf !== 'dc'){
+      state.cursorT = (state.cursorT + dt * 0.35) % 2;
+      render();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('resize', render);
+  updateUI(); render();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
