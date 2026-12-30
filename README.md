@@ -15,8 +15,24 @@ Le simulazioni sono realizzate con **HTML, CSS e JavaScript** e non richiedono p
 | Generatore astabile | `generatore-astabile.html` | Onda quadra, duty cycle, simulazione e progetto guidato |
 | Generatore di onda triangolare | `generatore-onda-triangolare.html` | Trigger di Schmitt e integratore, onda triangolare e dente di sega |
 | Circuito monostabile | `circuito-monostabile.html` | Generazione di un impulso di durata controllata |
+| Amplificatore non invertente | `amplificatore-non-invertente.html` | Retroazione negativa, guadagno `1 + R2/R1`, tre dimostrazioni, simulatore ed esercizio svolto |
 
 La pagina `index.html` costituisce l'accesso principale al laboratorio; i moduli possono essere aperti anche autonomamente.
+
+## Amplificatore non invertente
+
+La pagina `amplificatore-non-invertente.html` è dedicata all'amplificatore operazionale in configurazione non invertente: il segnale di ingresso è applicato al morsetto non invertente (+), mentre la rete `R1`-`R2` riporta una frazione della tensione di uscita sul morsetto invertente (−), realizzando la retroazione negativa.
+
+Contenuti della pagina:
+
+- **Schema elettrico fondamentale** con ingressi, rete di retroazione e uscita, affiancato dalle caratteristiche in zona lineare: segnale in fase, guadagno minimo unitario, resistenza di ingresso elevatissima e assenza di massa virtuale.
+- **Guadagno in zona lineare:** `Av = Vout / Vin = 1 + R2 / R1`, con guadagno sempre maggiore o uguale a 1 e uscita in fase con l'ingresso.
+- **Tre dimostrazioni della formula:** metodo del cortocircuito virtuale, calcolo resistivo diretto e teoria della reazione.
+- **Laboratorio virtuale in tempo reale:** segnale sinusoidale, triangolare o continuo manuale, regolazione di `R1`, `R2`, ampiezza e saturazione, oscilloscopio con ingresso e uscita, caratteristica di trasferimento e preset Buffer, Amplificatore e Saturazione.
+- **Esercizio svolto di riferimento** con la dispensa `AmpOpLineari_5.pdf` (5 pagine), accessibile tramite i pulsanti **Apri PDF** e **Scarica**.
+- **Stampa o salvataggio in PDF** dei contenuti teorici.
+
+Il modulo è raggiungibile dal menu di `index.html` alla voce **Amplificatore non invertente**, accanto agli altri moduli sulle applicazioni lineari dell'amplificatore operazionale, e può essere aperto anche autonomamente.
 
 ## Apertura del laboratorio
 
