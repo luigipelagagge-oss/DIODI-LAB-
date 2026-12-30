@@ -23,6 +23,7 @@ Sviluppare un percorso unitario sulle applicazioni non lineari degli Op-Amp, con
 - **`generatore-onda-triangolare.html`:** aggiunto il riquadro per `Generatori_di_onda_triangolare.pdf` (7 pagine), lasciando invariati teoria, simulatore, progetto guidato e quiz. La sintassi JavaScript della variante è stata controllata; non è stata svolta una verifica visiva nel browser.
 - **`index.html`:** integrato il modulo Amplificatore non invertente con voce di menu, riquadro iframe, classi CSS e gestione della modalità, sul modello dei moduli lineari esistenti. Pubblicato con il commit `7ea834a` su `main` e verificato su GitHub Pages. L'utente ha poi aggiunto nello stesso modo il modulo Amplificatore sommatore (modalità `summing`), con `amplificatore-sommatore.html` e le dispense `AmpOpLineari_6.pdf` e `AmpOpLineari_7.pdf`.
 - **`README.md`:** aggiunte le sezioni Amplificatore non invertente e Amplificatore sommatore, le rispettive voci nella tabella dei moduli, l'elenco delle pagine delle applicazioni lineari nella struttura del repository e il collegamento corretto alla nota di progetto. Verificati i conteggi delle pagine delle dispense: `AmpOpLineari_5.pdf` (5), `AmpOpLineari_6.pdf` (4), `AmpOpLineari_7.pdf` (4).
+- **Manutenzione del repository:** rimossi i file di backup `index.old`, `amplificatore-sommatore.old` e `buffer-reazione-negativa_old.html` (la cronologia Git li conserva); rinominata `NOTA_PROGETTO.md aggiornata.md` in `NOTA_PROGETTO.md` e aggiornato il collegamento nel README. Aggiunto `verifica-collegamenti.py`, che controlla i riferimenti locali delle pagine HTML, decodifica i nomi con spazi e parentesi e termina con codice 1 se trova file mancanti; il controllo è documentato tra i passi di pubblicazione.
 
 ## Stato delle pubblicazioni
 
@@ -45,8 +46,6 @@ Le versioni HTML sono state preparate e consegnate come file scaricabili. L'inte
 - Verificare in esecuzione le pagine `comparatori-a-finestra.html`, `trigger-di-schmitt.html` e `circuito-monostabile.html`: i nomi sono confermati dal README originale, ma i loro sorgenti non sono stati esaminati in questa fase.
 - Controllare i collegamenti alle risorse `.jpeg`, `.mp3` e alle dispense delle prime lezioni.
 - Verificare in esecuzione sul sito pubblicato le pagine `amplificatore-invertente.html`, `buffer-reazione-negativa.html` e `diagrammi-di-bode-collaudo.html`.
-- Rimuovere o archiviare i file di backup rimasti nel repository: `index.old`, `README.old`, `amplificatore-sommatore.old`, `buffer-reazione-negativa_old.html`.
-- Valutare la rinomina di `NOTA_PROGETTO.md aggiornata.md` in `NOTA_PROGETTO.md`, per allinearla ai riferimenti della documentazione.
 
 ## Istruzione di ripartenza
 

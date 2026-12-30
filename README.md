@@ -95,6 +95,7 @@ I file sono organizzati allo **stesso livello** nella directory del progetto:
 - `amplificatore-non-invertente.html`: amplificatore non invertente.
 - `amplificatore-sommatore.html`: sommatore di tensione invertente e non invertente.
 - `diagrammi-di-bode-collaudo.html`: diagrammi di Bode e collaudo in frequenza.
+- `verifica-collegamenti.py`: script di controllo dei collegamenti locali delle pagine HTML.
 - `*.pdf`: dispense, schede operative e risoluzioni delle attività.
 - `*.jpeg`: immagini didattiche e materiali teorici.
 - `*.mp3`: descrizioni audio associate alle attività.
@@ -150,10 +151,17 @@ Le pagine senza dispensa associata sono di sola simulazione. Prima di una lezion
 
 1. Aggiornare il file HTML mantenendo il **nome originale**.
 2. Conservare HTML e PDF nella directory prevista e verificare i collegamenti relativi.
-3. Effettuare commit e push sul branch di pubblicazione.
-4. Controllare **Settings → Pages** e l'esito dell'eventuale workflow in **Actions**.
-5. Se la pagina online appare non aggiornata, eseguire prima **Ctrl + Shift + R** o aprire una finestra privata: un problema di cache è già stato risolto in questo modo, senza un nuovo commit.
-6. Verificare pulsanti, cursori, preset, forme d'onda, PDF e comportamento responsive.
+3. Eseguire il controllo automatico dei collegamenti dalla cartella del progetto:
+
+   ```bash
+   python3 verifica-collegamenti.py
+   ```
+
+   Lo script analizza `href` e `src` delle pagine HTML, decodifica i nomi con spazi o parentesi e segnala i file mancanti, terminando con codice 1 in caso di errori.
+4. Effettuare commit e push sul branch di pubblicazione.
+5. Controllare **Settings → Pages** e l'esito dell'eventuale workflow in **Actions**.
+6. Se la pagina online appare non aggiornata, eseguire prima **Ctrl + Shift + R** o aprire una finestra privata: un problema di cache è già stato risolto in questo modo, senza un nuovo commit.
+7. Verificare pulsanti, cursori, preset, forme d'onda, PDF e comportamento responsive.
 
 ## Stato del lavoro e continuità
 
@@ -161,6 +169,6 @@ Sono state preparate versioni delle pagine del comparatore a singola soglia, del
 
 La pagina `index.html` include anche i moduli sulle applicazioni lineari dell'amplificatore operazionale (buffer, amplificatore invertente, amplificatore non invertente e sommatore) e i diagrammi di Bode.
 
-Le decisioni progettuali, gli interventi effettuati e le attività ancora aperte sono documentati nella [nota di continuità del progetto](NOTA_PROGETTO.md%20aggiornata.md).
+Le decisioni progettuali, gli interventi effettuati e le attività ancora aperte sono documentati nella [nota di continuità del progetto](NOTA_PROGETTO.md).
 
 I sorgenti delle dispense sono mantenuti in Overleaf, mentre GitHub conserva le versioni dei file del sito. La cronologia Copilot aiuta a riprendere le decisioni, ma non sostituisce il controllo delle versioni.
