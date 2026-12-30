@@ -16,6 +16,7 @@ Le simulazioni sono realizzate con **HTML, CSS e JavaScript** e non richiedono p
 | Generatore di onda triangolare | `generatore-onda-triangolare.html` | Trigger di Schmitt e integratore, onda triangolare e dente di sega |
 | Circuito monostabile | `circuito-monostabile.html` | Generazione di un impulso di durata controllata |
 | Amplificatore non invertente | `amplificatore-non-invertente.html` | Retroazione negativa, guadagno `1 + R2/R1`, tre dimostrazioni, simulatore ed esercizio svolto |
+| Amplificatore sommatore | `amplificatore-sommatore.html` | Sommatori invertente e non invertente, Noise Gain, confronto con banda GBW e Slew Rate |
 
 La pagina `index.html` costituisce l'accesso principale al laboratorio; i moduli possono essere aperti anche autonomamente.
 
@@ -33,6 +34,21 @@ Contenuti della pagina:
 - **Stampa o salvataggio in PDF** dei contenuti teorici.
 
 Il modulo è raggiungibile dal menu di `index.html` alla voce **Amplificatore non invertente**, accanto agli altri moduli sulle applicazioni lineari dell'amplificatore operazionale, e può essere aperto anche autonomamente.
+
+## Amplificatore sommatore
+
+La pagina `amplificatore-sommatore.html` tratta il sommatore di tensione nelle due topologie **invertente** e **non invertente**, con schemi, formule, confronto tra i modelli e laboratorio interattivo.
+
+Contenuti della pagina:
+
+- **Configurazioni del sommatore di tensione:** sommatore invertente con ingressi su `R1` e `R2` e retroazione `Rf`, sommatore non invertente con interazione Millman, con le relative espressioni della tensione di uscita.
+- **Dimostrazioni analitiche e Noise Gain:** metodo del cortocircuito virtuale, calcolo resistivo diretto e ruolo del noise gain sulla stabilità del circuito.
+- **Confronto critico, banda GBW e Slew Rate:** limiti in frequenza e in pendenza riferiti all'operazionale μA741, con distinzione tra comportamento ideale e reale.
+- **Esercizio completo e analisi comparativa:** esercizio sul sommatore come media di due segnali con la dispensa `AmpOpLineari_6.pdf` (4 pagine) e approfondimento sulla stabilità dei sistemi con `AmpOpLineari_7.pdf` (4 pagine), entrambi accessibili con **Apri PDF** e **Scarica**.
+- **Laboratorio virtuale e oscilloscopio:** due segnali sinusoidali, triangolari o continui, in fase o in opposizione, scelta della topologia, modello ideale o μA741 reale con GBW e Slew Rate, regolazione di resistenze, frequenza, ampiezze e saturazione, oscilloscopio e caratteristica di trasferimento, con preset Media, Opposizione, Non invertente, Saturazione e Slew Rate.
+- **Stampa o salvataggio in PDF** dei contenuti teorici.
+
+Il modulo è raggiungibile dal menu di `index.html` alla voce **Amplificatore sommatore** e può essere aperto anche autonomamente.
 
 ## Apertura del laboratorio
 
@@ -65,6 +81,11 @@ I file sono organizzati allo **stesso livello** nella directory del progetto:
 - `generatore-astabile.html`: generatore di onda quadra.
 - `generatore-onda-triangolare.html`: generatore di onda triangolare.
 - `circuito-monostabile.html`: circuito monostabile.
+- `buffer-reazione-negativa.html`: buffer e inseguitore di tensione.
+- `amplificatore-invertente.html`: amplificatore invertente.
+- `amplificatore-non-invertente.html`: amplificatore non invertente.
+- `amplificatore-sommatore.html`: sommatore di tensione invertente e non invertente.
+- `diagrammi-di-bode-collaudo.html`: diagrammi di Bode e collaudo in frequenza.
 - `*.pdf`: dispense, schede operative e risoluzioni delle attività.
 - `*.jpeg`: immagini didattiche e materiali teorici.
 - `*.mp3`: descrizioni audio associate alle attività.
@@ -107,6 +128,8 @@ I comparatori costituiscono **un unico argomento distribuito su tre pagine**. Pe
 
 Sono state preparate versioni delle pagine del comparatore a singola soglia, del generatore astabile e del generatore triangolare con accesso alle dispense. La pubblicazione effettiva di ciascuna versione va verificata sul repository.
 
-Le decisioni progettuali, gli interventi effettuati e le attività ancora aperte sono documentati in [`NOTA_PROGETTO.md`](NOTA_PROGETTO.md).
+La pagina `index.html` include anche i moduli sulle applicazioni lineari dell'amplificatore operazionale (buffer, amplificatore invertente, amplificatore non invertente e sommatore) e i diagrammi di Bode.
+
+Le decisioni progettuali, gli interventi effettuati e le attività ancora aperte sono documentati nella [nota di continuità del progetto](NOTA_PROGETTO.md%20aggiornata.md).
 
 I sorgenti delle dispense sono mantenuti in Overleaf, mentre GitHub conserva le versioni dei file del sito. La cronologia Copilot aiuta a riprendere le decisioni, ma non sostituisce il controllo delle versioni.
