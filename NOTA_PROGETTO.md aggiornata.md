@@ -47,7 +47,6 @@ Le versioni HTML sono state preparate e consegnate come file scaricabili. L'inte
 - Verificare in esecuzione sul sito pubblicato le pagine `amplificatore-invertente.html`, `buffer-reazione-negativa.html` e `diagrammi-di-bode-collaudo.html`.
 - Rimuovere o archiviare i file di backup rimasti nel repository: `index.old`, `README.old`, `amplificatore-sommatore.old`, `buffer-reazione-negativa_old.html`.
 - Valutare la rinomina di `NOTA_PROGETTO.md aggiornata.md` in `NOTA_PROGETTO.md`, per allinearla ai riferimenti della documentazione.
-- Caricare la dispensa `Generatori_di_onda_triangolare.pdf`: è collegata da `generatore-onda-triangolare.html`, ma non risulta presente nel repository.
 
 ## Istruzione di ripartenza
 

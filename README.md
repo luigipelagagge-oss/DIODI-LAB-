@@ -136,7 +136,7 @@ Tabella di controllo per l'uso in aula: per ogni pagina sono indicati il modulo,
 | `comparatori-a-finestra.html` | Comparatore a finestra | — | Classificazione rispetto alle due soglie, animazione e oscilloscopio |
 | `trigger-di-schmitt.html` | Trigger di Schmitt | — | Isteresi e soglie, osservazione delle forme d'onda |
 | `generatore-astabile.html` | Generatore di onda quadra | `Generatori_di_onda_quadra__Astable_.pdf` | Onda quadra e duty cycle, progetto guidato, questionario e dispensa |
-| `generatore-onda-triangolare.html` | Generatore di onda triangolare | `Generatori_di_onda_triangolare.pdf` (da caricare) | Onda triangolare e dente di sega, integratore, questionario e dispensa |
+| `generatore-onda-triangolare.html` | Generatore di onda triangolare | `Generatori_di_onda_triangolare.pdf` | Onda triangolare e dente di sega, integratore, questionario e dispensa |
 | `circuito-monostabile.html` | Circuito monostabile | `Monostabile.pdf` | Durata dell'impulso, innesco pull-down e pull-up, oscilloscopio e dispensa |
 | `buffer-reazione-negativa.html` | Buffer e reazione negativa | `BufferUnitario.pdf` | Reazione negativa e cortocircuito virtuale, effetto di carico, oscilloscopio, questionario e dispensa |
 | `amplificatore-invertente.html` | Amplificatore invertente | `AmpOpLineari_1.pdf` | Massa virtuale, dimostrazioni del guadagno, oscilloscopio e dispensa |
@@ -145,8 +145,6 @@ Tabella di controllo per l'uso in aula: per ogni pagina sono indicati il modulo,
 | `diagrammi-di-bode-collaudo.html` | Diagrammi di Bode | — | Costruzione della funzione di trasferimento, tabella dei contributi, fattori del secondo ordine |
 
 Le pagine senza dispensa associata sono di sola simulazione. Prima di una lezione è consigliabile aprire ciascuna pagina, provare i cursori e i preset e verificare che i riquadri PDF si aprano correttamente.
-
-La dispensa `Generatori_di_onda_triangolare.pdf` è collegata dalla pagina del generatore di onda triangolare ma non risulta presente nel repository: va caricata nella directory del progetto prima della verifica in classe.
 
 ## Pubblicazione e verifica su GitHub Pages
 
