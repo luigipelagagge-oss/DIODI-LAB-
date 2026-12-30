@@ -15,7 +15,7 @@ Le simulazioni sono realizzate con **HTML, CSS e JavaScript** e non richiedono p
 | Generatore astabile | `generatore-astabile.html` | Onda quadra, duty cycle, simulazione e progetto guidato |
 | Generatore di onda triangolare | `generatore-onda-triangolare.html` | Trigger di Schmitt e integratore, onda triangolare e dente di sega |
 | Circuito monostabile | `circuito-monostabile.html` | Generazione di un impulso di durata controllata |
-| Amplificatore non invertente | `amplificatore-non-invertente.html` | Retroazione negativa, guadagno `1 + R2/R1`, tre dimostrazioni, simulatore ed esercizio svolto |
+| Amplificatore non invertente | `amplificatore-non-invertente.html` | Retroazione negativa, guadagno `1 + R2/R1`, tre dimostrazioni, simulatore, esercizio svolto e motore di esercizi parametrici |
 | Amplificatore sommatore | `amplificatore-sommatore.html` | Sommatori invertente e non invertente, Noise Gain, confronto con banda GBW e Slew Rate |
 
 La pagina `index.html` costituisce l'accesso principale al laboratorio; i moduli possono essere aperti anche autonomamente.
@@ -31,6 +31,7 @@ Contenuti della pagina:
 - **Tre dimostrazioni della formula:** metodo del cortocircuito virtuale, calcolo resistivo diretto e teoria della reazione.
 - **Laboratorio virtuale in tempo reale:** segnale sinusoidale, triangolare o continuo manuale, regolazione di `R1`, `R2`, ampiezza e saturazione, oscilloscopio con ingresso e uscita, caratteristica di trasferimento e preset Buffer, Amplificatore e Saturazione.
 - **Esercizio svolto di riferimento** con la dispensa `AmpOpLineari_5.pdf` (5 pagine), accessibile tramite i pulsanti **Apri PDF** e **Scarica**.
+- **Motore di esercizi parametrici:** ogni scheda genera valori diversi di `R1`, `R2`, ampiezza d'ingresso e alimentazione e propone cinque domande su guadagno, ampiezza di picco, saturazione, fattore di retroazione e banda passante. La verifica delle risposte usa una tolleranza e segnala i valori attesi, la soluzione guidata mostra tutti i passaggi, il pulsante **Carica nel simulatore** trasferisce i dati al laboratorio e **Stampa scheda** produce un foglio con le righe per le risposte. I progressi restano salvati solo nel browser, senza invio di dati.
 - **Stampa o salvataggio in PDF** dei contenuti teorici.
 
 Il modulo è raggiungibile dal menu di `index.html` alla voce **Amplificatore non invertente**, accanto agli altri moduli sulle applicazioni lineari dell'amplificatore operazionale, e può essere aperto anche autonomamente.
@@ -141,7 +142,7 @@ Tabella di controllo per l'uso in aula: per ogni pagina sono indicati il modulo,
 | `circuito-monostabile.html` | Circuito monostabile | `Monostabile.pdf` | Durata dell'impulso, innesco pull-down e pull-up, oscilloscopio e dispensa |
 | `buffer-reazione-negativa.html` | Buffer e reazione negativa | `BufferUnitario.pdf` | Reazione negativa e cortocircuito virtuale, effetto di carico, oscilloscopio, questionario e dispensa |
 | `amplificatore-invertente.html` | Amplificatore invertente | `AmpOpLineari_1.pdf` | Massa virtuale, dimostrazioni del guadagno, oscilloscopio e dispensa |
-| `amplificatore-non-invertente.html` | Amplificatore non invertente | `AmpOpLineari_5.pdf` | Guadagno `1 + R2/R1`, tre dimostrazioni, caratteristica di trasferimento e dispensa |
+| `amplificatore-non-invertente.html` | Amplificatore non invertente | `AmpOpLineari_5.pdf` | Guadagno `1 + R2/R1`, tre dimostrazioni, caratteristica di trasferimento, dispensa e motore di esercizi parametrici |
 | `amplificatore-sommatore.html` | Amplificatore sommatore | `AmpOpLineari_6.pdf`, `AmpOpLineari_7.pdf` | Sommatore invertente e non invertente, Noise Gain, GBW e Slew Rate, preset e due dispense |
 | `diagrammi-di-bode-collaudo.html` | Diagrammi di Bode | — | Costruzione della funzione di trasferimento, tabella dei contributi, fattori del secondo ordine |
 

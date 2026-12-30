@@ -541,6 +541,39 @@ canvas{display:block;width:100%;height:auto}
   font-weight:600;
 }
 
+
+/* Motore di esercizi parametrici */
+.exer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.exer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.exer-item{background:#fbfdff;border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.exer-item h4{font-size:13.8px;color:var(--navy)}
+.exer-item:last-child{grid-column:1/-1}
+.exer-q{font-size:12.8px;color:#334e61}
+.answer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.answer-row label{font-size:13px;font-weight:700;color:var(--navy);font-family:Cambria,"Times New Roman",Georgia,serif}
+.answer-row input[type=text],.answer-row select{
+  padding:6px 9px;border:1px solid #b9cdd9;border-radius:6px;background:#fff;font-size:13px;color:var(--ink);min-width:0;
+}
+.answer-row input[type=text]{width:112px;font-variant-numeric:tabular-nums}
+.answer-row select{max-width:100%}
+.answer-row input:focus,.answer-row select:focus{outline:2px solid #82b5d8;outline-offset:1px}
+.answer-unit{font-size:11.8px;color:var(--muted);font-weight:600}
+.fb{display:none;font-size:12px;font-weight:600;line-height:1.45}
+.fb.ok{display:block;color:#0b5e57}
+.fb.no{display:block;color:#9d174d}
+.exer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.exer-status{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px}
+.solution{display:none;margin-top:12px;background:#f4f8fb;border:1px solid #cde0ec;border-left:4px solid var(--teal);border-radius:8px;padding:12px 15px}
+.solution.show{display:block}
+@media(max-width:760px){.exer-grid{grid-template-columns:1fr}}
+@media print{
+  .no-print{display:none!important}
+  .exer-grid{grid-template-columns:1fr}
+  .exer-item{break-inside:avoid}
+  .answer-row input[type=text],.answer-row select{border:0;border-bottom:1px solid #333;border-radius:0;background:transparent}
+  .exer-status{color:#333}
+}
+
 @media(max-width:1120px){
   .grid-3,.compare-cols{grid-template-columns:1fr}
   .grid-3 .eq-box{font-size:16px;padding:9px 12px}
@@ -573,13 +606,14 @@ canvas{display:block;width:100%;height:auto}
     <div>
       <span class="eyebrow">DIODI-LAB · Amplificatori Operazionali in Zona Lineare</span>
       <h1>Amplificatore Non Invertente</h1>
-      <p>Retroazione negativa, alta impedenza d'ingresso, tripla dimostrazione del guadagno, simulatore interattivo ed esercizio teorico svolto</p>
+      <p>Retroazione negativa, alta impedenza d'ingresso, tripla dimostrazione del guadagno, simulatore interattivo, esercizio teorico svolto e motore di esercizi parametrici</p>
     </div>
     <nav class="head-nav" aria-label="Sezioni della pagina">
       <a href="#circuito">1. Schema</a>
       <a href="#dimostrazioni">2. Dimostrazioni</a>
       <a href="#laboratorio">3. Simulatore Live</a>
       <a href="#esercizio">4. Esercizio PDF</a>
+      <a href="#esercizi">5. Esercizi</a>
       <button type="button" class="print-btn" onclick="window.print()">Stampa / PDF teoria</button>
     </nav>
   </div>
@@ -918,7 +952,7 @@ canvas{display:block;width:100%;height:auto}
                 <label for="slAmp">Ampiezza <span class="sym"><span class="v">V</span><sub>pk</sub></span></label>
                 <span id="outAmp" class="slider-val">3.0 V</span>
               </div>
-              <input id="slAmp" type="range" min="0.1" max="10" step="0.1" value="3">
+              <input id="slAmp" type="range" min="0.01" max="10" step="0.01" value="3">
             </div>
 
             <div class="slider-field" id="boxDc" style="display:none">
@@ -1172,6 +1206,96 @@ canvas{display:block;width:100%;height:auto}
     </div>
   </section>
 
+  <!-- SEZIONE 5: MOTORE DI ESERCIZI PARAMETRICI -->
+  <section class="card" id="esercizi">
+    <div class="card-eyebrow">Allenamento guidato con dati variabili</div>
+    <h2 class="sec-title">5. Motore di Esercizi Parametrici</h2>
+    <p class="muted">Ogni esercizio genera valori sempre diversi di <span class="sym"><span class="v">R</span><sub>1</sub></span>, <span class="sym"><span class="v">R</span><sub>2</sub></span>, ampiezza d'ingresso e alimentazione. Guadagno, uscita e retroazione si calcolano con il modello ideale; saturazione e banda passante introducono il comportamento reale del componente. Le risposte accettano sia il punto sia la virgola come separatore decimale.</p>
+
+    <div class="exer-top">
+      <div class="ex-pills" id="exerData" aria-live="polite"></div>
+      <div class="exer-actions no-print" style="margin-top:0">
+        <button type="button" id="exerLoad" class="teal-btn">Carica nel simulatore</button>
+        <button type="button" id="exerNew">Nuovo esercizio</button>
+        <button type="button" id="exerPrint">Stampa scheda</button>
+      </div>
+    </div>
+
+    <form id="exerForm" novalidate>
+      <div class="exer-grid">
+        <div class="exer-item">
+          <h4>1 &middot; Guadagno in zona lineare</h4>
+          <p class="exer-q">Calcola <span class="sym"><span class="v">A</span><sub>v</sub></span> = 1 + <span class="sym"><span class="v">R</span><sub>2</sub></span>/<span class="sym"><span class="v">R</span><sub>1</sub></span> con i valori assegnati.</p>
+          <div class="answer-row">
+            <label for="exerQ1"><span class="sym"><span class="v">A</span><sub>v</sub></span> =</label>
+            <input id="exerQ1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb1" placeholder="es. 5">
+            <span class="answer-unit">numero puro</span>
+          </div>
+          <p class="fb" id="exerFb1"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>2 &middot; Ampiezza di picco ideale</h4>
+          <p class="exer-q">Calcola l'ampiezza di picco dell'uscita <span class="sym"><span class="v">V</span><sub>out,pk</sub></span> prima di applicare il limite di saturazione.</p>
+          <div class="answer-row">
+            <label for="exerQ2"><span class="sym"><span class="v">V</span><sub>out,pk</sub></span> =</label>
+            <input id="exerQ2" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb2" placeholder="es. 0.525">
+            <span class="answer-unit">V</span>
+          </div>
+          <p class="fb" id="exerFb2"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>3 &middot; Zona di lavoro</h4>
+          <p class="exer-q">Confronta l'ampiezza ideale con <span class="sym"><span class="v">V</span><sub>sat</sub></span>: il circuito resta lineare o satura?</p>
+          <div class="answer-row">
+            <label for="exerQ3">Esito:</label>
+            <select id="exerQ3" aria-describedby="exerFb3">
+              <option value="">Scegli&hellip;</option>
+              <option value="lin">Resta in zona lineare</option>
+              <option value="sat">Satura</option>
+            </select>
+          </div>
+          <p class="fb" id="exerFb3"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>4 &middot; Fattore di retroazione</h4>
+          <p class="exer-q">Calcola <span class="sym">&beta;</span> = <span class="sym"><span class="v">R</span><sub>1</sub></span>/(<span class="sym"><span class="v">R</span><sub>1</sub></span> + <span class="sym"><span class="v">R</span><sub>2</sub></span>), arrotondando a 4 decimali.</p>
+          <div class="answer-row">
+            <label for="exerQ4">&beta; =</label>
+            <input id="exerQ4" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb4" placeholder="es. 0.0476">
+            <span class="answer-unit">4 decimali</span>
+          </div>
+          <p class="fb" id="exerFb4"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>5 &middot; Banda passante reale</h4>
+          <p class="exer-q">Stima la banda a &minus;3 dB con un &mu;A741 (GBW = 1 MHz) usando <span class="sym"><span class="v">f</span><sub>H</sub></span> = GBW/<span class="sym"><span class="v">A</span><sub>v</sub></span>.</p>
+          <div class="answer-row">
+            <label for="exerQ5"><span class="sym"><span class="v">f</span><sub>H</sub></span> =</label>
+            <input id="exerQ5" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb5" placeholder="es. 47.6">
+            <span class="answer-unit">kHz</span>
+          </div>
+          <p class="fb" id="exerFb5"></p>
+        </div>
+      </div>
+
+      <div class="exer-actions no-print">
+        <button type="submit" class="primary">Verifica risposte</button>
+        <button type="button" id="exerSolutionBtn">Mostra soluzione guidata</button>
+      </div>
+    </form>
+    <p class="exer-status" id="exerStatus" role="status" aria-live="polite"></p>
+    <div class="solution" id="exerSolution"></div>
+
+    <div class="note-box" style="margin-top:12px">
+      <strong>Modello ideale e componente reale.</strong> I punti 1, 2 e 4 valgono nel modello ideale di op-amp in zona lineare. I punti 3 e 5 introducono il comportamento reale: la saturazione a &plusmn;<span class="sym"><span class="v">V</span><sub>sat</sub></span> (circa 1.5 V sotto l'alimentazione) e il prodotto guadagno-banda finito del &mu;A741. I progressi restano salvati solo in questo browser, senza invio di dati.
+    </div>
+  </section>
+
+
 </main>
 
 <script>
@@ -1256,7 +1380,7 @@ canvas{display:block;width:100%;height:auto}
     el.boxDc.style.display = isDc ? '' : 'none';
     el.outR1.textContent = state.r1 + ' kΩ';
     el.outR2.textContent = state.r2 === 0 ? '0 Ω (corto)' : (state.r2 + ' kΩ');
-    el.outAmp.textContent = state.amp.toFixed(1) + ' V';
+    el.outAmp.textContent = (state.amp < 1 ? state.amp.toFixed(2) : state.amp.toFixed(1)) + ' V';
     el.outDc.textContent = fmtV(state.vinDc, 1);
     el.outVsat.textContent = '±' + state.vsat.toFixed(1) + ' V';
     el.btnPlay.innerHTML = state.playing && !isDc ? '&#10074;&#10074; Pausa' : '&#9654; Avvia';
@@ -1477,6 +1601,251 @@ canvas{display:block;width:100%;height:auto}
       document.getElementById('laboratorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
+
+
+  /* ===== Motore di esercizi parametrici ===== */
+  (function(){
+    const sec = document.getElementById("esercizi");
+    if(!sec) return;
+    const KEY = "diodilab-noninvertente-esercizi-v1";
+    const GBW = 1e6;
+    const byId = id => document.getElementById(id);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const dec = (v, d) => {
+      let s = v.toFixed(d);
+      if(s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+      return s;
+    };
+    const parseNum = raw => {
+      const t = (raw || "").trim().replace(/\s/g, "").replace(",", ".");
+      if(!t) return NaN;
+      const v = Number(t);
+      return isFinite(v) ? v : NaN;
+    };
+
+    let cur = null;
+    let checked = false;
+    let solutionOpen = false;
+
+    function makeEx(){
+      let r1, k, r2, guard = 0;
+      do{
+        r1 = pick([2, 5, 10, 20, 25, 50]);
+        k = pick([1, 2, 3, 5, 10, 20]);
+        r2 = r1 * k;
+        guard++;
+      } while((r2 > 400 || r1 * k < 2) && guard < 80);
+      if(r2 > 400 || r2 < 2){ r1 = 10; k = 20; r2 = 200; }
+      const av = 1 + k;
+      const vcc = pick([12, 15]);
+      const vsat = vcc - 1.5;
+      const wantSat = Math.random() < 0.5;
+      const vsList = [10, 20, 30, 50, 100, 200, 500, 1000, 2000, 5000];
+      let candidates = vsList.filter(mv => wantSat ? (av * mv / 1000) > vsat + 1e-9 : (av * mv / 1000) < vsat - 1e-9);
+      if(!candidates.length) candidates = vsList;
+      const vsMv = pick(candidates);
+      const vs = vsMv / 1000;
+      const voutIdeal = av * vs;
+      return {
+        r1: r1, r2: r2, k: k, av: av,
+        vsMv: vsMv, vs: vs, vcc: vcc, vsat: vsat,
+        voutIdeal: voutIdeal, sat: voutIdeal > vsat,
+        beta: r1 / (r1 + r2), fhK: (GBW / av) / 1000
+      };
+    }
+
+    function pill(txt){
+      return '<span class="ex-pill">' + txt + '</span>';
+    }
+
+    function renderData(){
+      const ex = cur;
+      byId("exerData").innerHTML =
+        pill("Vs,pk = " + ex.vsMv + " mV") +
+        pill("R1 = " + dec(ex.r1, 1) + " k&Omega;") +
+        pill("R2 = " + dec(ex.r2, 1) + " k&Omega;") +
+        pill("Alimentazione &plusmn;" + dec(ex.vcc, 0) + " V") +
+        pill("Vsat &asymp; &plusmn;" + dec(ex.vsat, 1) + " V");
+    }
+
+    function setFb(fb, cls, txt){
+      if(!fb) return;
+      fb.className = "fb" + (cls ? " " + cls : "");
+      fb.textContent = txt || "";
+    }
+
+    function expectedText(ex){
+      return {
+        q1: dec(ex.av, 2),
+        q2: dec(ex.voutIdeal, 3) + " V",
+        q4: dec(ex.beta, 4),
+        q5: dec(ex.fhK, 1) + " kHz"
+      };
+    }
+
+    function checkNum(inputId, fbId, correct, tol, expected, res){
+      const inp = byId(inputId);
+      const fb = byId(fbId);
+      const raw = inp.value;
+      if(!raw.trim()){
+        setFb(fb, "no", "Inserisci un valore.");
+        res.push(false);
+        return;
+      }
+      const v = parseNum(raw);
+      if(!isFinite(v)){
+        setFb(fb, "no", "Valore non numerico.");
+        res.push(false);
+        return;
+      }
+      if(Math.abs(v - correct) <= tol){
+        setFb(fb, "ok", "Corretto: " + expected + ".");
+        res.push(true);
+      } else {
+        setFb(fb, "no", "Da rivedere: il valore atteso \u00e8 " + expected + ".");
+        res.push(false);
+      }
+    }
+
+    function check(withStatus){
+      if(!cur) return;
+      const exp = expectedText(cur);
+      const res = [];
+      checkNum("exerQ1", "exerFb1", cur.av, Math.max(Math.abs(cur.av) * 0.01, 0.01), exp.q1, res);
+      checkNum("exerQ2", "exerFb2", cur.voutIdeal, Math.max(Math.abs(cur.voutIdeal) * 0.01, 0.0005), exp.q2, res);
+
+      const sel = byId("exerQ3");
+      const fb3 = byId("exerFb3");
+      if(!sel.value){
+        setFb(fb3, "no", "Scegli un esito.");
+        res.push(false);
+      } else if((sel.value === "sat") === cur.sat){
+        setFb(fb3, "ok", cur.sat ? "Corretto: l'uscita satura." : "Corretto: resta in zona lineare.");
+        res.push(true);
+      } else {
+        setFb(fb3, "no", cur.sat ? "L'uscita satura: l'ampiezza ideale raggiunge o supera Vsat." : "Resta in zona lineare: l'ampiezza ideale resta sotto Vsat.");
+        res.push(false);
+      }
+
+      checkNum("exerQ4", "exerFb4", cur.beta, Math.max(Math.abs(cur.beta) * 0.01, 0.0005), exp.q4, res);
+      checkNum("exerQ5", "exerFb5", cur.fhK, Math.max(Math.abs(cur.fhK) * 0.01, 0.2), exp.q5, res);
+
+      const score = res.filter(Boolean).length;
+      checked = true;
+      if(withStatus){
+        byId("exerStatus").textContent = score === 5
+          ? "5 risposte corrette su 5: esercizio completo."
+          : score + " risposte corrette su 5. Rivedi quelle segnate in rosso.";
+      }
+      save();
+    }
+
+    function solutionHTML(ex){
+      const satTxt = ex.sat
+        ? "L'ampiezza ideale " + dec(ex.voutIdeal, 3) + " V raggiunge o supera " + dec(ex.vsat, 1) + " V: l'uscita satura e si blocca a &plusmn;" + dec(ex.vsat, 1) + " V."
+        : "L'ampiezza ideale " + dec(ex.voutIdeal, 3) + " V resta sotto " + dec(ex.vsat, 1) + " V: il circuito lavora in zona lineare.";
+      return '<ol class="step-list">' +
+        "<li><strong>Guadagno:</strong> Av = 1 + R2/R1 = 1 + " + dec(ex.r2, 1) + "/" + dec(ex.r1, 1) + " = " + dec(ex.av, 2) + " (modello ideale).</li>" +
+        "<li><strong>Uscita di picco:</strong> Vout,pk = Av &middot; Vs,pk = " + dec(ex.av, 2) + " &middot; " + ex.vsMv + " mV = " + dec(ex.voutIdeal, 3) + " V.</li>" +
+        "<li><strong>Saturazione:</strong> Vsat &asymp; &plusmn;" + dec(ex.vsat, 1) + " V con alimentazione &plusmn;" + dec(ex.vcc, 0) + " V. " + satTxt + "</li>" +
+        "<li><strong>Retroazione:</strong> &beta; = R1/(R1+R2) = " + dec(ex.r1, 1) + "/(" + dec(ex.r1, 1) + " + " + dec(ex.r2, 1) + ") = " + dec(ex.beta, 4) + ", quindi V&minus; = &beta;&middot;Vout.</li>" +
+        "<li><strong>Banda:</strong> fH = GBW/Av = 1 MHz / " + dec(ex.av, 2) + " &asymp; " + dec(ex.fhK, 1) + " kHz (&mu;A741, componente reale).</li>" +
+        "</ol>" +
+        '<p class="muted" style="margin-top:8px">I punti 1, 2 e 4 usano il modello ideale; i punti 3 e 5 descrivono i limiti reali di alimentazione e di banda.</p>';
+    }
+
+    function save(){
+      try{
+        localStorage.setItem(KEY, JSON.stringify({ ex: cur, ans: collect(), checked: checked }));
+      }catch(e){}
+    }
+
+    function collect(){
+      const o = {};
+      ["exerQ1", "exerQ2", "exerQ4", "exerQ5"].forEach(id => { o[id] = byId(id).value; });
+      o.exerQ3 = byId("exerQ3").value;
+      return o;
+    }
+
+    function fillForm(ans){
+      if(!ans) return;
+      Object.keys(ans).forEach(id => {
+        const field = byId(id);
+        if(field) field.value = ans[id];
+      });
+    }
+
+    function newEx(){
+      cur = makeEx();
+      checked = false;
+      solutionOpen = false;
+      ["exerQ1", "exerQ2", "exerQ4", "exerQ5"].forEach(id => { byId(id).value = ""; });
+      byId("exerQ3").value = "";
+      ["exerFb1", "exerFb2", "exerFb3", "exerFb4", "exerFb5"].forEach(id => setFb(byId(id), "", ""));
+      byId("exerSolution").className = "solution";
+      byId("exerSolution").innerHTML = "";
+      byId("exerSolutionBtn").textContent = "Mostra soluzione guidata";
+      byId("exerStatus").textContent = "Rispondi alle cinque domande, poi premi Verifica risposte.";
+      renderData();
+      save();
+    }
+
+    byId("exerNew").addEventListener("click", newEx);
+    byId("exerPrint").addEventListener("click", () => window.print());
+    byId("exerForm").addEventListener("submit", ev => { ev.preventDefault(); check(true); });
+    byId("exerSolutionBtn").addEventListener("click", () => {
+      const box = byId("exerSolution");
+      const btn = byId("exerSolutionBtn");
+      solutionOpen = !solutionOpen;
+      box.className = "solution" + (solutionOpen ? " show" : "");
+      if(solutionOpen){
+        box.innerHTML = solutionHTML(cur);
+        btn.textContent = "Nascondi soluzione";
+      } else {
+        box.innerHTML = "";
+        btn.textContent = "Mostra soluzione guidata";
+      }
+    });
+    ["exerQ1", "exerQ2", "exerQ4", "exerQ5"].forEach(id => byId(id).addEventListener("input", save));
+    byId("exerQ3").addEventListener("change", save);
+    byId("exerLoad").addEventListener("click", () => {
+      if(!cur) return;
+      state.wf = "sine";
+      state.playing = true;
+      state.r1 = cur.r1;
+      state.r2 = cur.r2;
+      state.amp = cur.vs;
+      state.vsat = cur.vsat;
+      el.slR1.value = state.r1;
+      el.slR2.value = state.r2;
+      el.slAmp.value = state.amp;
+      el.slVsat.value = state.vsat;
+      updateUI();
+      render();
+      document.getElementById("laboratorio").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    let restored = false;
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){
+        const d = JSON.parse(raw);
+        if(d && d.ex && typeof d.ex.av === "number" && typeof d.ex.r1 === "number" && typeof d.ex.vsat === "number"){
+          cur = d.ex;
+          renderData();
+          fillForm(d.ans);
+          if(d.checked){
+            check(false);
+            byId("exerStatus").textContent = "Ripreso l'esercizio salvato su questo dispositivo.";
+          } else {
+            byId("exerStatus").textContent = "Ripresa la scheda salvata su questo dispositivo.";
+          }
+          restored = true;
+        }
+      }
+    }catch(e){ restored = false; }
+    if(!restored) newEx();
+  })();
 
   let dragging = false;
   function scrub(e){
