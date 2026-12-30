@@ -124,6 +124,30 @@ I comparatori costituiscono **un unico argomento distribuito su tre pagine**. Pe
 - Evitare la duplicazione delle dispense e mantenere i nomi delle pagine per non interrompere i collegamenti da `index.html`.
 - Distinguere chiaramente i modelli didattici ideali dal comportamento dei componenti reali.
 
+## Riepilogo delle pagine per la verifica in classe
+
+Tabella di controllo per l'uso in aula: per ogni pagina sono indicati il modulo, la dispensa collegata e gli elementi da provare. Le pagine possono essere aperte dal menu di `index.html` oppure direttamente, con il server locale attivo.
+
+| Pagina | Modulo | Dispensa PDF | Verifiche in classe |
+|---|---|---|---|
+| `index.html` | Accesso principale e menu dei moduli | — | Apertura di ogni modulo dal menu, ritorno alle attività del banco, leggibilità su LIM e su schermo ridotto |
+| `limitatori.html` | Limitatori attivi e raddrizzatori di precisione | `5aENC_mod1_2026_27 (1).pdf`, `5aENC_mod1_2026_27__2_ (1).pdf`, `5cENC_mod1_2026_27__3_ (1).pdf` | Animazioni, modelli equivalenti e riquadri delle dispense con Apri PDF e Scarica |
+| `comparatore-singola-soglia.html` | Comparatore a singola soglia | `Comparatori_a_FINESTRA (1).pdf`, `Trigger_di_Schmitt (2).pdf`, `Robustezza_di_sistema_e_immunit_a_ai_disturbi (1).pdf` | Configurazioni invertente e non invertente, soglia programmabile, caratteristica di trasferimento, oscilloscopio, tre dispense |
+| `comparatori-a-finestra.html` | Comparatore a finestra | — | Classificazione rispetto alle due soglie, animazione e oscilloscopio |
+| `trigger-di-schmitt.html` | Trigger di Schmitt | — | Isteresi e soglie, osservazione delle forme d'onda |
+| `generatore-astabile.html` | Generatore di onda quadra | `Generatori_di_onda_quadra__Astable_.pdf` | Onda quadra e duty cycle, progetto guidato, questionario e dispensa |
+| `generatore-onda-triangolare.html` | Generatore di onda triangolare | `Generatori_di_onda_triangolare.pdf` (da caricare) | Onda triangolare e dente di sega, integratore, questionario e dispensa |
+| `circuito-monostabile.html` | Circuito monostabile | `Monostabile.pdf` | Durata dell'impulso, innesco pull-down e pull-up, oscilloscopio e dispensa |
+| `buffer-reazione-negativa.html` | Buffer e reazione negativa | `BufferUnitario.pdf` | Reazione negativa e cortocircuito virtuale, effetto di carico, oscilloscopio, questionario e dispensa |
+| `amplificatore-invertente.html` | Amplificatore invertente | `AmpOpLineari_1.pdf` | Massa virtuale, dimostrazioni del guadagno, oscilloscopio e dispensa |
+| `amplificatore-non-invertente.html` | Amplificatore non invertente | `AmpOpLineari_5.pdf` | Guadagno `1 + R2/R1`, tre dimostrazioni, caratteristica di trasferimento e dispensa |
+| `amplificatore-sommatore.html` | Amplificatore sommatore | `AmpOpLineari_6.pdf`, `AmpOpLineari_7.pdf` | Sommatore invertente e non invertente, Noise Gain, GBW e Slew Rate, preset e due dispense |
+| `diagrammi-di-bode-collaudo.html` | Diagrammi di Bode | — | Costruzione della funzione di trasferimento, tabella dei contributi, fattori del secondo ordine |
+
+Le pagine senza dispensa associata sono di sola simulazione. Prima di una lezione è consigliabile aprire ciascuna pagina, provare i cursori e i preset e verificare che i riquadri PDF si aprano correttamente.
+
+La dispensa `Generatori_di_onda_triangolare.pdf` è collegata dalla pagina del generatore di onda triangolare ma non risulta presente nel repository: va caricata nella directory del progetto prima della verifica in classe.
+
 ## Pubblicazione e verifica su GitHub Pages
 
 1. Aggiornare il file HTML mantenendo il **nome originale**.
