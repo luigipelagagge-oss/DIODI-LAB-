@@ -672,18 +672,18 @@ canvas{display:block;width:100%;height:auto}
         </div>
         <div class="schem-box">
           <svg viewBox="0 0 400 218" role="img" aria-label="Schema amplificatore anti-logaritmico esponenziale a diodo">
-            <!-- Ingresso Vi e Diodo D in serie -->
+            <!-- Ingresso Vi < 0 e Diodo D in serie -->
             <circle cx="26" cy="124" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.5"/>
-            <text x="28" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#126aab">Vi &gt; 0</text>
+            <text x="28" y="105" text-anchor="middle" font-size="12" font-weight="800" fill="#126aab">Vi &lt; 0</text>
             <line x1="30" y1="124" x2="77" y2="124" stroke="#126aab" stroke-width="2.5"/>
-            <!-- Diodo D: Anodo a sx (Vi), Catodo a dx (v-) -->
-            <polygon points="77,110 77,138 105,124" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.5" stroke-linejoin="round"/>
-            <line x1="105" y1="109" x2="105" y2="139" stroke="#c81e1e" stroke-width="3.2" stroke-linecap="round"/>
-            <text x="92" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#c81e1e">D (VD = Vi)</text>
-            <text x="67" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#526878">A</text>
-            <text x="115" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#526878">K</text>
+            <!-- Diodo D: Catodo a sx (Vi < 0), Anodo a dx (v- = 0 V) -->
+            <line x1="77" y1="109" x2="77" y2="139" stroke="#c81e1e" stroke-width="3.2" stroke-linecap="round"/>
+            <polygon points="105,110 105,138 77,124" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.5" stroke-linejoin="round"/>
+            <text x="92" y="96" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c81e1e">D (VD = −Vi)</text>
+            <text x="67" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#526878">K</text>
+            <text x="115" y="114" text-anchor="middle" font-size="10.5" font-weight="800" fill="#526878">A</text>
             <line x1="105" y1="124" x2="190" y2="124" stroke="#c81e1e" stroke-width="2.5"/>
-            <text x="137" y="113" text-anchor="middle" font-size="11" font-weight="750" fill="#c81e1e">ID →</text>
+            <text x="139" y="113" text-anchor="middle" font-size="11" font-weight="750" fill="#087f76">← ID</text>
             <!-- Nodo v- -->
             <circle cx="160" cy="124" r="4.2" fill="#c81e1e"/>
             <text x="155" y="144" text-anchor="middle" font-size="10.5" font-weight="750" fill="#526878">v⁻=0V</text>
@@ -705,15 +705,15 @@ canvas{display:block;width:100%;height:auto}
             <!-- Uscita -->
             <line x1="292" y1="141" x2="364" y2="141" stroke="#087f76" stroke-width="2.8"/>
             <circle cx="368" cy="141" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.5"/>
-            <text x="368" y="125" text-anchor="middle" font-size="12" font-weight="800" fill="#087f76">Vo &lt; 0</text>
+            <text x="368" y="125" text-anchor="middle" font-size="12" font-weight="800" fill="#087f76">Vo &gt; 0</text>
           </svg>
         </div>
-        <p class="muted">Scambiando <span class="sym"><span class="v">R</span></span> e <span class="sym"><span class="v">D</span></span>: con anodo su <span class="sym"><span class="v">V</span><sub>i</sub> &gt; 0</span> e catodo a massa virtuale (<span class="sym"><span class="v">V</span><sub>D</sub> = <span class="v">V</span><sub>i</sub></span>), <span class="sym"><span class="v">I</span><sub>D</sub></span> attraversa <span class="sym"><span class="v">R</span></span> verso l'uscita:</p>
+        <p class="muted">Scambiando <span class="sym"><span class="v">R</span></span> e <span class="sym"><span class="v">D</span></span>: con catodo su <span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span> e anodo a massa virtuale (<span class="sym"><span class="v">V</span><sub>D</sub> = &minus;<span class="v">V</span><sub>i</sub> &gt; 0</span>), la corrente <span class="sym"><span class="v">I</span><sub>D</sub></span> proviene da <span class="sym"><span class="v">V</span><sub>o</sub></span> attraverso <span class="sym"><span class="v">R</span></span>:</p>
         <div class="eq-box" style="border-color:var(--orange);background:#fffaf5">
-          <span class="sym"><span class="v">V</span><sub>o</sub></span> = &minus;<span class="sym"><span class="v">R</span> <span class="v">I</span><sub>D</sub></span> = &minus;<span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span> e<sup><span class="v">V</span><sub>i</sub> / (&eta;<span class="v">V</span><sub>T</sub>)</sup>
+          <span class="sym"><span class="v">V</span><sub>o</sub></span> = +<span class="sym"><span class="v">R</span> <span class="v">I</span><sub>D</sub></span> = <span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span> e<sup>&minus;<span class="v">V</span><sub>i</sub> / (&eta;<span class="v">V</span><sub>T</sub>)</sup>
         </div>
         <div class="warn-box">
-          <strong>Limiti e variante per cascata:</strong> &eta; e resistenza serie limitano la gamma a 1&ndash;2 decadi (ogni +60&eta; mV in ingresso moltiplica |<span class="sym"><span class="v">V</span><sub>o</sub></span>| per 10). Invertendo il diodo (catodo su <span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span>, anodo su <span class="sym"><span class="v">v</span><sub>&minus;</sub></span>) si ottiene <span class="sym"><span class="v">V</span><sub>o</sub> = +<span class="v">R I</span><sub>S</sub> e<sup>&minus;<span class="v">V</span><sub>i</sub>/(&eta;<span class="v">V</span><sub>T</sub>)</sup> &gt; 0</span>, direttamente collegabile al logaritmico.
+          <strong>Limiti e coerenza per la cascata:</strong> &eta; e la resistenza serie limitano la gamma a 1&ndash;2 decadi (ogni aumento di +60&eta; mV su |<span class="sym"><span class="v">V</span><sub>i</sub></span>| moltiplica <span class="sym"><span class="v">V</span><sub>o</sub></span> per 10). Con <span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span> e <span class="sym"><span class="v">V</span><sub>o</sub> &gt; 0</span> lo stadio si collega direttamente all'uscita negativa del logaritmico, in pieno accordo con la topologia a BJT.
         </div>
       </article>
 
@@ -880,7 +880,7 @@ canvas{display:block;width:100%;height:auto}
           <tr>
             <td><strong>Legge di trasferimento (Diodo)</strong></td>
             <td><span class="sym"><span class="v">V</span><sub>o</sub> = &minus;&eta;<span class="v">V</span><sub>T</sub> ln(<span class="v">V</span><sub>i</sub> / (<span class="v">R I</span><sub>S</sub>))</span> &nbsp;(per <span class="sym"><span class="v">V</span><sub>i</sub> &gt; 0</span>)</td>
-            <td><span class="sym"><span class="v">V</span><sub>o</sub> = &minus;<span class="v">R I</span><sub>S</sub> e<sup><span class="v">V</span><sub>i</sub>/(&eta;<span class="v">V</span><sub>T</sub>)</sup></span> &nbsp;(anodo su <span class="sym"><span class="v">V</span><sub>i</sub> &gt; 0</span>)</td>
+            <td><span class="sym"><span class="v">V</span><sub>o</sub> = +<span class="v">R I</span><sub>S</sub> e<sup>&minus;<span class="v">V</span><sub>i</sub>/(&eta;<span class="v">V</span><sub>T</sub>)</sup></span> &nbsp;(catodo su <span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span>)</td>
           </tr>
           <tr>
             <td><strong>Legge di trasferimento (BJT, &eta; = 1)</strong></td>
@@ -1111,10 +1111,10 @@ canvas{display:block;width:100%;height:auto}
 
             <div class="slider-field hidden" id="boxVinAntiDiode">
               <div class="slider-head">
-                <label for="slVinAntiDiode">Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span> (&gt; 0)</label>
-                <span id="outVinAntiDiode" class="slider-val">+0,780 V</span>
+                <label for="slVinAntiDiode">Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span> (&lt; 0)</label>
+                <span id="outVinAntiDiode" class="slider-val">&minus;0,780 V</span>
               </div>
-              <input id="slVinAntiDiode" type="range" min="0.30" max="1.20" step="0.005" value="0.78">
+              <input id="slVinAntiDiode" type="range" min="-1.20" max="-0.30" step="0.005" value="-0.78">
             </div>
 
             <div class="slider-field">
@@ -1408,7 +1408,7 @@ canvas{display:block;width:100%;height:auto}
     eta: 1.5,            // per log-diode e antilog-diode
     vin: 0.1,            // V (per log / compander; può essere < 0 per test interdizione)
     vinAnti: -0.66,      // V (per antilog BJT, < 0)
-    vinAntiDiode: 0.78,  // V (per antilog Diodo, > 0)
+    vinAntiDiode: -0.78, // V (per antilog Diodo, < 0)
     vsat: 12.0,          // V
     tempC: 27,           // °C
     deltaT: 0            // °C (Q2 - Q1 in Compander)
@@ -1506,7 +1506,7 @@ canvas{display:block;width:100%;height:auto}
     }
 
     if (mode === 'antilog-diode'){
-      const vd = vi;
+      const vd = -vi;
       if (vd <= 0){
         return {
           vout: 0, voutIdeal: 0, ic: 0, vminus: 0,
@@ -1516,9 +1516,9 @@ canvas{display:block;width:100%;height:auto}
         };
       }
       const id = t1.isVal * Math.exp(Math.min(45, vd / (eta * t1.vt)));
-      const vIdeal = -R1 * id;
-      const sat = Math.abs(vIdeal) >= vsat;
-      const vout = Math.max(-vsat, vIdeal);
+      const vIdeal = R1 * id;
+      const sat = vIdeal >= vsat;
+      const vout = Math.min(vsat, vIdeal);
       return {
         vout, voutIdeal: vIdeal, ic: sat ? vsat / R1 : id, vminus: 0,
         saturated: sat, cutoff: false,
@@ -1593,20 +1593,20 @@ canvas{display:block;width:100%;height:auto}
       const dCol = res.cutoff ? '#94a3b8' : '#c81e1e';
       return `<svg viewBox="0 0 460 208" role="img" aria-label="Schema live anti-logaritmico a diodo">
         <rect x="6" y="88" width="74" height="42" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
-        <text x="43" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">Vi (A)</text>
+        <text x="43" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">Vi (K)</text>
         <text x="43" y="121" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">${viStr}</text>
         <line x1="80" y1="109" x2="114" y2="109" stroke="#126aab" stroke-width="2.5"/>
 
-        <!-- Diodo in ingresso: Anodo a sx, Catodo a dx -->
-        <polygon points="114,95 114,123 142,109" fill="${res.cutoff ? '#f1f5f9' : '#fef2f2'}" stroke="${dCol}" stroke-width="2.5" stroke-linejoin="round"/>
-        <line x1="142" y1="94" x2="142" y2="124" stroke="${dCol}" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Diodo in ingresso: Catodo a sx (Vi < 0), Anodo a dx (v- = 0 V) -->
+        <line x1="114" y1="94" x2="114" y2="124" stroke="${dCol}" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="142,95 142,123 114,109" fill="${res.cutoff ? '#f1f5f9' : '#fef2f2'}" stroke="${dCol}" stroke-width="2.5" stroke-linejoin="round"/>
         <text x="128" y="82" text-anchor="middle" font-size="10.5" font-weight="800" fill="${dCol}">D (η=${fmtNum(state.eta,2)})</text>
-        <text x="104" y="101" text-anchor="middle" font-size="10" font-weight="800" fill="#526878">A</text>
-        <text x="151" y="101" text-anchor="middle" font-size="10" font-weight="800" fill="#526878">K</text>
+        <text x="104" y="101" text-anchor="middle" font-size="10" font-weight="800" fill="#526878">K</text>
+        <text x="151" y="101" text-anchor="middle" font-size="10" font-weight="800" fill="#526878">A</text>
 
         <line x1="142" y1="109" x2="218" y2="109" stroke="${dCol}" stroke-width="2.5"/>
         <circle cx="186" cy="109" r="4.2" fill="${dCol}"/>
-        <text x="184" y="131" text-anchor="middle" font-size="10" font-weight="750" fill="${dCol}">ID = ${fmtCurr(res.ic)}</text>
+        <text x="184" y="131" text-anchor="middle" font-size="10" font-weight="750" fill="#087f76">← ID ${fmtCurr(res.ic)}</text>
 
         <polyline points="186,109 186,42 236,42" fill="none" stroke="#087f76" stroke-width="2.5"/>
         <rect x="236" y="31" width="66" height="22" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2.1"/>
@@ -1766,8 +1766,7 @@ canvas{display:block;width:100%;height:auto}
 
     if (state.mode === 'antilog-diode'){
       const xMin = 0.30, xMax = 1.20;
-      const yMaxAbs = Math.max(12, Math.ceil(state.vsat / 2) * 2);
-      const yMin = -yMaxAbs, yMax = 0;
+      const yMin = 0, yMax = Math.max(12, Math.ceil(state.vsat / 2) * 2);
       const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
       const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
       transferGeom = { kind: 'antilog-diode', pad, pw, xMin, xMax };
@@ -1780,18 +1779,18 @@ canvas{display:block;width:100%;height:auto}
         ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
         ctx.fillText(fmtNum(x, 2) + 'V', xx, h - pad.b + 5);
       }
-      const stepY = yMaxAbs <= 14 ? 2 : 3;
-      for (let y = 0; y >= yMin - 1e-6; y -= stepY){
+      const stepY = yMax <= 14 ? 2 : 3;
+      for (let y = 0; y <= yMax; y += stepY){
         const yy = yOf(y);
         ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy);
         ctx.strokeStyle = y === 0 ? '#94a3b8' : '#e3ebf1'; ctx.stroke();
         ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText((y < 0 ? '−' : '') + Math.abs(y) + 'V', pad.l - 6, yy);
+        ctx.fillText(y + 'V', pad.l - 6, yy);
       }
 
-      // Linea -Vsat
+      // Linea +Vsat
       ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#b65a19'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(pad.l, yOf(-state.vsat)); ctx.lineTo(w - pad.r, yOf(-state.vsat)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(state.vsat)); ctx.lineTo(w - pad.r, yOf(state.vsat)); ctx.stroke();
       ctx.restore();
 
       // Curva riferimento 27°C se reale
@@ -1800,7 +1799,7 @@ canvas{display:block;width:100%;height:auto}
         ctx.beginPath();
         for (let i = 0; i <= 200; i++){
           const x = xMin + (i / 200) * (xMax - xMin);
-          const vo = evalCircuit(x, { forceRef: true }).vout;
+          const vo = evalCircuit(-x, { forceRef: true }).vout;
           if (i === 0) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
         }
         ctx.stroke(); ctx.restore();
@@ -1810,13 +1809,13 @@ canvas{display:block;width:100%;height:auto}
       ctx.beginPath();
       for (let i = 0; i <= 240; i++){
         const x = xMin + (i / 240) * (xMax - xMin);
-        const vo = evalCircuit(x).vout;
+        const vo = evalCircuit(-x).vout;
         if (i === 0) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
       }
       ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
 
       // Punto di lavoro
-      const px = xOf(Math.max(xMin, Math.min(xMax, state.vinAntiDiode)));
+      const px = xOf(Math.max(xMin, Math.min(xMax, -state.vinAntiDiode)));
       const py = yOf(resNow.vout);
       ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
       ctx.fillStyle = resNow.saturated ? '#c0266a' : '#087f76'; ctx.fill();
@@ -1824,9 +1823,9 @@ canvas{display:block;width:100%;height:auto}
 
       ctx.fillStyle = '#172b3b'; ctx.font = 'bold 11.5px system-ui, sans-serif';
       ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-      ctx.fillText('Anti-Log a Diodo: Vo (< 0) in funzione di Vi (> 0)', pad.l, 6);
+      ctx.fillText('Anti-Log a Diodo: Vo (> 0) in funzione di |Vi| = −Vi', pad.l, 6);
       ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
-      ctx.fillText('Ingresso Vi = VD [V]', pad.l + pw / 2, h - 13);
+      ctx.fillText('|Vi| = −Vi = VD [V]', pad.l + pw / 2, h - 13);
       return;
     }
 
@@ -2062,8 +2061,8 @@ canvas{display:block;width:100%;height:auto}
       const R1 = state.r1k * 1e3;
       const stepV = state.eta * tNow.vt * Math.LN10;
       const v1V = Math.max(0.25, state.eta * tNow.vt * Math.log(1 / (R1 * tNow.isVal)));
-      steps = [-2, -1, 0, 1, 2].map(k => Math.max(0.05, v1V + k * stepV));
-      labels = steps.map(v => '+' + fmtNum(v, 2) + 'V');
+      steps = [-2, -1, 0, 1, 2].map(k => -Math.max(0.05, v1V + k * stepV));
+      labels = steps.map(v => '−' + fmtNum(Math.abs(v), 2) + 'V');
     } else {
       steps = [0.001, 0.01, 0.1, 1, 10];
       labels = ['1mV', '10mV', '100mV', '1V', '10V'];
@@ -2073,8 +2072,8 @@ canvas{display:block;width:100%;height:auto}
     const isLogOut = state.mode === 'log-bjt' || state.mode === 'log-diode';
     const isAntiDiode = state.mode === 'antilog-diode';
     const yMaxAbs = Math.max(12, Math.ceil(state.vsat / 2) * 2);
-    const yMin = isLogOut ? (state.mode === 'log-diode' ? -1.4 : -0.9) : (isAntiDiode ? -yMaxAbs : 0);
-    const yMax = isLogOut ? -0.2 : (isAntiDiode ? 0 : yMaxAbs);
+    const yMin = isLogOut ? (state.mode === 'log-diode' ? -1.4 : -0.9) : 0;
+    const yMax = isLogOut ? -0.2 : yMaxAbs;
     const yOf = v => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
 
     ctx.font = '10.5px system-ui, sans-serif';
@@ -2134,7 +2133,7 @@ canvas{display:block;width:100%;height:auto}
       ? 'Gradini di 1 decade in Vi → Passi costanti in Vo'
       : (state.mode === 'antilog'
         ? 'Gradini di +60 mV su |Vi| → Uscita ×10'
-        : (isAntiDiode ? 'Gradini di +60η mV su Vi → |Vo| ×10' : 'Risposta Compander su 4 decadi (Vout)'));
+        : (isAntiDiode ? 'Gradini di +60η mV su |Vi| → Vo ×10' : 'Risposta Compander su 4 decadi (Vout)'));
     ctx.fillText(title, pad.l, 6);
     ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
     ctx.fillText('Gradini di ingresso applicati in sequenza', pad.l + pw / 2, h - 13);
@@ -2194,7 +2193,7 @@ canvas{display:block;width:100%;height:auto}
       $('liveBadge').textContent = 'GIUNZIONE OFF · SATURAZIONE';
       $('liveBadge').className = 'badge badge-mag';
     } else if (res.saturated){
-      $('liveBadge').textContent = state.mode === 'antilog-diode' ? 'SATURAZIONE (−Vsat)' : 'SATURAZIONE (+Vsat)';
+      $('liveBadge').textContent = 'SATURAZIONE (+Vsat)';
       $('liveBadge').className = 'badge badge-mag';
     } else {
       $('liveBadge').textContent = state.mode === 'compander'
@@ -2220,15 +2219,15 @@ canvas{display:block;width:100%;height:auto}
       $('cardSlope').className = 'metric';
     } else if (state.mode === 'antilog-diode'){
       $('liveNote').innerHTML = res.saturated
-        ? '<strong>Saturazione in uscita:</strong> il valore esponenziale ideale (' + fmtNum(res.voutIdeal, 1) + ' V) supera &minus;V<sub>sat</sub> = &minus;' + fmtNum(state.vsat, 1) + ' V.'
-        : '<strong>Espansione a diodo attiva:</strong> V<sub>D</sub> = ' + fmtNum(state.vinAntiDiode, 3) + ' V · &eta; = ' + fmtNum(state.eta, 2) + ' · V<sub>T</sub> = ' + fmtNum(res.vt * 1000, 2) + ' mV. Un aumento di <strong>+' + fmtNum(res.decStepMv, 1) + ' mV</strong> su V<sub>i</sub> moltiplica |V<sub>o</sub>| per 10.';
+        ? '<strong>Saturazione in uscita:</strong> il valore esponenziale ideale (' + fmtNum(res.voutIdeal, 1) + ' V) supera +V<sub>sat</sub> = +' + fmtNum(state.vsat, 1) + ' V.'
+        : '<strong>Espansione a diodo attiva:</strong> V<sub>D</sub> = &minus;V<sub>i</sub> = ' + fmtNum(-state.vinAntiDiode, 3) + ' V · &eta; = ' + fmtNum(state.eta, 2) + ' · V<sub>T</sub> = ' + fmtNum(res.vt * 1000, 2) + ' mV. Un aumento di <strong>+' + fmtNum(res.decStepMv, 1) + ' mV</strong> su |V<sub>i</sub>| moltiplica V<sub>o</sub> per 10.';
       $('mLbl1').innerHTML = 'Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span>';
       $('mVal1').textContent = fmtV(state.vinAntiDiode, 3);
       $('mLbl2').innerHTML = 'Corrente diodo <span class="sym"><span class="v">I</span><sub>D</sub></span>';
       $('mVal2').textContent = fmtCurr(res.ic);
       $('mLbl3').innerHTML = 'Uscita <span class="sym"><span class="v">V</span><sub>o</sub></span>';
       $('mVal3').textContent = fmtV(res.vout, 3);
-      $('mLbl4').innerHTML = 'Passo &times;10 su <span class="sym"><span class="v">V</span><sub>i</sub></span>';
+      $('mLbl4').innerHTML = 'Passo &times;10 su |<span class="sym"><span class="v">V</span><sub>i</sub></span>|';
       $('mVal4').textContent = '+' + fmtNum(res.decStepMv, 1) + ' mV';
       $('cardSlope').className = 'metric';
     } else if (state.mode === 'antilog'){
@@ -2287,7 +2286,7 @@ canvas{display:block;width:100%;height:auto}
     } else if (p === 'diode'){
       Object.assign(state, { mode:'log-diode', thermal:'ideal', scale:'log', r1k:10, isExp:-12, eta:1.8, vin:0.1, vsat:12, tempC:27 });
     } else if (p === 'antilog-diode'){
-      Object.assign(state, { mode:'antilog-diode', thermal:'ideal', r1k:10, isExp:-12, eta:1.5, vinAntiDiode:0.78, vsat:12, tempC:27 });
+      Object.assign(state, { mode:'antilog-diode', thermal:'ideal', r1k:10, isExp:-12, eta:1.5, vinAntiDiode:-0.78, vsat:12, tempC:27 });
     } else if (p === 'antilog'){
       Object.assign(state, { mode:'antilog', thermal:'ideal', r1k:10, isExp:-15, vinAnti:-0.66, vsat:12, tempC:27 });
     } else if (p === 'comp'){
@@ -2303,7 +2302,7 @@ canvas{display:block;width:100%;height:auto}
     if (state.mode === 'antilog' && state.isExp === -14) state.vinAnti = -0.60;
     if (state.mode === 'antilog-diode'){
       if (state.isExp < -13) state.isExp = -12;
-      state.vinAntiDiode = 0.78;
+      state.vinAntiDiode = -0.78;
     }
     syncSliders(); updateUI(); render();
   }));
@@ -2347,7 +2346,7 @@ canvas{display:block;width:100%;height:auto}
     if (transferGeom.kind === 'antilog'){
       state.vinAnti = -(transferGeom.xMin + rel * (transferGeom.xMax - transferGeom.xMin));
     } else if (transferGeom.kind === 'antilog-diode'){
-      state.vinAntiDiode = transferGeom.xMin + rel * (transferGeom.xMax - transferGeom.xMin);
+      state.vinAntiDiode = -(transferGeom.xMin + rel * (transferGeom.xMax - transferGeom.xMin));
     } else if (transferGeom.kind === 'compander'){
       state.vin = Math.max(0.01, rel * transferGeom.xMax);
     } else if (transferGeom.kind === 'semilog'){
@@ -2545,4 +2544,3 @@ canvas{display:block;width:100%;height:auto}
 </script>
 </body>
 </html>
-
