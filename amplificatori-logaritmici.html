@@ -1,0 +1,2253 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amplificatori Logaritmici ed Anti-Logaritmici · DIODI-LAB</title>
+<style>
+:root{
+  --ink:#172b3b;
+  --muted:#526878;
+  --bg:#edf2f5;
+  --paper:#ffffff;
+  --line:#d7e1e7;
+  --navy:#142c40;
+  --accent:#2498b2;
+  --blue:#126aab;
+  --teal:#087f76;
+  --orange:#b65a19;
+  --violet:#7c3aed;
+  --op-red:#c81e1e;
+  --op-fill:#fef2f2;
+  --mag:#c0266a;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+}
+h1,h2,h3,h4{margin:0;line-height:1.25}
+p{margin:0}
+sub,sup{font-size:.74em;line-height:0}
+code{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.9em;
+  background:#eff4f8;
+  padding:1px 5px;
+  border-radius:4px;
+}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:1px solid #c7d7e1;
+  background:#fff;
+  color:var(--ink);
+  border-radius:7px;
+  padding:6px 11px;
+  font-weight:600;
+  font-size:12px;
+  transition:background .15s,border-color .15s;
+}
+button:hover{background:#eaf4fb;border-color:#82b5d8}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+  outline:3px solid #e6a538;
+  outline-offset:2px;
+}
+button.active,button.primary{
+  background:#e5f1fb;
+  color:#064e84;
+  border-color:#82b5d8;
+}
+button.teal-btn{
+  background:var(--teal);
+  color:#fff;
+  border-color:var(--teal);
+}
+button.teal-btn:hover{background:#066860}
+
+.page-head{
+  background:var(--navy);
+  color:#fff;
+  padding:16px 24px;
+  border-bottom:3px solid var(--accent);
+}
+.page-head-inner{
+  max-width:1320px;
+  margin:0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  flex-wrap:wrap;
+}
+.eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.13em;
+  color:#b5dce7;
+  font-weight:750;
+  display:block;
+  margin-bottom:3px;
+}
+.page-head h1{font-size:24px;letter-spacing:-.01em}
+.page-head p{color:#d2e6f0;font-size:13px;margin-top:3px}
+.head-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.head-nav a,.head-nav .print-btn{
+  text-decoration:none;
+  color:#fff;
+  background:#234359;
+  border:1px solid #4d6f85;
+  border-radius:7px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:600;
+}
+.head-nav a:hover,.head-nav .print-btn:hover{background:#345970}
+
+.wrap{
+  max-width:1320px;
+  margin:0 auto;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+.card{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:11px;
+  padding:18px 20px;
+  scroll-margin-top:12px;
+}
+.card-eyebrow{
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--blue);
+  font-weight:750;
+  margin-bottom:4px;
+}
+.sec-title{
+  font-size:18px;
+  color:var(--navy);
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid var(--line);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.muted{color:var(--muted);font-size:12.5px}
+
+/* Dispensa PDF */
+.pdf-ref{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  background:#eaf4fc;
+  border-left:4px solid #146c95;
+  padding:12px 14px;
+  margin:12px 0 0;
+  border-radius:7px;
+}
+.pdf-ref-meta{flex:1 1 260px;min-width:0;line-height:1.45}
+.pdf-ref-meta strong{color:#123a70}
+.pdf-ref-meta .small{display:block;margin-top:3px;font-size:12px;color:#526878}
+.pdf-ref-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pdf-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 13px;border-radius:7px;font-size:12.5px;font-weight:650;
+  text-decoration:none;border:1px solid #146c95;background:#146c95;color:#fff;white-space:nowrap;
+}
+.pdf-btn:hover{background:#0f5678}
+.pdf-btn.secondary{background:#fff;color:#12567c}
+.pdf-btn.secondary:hover{background:#dff0fa}
+.pdf-btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.pdf-btn.teal:hover{background:#066860}
+
+/* Formule */
+.formula-strip{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:#f4f8fb;
+  border:1px solid #cde0ec;
+  border-left:4px solid var(--blue);
+  border-radius:8px;
+  padding:11px 15px;
+  margin-top:10px;
+}
+.eq{
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:18px;
+  color:var(--navy);
+  font-weight:600;
+  white-space:nowrap;
+}
+.eq-box{
+  display:block;
+  text-align:center;
+  background:#f7fafc;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:9px 10px;
+  margin:7px 0;
+  font-family:Cambria,"Times New Roman",Georgia,serif;
+  font-size:15.5px;
+  line-height:1.55;
+  color:var(--navy);
+  overflow-x:auto;
+}
+.eq-row{display:block;margin:3px 0;white-space:nowrap}
+.eq-row + .eq-row{margin-top:6px}
+.eq-subnote{
+  display:block;
+  margin:5px 0 2px;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:11.5px;
+  color:var(--muted);
+  font-style:italic;
+  white-space:normal;
+}
+.sym{white-space:nowrap}
+.v{font-style:italic;font-family:Cambria,"Times New Roman",Georgia,serif}
+.eq-box sub,.eq-box sup,.eq sub,.eq sup{
+  font-size:.72em;
+  line-height:0;
+  position:relative;
+  vertical-align:baseline;
+}
+.eq-box sub,.eq sub{bottom:-.25em}
+.eq-box sup,.eq sup{top:-.42em}
+.frac{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:stretch;
+  vertical-align:middle;
+  margin:0 2px;
+  line-height:1.18;
+  font-size:.94em;
+}
+.frac > .num{
+  display:block;
+  border-bottom:1.3px solid currentColor;
+  padding:0 5px 2px;
+  text-align:center;
+  white-space:nowrap;
+}
+.frac > .den{
+  display:block;
+  padding:2px 5px 0;
+  text-align:center;
+  white-space:nowrap;
+}
+.paren-lg{
+  display:inline-block;
+  font-size:1.35em;
+  line-height:1;
+  vertical-align:middle;
+  margin:0 1px;
+}
+
+/* Grid & Subcards */
+.grid-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.grid-3{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  align-items:stretch;
+}
+.subcard{
+  background:#fbfdff;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:14px 16px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  min-width:0;
+}
+.subcard-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.subcard h3{font-size:15px;color:var(--navy)}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;
+  white-space:nowrap;
+}
+.badge-teal{background:#e3f5f2;color:#0b5e57;border:1px solid #a7dfd7}
+.badge-orange{background:#fff3e6;color:#9a4412;border:1px solid #f4caa2}
+.badge-blue{background:#e5f1fb;color:#064e84;border:1px solid #b3d4ee}
+.badge-red{background:#fef2f2;color:#991b1b;border:1px solid #f5bcbc}
+.badge-mag{background:#fdf2f7;color:#9d174d;border:1px solid #f5b8d2}
+
+.step-list{
+  margin:0;
+  padding-left:18px;
+  display:grid;
+  gap:7px;
+  font-size:13.2px;
+}
+.step-list li strong{color:var(--navy)}
+
+.warn-box{
+  background:#fff8f0;
+  border:1px solid #f3d5b5;
+  border-left:4px solid var(--orange);
+  border-radius:7px;
+  padding:9px 12px;
+  font-size:12.4px;
+  color:#4c3319;
+}
+.note-box{
+  background:#f4f8fb;
+  border-left:3px solid var(--accent);
+  border-radius:6px;
+  padding:9px 12px;
+  font-size:12.5px;
+  color:#334e61;
+}
+.schem-box{
+  background-color:#fafcfe;
+  background-image:
+    linear-gradient(to right,#e6eef4 1px,transparent 1px),
+    linear-gradient(to bottom,#e6eef4 1px,transparent 1px);
+  background-size:18px 18px;
+  border:1px solid #d5e2eb;
+  border-radius:8px;
+  padding:8px;
+  overflow:hidden;
+}
+.schem-box svg{display:block;width:100%;height:auto}
+
+/* Tabella */
+.ex-table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+.ex-table th,.ex-table td{
+  text-align:left;
+  padding:8px 10px;
+  border-bottom:1px solid var(--line);
+  vertical-align:top;
+}
+.ex-table th{
+  font-size:11.5px;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  color:var(--muted);
+  background:#f4f8fb;
+}
+.ex-table tr:last-child td{border-bottom:0}
+.ex-val{
+  font-weight:700;
+  color:var(--navy);
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.ex-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.ex-pill{
+  background:#f0f6fa;
+  border:1px solid #cddfe9;
+  border-radius:6px;
+  padding:4px 8px;
+  font-size:12px;
+  color:var(--navy);
+  font-weight:600;
+}
+
+/* Simulatore */
+.sim-grid{
+  display:grid;
+  grid-template-columns:minmax(330px,0.95fr) minmax(0,1.25fr);
+  gap:14px;
+  align-items:start;
+}
+.sim-col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ctrl-box{
+  background:#f8fbfd;
+  border:1px solid var(--line);
+  border-radius:9px;
+  padding:13px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.ctrl-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.seg{
+  display:inline-flex;background:#e6eef4;padding:3px;border-radius:8px;gap:3px;flex-wrap:wrap;
+}
+.seg button{
+  border:0;background:transparent;color:var(--muted);padding:5px 9px;border-radius:6px;font-size:12px;
+}
+.seg button.active{
+  background:#fff;color:var(--blue);box-shadow:0 1px 3px rgba(20,44,64,.14);
+}
+.preset-bar{display:flex;gap:6px;flex-wrap:wrap}
+.preset-bar button{font-size:11.5px;padding:4px 9px}
+
+.sliders-2{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+}
+.slider-field{display:flex;flex-direction:column;gap:3px}
+.slider-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:600;
+}
+.slider-val{font-weight:750;color:var(--blue);font-variant-numeric:tabular-nums;white-space:nowrap}
+.slider-val.orange{color:var(--orange)}
+.slider-val.teal{color:var(--teal)}
+.slider-val.red{color:var(--op-red)}
+input[type=range]{width:100%;accent-color:var(--blue);margin:0;cursor:pointer}
+
+.decade-bar{
+  display:flex;align-items:center;gap:5px;flex-wrap:wrap;
+  padding-top:4px;border-top:1px dashed var(--line);
+}
+.decade-bar span{font-size:11.5px;color:var(--muted);font-weight:600}
+.decade-bar button{font-size:11px;padding:3px 7px}
+
+.scope-card{
+  background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;
+  display:flex;flex-direction:column;gap:8px;
+}
+.scope-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{display:inline-block;width:18px;height:0;vertical-align:middle}
+.sw-in{border-top:2.5px solid var(--blue)}
+.sw-out{border-top:3px solid var(--teal)}
+.sw-ref{border-top:2px dashed #64748b}
+.sw-sat{border-top:2px dashed var(--orange)}
+.sw-cur{border-top:2px dotted var(--mag)}
+
+.canvas-wrap{
+  position:relative;width:100%;background:#fafcfe;border:1px solid #d5e2eb;border-radius:7px;overflow:hidden;
+}
+canvas{display:block;width:100%;height:auto}
+#transferCanvas,#scopeCanvas{cursor:ew-resize;touch-action:none}
+
+.dual-plots{
+  display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr);
+  gap:12px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+.metric{
+  background:#f8fbfd;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0;
+}
+.metric small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.metric strong{display:block;font-size:15.5px;font-variant-numeric:tabular-nums;color:var(--navy);overflow-wrap:anywhere}
+.metric.m-lin{background:#eefaf7;border-color:#9bd9cf}
+.metric.m-lin strong{color:var(--teal)}
+.metric.m-sat{background:#fdf2f7;border-color:#eab5ce}
+.metric.m-sat strong{color:var(--mag)}
+.metric.m-warn{background:#fff8f0;border-color:#f4caa2}
+.metric.m-warn strong{color:var(--orange)}
+
+/* Motore di esercizi parametrici */
+.exer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 12px}
+.exer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.exer-item{background:#fbfdff;border:1px solid var(--line);border-radius:9px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.exer-item h4{font-size:13.8px;color:var(--navy)}
+.exer-item:last-child{grid-column:1/-1}
+.exer-q{font-size:12.8px;color:#334e61}
+.answer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px}
+.answer-row label{font-size:13px;font-weight:700;color:var(--navy);font-family:Cambria,"Times New Roman",Georgia,serif}
+.answer-row input[type=text],.answer-row select{
+  padding:6px 9px;border:1px solid #b9cdd9;border-radius:6px;background:#fff;font-size:13px;color:var(--ink);min-width:0;
+}
+.answer-row input[type=text]{width:118px;font-variant-numeric:tabular-nums}
+.answer-row select{max-width:100%}
+.answer-unit{font-size:11.8px;color:var(--muted);font-weight:600}
+.fb{display:none;font-size:12px;font-weight:600;line-height:1.45}
+.fb.ok{display:block;color:#0b5e57}
+.fb.no{display:block;color:#9d174d}
+.exer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.exer-status{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:10px;min-height:18px}
+.solution{display:none;margin-top:12px;background:#f4f8fb;border:1px solid #cde0ec;border-left:4px solid var(--teal);border-radius:8px;padding:12px 15px}
+.solution.show{display:block}
+.hidden{display:none!important}
+
+@media(max-width:1120px){
+  .grid-3{grid-template-columns:1fr}
+}
+@media(max-width:980px){
+  .sim-grid,.dual-plots{grid-template-columns:1fr}
+}
+@media(max-width:760px){
+  .grid-2,.sliders-2,.exer-grid{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wrap{padding:10px}
+  .card{padding:14px}
+  .page-head{padding:12px 14px}
+  .page-head h1{font-size:19px}
+}
+@media print{
+  body{background:#fff;font-size:10.5pt}
+  .head-nav,.pdf-ref-actions,#laboratorio,.no-print{display:none!important}
+  .page-head{background:#fff;color:#000;border-bottom:2px solid #000;padding:8px 0}
+  .page-head p,.eyebrow{color:#333}
+  .card,.subcard,.warn-box{box-shadow:none;break-inside:avoid}
+  .grid-3,.grid-2,.exer-grid{grid-template-columns:1fr}
+  .answer-row input[type=text],.answer-row select{border:0;border-bottom:1px solid #333;border-radius:0;background:transparent}
+}
+</style>
+</head>
+<body>
+
+<header class="page-head">
+  <div class="page-head-inner">
+    <div>
+      <span class="eyebrow">DIODI-LAB · Modulo 1 · Lezione 11 · Applicazioni Non Lineari degli Op-Amp</span>
+      <h1>Amplificatori Logaritmici ed Anti-Logaritmici</h1>
+      <p>Compressione ed espansione di dinamica (Compander), equazione di Shockley, configurazione transdiodo a BJT, sensibilità termica, simulatore interattivo ed esercizi parametrici</p>
+    </div>
+    <nav class="head-nav" aria-label="Sezioni della pagina">
+      <a href="#teoria">1. Fondamenti</a>
+      <a href="#schemi">2. Topologie</a>
+      <a href="#compander">3. Compander &amp; App</a>
+      <a href="#laboratorio">4. Simulatore Live</a>
+      <a href="#esercizio">5. Esercizio PDF</a>
+      <a href="#esercizi">6. Esercizi</a>
+      <button type="button" class="print-btn" onclick="window.print()">Stampa / PDF teoria</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- SEZIONE 1: FONDAMENTI E SHOCKLEY -->
+  <section class="card" id="teoria">
+    <div class="card-eyebrow">Principio fisico e motivazione</div>
+    <h2 class="sec-title">1. Perché servono i circuiti logaritmici &amp; Equazione di Shockley</h2>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Il problema dell'ampia dinamica</h3>
+          <span class="badge badge-blue">Es. 1 mV &rarr; 10 V (4 decadi)</span>
+        </div>
+        <p>In sistemi reali come l'acquisizione audio, i fotodiodi per la misura della luce o i ricevitori radio, il segnale d'ingresso varia su molti ordini di grandezza. Un amplificatore lineare non gestisce comodamente questa escursione:</p>
+        <ul class="step-list">
+          <li><strong>Guadagno alto:</strong> i segnali deboli sono leggibili, ma i segnali forti mandano l'Op-Amp in <strong>saturazione</strong>.</li>
+          <li><strong>Guadagno basso:</strong> i segnali forti non saturano, ma i segnali deboli si perdono nel <strong>rumore di fondo</strong>.</li>
+        </ul>
+        <div class="note-box">
+          <strong>Idea chiave:</strong> inserendo nella retroazione di un amplificatore invertente un componente con caratteristica <strong>esponenziale</strong> (diodo o BJT), l'Op-Amp realizza automaticamente la funzione inversa: il <strong>logaritmo</strong>. Scambiando resistenza e giunzione PN si ottiene la funzione <strong>anti-logaritmica (esponenziale)</strong>.
+        </div>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Legge della giunzione PN &amp; Pendenza per decade</h3>
+          <span class="badge badge-red">&minus;60 mV / decade</span>
+        </div>
+        <p>Per una giunzione PN polarizzata direttamente (<span class="sym"><span class="v">V</span><sub>D</sub></span> &gg; <span class="sym"><span class="v">V</span><sub>T</sub></span>) vale l'<strong>equazione di Shockley</strong>:</p>
+        <div class="eq-box">
+          <span class="eq-row">
+            <span class="sym"><span class="v">I</span><sub>D</sub></span> = <span class="sym"><span class="v">I</span><sub>S</sub></span>
+            <span class="paren-lg">(</span>e<sup><span class="v">V</span><sub>D</sub> / (&eta;<span class="v">V</span><sub>T</sub>)</sup> &minus; 1<span class="paren-lg">)</span>
+            &approx; <span class="sym"><span class="v">I</span><sub>S</sub></span> e<sup><span class="v">V</span><sub>D</sub> / (&eta;<span class="v">V</span><sub>T</sub>)</sup>
+          </span>
+          <span class="eq-subnote">
+            <span class="sym"><span class="v">I</span><sub>S</sub></span> &approx; 10<sup>&minus;15</sup> &divide; 10<sup>&minus;12</sup> A &middot;
+            <span class="sym"><span class="v">V</span><sub>T</sub></span> = <span class="v">kT</span>/<span class="v">q</span> &approx; 25,8 mV &approx; 26 mV (a 300 K) &middot;
+            &eta; &approx; 1 &divide; 2 (diodo), &eta; = 1 (collettore BJT)
+          </span>
+        </div>
+        <p>Dal cambio di base <span class="sym">ln(<span class="v">x</span>) = ln(10) &middot; log<sub>10</sub>(<span class="v">x</span>) &approx; 2,303 &middot; log<sub>10</sub>(<span class="v">x</span>)</span>, con &eta; = 1 e <span class="sym"><span class="v">V</span><sub>T</sub></span> &approx; 26 mV:</p>
+        <div class="formula-strip">
+          <div class="eq">&Delta;<span class="sym"><span class="v">V</span><sub>o</sub></span> &approx; &minus;2,303 &middot; 26 mV &approx; &minus;60 mV/decade</div>
+          <span class="badge badge-teal"><span class="sym"><span class="v">V</span><sub>i</sub></span> &times; 10 &rArr; <span class="sym"><span class="v">V</span><sub>o</sub></span> &minus; 60 mV</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="pdf-ref" role="region" aria-label="Dispensa stampabile Lezione 11">
+      <div class="pdf-ref-meta">
+        <strong>Dispensa di riferimento: Lezione 11 · Circuiti Logaritmici ed Anti-logaritmici (Compressori ed Espansori)</strong><br>
+        Teoria completa, schemi circuitali, dimostrazioni analitiche, sistemi Compander, esercizio svolto e calcolo analogico.
+        <span class="small">File: <code>AmpLogaritmici.pdf</code> &middot; 10 pagine</span>
+      </div>
+      <div class="pdf-ref-actions">
+        <a class="pdf-btn" href="AmpLogaritmici.pdf" target="_blank" rel="noopener noreferrer">Apri PDF</a>
+        <a class="pdf-btn secondary" href="AmpLogaritmici.pdf" download="AmpLogaritmici.pdf">Scarica</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 2: LE TRE TOPOLOGIE -->
+  <section class="card" id="schemi">
+    <div class="card-eyebrow">Schemi elettrici e analisi analitica</div>
+    <h2 class="sec-title">2. Le Tre Topologie Fondamentali (Massa Virtuale <span class="sym"><span class="v">v</span><sub>&minus;</sub> = 0 V</span>)</h2>
+
+    <div class="grid-3">
+      <!-- TOPOLOGIA A: LOG A DIODO -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>A · Logaritmico a Diodo</h3>
+          <span class="badge badge-orange">1&ndash;2 decadi · &eta; = 1&divide;2</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 380 195" role="img" aria-label="Schema amplificatore logaritmico a diodo">
+            <!-- Ingresso Vi e R -->
+            <circle cx="24" cy="112" r="4" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+            <text x="24" y="96" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">Vi &gt; 0</text>
+            <line x1="28" y1="112" x2="62" y2="112" stroke="#126aab" stroke-width="2.4"/>
+            <rect x="62" y="102" width="52" height="20" rx="3" fill="#e5f1fb" stroke="#126aab" stroke-width="2.1"/>
+            <text x="88" y="116" text-anchor="middle" font-size="11.5" font-weight="750" fill="#064e84">R</text>
+            <line x1="114" y1="112" x2="176" y2="112" stroke="#126aab" stroke-width="2.4"/>
+            <text x="128" y="102" font-size="10.5" font-weight="700" fill="#126aab">Ii →</text>
+            <!-- Nodo v- -->
+            <circle cx="148" cy="112" r="4" fill="#c81e1e"/>
+            <text x="148" y="130" text-anchor="middle" font-size="10" font-weight="700" fill="#526878">v⁻=0V</text>
+            <!-- Retroazione Diodo D -->
+            <polyline points="148,112 148,46 218,46" fill="none" stroke="#c81e1e" stroke-width="2.4"/>
+            <polygon points="218,35 218,57 242,46" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.3"/>
+            <line x1="242" y1="34" x2="242" y2="58" stroke="#c81e1e" stroke-width="2.7"/>
+            <text x="230" y="25" text-anchor="middle" font-size="11.5" font-weight="750" fill="#c81e1e">D (VD)</text>
+            <polyline points="242,46 312,46 312,130" fill="none" stroke="#c81e1e" stroke-width="2.4"/>
+            <circle cx="312" cy="130" r="4" fill="#087f76"/>
+            <!-- Pin + a massa -->
+            <polyline points="176,148 154,148 154,170" fill="none" stroke="#526878" stroke-width="2.2"/>
+            <line x1="143" y1="170" x2="165" y2="170" stroke="#526878" stroke-width="2.4"/>
+            <line x1="147" y1="175" x2="161" y2="175" stroke="#526878" stroke-width="2"/>
+            <line x1="151" y1="180" x2="157" y2="180" stroke="#526878" stroke-width="1.6"/>
+            <!-- Op-Amp -->
+            <polygon points="176,84 176,176 274,130" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="188" y="118" font-size="18" font-weight="800" fill="#c81e1e">−</text>
+            <text x="187" y="154" font-size="16" font-weight="800" fill="#526878">+</text>
+            <!-- Uscita -->
+            <line x1="274" y1="130" x2="344" y2="130" stroke="#087f76" stroke-width="2.7"/>
+            <circle cx="348" cy="130" r="4" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+            <text x="352" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="#087f76">Vo</text>
+          </svg>
+        </div>
+        <p class="muted">Con <span class="sym"><span class="v">I</span><sub>D</sub> = <span class="v">I</span><sub>i</sub> = <span class="v">V</span><sub>i</sub>/<span class="v">R</span></span> e anodo a massa virtuale (<span class="sym"><span class="v">V</span><sub>o</sub> = &minus;<span class="v">V</span><sub>D</sub></span>):</p>
+        <div class="eq-box" style="border-color:var(--orange);background:#fffaf5">
+          <span class="sym"><span class="v">V</span><sub>o</sub></span> = &minus;&eta;<span class="sym"><span class="v">V</span><sub>T</sub></span> ln<span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">V</span><sub>i</sub></span></span><span class="den"><span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span></span></span><span class="paren-lg">)</span>
+        </div>
+        <div class="warn-box">
+          <strong>Limiti:</strong> funziona solo per <span class="sym"><span class="v">V</span><sub>i</sub> &gt; 0</span> (per <span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span> il diodo si interdice e l'uscita satura a <strong>+<span class="sym"><span class="v">V</span><sub>sat</sub></span></strong>); &eta; e la resistenza serie distorcono la curva oltre 1&ndash;2 decadi.
+        </div>
+      </article>
+
+      <!-- TOPOLOGIA B: LOG A BJT (TRANSDIODO) -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>B · Logaritmico a BJT (Transdiodo)</h3>
+          <span class="badge badge-teal">6&ndash;8 decadi · &eta; = 1</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 380 195" role="img" aria-label="Schema amplificatore logaritmico a BJT transdiodo">
+            <!-- Ingresso Vi e R -->
+            <circle cx="24" cy="112" r="4" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+            <text x="24" y="96" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">Vi &gt; 0</text>
+            <line x1="28" y1="112" x2="62" y2="112" stroke="#126aab" stroke-width="2.4"/>
+            <rect x="62" y="102" width="52" height="20" rx="3" fill="#e5f1fb" stroke="#126aab" stroke-width="2.1"/>
+            <text x="88" y="116" text-anchor="middle" font-size="11.5" font-weight="750" fill="#064e84">R</text>
+            <line x1="114" y1="112" x2="176" y2="112" stroke="#126aab" stroke-width="2.4"/>
+            <text x="128" y="102" font-size="10.5" font-weight="700" fill="#126aab">IC →</text>
+            <circle cx="148" cy="112" r="4" fill="#c81e1e"/>
+            <!-- BJT NPN in retroazione: C a sx, E a dx, B a massa -->
+            <polyline points="148,112 148,46 208,46" fill="none" stroke="#c81e1e" stroke-width="2.4"/>
+            <circle cx="230" cy="46" r="18" fill="#fef2f2" stroke="#c81e1e" stroke-width="1.8"/>
+            <!-- Barra base orizzontale in basso -->
+            <line x1="216" y1="54" x2="244" y2="54" stroke="#c81e1e" stroke-width="2.8"/>
+            <!-- Collettore sx -->
+            <polyline points="208,46 218,46 223,54" fill="none" stroke="#c81e1e" stroke-width="2.2"/>
+            <!-- Emettitore dx con freccia uscente -->
+            <polyline points="237,54 244,46 254,46" fill="none" stroke="#c81e1e" stroke-width="2.2"/>
+            <polygon points="241,45 247,46 244,51" fill="#c81e1e"/>
+            <!-- Base a GND -->
+            <polyline points="230,54 230,76 258,76 258,84" fill="none" stroke="#526878" stroke-width="2"/>
+            <line x1="250" y1="84" x2="266" y2="84" stroke="#526878" stroke-width="2.2"/>
+            <line x1="253" y1="88" x2="263" y2="88" stroke="#526878" stroke-width="1.8"/>
+            <text x="230" y="21" text-anchor="middle" font-size="11" font-weight="750" fill="#c81e1e">Q1 (NPN) · VCB=0V</text>
+            <text x="200" y="38" font-size="9.5" font-weight="700" fill="#526878">C</text>
+            <text x="256" y="38" font-size="9.5" font-weight="700" fill="#526878">E</text>
+            <text x="220" y="75" font-size="9.5" font-weight="700" fill="#526878">B</text>
+            <polyline points="254,46 312,46 312,130" fill="none" stroke="#c81e1e" stroke-width="2.4"/>
+            <circle cx="312" cy="130" r="4" fill="#087f76"/>
+            <!-- Pin + a massa -->
+            <polyline points="176,148 154,148 154,170" fill="none" stroke="#526878" stroke-width="2.2"/>
+            <line x1="143" y1="170" x2="165" y2="170" stroke="#526878" stroke-width="2.4"/>
+            <line x1="147" y1="175" x2="161" y2="175" stroke="#526878" stroke-width="2"/>
+            <line x1="151" y1="180" x2="157" y2="180" stroke="#526878" stroke-width="1.6"/>
+            <!-- Op-Amp -->
+            <polygon points="176,84 176,176 274,130" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="188" y="118" font-size="18" font-weight="800" fill="#c81e1e">−</text>
+            <text x="187" y="154" font-size="16" font-weight="800" fill="#526878">+</text>
+            <!-- Uscita -->
+            <line x1="274" y1="130" x2="344" y2="130" stroke="#087f76" stroke-width="2.7"/>
+            <circle cx="348" cy="130" r="4" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+            <text x="352" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="#087f76">Vo</text>
+          </svg>
+        </div>
+        <p class="muted">Base a massa e collettore a massa virtuale &rArr; <strong><span class="sym"><span class="v">V</span><sub>CB</sub> = 0 V</span></strong>, zona attiva con <strong>&eta; = 1</strong> esatto su 6&ndash;8 decadi:</p>
+        <div class="eq-box" style="border-color:var(--teal);background:#eefaf7">
+          <span class="eq-row"><span class="sym"><span class="v">V</span><sub>o</sub></span> = &minus;<span class="sym"><span class="v">V</span><sub>BE</sub></span> = &minus;<span class="sym"><span class="v">V</span><sub>T</sub></span> ln<span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">V</span><sub>i</sub></span></span><span class="den"><span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span></span></span><span class="paren-lg">)</span></span>
+          <span class="eq-row">&approx; &minus;60 mV &middot; log<sub>10</sub><span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">V</span><sub>i</sub></span></span><span class="den"><span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span></span></span><span class="paren-lg">)</span></span>
+        </div>
+        <div class="note-box">
+          Un ingresso che varia di 100 volte (da 0,1 V a 10 V, due decadi) viene compresso in soli <strong>120 mV</strong> di variazione in uscita.
+        </div>
+      </article>
+
+      <!-- TOPOLOGIA C: ANTI-LOGARITMICO -->
+      <article class="subcard">
+        <div class="subcard-head">
+          <h3>C · Anti-Logaritmico (Esponenziale)</h3>
+          <span class="badge badge-blue">&times;10 ogni +60 mV</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 380 195" role="img" aria-label="Schema amplificatore anti-logaritmico a BJT">
+            <!-- Ingresso Vi < 0 su emettitore Q1 -->
+            <circle cx="24" cy="112" r="4" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+            <text x="26" y="96" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">Vi &lt; 0</text>
+            <line x1="28" y1="112" x2="66" y2="112" stroke="#126aab" stroke-width="2.4"/>
+            <!-- BJT NPN in ingresso: E a sx (Vi), C a dx (v-), B a massa -->
+            <circle cx="90" cy="112" r="18" fill="#fef2f2" stroke="#c81e1e" stroke-width="1.8"/>
+            <line x1="76" y1="120" x2="104" y2="120" stroke="#c81e1e" stroke-width="2.8"/>
+            <polyline points="66,112 76,112 83,120" fill="none" stroke="#c81e1e" stroke-width="2.2"/>
+            <polygon points="73,110 78,113 73,116" fill="#c81e1e"/>
+            <polyline points="97,120 104,112 114,112" fill="none" stroke="#c81e1e" stroke-width="2.2"/>
+            <!-- Base a GND -->
+            <line x1="90" y1="120" x2="90" y2="152" stroke="#526878" stroke-width="2"/>
+            <line x1="80" y1="152" x2="100" y2="152" stroke="#526878" stroke-width="2.2"/>
+            <line x1="84" y1="157" x2="96" y2="157" stroke="#526878" stroke-width="1.8"/>
+            <text x="90" y="86" text-anchor="middle" font-size="11" font-weight="750" fill="#c81e1e">Q1</text>
+            <text x="64" y="103" font-size="9.5" font-weight="700" fill="#526878">E</text>
+            <text x="112" y="103" font-size="9.5" font-weight="700" fill="#526878">C</text>
+            <!-- Nodo v- -->
+            <line x1="114" y1="112" x2="176" y2="112" stroke="#c81e1e" stroke-width="2.4"/>
+            <circle cx="148" cy="112" r="4" fill="#c81e1e"/>
+            <text x="130" y="130" font-size="10" font-weight="700" fill="#087f76">← IC</text>
+            <!-- Retroazione R -->
+            <polyline points="148,112 148,46 202,46" fill="none" stroke="#087f76" stroke-width="2.4"/>
+            <rect x="202" y="36" width="56" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2.1"/>
+            <text x="230" y="50" text-anchor="middle" font-size="11.5" font-weight="750" fill="#0b5e57">R</text>
+            <polyline points="258,46 312,46 312,130" fill="none" stroke="#087f76" stroke-width="2.4"/>
+            <circle cx="312" cy="130" r="4" fill="#087f76"/>
+            <!-- Pin + a massa -->
+            <polyline points="176,148 154,148 154,170" fill="none" stroke="#526878" stroke-width="2.2"/>
+            <line x1="143" y1="170" x2="165" y2="170" stroke="#526878" stroke-width="2.4"/>
+            <line x1="147" y1="175" x2="161" y2="175" stroke="#526878" stroke-width="2"/>
+            <line x1="151" y1="180" x2="157" y2="180" stroke="#526878" stroke-width="1.6"/>
+            <!-- Op-Amp -->
+            <polygon points="176,84 176,176 274,130" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.6" stroke-linejoin="round"/>
+            <text x="188" y="118" font-size="18" font-weight="800" fill="#c81e1e">−</text>
+            <text x="187" y="154" font-size="16" font-weight="800" fill="#526878">+</text>
+            <!-- Uscita -->
+            <line x1="274" y1="130" x2="344" y2="130" stroke="#087f76" stroke-width="2.7"/>
+            <circle cx="348" cy="130" r="4" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+            <text x="348" y="116" text-anchor="middle" font-size="11.5" font-weight="800" fill="#087f76">Vo &gt; 0</text>
+          </svg>
+        </div>
+        <p class="muted">Con <span class="sym"><span class="v">V</span><sub>BE</sub> = &minus;<span class="v">V</span><sub>i</sub> &gt; 0</span>, la corrente <span class="sym"><span class="v">I</span><sub>C</sub> = <span class="v">I</span><sub>S</sub> e<sup>&minus;<span class="v">V</span><sub>i</sub>/<span class="v">V</span><sub>T</sub></sup></span> proviene da <span class="sym"><span class="v">V</span><sub>o</sub></span> attraverso <span class="sym"><span class="v">R</span></span>:</p>
+        <div class="eq-box" style="border-color:var(--blue);background:#eef6fc">
+          <span class="sym"><span class="v">V</span><sub>o</sub></span> = +<span class="sym"><span class="v">R</span> <span class="v">I</span><sub>C</sub></span> = <span class="sym"><span class="v">R</span> <span class="v">I</span><sub>S</sub></span> e<sup>&minus;<span class="v">V</span><sub>i</sub> / <span class="v">V</span><sub>T</sub></sup>
+        </div>
+        <div class="note-box">
+          Collegabile direttamente all'uscita negativa del logaritmico: ogni aumento di <strong>60 mV</strong> su |<span class="sym"><span class="v">V</span><sub>i</sub></span>| moltiplica <span class="sym"><span class="v">V</span><sub>o</sub></span> per <strong>10</strong>.
+        </div>
+      </article>
+    </div>
+
+    <!-- CONFRONTO SINTETICO -->
+    <div style="margin-top:14px;overflow-x:auto">
+      <table class="ex-table" aria-label="Confronto sintetico tra amplificatore logaritmico e anti-logaritmico">
+        <thead>
+          <tr>
+            <th>Caratteristica</th>
+            <th>Logaritmico (Compressore)</th>
+            <th>Anti-Logaritmico (Espansore)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Elemento non lineare (D / Q₁)</strong></td>
+            <td>In retroazione (tra <span class="sym"><span class="v">v</span><sub>&minus;</sub></span> e <span class="sym"><span class="v">V</span><sub>o</sub></span>)</td>
+            <td>In ingresso (tra <span class="sym"><span class="v">V</span><sub>i</sub></span> e <span class="sym"><span class="v">v</span><sub>&minus;</sub></span>)</td>
+          </tr>
+          <tr>
+            <td><strong>Elemento lineare (R)</strong></td>
+            <td>In ingresso</td>
+            <td>In retroazione</td>
+          </tr>
+          <tr>
+            <td><strong>Legge di trasferimento (BJT)</strong></td>
+            <td><span class="sym"><span class="v">V</span><sub>o</sub> = &minus;<span class="v">V</span><sub>T</sub> ln(<span class="v">V</span><sub>i</sub> / (<span class="v">R I</span><sub>S</sub>))</span></td>
+            <td><span class="sym"><span class="v">V</span><sub>o</sub> = <span class="v">R I</span><sub>S</sub> e<sup>&minus;<span class="v">V</span><sub>i</sub>/<span class="v">V</span><sub>T</sub></sup></span></td>
+          </tr>
+          <tr>
+            <td><strong>Effetto sulla dinamica</strong></td>
+            <td>Comprime (<strong>&minus;60 mV / decade</strong>)</td>
+            <td>Espande (<strong>&times;10 ogni +60 mV</strong> su |<span class="sym"><span class="v">V</span><sub>i</sub></span>|)</td>
+          </tr>
+          <tr>
+            <td><strong>Applicazioni tipiche</strong></td>
+            <td>Compressione audio, misure in dB, fotodiodi</td>
+            <td>Espansione audio, moltiplicatori e potenze analogiche</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SEZIONE 3: COMPANDER, TEMPERATURA E APPLICAZIONI -->
+  <section class="card" id="compander">
+    <div class="card-eyebrow">Sistemi completi e limiti fisici</div>
+    <h2 class="sec-title">3. Sistemi Compander, Sensibilità Termica e Calcolo Analogico</h2>
+
+    <div class="grid-2">
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Architettura Compander (Log + Anti-Log)</h3>
+          <span class="badge badge-teal">Vout = (R2 / R1) · Vin</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 460 116" role="img" aria-label="Schema a blocchi sistema Compander">
+            <defs>
+              <marker id="arrC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#142c40"/>
+              </marker>
+            </defs>
+            <line x1="12" y1="56" x2="54" y2="56" stroke="#142c40" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="30" y="45" text-anchor="middle" font-size="11.5" font-weight="750" fill="#126aab">Vin</text>
+            <text x="30" y="74" text-anchor="middle" font-size="9.5" fill="#526878">ampia din.</text>
+
+            <rect x="58" y="30" width="104" height="52" rx="7" fill="#e5f1fb" stroke="#126aab" stroke-width="2"/>
+            <text x="110" y="52" text-anchor="middle" font-size="11.5" font-weight="750" fill="#064e84">Compressore</text>
+            <text x="110" y="68" text-anchor="middle" font-size="10" fill="#126aab">Log (R1, Q1)</text>
+
+            <line x1="162" y1="56" x2="196" y2="56" stroke="#142c40" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="179" y="45" text-anchor="middle" font-size="10.5" font-weight="700" fill="#c81e1e">Vlog</text>
+
+            <rect x="200" y="34" width="76" height="44" rx="7" fill="#f8fafc" stroke="#64748b" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <text x="238" y="54" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">Canale</text>
+            <text x="238" y="68" text-anchor="middle" font-size="9.5" fill="#526878">o ADC</text>
+
+            <line x1="276" y1="56" x2="306" y2="56" stroke="#142c40" stroke-width="2" marker-end="url(#arrC)"/>
+
+            <rect x="310" y="30" width="98" height="52" rx="7" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+            <text x="359" y="52" text-anchor="middle" font-size="11.5" font-weight="750" fill="#0b5e57">Espansore</text>
+            <text x="359" y="68" text-anchor="middle" font-size="10" fill="#087f76">Anti-Log (Q2, R2)</text>
+
+            <line x1="408" y1="56" x2="446" y2="56" stroke="#142c40" stroke-width="2" marker-end="url(#arrC)"/>
+            <text x="430" y="45" text-anchor="middle" font-size="11.5" font-weight="750" fill="#087f76">Vout</text>
+          </svg>
+        </div>
+        <p class="muted">Collegando il compressore (<span class="sym"><span class="v">R</span><sub>1</sub>, <span class="v">Q</span><sub>1</sub></span>) all'espansore (<span class="sym"><span class="v">Q</span><sub>2</sub>, <span class="v">R</span><sub>2</sub></span>):</p>
+        <div class="eq-box">
+          <span class="eq-row">
+            <span class="sym"><span class="v">V</span><sub>out</sub></span> = <span class="sym"><span class="v">R</span><sub>2</sub><span class="v">I</span><sub>S2</sub></span> exp<span class="paren-lg">[</span><span class="frac"><span class="num"><span class="sym"><span class="v">V</span><sub>T1</sub></span></span><span class="den"><span class="sym"><span class="v">V</span><sub>T2</sub></span></span></span> ln<span class="paren-lg">(</span><span class="frac"><span class="num"><span class="sym"><span class="v">V</span><sub>in</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub><span class="v">I</span><sub>S1</sub></span></span></span><span class="paren-lg">)</span><span class="paren-lg">]</span>
+          </span>
+          <span class="eq-subnote">Se Q₁ e Q₂ sono identici e accoppiati termicamente (I<sub>S1</sub> = I<sub>S2</sub> e V<sub>T1</sub> = V<sub>T2</sub>):</span>
+          <span class="eq-row"><strong><span class="sym"><span class="v">V</span><sub>out</sub></span> = <span class="frac"><span class="num"><span class="sym"><span class="v">R</span><sub>2</sub></span></span><span class="den"><span class="sym"><span class="v">R</span><sub>1</sub></span></span></span> <span class="sym"><span class="v">V</span><sub>in</sub></span></strong></span>
+        </div>
+        <div class="warn-box">
+          <strong>Sensibilità termica del singolo stadio:</strong> <span class="sym"><span class="v">V</span><sub>T</sub></span> varia di circa <strong>+0,33 %/&deg;C</strong> e <span class="sym"><span class="v">I</span><sub>S</sub></span> raddoppia circa ogni <strong>8&ndash;10 &deg;C</strong>. Negli integrati reali si compensano con <em>coppie differenziali di BJT accoppiati termicamente</em> (per cancellare <span class="sym"><span class="v">I</span><sub>S</sub></span>) e <em>termistori PTC</em> (per compensare <span class="sym"><span class="v">V</span><sub>T</sub></span>).
+        </div>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Calcolo analogico e applicazioni</h3>
+          <span class="badge badge-blue">Elaborazione non lineare</span>
+        </div>
+        <div class="schem-box">
+          <svg viewBox="0 0 460 156" role="img" aria-label="Schemi a blocchi di moltiplicazione, divisione, potenza e radice analogica">
+            <defs>
+              <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                <path d="M0,1 L9,5 L0,9 z" fill="#142c40"/>
+              </marker>
+            </defs>
+            <!-- a) Moltiplicazione / Divisione -->
+            <text x="10" y="15" font-size="10.5" font-weight="750" fill="#142c40">a) Moltiplicazione e divisione: ln(V1) ± ln(V2) = ln(V1·V2 oppure V1/V2)</text>
+            <text x="18" y="38" font-size="11" font-weight="700" fill="#126aab">V1</text>
+            <line x1="36" y1="34" x2="64" y2="34" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <rect x="68" y="23" width="54" height="22" rx="4" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/>
+            <text x="95" y="38" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e84">Log</text>
+
+            <text x="18" y="68" font-size="11" font-weight="700" fill="#126aab">V2</text>
+            <line x1="36" y1="64" x2="64" y2="64" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <rect x="68" y="53" width="54" height="22" rx="4" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/>
+            <text x="95" y="68" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e84">Log</text>
+
+            <polyline points="122,34 166,34 166,43" fill="none" stroke="#142c40" stroke-width="1.8"/>
+            <polyline points="122,64 166,64 166,55" fill="none" stroke="#142c40" stroke-width="1.8"/>
+            <circle cx="166" cy="49" r="12" fill="#fff" stroke="#142c40" stroke-width="1.8"/>
+            <text x="166" y="53" text-anchor="middle" font-size="12" font-weight="800" fill="#142c40">±</text>
+
+            <line x1="178" y1="49" x2="254" y2="49" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <text x="216" y="42" text-anchor="middle" font-size="9.5" fill="#526878">lnV1 ± lnV2</text>
+
+            <rect x="258" y="36" width="76" height="26" rx="4" fill="#e3f5f2" stroke="#087f76" stroke-width="1.7"/>
+            <text x="296" y="53" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b5e57">Anti-Log</text>
+            <line x1="334" y1="49" x2="366" y2="49" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <text x="412" y="46" text-anchor="middle" font-size="10.5" font-weight="750" fill="#087f76">Vo ∝ V1·V2</text>
+            <text x="412" y="59" text-anchor="middle" font-size="9.5" fill="#526878">(o V1/V2)</text>
+
+            <!-- b) Potenza e radice -->
+            <text x="10" y="99" font-size="10.5" font-weight="750" fill="#142c40">b) Elevamento a potenza ed estrazione di radice: n·ln(V1) = ln(V1ⁿ)</text>
+            <text x="18" y="131" font-size="11" font-weight="700" fill="#126aab">V1</text>
+            <line x1="36" y1="127" x2="64" y2="127" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <rect x="68" y="114" width="54" height="26" rx="4" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/>
+            <text x="95" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e84">Log</text>
+            <line x1="122" y1="127" x2="156" y2="127" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <rect x="160" y="114" width="66" height="26" rx="4" fill="#fff3e6" stroke="#b65a19" stroke-width="1.6"/>
+            <text x="193" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9a4412">Amplif. ×n</text>
+            <line x1="226" y1="127" x2="254" y2="127" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <rect x="258" y="114" width="76" height="26" rx="4" fill="#e3f5f2" stroke="#087f76" stroke-width="1.7"/>
+            <text x="296" y="131" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0b5e57">Anti-Log</text>
+            <line x1="334" y1="127" x2="366" y2="127" stroke="#142c40" stroke-width="1.8" marker-end="url(#arrA)"/>
+            <text x="410" y="131" text-anchor="middle" font-size="11" font-weight="750" fill="#087f76">Vo ∝ V1ⁿ</text>
+          </svg>
+        </div>
+        <ul class="step-list">
+          <li><strong>Conversione True RMS-DC:</strong> quadrato (<span class="v">n</span> = 2) &rarr; filtro passa-basso (media) &rarr; radice (<span class="v">n</span> = 1/2).</li>
+          <li><strong>Linearizzazione di sensori:</strong> compensa sensori ottici, termici o chimici con risposta esponenziale.</li>
+          <li><strong>Misure dirette in decibel (dB):</strong> uscita proporzionale a <span class="sym">20 log<sub>10</sub>(<span class="v">V</span>/<span class="v">V</span><sub>ref</sub>)</span> in VU-meter e misuratori RF.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 4: LABORATORIO VIRTUALE INTERATTIVO -->
+  <section class="card" id="laboratorio">
+    <div class="card-eyebrow">Simulazione interattiva in tempo reale</div>
+    <h2 class="sec-title">
+      <span>4. Laboratorio Virtuale · Trasferimento, Decadi e Deriva Termica</span>
+      <div class="preset-bar" aria-label="Preset didattici">
+        <button type="button" data-preset="ex">Esercizio PDF (BJT)</button>
+        <button type="button" data-preset="dec4">4 Decadi (Semilog)</button>
+        <button type="button" data-preset="diode">Diodo (&eta; = 1,8)</button>
+        <button type="button" data-preset="antilog">Anti-Log (&times;10/60mV)</button>
+        <button type="button" data-preset="comp">Compander (R2/R1 = 2)</button>
+        <button type="button" data-preset="therm">Deriva Termica (+18 &deg;C)</button>
+      </div>
+    </h2>
+
+    <div class="sim-grid">
+      <!-- CONTROLLI + SCHEMA LIVE -->
+      <div class="sim-col">
+        <div class="ctrl-box">
+          <div class="ctrl-row">
+            <span class="muted" style="font-weight:700;color:var(--navy)">Topologia:</span>
+            <div class="seg" role="group" aria-label="Scelta topologia">
+              <button type="button" class="mode-btn active" data-mode="log-bjt">Log BJT</button>
+              <button type="button" class="mode-btn" data-mode="log-diode">Log Diodo</button>
+              <button type="button" class="mode-btn" data-mode="antilog">Anti-Log</button>
+              <button type="button" class="mode-btn" data-mode="compander">Compander</button>
+            </div>
+          </div>
+
+          <div class="ctrl-row">
+            <span class="muted" style="font-weight:700;color:var(--navy)">Modello termico:</span>
+            <div class="seg" role="group" aria-label="Modello ideale o termico">
+              <button type="button" class="th-btn active" data-th="ideal">Ideale (27 &deg;C · 26 mV)</button>
+              <button type="button" class="th-btn" data-th="real">Reale (T variabile)</button>
+            </div>
+          </div>
+
+          <div class="sliders-2">
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slR1" id="lblR1">Resistenza <span class="sym"><span class="v">R</span></span></label>
+                <span id="outR1" class="slider-val">10 k&Omega;</span>
+              </div>
+              <input id="slR1" type="range" min="1" max="100" step="1" value="10">
+            </div>
+
+            <div class="slider-field hidden" id="boxR2">
+              <div class="slider-head">
+                <label for="slR2">Retroazione espansore <span class="sym"><span class="v">R</span><sub>2</sub></span></label>
+                <span id="outR2" class="slider-val teal">20 k&Omega;</span>
+              </div>
+              <input id="slR2" type="range" min="1" max="100" step="1" value="20">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slIs">Saturazione <span class="sym"><span class="v">I</span><sub>S</sub></span> (a 27 &deg;C)</label>
+                <span id="outIs" class="slider-val red">10<sup>&minus;14</sup> A</span>
+              </div>
+              <input id="slIs" type="range" min="-15" max="-12" step="0.5" value="-14">
+            </div>
+
+            <div class="slider-field hidden" id="boxEta">
+              <div class="slider-head">
+                <label for="slEta">Fattore di idealità &eta;</label>
+                <span id="outEta" class="slider-val orange">1,50</span>
+              </div>
+              <input id="slEta" type="range" min="1.0" max="2.0" step="0.05" value="1.5">
+            </div>
+
+            <div class="slider-field" id="boxVin">
+              <div class="slider-head">
+                <label for="slVin" id="lblVin">Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span></label>
+                <span id="outVin" class="slider-val">100 mV</span>
+              </div>
+              <input id="slVin" type="range" min="-3" max="1" step="0.02" value="-1">
+            </div>
+
+            <div class="slider-field hidden" id="boxVinAnti">
+              <div class="slider-head">
+                <label for="slVinAnti">Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span> (&lt; 0)</label>
+                <span id="outVinAnti" class="slider-val">&minus;0,660 V</span>
+              </div>
+              <input id="slVinAnti" type="range" min="-0.78" max="-0.42" step="0.002" value="-0.66">
+            </div>
+
+            <div class="slider-field">
+              <div class="slider-head">
+                <label for="slVsat">Saturazione &plusmn;<span class="sym"><span class="v">V</span><sub>sat</sub></span></label>
+                <span id="outVsat" class="slider-val orange">&plusmn;12,0 V</span>
+              </div>
+              <input id="slVsat" type="range" min="5" max="15" step="0.5" value="12">
+            </div>
+
+            <div class="slider-field hidden" id="boxTemp">
+              <div class="slider-head">
+                <label for="slTemp">Temperatura <span class="sym"><span class="v">T</span></span></label>
+                <span id="outTemp" class="slider-val orange">27 &deg;C</span>
+              </div>
+              <input id="slTemp" type="range" min="0" max="75" step="1" value="27">
+            </div>
+
+            <div class="slider-field hidden" id="boxDeltaT">
+              <div class="slider-head">
+                <label for="slDeltaT">Scarto termico &Delta;<span class="sym"><span class="v">T</span></span> (Q2&minus;Q1)</label>
+                <span id="outDeltaT" class="slider-val orange">0 &deg;C</span>
+              </div>
+              <input id="slDeltaT" type="range" min="-20" max="20" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="decade-bar" id="decadeBar">
+            <span>Salto rapido decadi:</span>
+            <button type="button" data-vin="-0.5">&minus;0,5 V (inv.)</button>
+            <button type="button" data-vin="0.001">1 mV</button>
+            <button type="button" data-vin="0.01">10 mV</button>
+            <button type="button" data-vin="0.1">100 mV</button>
+            <button type="button" data-vin="1">1 V</button>
+            <button type="button" data-vin="10">10 V</button>
+          </div>
+        </div>
+
+        <!-- SCHEMA LIVE -->
+        <div class="scope-card">
+          <div class="scope-head">
+            <h3 style="font-size:14px;color:var(--navy)" id="liveTitle">Schema Live · Logaritmico a BJT (Transdiodo)</h3>
+            <span id="liveBadge" class="badge badge-teal">ZONA LOGARITMICA</span>
+          </div>
+          <div class="schem-box" id="liveSchemMount"></div>
+          <div class="note-box" id="liveNote"></div>
+        </div>
+      </div>
+
+      <!-- GRAFICI + METRICHE -->
+      <div class="sim-col">
+        <div class="scope-card">
+          <div class="scope-head">
+            <div>
+              <h3 style="font-size:15px;color:var(--navy)">Caratteristica di Trasferimento &amp; Risposta a Decadi</h3>
+              <div class="legend" style="margin-top:4px">
+                <span><i class="sw sw-in"></i>Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span></span>
+                <span><i class="sw sw-out"></i>Uscita <span class="sym"><span class="v">V</span><sub>o</sub></span></span>
+                <span><i class="sw sw-ref"></i>Riferimento 27 &deg;C</span>
+                <span><i class="sw sw-sat"></i>Limite <span class="sym"><span class="v">V</span><sub>sat</sub></span></span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <div class="seg" role="group" aria-label="Scala asse ingresso">
+                <button type="button" class="sc-btn active" data-scale="log">Scala Semilog</button>
+                <button type="button" class="sc-btn" data-scale="lin">Scala Lineare</button>
+              </div>
+              <button type="button" id="btnReset">Reset</button>
+            </div>
+          </div>
+
+          <div class="dual-plots">
+            <div class="canvas-wrap"><canvas id="transferCanvas" width="420" height="290"></canvas></div>
+            <div class="canvas-wrap"><canvas id="scopeCanvas" width="420" height="290"></canvas></div>
+          </div>
+
+          <div class="metrics">
+            <div class="metric">
+              <small id="mLbl1">Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span></small>
+              <strong id="mVal1">100 mV</strong>
+            </div>
+            <div class="metric">
+              <small id="mLbl2">Corrente giunzione <span class="sym"><span class="v">I</span><sub>C</sub></span></small>
+              <strong id="mVal2">10,0 &mu;A</strong>
+            </div>
+            <div class="metric m-lin" id="cardOut">
+              <small id="mLbl3">Uscita <span class="sym"><span class="v">V</span><sub>o</sub></span></small>
+              <strong id="mVal3">&minus;0,539 V</strong>
+            </div>
+            <div class="metric" id="cardSlope">
+              <small id="mLbl4">Pendenza / decade</small>
+              <strong id="mVal4">&minus;59,9 mV/dec</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 5: ESERCIZIO SVOLTO DI RIFERIMENTO -->
+  <section class="card" id="esercizio">
+    <div class="card-eyebrow">Esercizio guida dalla dispensa (pag. 8)</div>
+    <h2 class="sec-title">5. Esercizio Svolto di Riferimento · Transdiodo e Cascata Compander</h2>
+    <p class="muted">Riepilogo numerico dell'esercizio svolto nella Lezione 11: verifica della compressione logaritmica su due decadi e del ripristino lineare tramite espansore accoppiato termicamente.</p>
+
+    <div class="pdf-ref" role="region" aria-label="Riferimento esercizio svolto in AmpLogaritmici.pdf">
+      <div class="pdf-ref-meta">
+        <strong>Esercizio Svolto · Sezione 6 di AmpLogaritmici.pdf</strong><br>
+        Transdiodo BJT con <span class="sym"><span class="v">R</span> = 10 k&Omega;</span>, <span class="sym"><span class="v">I</span><sub>S</sub> = 10<sup>&minus;14</sup> A</span>, <span class="sym"><span class="v">V</span><sub>T</sub> = 26 mV</span>, seguito da espansore con <span class="sym"><span class="v">R</span><sub>2</sub> = 20 k&Omega;</span>.
+        <span class="small">File: <code>AmpLogaritmici.pdf</code> &middot; pagina 8</span>
+      </div>
+      <div class="pdf-ref-actions">
+        <a class="pdf-btn" href="AmpLogaritmici.pdf" target="_blank" rel="noopener noreferrer">Apri PDF dispensa</a>
+        <a class="pdf-btn secondary" href="AmpLogaritmici.pdf" download="AmpLogaritmici.pdf">Scarica PDF</a>
+        <button type="button" id="btnLoadEx" class="pdf-btn teal">Prova i valori nel simulatore</button>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:14px">
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Tabella dei risultati</h3>
+          <span class="badge badge-blue">R · IS = 10⁻¹⁰ V</span>
+        </div>
+        <div class="ex-pills">
+          <span class="ex-pill"><span class="sym"><span class="v">R</span><sub>1</sub></span> = 10 k&Omega;</span>
+          <span class="ex-pill"><span class="sym"><span class="v">I</span><sub>S</sub></span> = 10<sup>&minus;14</sup> A</span>
+          <span class="ex-pill"><span class="sym"><span class="v">V</span><sub>T</sub></span> = 26 mV</span>
+          <span class="ex-pill"><span class="sym"><span class="v">R</span><sub>2</sub></span> = 20 k&Omega; (espansore)</span>
+        </div>
+        <table class="ex-table" aria-label="Risultati esercizio svolto">
+          <thead>
+            <tr>
+              <th>Punto richiesto</th>
+              <th>Calcolo</th>
+              <th>Risultato</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1a) Uscita per <span class="sym"><span class="v">V</span><sub>i1</sub> = 10 mV</span></td>
+              <td>&minus;0,026 &middot; ln(10<sup>8</sup>)</td>
+              <td class="ex-val">&minus;0,479 V</td>
+            </tr>
+            <tr>
+              <td>1b) Uscita per <span class="sym"><span class="v">V</span><sub>i2</sub> = 100 mV</span></td>
+              <td>&minus;0,026 &middot; ln(10<sup>9</sup>)</td>
+              <td class="ex-val">&minus;0,539 V</td>
+            </tr>
+            <tr>
+              <td>1c) Uscita per <span class="sym"><span class="v">V</span><sub>i3</sub> = 1 V</span></td>
+              <td>&minus;0,026 &middot; ln(10<sup>10</sup>)</td>
+              <td class="ex-val">&minus;0,599 V</td>
+            </tr>
+            <tr>
+              <td>2) Variazione per decade</td>
+              <td><span class="sym"><span class="v">V</span><sub>o2</sub> &minus; <span class="v">V</span><sub>o1</sub></span> e <span class="sym"><span class="v">V</span><sub>o3</sub> &minus; <span class="v">V</span><sub>o2</sub></span></td>
+              <td class="ex-val">&minus;60 mV / dec</td>
+            </tr>
+            <tr>
+              <td>3) Cascata Compander (<span class="sym"><span class="v">V</span><sub>i</sub> = 100 mV</span>)</td>
+              <td>(<span class="sym"><span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span>) &middot; 100 mV</td>
+              <td class="ex-val">200 mV</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="subcard">
+        <div class="subcard-head">
+          <h3>Lettura didattica dei passaggi</h3>
+          <span class="badge badge-teal">Verifica rapida</span>
+        </div>
+        <ol class="step-list">
+          <li><strong>Prodotto di scala:</strong> <span class="sym"><span class="v">R</span> &middot; <span class="v">I</span><sub>S</sub> = 10<sup>4</sup> &Omega; &middot; 10<sup>&minus;14</sup> A = 10<sup>&minus;10</sup> V</span>. Rappresenta la tensione teorica d'ingresso per cui il logaritmo si annulla.</li>
+          <li><strong>Logaritmi di potenze di 10:</strong> poiché <span class="sym">ln(10<sup><span class="v">k</span></sup>) = <span class="v">k</span> &middot; ln(10) &approx; 2,303 <span class="v">k</span></span>, ogni fattore 10 in ingresso aggiunge esattamente <span class="sym">&minus;2,303 &middot; 26 mV &approx; &minus;60 mV</span> all'uscita.</li>
+          <li><strong>Cancellazione termica nel Compander:</strong> con transistor accoppiati (<span class="sym"><span class="v">Q</span><sub>1</sub> &equiv; <span class="v">Q</span><sub>2</sub></span>), la non linearità esponenziale dell'espansore annulla esattamente il logaritmo del compressore, restituendo un guadagno lineare pari a <span class="sym"><span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub> = 2</span>.</li>
+        </ol>
+        <div class="note-box">
+          <strong>Prova guidata nel simulatore:</strong> usa i pulsanti di salto rapido delle decadi (10 mV &rarr; 100 mV &rarr; 1 V), poi passa alla modalità <em>Compander</em> e sposta lo slider <em>Scarto termico &Delta;T</em> per osservare quanto sia critico l'accoppiamento termico tra Q1 e Q2.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEZIONE 6: MOTORE DI ESERCIZI PARAMETRICI -->
+  <section class="card" id="esercizi">
+    <div class="card-eyebrow">Allenamento guidato con dati variabili</div>
+    <h2 class="sec-title">6. Motore di Esercizi Parametrici</h2>
+    <p class="muted">Ogni scheda genera valori variabili di <span class="sym"><span class="v">R</span><sub>1</sub></span>, <span class="sym"><span class="v">I</span><sub>S</sub></span>, <span class="sym"><span class="v">V</span><sub>i1</sub></span>, salto di decade e <span class="sym"><span class="v">R</span><sub>2</sub></span> per un amplificatore logaritmico a BJT (transdiodo, &eta; = 1, <span class="sym"><span class="v">V</span><sub>T</sub> = 26 mV</span> a 27 &deg;C). Le risposte numeriche accettano sia il punto sia la virgola e ricordano il segno negativo di <span class="sym"><span class="v">V</span><sub>o</sub></span>.</p>
+
+    <div class="exer-top">
+      <div class="ex-pills" id="exerData" aria-live="polite"></div>
+      <div class="exer-actions no-print" style="margin-top:0">
+        <button type="button" id="exerLoad" class="teal-btn">Carica nel simulatore</button>
+        <button type="button" id="exerNew">Nuovo esercizio</button>
+        <button type="button" id="exerPrint">Stampa scheda</button>
+      </div>
+    </div>
+
+    <form id="exerForm" novalidate>
+      <div class="exer-grid">
+        <div class="exer-item">
+          <h4>1 &middot; Corrente di collettore</h4>
+          <p class="exer-q">Sfruttando la massa virtuale (<span class="sym"><span class="v">v</span><sub>&minus;</sub> = 0 V</span>), calcola <span class="sym"><span class="v">I</span><sub>C</sub> = <span class="v">V</span><sub>i1</sub>/<span class="v">R</span><sub>1</sub></span>.</p>
+          <div class="answer-row">
+            <label for="exerQ1"><span class="sym"><span class="v">I</span><sub>C</sub></span> =</label>
+            <input id="exerQ1" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb1" placeholder="es. 10">
+            <span class="answer-unit">&mu;A</span>
+          </div>
+          <p class="fb" id="exerFb1"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>2 &middot; Tensione di uscita <span class="sym"><span class="v">V</span><sub>o1</sub></span></h4>
+          <p class="exer-q">Calcola <span class="sym"><span class="v">V</span><sub>o1</sub> = &minus;<span class="v">V</span><sub>T</sub> ln(<span class="v">V</span><sub>i1</sub>/(<span class="v">R</span><sub>1</sub><span class="v">I</span><sub>S</sub>))</span> in volt (includi il segno &minus;, 3 decimali).</p>
+          <div class="answer-row">
+            <label for="exerQ2"><span class="sym"><span class="v">V</span><sub>o1</sub></span> =</label>
+            <input id="exerQ2" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb2" placeholder="es. -0.539">
+            <span class="answer-unit">V</span>
+          </div>
+          <p class="fb" id="exerFb2"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>3 &middot; Nuova uscita dopo salto di decade</h4>
+          <p class="exer-q" id="exerQ3Text">Calcola <span class="sym"><span class="v">V</span><sub>o2</sub></span> quando l'ingresso aumenta a <span class="sym"><span class="v">V</span><sub>i2</sub></span>.</p>
+          <div class="answer-row">
+            <label for="exerQ3"><span class="sym"><span class="v">V</span><sub>o2</sub></span> =</label>
+            <input id="exerQ3" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb3" placeholder="es. -0.599">
+            <span class="answer-unit">V</span>
+          </div>
+          <p class="fb" id="exerFb3"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>4 &middot; Inversione di polarità in ingresso</h4>
+          <p class="exer-q">Cosa succede all'amplificatore logaritmico a singolo BJT NPN se si applica una tensione negativa (<span class="sym"><span class="v">V</span><sub>i</sub> &lt; 0</span>)?</p>
+          <div class="answer-row">
+            <label for="exerQ4">Esito:</label>
+            <select id="exerQ4" aria-describedby="exerFb4">
+              <option value="">Scegli&hellip;</option>
+              <option value="sym">Resta logaritmico con uscita positiva +VT·ln(|Vi|/(R·IS))</option>
+              <option value="sat">La giunzione si interdice, l'anello si apre e l'Op-Amp satura a +Vsat</option>
+              <option value="zero">L'uscita rimane fissa a 0 V grazie alla massa virtuale</option>
+            </select>
+          </div>
+          <p class="fb" id="exerFb4"></p>
+        </div>
+
+        <div class="exer-item">
+          <h4>5 &middot; Uscita della cascata Compander</h4>
+          <p class="exer-q">Collegando in cascata un espansore con transistor accoppiato termicamente (<span class="sym"><span class="v">Q</span><sub>2</sub> &equiv; <span class="v">Q</span><sub>1</sub></span>) e resistenza di retroazione <span class="sym"><span class="v">R</span><sub>2</sub></span>, quanto vale <span class="sym"><span class="v">V</span><sub>out</sub></span> per <span class="sym"><span class="v">V</span><sub>in</sub> = <span class="v">V</span><sub>i1</sub></span>?</p>
+          <div class="answer-row">
+            <label for="exerQ5"><span class="sym"><span class="v">V</span><sub>out</sub></span> =</label>
+            <input id="exerQ5" type="text" inputmode="decimal" autocomplete="off" aria-describedby="exerFb5" placeholder="es. 200">
+            <span class="answer-unit">mV</span>
+          </div>
+          <p class="fb" id="exerFb5"></p>
+        </div>
+      </div>
+
+      <div class="exer-actions no-print">
+        <button type="submit" class="primary">Verifica risposte</button>
+        <button type="button" id="exerSolutionBtn">Mostra soluzione guidata</button>
+      </div>
+    </form>
+    <p class="exer-status" id="exerStatus" role="status" aria-live="polite"></p>
+    <div class="solution" id="exerSolution"></div>
+
+    <div class="note-box" style="margin-top:12px">
+      <strong>Modello didattico e limiti reali.</strong> I calcoli usano il modello transdiodo ideale a temperatura ambiente (<span class="sym"><span class="v">V</span><sub>T</sub> = 26 mV</span>, &eta; = 1, assenza di resistenza serie e correnti di bias). I progressi restano salvati solo in questo browser, senza invio di dati.
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const VT_REF = 0.026; // 26 mV didattico a 27 °C (300,15 K)
+
+  const state = {
+    mode: 'log-bjt',     // 'log-bjt' | 'log-diode' | 'antilog' | 'compander'
+    thermal: 'ideal',    // 'ideal' | 'real'
+    scale: 'log',        // 'log' | 'lin'
+    r1k: 10,             // kOhm
+    r2k: 20,             // kOhm (Compander)
+    isExp: -14,          // 10^isExp A
+    eta: 1.5,            // solo per log-diode
+    vin: 0.1,            // V (per log / compander; può essere < 0 per test interdizione)
+    vinAnti: -0.66,      // V (per antilog)
+    vsat: 12.0,          // V
+    tempC: 27,           // °C
+    deltaT: 0            // °C (Q2 - Q1 in Compander)
+  };
+
+  function fmtNum(v, d){
+    return Number(v).toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function fmtV(v, d = 3){
+    const s = Math.abs(v) < 1e-6 ? 0 : v;
+    const sign = s > 0 ? '+' : (s < 0 ? '−' : '');
+    if (Math.abs(s) > 0 && Math.abs(s) < 0.05) return sign + fmtNum(Math.abs(s) * 1000, 1) + ' mV';
+    return sign + fmtNum(Math.abs(s), d) + ' V';
+  }
+  function fmtVinShort(v){
+    if (v < 0) return '−' + fmtNum(Math.abs(v), 2) + ' V';
+    if (v < 0.001) return fmtNum(v * 1e6, 0) + ' µV';
+    if (v < 1) return fmtNum(v * 1000, v < 0.01 ? 1 : 0) + ' mV';
+    return fmtNum(v, v < 10 ? 2 : 1) + ' V';
+  }
+  function fmtCurr(amps){
+    const a = Math.abs(amps);
+    if (a < 1e-12) return '0 A';
+    if (a < 1e-6) return fmtNum(a * 1e9, 1) + ' nA';
+    if (a < 1e-3) return fmtNum(a * 1e6, a < 1e-5 ? 2 : 1) + ' µA';
+    return fmtNum(a * 1e3, 2) + ' mA';
+  }
+  function fmtSciIs(exp){
+    const intExp = Math.floor(exp);
+    const frac = exp - intExp;
+    const mant = Math.pow(10, frac);
+    if (Math.abs(mant - 1) < 0.05) return `10<sup>${intExp}</sup> A`;
+    return `${fmtNum(mant, 1)} &times; 10<sup>${intExp}</sup> A`;
+  }
+
+  function thermalParams(tC){
+    const T = state.thermal === 'real' ? tC : 27;
+    const vt = VT_REF * ((T + 273.15) / 300.15);
+    const is0 = Math.pow(10, state.isExp);
+    const isVal = state.thermal === 'real' ? is0 * Math.pow(2, (T - 27) / 9) : is0;
+    return { vt, isVal, T };
+  }
+
+  function evalCircuit(vi, opts = {}){
+    const mode = opts.mode || state.mode;
+    const useRef = Boolean(opts.forceRef);
+    const t1 = useRef ? { vt: VT_REF, isVal: Math.pow(10, state.isExp), T: 27 } : thermalParams(state.tempC);
+    const eta = mode === 'log-diode' ? state.eta : 1.0;
+    const R1 = state.r1k * 1e3;
+    const R2 = state.r2k * 1e3;
+    const vsat = state.vsat;
+
+    if (mode === 'log-bjt' || mode === 'log-diode'){
+      if (vi <= 1e-9){
+        return {
+          vout: vsat, voutIdeal: vsat, ic: 0, vminus: vi,
+          saturated: true, cutoff: true,
+          slopeDec: -eta * t1.vt * Math.LN10 * 1000,
+          vt: t1.vt, isVal: t1.isVal
+        };
+      }
+      const ic = vi / R1;
+      const ratio = Math.max(1e-12, ic / t1.isVal);
+      const vIdeal = -eta * t1.vt * Math.log(ratio);
+      const sat = Math.abs(vIdeal) >= vsat;
+      const vout = Math.max(-vsat, Math.min(vsat, vIdeal));
+      return {
+        vout, voutIdeal: vIdeal, ic, vminus: 0,
+        saturated: sat, cutoff: false,
+        slopeDec: -eta * t1.vt * Math.LN10 * 1000,
+        vt: t1.vt, isVal: t1.isVal
+      };
+    }
+
+    if (mode === 'antilog'){
+      const vbe = -vi;
+      if (vbe <= 0){
+        return {
+          vout: 0, voutIdeal: 0, ic: 0, vminus: 0,
+          saturated: false, cutoff: true,
+          decStepMv: t1.vt * Math.LN10 * 1000,
+          vt: t1.vt, isVal: t1.isVal
+        };
+      }
+      const ic = t1.isVal * Math.exp(Math.min(45, vbe / t1.vt));
+      const vIdeal = R1 * ic;
+      const sat = vIdeal >= vsat;
+      const vout = Math.min(vsat, vIdeal);
+      return {
+        vout, voutIdeal: vIdeal, ic: sat ? vsat / R1 : ic, vminus: 0,
+        saturated: sat, cutoff: false,
+        decStepMv: t1.vt * Math.LN10 * 1000,
+        vt: t1.vt, isVal: t1.isVal
+      };
+    }
+
+    // Compander: Log(R1, Q1 @ T1) -> Anti-Log(Q2 @ T1+dT, R2)
+    const dT = useRef ? 0 : (state.thermal === 'real' ? state.deltaT : 0);
+    const t2 = useRef ? t1 : thermalParams(state.tempC + dT);
+    if (vi <= 1e-9){
+      return {
+        vlog: vsat, vout: 0, voutIdeal: 0, ic: 0,
+        saturated: true, cutoff: true, gainIdeal: R2 / R1,
+        vt: t1.vt, isVal: t1.isVal
+      };
+    }
+    const ic1 = vi / R1;
+    const vlog = Math.max(-vsat, -t1.vt * Math.log(Math.max(1e-12, ic1 / t1.isVal)));
+    const ic2 = t2.isVal * Math.exp(Math.min(45, -vlog / t2.vt));
+    const vIdeal = R2 * ic2;
+    const sat = vIdeal >= vsat;
+    const vout = Math.min(vsat, vIdeal);
+    return {
+      vlog, vout, voutIdeal: vIdeal, ic: ic1, ic2: sat ? vsat / R2 : ic2,
+      saturated: sat, cutoff: false, gainIdeal: R2 / R1,
+      vt: t1.vt, isVal: t1.isVal
+    };
+  }
+
+  function renderLiveSchematic(res){
+    const colOut = res.cutoff || res.saturated ? '#c0266a' : '#087f76';
+    const viStr = state.mode === 'antilog' ? fmtV(state.vinAnti, 3) : fmtVinShort(state.vin);
+    const voStr = fmtV(res.vout, 3);
+
+    if (state.mode === 'compander'){
+      const vlogStr = res.cutoff ? '+Vsat' : fmtV(res.vlog, 3);
+      return `<svg viewBox="0 0 460 170" role="img" aria-label="Schema live Compander">
+        <defs><marker id="arrL" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#142c40"/></marker></defs>
+        <rect x="6" y="54" width="76" height="44" rx="6" fill="#e5f1fb" stroke="#82b5d8"/>
+        <text x="44" y="71" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e84">Vin</text>
+        <text x="44" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#126aab">${viStr}</text>
+        <line x1="82" y1="76" x2="108" y2="76" stroke="#142c40" stroke-width="2" marker-end="url(#arrL)"/>
+
+        <rect x="112" y="42" width="108" height="68" rx="8" fill="#fef2f2" stroke="#c81e1e" stroke-width="2"/>
+        <text x="166" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">LOG (Q1)</text>
+        <text x="166" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#126aab">R1 = ${state.r1k} kΩ</text>
+        <text x="166" y="97" text-anchor="middle" font-size="10" fill="#526878">T1 = ${state.thermal === 'real' ? state.tempC : 27} °C</text>
+
+        <line x1="220" y1="76" x2="254" y2="76" stroke="#c81e1e" stroke-width="2" marker-end="url(#arrL)"/>
+        <rect x="218" y="18" width="66" height="22" rx="5" fill="#fff" stroke="#e6a3a3"/>
+        <text x="251" y="33" text-anchor="middle" font-size="10.5" font-weight="750" fill="#c81e1e">${vlogStr}</text>
+
+        <rect x="258" y="42" width="108" height="68" rx="8" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+        <text x="312" y="64" text-anchor="middle" font-size="11" font-weight="800" fill="#0b5e57">ANTI-LOG (Q2)</text>
+        <text x="312" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#087f76">R2 = ${state.r2k} kΩ</text>
+        <text x="312" y="97" text-anchor="middle" font-size="10" fill="#526878">T2 = ${(state.thermal === 'real' ? state.tempC + state.deltaT : 27)} °C</text>
+
+        <line x1="366" y1="76" x2="386" y2="76" stroke="${colOut}" stroke-width="2.4"/>
+        <rect x="386" y="54" width="70" height="44" rx="6" fill="${colOut}"/>
+        <text x="421" y="71" text-anchor="middle" font-size="10" font-weight="700" fill="#e2f7f5">Vout</text>
+        <text x="421" y="88" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">${voStr}</text>
+
+        <text x="230" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#142c40">Guadagno teorico accoppiato: R2 / R1 = ${fmtNum(state.r2k / state.r1k, 2)} · Atteso: ${res.cutoff ? '0 V' : fmtV(Math.max(0, state.vin) * state.r2k / state.r1k, 3)}</text>
+      </svg>`;
+    }
+
+    if (state.mode === 'antilog'){
+      return `<svg viewBox="0 0 460 198" role="img" aria-label="Schema live anti-logaritmico">
+        <rect x="6" y="88" width="72" height="40" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+        <text x="42" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">Vi (E)</text>
+        <text x="42" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">${viStr}</text>
+        <line x1="78" y1="108" x2="108" y2="108" stroke="#126aab" stroke-width="2.4"/>
+
+        <circle cx="132" cy="108" r="18" fill="${res.cutoff ? '#f1f5f9' : '#fef2f2'}" stroke="${res.cutoff ? '#94a3b8' : '#c81e1e'}" stroke-width="2"/>
+        <line x1="118" y1="116" x2="146" y2="116" stroke="${res.cutoff ? '#94a3b8' : '#c81e1e'}" stroke-width="2.8"/>
+        <polyline points="108,108 118,108 125,116" fill="none" stroke="${res.cutoff ? '#94a3b8' : '#c81e1e'}" stroke-width="2.2"/>
+        <polyline points="139,116 146,108 156,108" fill="none" stroke="${res.cutoff ? '#94a3b8' : '#c81e1e'}" stroke-width="2.2"/>
+        <line x1="132" y1="116" x2="132" y2="148" stroke="#526878" stroke-width="2"/>
+        <line x1="122" y1="148" x2="142" y2="148" stroke="#526878" stroke-width="2.2"/>
+        <line x1="126" y1="153" x2="138" y2="153" stroke="#526878" stroke-width="1.8"/>
+        <text x="132" y="82" text-anchor="middle" font-size="10.5" font-weight="750" fill="#c81e1e">Q1 (VBE=${fmtNum(Math.max(0,-state.vinAnti),3)}V)</text>
+
+        <line x1="156" y1="108" x2="218" y2="108" stroke="#c81e1e" stroke-width="2.4"/>
+        <circle cx="186" cy="108" r="4" fill="#c81e1e"/>
+        <text x="186" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#087f76">IC = ${fmtCurr(res.ic)}</text>
+
+        <polyline points="186,108 186,40 236,40" fill="none" stroke="#087f76" stroke-width="2.4"/>
+        <rect x="236" y="30" width="66" height="20" rx="3" fill="#e3f5f2" stroke="#087f76" stroke-width="2"/>
+        <text x="269" y="44" text-anchor="middle" font-size="11" font-weight="750" fill="#0b5e57">${state.r1k} kΩ</text>
+        <polyline points="302,40 354,40 354,126" fill="none" stroke="#087f76" stroke-width="2.4"/>
+        <circle cx="354" cy="126" r="4" fill="${colOut}"/>
+
+        <polyline points="218,144 196,144 196,166" fill="none" stroke="#526878" stroke-width="2.2"/>
+        <line x1="185" y1="166" x2="207" y2="166" stroke="#526878" stroke-width="2.3"/>
+        <line x1="189" y1="171" x2="203" y2="171" stroke="#526878" stroke-width="1.9"/>
+
+        <polygon points="218,80 218,172 316,126" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.6" stroke-linejoin="round"/>
+        <text x="230" y="114" font-size="18" font-weight="800" fill="#c81e1e">−</text>
+        <text x="229" y="150" font-size="16" font-weight="800" fill="#526878">+</text>
+
+        <line x1="316" y1="126" x2="372" y2="126" stroke="${colOut}" stroke-width="2.8"/>
+        <rect x="372" y="105" width="82" height="42" rx="6" fill="${colOut}"/>
+        <text x="413" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#d7f7f3">Vout</text>
+        <text x="413" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${voStr}</text>
+      </svg>`;
+    }
+
+    const isDiode = state.mode === 'log-diode';
+    const fbColor = res.cutoff ? '#94a3b8' : '#c81e1e';
+    const fbComp = isDiode
+      ? `<polygon points="256,29 256,51 280,40" fill="${res.cutoff ? '#f1f5f9' : '#fef2f2'}" stroke="${fbColor}" stroke-width="2.3"/>
+         <line x1="280" y1="28" x2="280" y2="52" stroke="${fbColor}" stroke-width="2.7"/>
+         <text x="268" y="20" text-anchor="middle" font-size="10.5" font-weight="750" fill="${fbColor}">D (η=${fmtNum(state.eta,2)}) · ${res.cutoff ? 'OFF' : 'ON'}</text>`
+      : `<circle cx="268" cy="40" r="17" fill="${res.cutoff ? '#f1f5f9' : '#fef2f2'}" stroke="${fbColor}" stroke-width="1.9"/>
+         <line x1="255" y1="48" x2="281" y2="48" stroke="${fbColor}" stroke-width="2.6"/>
+         <polyline points="246,40 256,40 261,48" fill="none" stroke="${fbColor}" stroke-width="2.1"/>
+         <polyline points="275,48 281,40 291,40" fill="none" stroke="${fbColor}" stroke-width="2.1"/>
+         <polyline points="268,48 268,66 294,66 294,74" fill="none" stroke="#526878" stroke-width="1.8"/>
+         <line x1="286" y1="74" x2="302" y2="74" stroke="#526878" stroke-width="2"/>
+         <text x="268" y="17" text-anchor="middle" font-size="10.5" font-weight="750" fill="${fbColor}">Q1 NPN · ${res.cutoff ? 'OFF' : 'ON (η=1)'}</text>`;
+
+    return `<svg viewBox="0 0 460 198" role="img" aria-label="Schema live logaritmico">
+      <rect x="6" y="88" width="70" height="40" rx="5" fill="#e5f1fb" stroke="#82b5d8"/>
+      <text x="41" y="103" text-anchor="middle" font-size="10" font-weight="700" fill="#064e84">Vi</text>
+      <text x="41" y="120" text-anchor="middle" font-size="11.5" font-weight="800" fill="#126aab">${viStr}</text>
+      <line x1="76" y1="108" x2="100" y2="108" stroke="#126aab" stroke-width="2.4"/>
+      <rect x="100" y="98" width="54" height="20" rx="3" fill="#fff" stroke="#126aab" stroke-width="2"/>
+      <text x="127" y="112" text-anchor="middle" font-size="10.5" font-weight="750" fill="#064e84">${state.r1k} kΩ</text>
+      <line x1="154" y1="108" x2="218" y2="108" stroke="#126aab" stroke-width="2.4"/>
+      <text x="127" y="90" text-anchor="middle" font-size="10" font-weight="700" fill="#126aab">${res.cutoff ? 'I = 0' : 'I = ' + fmtCurr(res.ic)}</text>
+
+      <circle cx="186" cy="108" r="4" fill="${fbColor}"/>
+      <text x="186" y="126" text-anchor="middle" font-size="10" font-weight="700" fill="#526878">${res.cutoff ? 'Anello aperto' : 'v⁻ = 0 V'}</text>
+
+      <polyline points="186,108 186,40 ${isDiode ? 256 : 246},40" fill="none" stroke="${fbColor}" stroke-width="2.4"/>
+      ${fbComp}
+      <polyline points="${isDiode ? 280 : 291},40 354,40 354,126" fill="none" stroke="${fbColor}" stroke-width="2.4"/>
+      <circle cx="354" cy="126" r="4" fill="${colOut}"/>
+
+      <polyline points="218,144 196,144 196,166" fill="none" stroke="#526878" stroke-width="2.2"/>
+      <line x1="185" y1="166" x2="207" y2="166" stroke="#526878" stroke-width="2.3"/>
+      <line x1="189" y1="171" x2="203" y2="171" stroke="#526878" stroke-width="1.9"/>
+
+      <polygon points="218,80 218,172 316,126" fill="#fef2f2" stroke="#c81e1e" stroke-width="2.6" stroke-linejoin="round"/>
+      <text x="230" y="114" font-size="18" font-weight="800" fill="#c81e1e">−</text>
+      <text x="229" y="150" font-size="16" font-weight="800" fill="#526878">+</text>
+
+      <line x1="316" y1="126" x2="372" y2="126" stroke="${colOut}" stroke-width="2.8"/>
+      <rect x="372" y="105" width="82" height="42" rx="6" fill="${colOut}"/>
+      <text x="413" y="121" text-anchor="middle" font-size="10" font-weight="700" fill="#d7f7f3">Vout</text>
+      <text x="413" y="138" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">${voStr}</text>
+    </svg>`;
+  }
+
+  function setupHiDPI(canvas, h){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(260, Math.floor(canvas.parentElement.clientWidth));
+    if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)){
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.height = h + 'px';
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  let transferGeom = null;
+
+  function drawTransfer(resNow){
+    const { ctx, w, h } = setupHiDPI($('transferCanvas'), 285);
+    const pad = { l: 50, r: 16, t: 26, b: 34 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    if (state.mode === 'antilog'){
+      const xMin = 0.42, xMax = 0.78;
+      const yMin = 0, yMax = Math.max(12, Math.ceil(state.vsat / 2) * 2);
+      const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+      transferGeom = { kind: 'antilog', pad, pw, xMin, xMax };
+
+      ctx.font = '10.5px system-ui, sans-serif';
+      for (let x = 0.48; x <= 0.781; x += 0.06){
+        const xx = xOf(x);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, h - pad.b);
+        ctx.strokeStyle = '#e3ebf1'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(fmtNum(x, 2) + 'V', xx, h - pad.b + 5);
+      }
+      const stepY = yMax <= 14 ? 2 : 3;
+      for (let y = 0; y <= yMax; y += stepY){
+        const yy = yOf(y);
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy);
+        ctx.strokeStyle = y === 0 ? '#94a3b8' : '#e3ebf1'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(y + 'V', pad.l - 6, yy);
+      }
+
+      // Linea +Vsat
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#b65a19'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(state.vsat)); ctx.lineTo(w - pad.r, yOf(state.vsat)); ctx.stroke();
+      ctx.restore();
+
+      // Curva riferimento 27°C se reale
+      if (state.thermal === 'real' && state.tempC !== 27){
+        ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++){
+          const x = xMin + (i / 200) * (xMax - xMin);
+          const vo = evalCircuit(-x, { forceRef: true }).vout;
+          if (i === 0) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      // Curva attiva
+      ctx.beginPath();
+      for (let i = 0; i <= 240; i++){
+        const x = xMin + (i / 240) * (xMax - xMin);
+        const vo = evalCircuit(-x).vout;
+        if (i === 0) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
+      }
+      ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
+
+      // Punto di lavoro
+      const px = xOf(Math.max(xMin, Math.min(xMax, -state.vinAnti)));
+      const py = yOf(resNow.vout);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = resNow.saturated ? '#c0266a' : '#087f76'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.fillStyle = '#172b3b'; ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('Anti-Log: Vo in funzione di |Vi| = −Vi', pad.l, 6);
+      ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
+      ctx.fillText('|Vi| = −Vi [V]', pad.l + pw / 2, h - 13);
+      return;
+    }
+
+    if (state.mode === 'compander'){
+      const xMin = 0, xMax = 10;
+      const yMin = 0, yMax = Math.max(12, Math.ceil(state.vsat / 2) * 2);
+      const xOf = v => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const yOf = v => pad.t + ((yMax - v) / (yMax - yMin)) * ph;
+      transferGeom = { kind: 'compander', pad, pw, xMin, xMax };
+
+      ctx.font = '10.5px system-ui, sans-serif';
+      for (let x = 0; x <= 10; x += 2){
+        const xx = xOf(x);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, h - pad.b);
+        ctx.strokeStyle = x === 0 ? '#94a3b8' : '#e3ebf1'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(x + 'V', xx, h - pad.b + 5);
+      }
+      const stepY = yMax <= 14 ? 2 : 3;
+      for (let y = 0; y <= yMax; y += stepY){
+        const yy = yOf(y);
+        ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy);
+        ctx.strokeStyle = y === 0 ? '#94a3b8' : '#e3ebf1'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(y + 'V', pad.l - 6, yy);
+      }
+
+      // Linea +Vsat
+      ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = '#b65a19'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pad.l, yOf(state.vsat)); ctx.lineTo(w - pad.r, yOf(state.vsat)); ctx.stroke();
+      ctx.restore();
+
+      // Riferimento accoppiato (ΔT = 0)
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 100; i++){
+        const x = (i / 100) * xMax;
+        const vo = Math.min(state.vsat, x * (state.r2k / state.r1k));
+        if (i === 0) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
+      }
+      ctx.stroke(); ctx.restore();
+
+      // Curva effettiva
+      ctx.beginPath();
+      for (let i = 1; i <= 200; i++){
+        const x = (i / 200) * xMax;
+        const vo = evalCircuit(x).vout;
+        if (i === 1) ctx.moveTo(xOf(x), yOf(vo)); else ctx.lineTo(xOf(x), yOf(vo));
+      }
+      ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
+
+      const px = xOf(Math.max(0, Math.min(xMax, state.vin)));
+      const py = yOf(resNow.vout);
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = resNow.saturated || resNow.cutoff ? '#c0266a' : '#087f76'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+
+      ctx.fillStyle = '#172b3b'; ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText('Compander: Vout(Vin) · Confronto ΔT = 0', pad.l, 6);
+      ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
+      ctx.fillText('Ingresso Vin [V]', pad.l + pw / 2, h - 13);
+      return;
+    }
+
+    // Modalità Logaritmica (BJT o Diodo)
+    const isSemilog = state.scale === 'log';
+    const yMin = state.mode === 'log-diode' ? -1.4 : -0.9;
+    const yMax = -0.2;
+    const yOf = v => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
+    const xOf = isSemilog
+      ? (v => pad.l + ((Math.log10(Math.max(1e-3, v)) - (-3)) / 4) * pw)
+      : (v => pad.l + (Math.max(0, Math.min(10, v)) / 10) * pw);
+    transferGeom = { kind: isSemilog ? 'semilog' : 'loglin', pad, pw };
+
+    ctx.font = '10.5px system-ui, sans-serif';
+    if (isSemilog){
+      const ticks = [0.001, 0.01, 0.1, 1, 10];
+      const lbls = ['1mV', '10mV', '100mV', '1V', '10V'];
+      ticks.forEach((tv, idx) => {
+        const xx = xOf(tv);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, h - pad.b);
+        ctx.strokeStyle = '#d8e3ec'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(lbls[idx], xx, h - pad.b + 5);
+      });
+    } else {
+      for (let x = 0; x <= 10; x += 2){
+        const xx = xOf(x);
+        ctx.beginPath(); ctx.moveTo(xx, pad.t); ctx.lineTo(xx, h - pad.b);
+        ctx.strokeStyle = '#e3ebf1'; ctx.stroke();
+        ctx.fillStyle = '#526878'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(x + 'V', xx, h - pad.b + 5);
+      }
+    }
+
+    const yStep = state.mode === 'log-diode' ? 0.2 : 0.1;
+    for (let y = yMin; y <= yMax + 1e-6; y += yStep){
+      const yy = yOf(y);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy);
+      ctx.strokeStyle = '#e3ebf1'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmtNum(y, 1) + 'V', pad.l - 6, yy);
+    }
+
+    // Curva riferimento 27°C se temperatura variata
+    if (state.thermal === 'real' && state.tempC !== 27){
+      ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      for (let i = 0; i <= 200; i++){
+        const vi = isSemilog ? Math.pow(10, -3 + (i / 200) * 4) : (0.01 + (i / 200) * 9.99);
+        const vo = evalCircuit(vi, { forceRef: true }).vout;
+        if (i === 0) ctx.moveTo(xOf(vi), yOf(vo)); else ctx.lineTo(xOf(vi), yOf(vo));
+      }
+      ctx.stroke(); ctx.restore();
+    }
+
+    // Curva attiva
+    ctx.beginPath();
+    for (let i = 0; i <= 240; i++){
+      const vi = isSemilog ? Math.pow(10, -3 + (i / 240) * 4) : (0.01 + (i / 240) * 9.99);
+      const vo = evalCircuit(vi).vout;
+      if (i === 0) ctx.moveTo(xOf(vi), yOf(vo)); else ctx.lineTo(xOf(vi), yOf(vo));
+    }
+    ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Punto di lavoro
+    if (!resNow.cutoff){
+      const px = xOf(state.vin);
+      const py = yOf(resNow.vout);
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = '#c0266a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.restore();
+      ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#087f76'; ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.8; ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fdf2f7'; ctx.strokeStyle = '#eab5ce';
+      ctx.fillRect(pad.l + 16, pad.t + 16, pw - 32, 34);
+      ctx.strokeRect(pad.l + 16, pad.t + 16, pw - 32, 34);
+      ctx.fillStyle = '#9d174d'; ctx.font = 'bold 11.5px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Vi ≤ 0 → Giunzione OFF · Uscita satura a +' + fmtNum(state.vsat, 1) + ' V', pad.l + pw / 2, pad.t + 33);
+    }
+
+    ctx.fillStyle = '#172b3b'; ctx.font = 'bold 11.5px system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(isSemilog ? 'Trasferimento Vo(log₁₀ Vi) → Retta' : 'Trasferimento Vo(Vi) → Curva logaritmica', pad.l, 6);
+    ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
+    ctx.fillText(isSemilog ? 'Ingresso Vi (scala logaritmica, 4 decadi)' : 'Ingresso Vi [V] (scala lineare)', pad.l + pw / 2, h - 13);
+  }
+
+  function drawDecadeScope(){
+    const { ctx, w, h } = setupHiDPI($('scopeCanvas'), 285);
+    const pad = { l: 48, r: 16, t: 26, b: 34 };
+    const pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fafcfe';
+    ctx.fillRect(0, 0, w, h);
+
+    // 5 gradini didattici per mostrare compressione/espansione a colpo d'occhio
+    const steps = state.mode === 'antilog'
+      ? [-0.48, -0.54, -0.60, -0.66, -0.72]
+      : [0.001, 0.01, 0.1, 1, 10];
+    const labels = state.mode === 'antilog'
+      ? ['−0,48V', '−0,54V', '−0,60V', '−0,66V', '−0,72V']
+      : ['1mV', '10mV', '100mV', '1V', '10V'];
+
+    const vals = steps.map(v => evalCircuit(v).vout);
+    const isNegOut = state.mode === 'log-bjt' || state.mode === 'log-diode';
+    const yMin = isNegOut ? (state.mode === 'log-diode' ? -1.4 : -0.9) : 0;
+    const yMax = isNegOut ? -0.2 : Math.max(12, Math.ceil(state.vsat / 2) * 2);
+    const yOf = v => pad.t + ((yMax - Math.max(yMin, Math.min(yMax, v))) / (yMax - yMin)) * ph;
+
+    ctx.font = '10.5px system-ui, sans-serif';
+    const yStep = isNegOut ? (state.mode === 'log-diode' ? 0.2 : 0.1) : (yMax <= 14 ? 2 : 3);
+    for (let y = yMin; y <= yMax + 1e-6; y += yStep){
+      const yy = yOf(y);
+      ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(w - pad.r, yy);
+      ctx.strokeStyle = '#e3ebf1'; ctx.stroke();
+      ctx.fillStyle = '#526878'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmtNum(y, isNegOut ? 1 : 0) + 'V', pad.l - 6, yy);
+    }
+
+    const segW = pw / steps.length;
+    steps.forEach((s, i) => {
+      const x0 = pad.l + i * segW;
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(18,106,171,0.04)' : 'rgba(8,127,118,0.04)';
+      ctx.fillRect(x0, pad.t, segW, ph);
+      ctx.fillStyle = '#126aab'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.font = 'bold 10px system-ui, sans-serif';
+      ctx.fillText(labels[i], x0 + segW / 2, h - pad.b + 6);
+    });
+
+    // Traccia a gradini dell'uscita
+    ctx.beginPath();
+    steps.forEach((s, i) => {
+      const x0 = pad.l + i * segW;
+      const x1 = x0 + segW;
+      const yy = yOf(vals[i]);
+      if (i === 0) ctx.moveTo(x0, yy);
+      else ctx.lineTo(x0, yy);
+      ctx.lineTo(x1, yy);
+    });
+    ctx.strokeStyle = '#087f76'; ctx.lineWidth = 3; ctx.stroke();
+
+    // Etichette valore sopra/sotto ogni gradino
+    ctx.font = 'bold 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    steps.forEach((s, i) => {
+      const xMid = pad.l + (i + 0.5) * segW;
+      const yy = yOf(vals[i]);
+      ctx.fillStyle = '#0b5e57';
+      const txt = isNegOut ? fmtNum(vals[i], 3) + 'V' : (vals[i] < 0.1 ? fmtNum(vals[i] * 1000, 1) + 'mV' : fmtNum(vals[i], 2) + 'V');
+      const offsetY = yy < pad.t + 20 ? 14 : -10;
+      ctx.fillText(txt, xMid, yy + offsetY);
+    });
+
+    ctx.fillStyle = '#172b3b'; ctx.font = 'bold 11.5px system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const title = isNegOut
+      ? 'Gradini di 1 decade in Vi → Passi costanti in Vo'
+      : (state.mode === 'antilog' ? 'Gradini di +60 mV su |Vi| → Uscita ×10' : 'Risposta Compander su 4 decadi (Vout)');
+    ctx.fillText(title, pad.l, 6);
+    ctx.textAlign = 'center'; ctx.font = '10.5px system-ui, sans-serif'; ctx.fillStyle = '#526878';
+    ctx.fillText('Gradini di ingresso applicati in sequenza', pad.l + pw / 2, h - 13);
+  }
+
+  function updateUI(){
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('.th-btn').forEach(b => b.classList.toggle('active', b.dataset.th === state.thermal));
+    document.querySelectorAll('.sc-btn').forEach(b => b.classList.toggle('active', b.dataset.scale === state.scale));
+
+    const isAnti = state.mode === 'antilog';
+    const isDiode = state.mode === 'log-diode';
+    const isComp = state.mode === 'compander';
+    const isReal = state.thermal === 'real';
+
+    $('lblR1').innerHTML = isComp ? 'Ingresso compressore <span class="sym"><span class="v">R</span><sub>1</sub></span>' : (isAnti ? 'Retroazione <span class="sym"><span class="v">R</span></span>' : 'Resistenza <span class="sym"><span class="v">R</span></span>');
+    $('boxR2').classList.toggle('hidden', !isComp);
+    $('boxEta').classList.toggle('hidden', !isDiode);
+    $('boxVin').classList.toggle('hidden', isAnti);
+    $('boxVinAnti').classList.toggle('hidden', !isAnti);
+    $('decadeBar').classList.toggle('hidden', isAnti);
+    $('boxTemp').classList.toggle('hidden', !isReal);
+    $('boxDeltaT').classList.toggle('hidden', !(isReal && isComp));
+
+    $('outR1').textContent = state.r1k + ' kΩ';
+    $('outR2').textContent = state.r2k + ' kΩ';
+    $('outIs').innerHTML = fmtSciIs(state.isExp);
+    $('outEta').textContent = fmtNum(state.eta, 2);
+    $('outVin').textContent = fmtVinShort(state.vin);
+    $('outVinAnti').textContent = fmtV(state.vinAnti, 3);
+    $('outVsat').textContent = '±' + fmtNum(state.vsat, 1) + ' V';
+    $('outTemp').textContent = state.tempC + ' °C';
+    $('outDeltaT').textContent = (state.deltaT > 0 ? '+' : '') + state.deltaT + ' °C';
+  }
+
+  function render(){
+    const vi = state.mode === 'antilog' ? state.vinAnti : state.vin;
+    const res = evalCircuit(vi);
+
+    const titles = {
+      'log-bjt': 'Schema Live · Logaritmico a BJT (Transdiodo)',
+      'log-diode': 'Schema Live · Logaritmico a Diodo',
+      'antilog': 'Schema Live · Anti-Logaritmico (Esponenziale)',
+      'compander': 'Schema Live · Sistema Compander (Log + Anti-Log)'
+    };
+    $('liveTitle').textContent = titles[state.mode];
+
+    if (res.cutoff){
+      $('liveBadge').textContent = 'GIUNZIONE OFF · SATURAZIONE';
+      $('liveBadge').className = 'badge badge-mag';
+    } else if (res.saturated){
+      $('liveBadge').textContent = 'SATURAZIONE (+Vsat)';
+      $('liveBadge').className = 'badge badge-mag';
+    } else {
+      $('liveBadge').textContent = state.mode === 'compander' ? 'COMPANDER ATTIVO' : (state.mode === 'antilog' ? 'ZONA ESPONENZIALE' : 'ZONA LOGARITMICA');
+      $('liveBadge').className = 'badge badge-teal';
+    }
+
+    $('liveSchemMount').innerHTML = renderLiveSchematic(res);
+
+    if (state.mode === 'log-bjt' || state.mode === 'log-diode'){
+      $('liveNote').innerHTML = res.cutoff
+        ? '<strong>Polarità invertita (V<sub>i</sub> &le; 0):</strong> la giunzione si interdice, la retroazione si apre e l\'operazionale satura a <strong>+' + fmtNum(state.vsat, 1) + ' V</strong>.'
+        : '<strong>Massa virtuale attiva:</strong> V<sub>T</sub> = ' + fmtNum(res.vt * 1000, 2) + ' mV · I<sub>S</sub>(T) = ' + res.isVal.toExponential(2) + ' A. Ogni decade di ingresso sposta l\'uscita di <strong>' + fmtNum(res.slopeDec, 1) + ' mV</strong>.';
+      $('mLbl1').innerHTML = 'Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span>';
+      $('mVal1').textContent = fmtVinShort(state.vin);
+      $('mLbl2').innerHTML = state.mode === 'log-diode' ? 'Corrente diodo <span class="sym"><span class="v">I</span><sub>D</sub></span>' : 'Corrente collettore <span class="sym"><span class="v">I</span><sub>C</sub></span>';
+      $('mVal2').textContent = fmtCurr(res.ic);
+      $('mLbl3').innerHTML = 'Uscita <span class="sym"><span class="v">V</span><sub>o</sub></span>';
+      $('mVal3').textContent = fmtV(res.vout, 3);
+      $('mLbl4').innerHTML = 'Pendenza / decade';
+      $('mVal4').textContent = fmtNum(res.slopeDec, 1) + ' mV/dec';
+      $('cardSlope').className = 'metric';
+    } else if (state.mode === 'antilog'){
+      $('liveNote').innerHTML = res.saturated
+        ? '<strong>Saturazione in uscita:</strong> il valore esponenziale ideale (' + fmtNum(res.voutIdeal, 1) + ' V) supera +V<sub>sat</sub> = +' + fmtNum(state.vsat, 1) + ' V.'
+        : '<strong>Espansione attiva:</strong> V<sub>BE</sub> = ' + fmtNum(-state.vinAnti, 3) + ' V · V<sub>T</sub> = ' + fmtNum(res.vt * 1000, 2) + ' mV. Un aumento di <strong>' + fmtNum(res.decStepMv, 1) + ' mV</strong> su |V<sub>i</sub>| moltiplica V<sub>o</sub> per 10.';
+      $('mLbl1').innerHTML = 'Ingresso <span class="sym"><span class="v">V</span><sub>i</sub></span>';
+      $('mVal1').textContent = fmtV(state.vinAnti, 3);
+      $('mLbl2').innerHTML = 'Corrente <span class="sym"><span class="v">I</span><sub>C</sub></span>';
+      $('mVal2').textContent = fmtCurr(res.ic);
+      $('mLbl3').innerHTML = 'Uscita <span class="sym"><span class="v">V</span><sub>o</sub></span>';
+      $('mVal3').textContent = fmtV(res.vout, 3);
+      $('mLbl4').innerHTML = 'Passo &times;10 su |<span class="sym"><span class="v">V</span><sub>i</sub></span>|';
+      $('mVal4').textContent = '+' + fmtNum(res.decStepMv, 1) + ' mV';
+      $('cardSlope').className = 'metric';
+    } else {
+      const idealOut = Math.max(0, state.vin) * (state.r2k / state.r1k);
+      const errPct = idealOut > 1e-6 ? ((res.vout - idealOut) / idealOut) * 100 : 0;
+      $('liveNote').innerHTML = (state.thermal === 'real' && state.deltaT !== 0)
+        ? '<strong>Disaccoppiamento termico (&Delta;T = ' + (state.deltaT > 0 ? '+' : '') + state.deltaT + ' &deg;C):</strong> I<sub>S2</sub> &ne; I<sub>S1</sub> e V<sub>T2</sub> &ne; V<sub>T1</sub> rompono la cancellazione, causando un errore del <strong>' + fmtNum(errPct, 1) + '%</strong>.'
+        : '<strong>Accoppiamento perfetto (Q1 &equiv; Q2):</strong> i parametri termici si cancellano e la cascata si comporta come un amplificatore lineare di guadagno <strong>R2/R1 = ' + fmtNum(state.r2k / state.r1k, 2) + '</strong>.';
+      $('mLbl1').innerHTML = 'Intermedia <span class="sym"><span class="v">V</span><sub>log</sub></span>';
+      $('mVal1').textContent = res.cutoff ? '+Vsat' : fmtV(res.vlog, 3);
+      $('mLbl2').innerHTML = 'Guadagno <span class="sym"><span class="v">R</span><sub>2</sub>/<span class="v">R</span><sub>1</sub></span>';
+      $('mVal2').textContent = fmtNum(state.r2k / state.r1k, 2);
+      $('mLbl3').innerHTML = 'Uscita <span class="sym"><span class="v">V</span><sub>out</sub></span>';
+      $('mVal3').textContent = fmtV(res.vout, 3);
+      $('mLbl4').innerHTML = 'Scostamento termico';
+      $('mVal4').textContent = (errPct >= 0 ? '+' : '') + fmtNum(errPct, 1) + '%';
+      $('cardSlope').className = 'metric ' + (Math.abs(errPct) > 2 ? 'm-warn' : '');
+    }
+
+    $('cardOut').className = 'metric ' + (res.cutoff || res.saturated ? 'm-sat' : 'm-lin');
+    drawTransfer(res);
+    drawDecadeScope();
+  }
+
+  function syncSliders(){
+    $('slR1').value = state.r1k;
+    $('slR2').value = state.r2k;
+    $('slIs').value = state.isExp;
+    $('slEta').value = state.eta;
+    $('slVin').value = state.vin > 0 ? Math.max(-3, Math.min(1, Math.log10(state.vin))) : -3;
+    $('slVinAnti').value = state.vinAnti;
+    $('slVsat').value = state.vsat;
+    $('slTemp').value = state.tempC;
+    $('slDeltaT').value = state.deltaT;
+  }
+
+  function applyPreset(p){
+    if (p === 'ex'){
+      Object.assign(state, { mode:'log-bjt', thermal:'ideal', scale:'log', r1k:10, r2k:20, isExp:-14, vin:0.1, vsat:12, tempC:27, deltaT:0 });
+    } else if (p === 'dec4'){
+      Object.assign(state, { mode:'log-bjt', thermal:'ideal', scale:'log', r1k:10, isExp:-14, vin:1.0, vsat:12, tempC:27, deltaT:0 });
+    } else if (p === 'diode'){
+      Object.assign(state, { mode:'log-diode', thermal:'ideal', scale:'log', r1k:10, isExp:-12, eta:1.8, vin:0.1, vsat:12, tempC:27 });
+    } else if (p === 'antilog'){
+      Object.assign(state, { mode:'antilog', thermal:'ideal', r1k:10, isExp:-15, vinAnti:-0.66, vsat:12, tempC:27 });
+    } else if (p === 'comp'){
+      Object.assign(state, { mode:'compander', thermal:'ideal', r1k:10, r2k:20, isExp:-14, vin:0.1, vsat:12, tempC:27, deltaT:0 });
+    } else if (p === 'therm'){
+      Object.assign(state, { mode:'log-bjt', thermal:'real', scale:'log', r1k:10, isExp:-14, vin:0.1, vsat:12, tempC:45, deltaT:10 });
+    }
+    syncSliders(); updateUI(); render();
+  }
+
+  document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => {
+    state.mode = b.dataset.mode;
+    if (state.mode === 'antilog' && state.isExp === -14) state.vinAnti = -0.60;
+    syncSliders(); updateUI(); render();
+  }));
+  document.querySelectorAll('.th-btn').forEach(b => b.addEventListener('click', () => {
+    state.thermal = b.dataset.th; updateUI(); render();
+  }));
+  document.querySelectorAll('.sc-btn').forEach(b => b.addEventListener('click', () => {
+    state.scale = b.dataset.scale; updateUI(); render();
+  }));
+  document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+  document.querySelectorAll('[data-vin]').forEach(b => b.addEventListener('click', () => {
+    state.vin = parseFloat(b.dataset.vin);
+    syncSliders(); updateUI(); render();
+  }));
+
+  $('slR1').addEventListener('input', e => { state.r1k = +e.target.value; updateUI(); render(); });
+  $('slR2').addEventListener('input', e => { state.r2k = +e.target.value; updateUI(); render(); });
+  $('slIs').addEventListener('input', e => { state.isExp = +e.target.value; updateUI(); render(); });
+  $('slEta').addEventListener('input', e => { state.eta = +e.target.value; updateUI(); render(); });
+  $('slVin').addEventListener('input', e => { state.vin = Math.pow(10, +e.target.value); updateUI(); render(); });
+  $('slVinAnti').addEventListener('input', e => { state.vinAnti = +e.target.value; updateUI(); render(); });
+  $('slVsat').addEventListener('input', e => { state.vsat = +e.target.value; updateUI(); render(); });
+  $('slTemp').addEventListener('input', e => { state.tempC = +e.target.value; updateUI(); render(); });
+  $('slDeltaT').addEventListener('input', e => { state.deltaT = +e.target.value; updateUI(); render(); });
+  $('btnReset').addEventListener('click', () => applyPreset('ex'));
+
+  if ($('btnLoadEx')){
+    $('btnLoadEx').addEventListener('click', () => {
+      applyPreset('ex');
+      $('laboratorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Interazione pointer diretta sul grafico di trasferimento
+  let dragging = false;
+  function scrubTransfer(e){
+    if (!transferGeom) return;
+    const rect = $('transferCanvas').getBoundingClientRect();
+    const rel = Math.min(1, Math.max(0, (e.clientX - rect.left - transferGeom.pad.l) / Math.max(1, transferGeom.pw)));
+    if (transferGeom.kind === 'antilog'){
+      state.vinAnti = -(transferGeom.xMin + rel * (transferGeom.xMax - transferGeom.xMin));
+    } else if (transferGeom.kind === 'compander'){
+      state.vin = Math.max(0.01, rel * transferGeom.xMax);
+    } else if (transferGeom.kind === 'semilog'){
+      state.vin = Math.pow(10, -3 + rel * 4);
+    } else {
+      state.vin = Math.max(0.01, rel * 10);
+    }
+    syncSliders(); updateUI(); render();
+  }
+  $('transferCanvas').addEventListener('pointerdown', e => { dragging = true; $('transferCanvas').setPointerCapture(e.pointerId); scrubTransfer(e); });
+  $('transferCanvas').addEventListener('pointermove', e => { if (dragging) scrubTransfer(e); });
+  $('transferCanvas').addEventListener('pointerup', () => { dragging = false; });
+
+  /* ===== Motore di esercizi parametrici ===== */
+  (function(){
+    const KEY = 'diodilab-logaritmici-esercizi-v1';
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const dec = (v, d) => {
+      let s = v.toFixed(d);
+      if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+      return s;
+    };
+    const parseNum = raw => {
+      const t = (raw || '').trim().replace(/\s/g, '').replace(/\u2212/g, '-').replace(',', '.');
+      if (!t) return NaN;
+      const v = Number(t);
+      return isFinite(v) ? v : NaN;
+    };
+
+    let cur = null, checked = false, solutionOpen = false;
+
+    function makeEx(){
+      const r1k = pick([1, 2, 5, 10, 20, 50]);
+      const isExp = pick([-15, -14, -13]);
+      const vi1Mv = pick([1, 2, 5, 10, 20, 50, 100]);
+      const mult = pick([10, 100]);
+      const gainComp = pick([1, 2, 3, 4, 5]);
+      const r2k = r1k * gainComp;
+
+      const r1 = r1k * 1e3;
+      const isVal = Math.pow(10, isExp);
+      const vi1 = vi1Mv / 1000;
+      const vi2 = vi1 * mult;
+      const icUa = (vi1 / r1) * 1e6;
+      const vo1 = -VT_REF * Math.log(vi1 / (r1 * isVal));
+      const vo2 = -VT_REF * Math.log(vi2 / (r1 * isVal));
+      const voutCompMv = vi1Mv * gainComp;
+
+      return { r1k, r2k, gainComp, isExp, vi1Mv, mult, icUa, vo1, vo2, voutCompMv };
+    }
+
+    function pill(txt){ return '<span class="ex-pill">' + txt + '</span>'; }
+
+    function renderData(){
+      const ex = cur;
+      $('exerData').innerHTML =
+        pill('R₁ = ' + ex.r1k + ' k&Omega;') +
+        pill('I<sub>S</sub> = 10<sup>' + ex.isExp + '</sup> A') +
+        pill('V<sub>T</sub> = 26 mV (&eta; = 1)') +
+        pill('V<sub>i1</sub> = ' + ex.vi1Mv + ' mV') +
+        pill('V<sub>i2</sub> = ' + (ex.vi1Mv * ex.mult >= 1000 ? dec(ex.vi1Mv * ex.mult / 1000, 2) + ' V' : (ex.vi1Mv * ex.mult) + ' mV')) +
+        pill('Espansore R₂ = ' + ex.r2k + ' k&Omega;');
+      const decades = ex.mult === 10 ? '1 decade (&times;10)' : '2 decadi (&times;100)';
+      $('exerQ3Text').innerHTML = 'Calcola <span class="sym"><span class="v">V</span><sub>o2</sub></span> quando l\'ingresso aumenta di <strong>' + decades + '</strong> fino a <span class="sym"><span class="v">V</span><sub>i2</sub></span> (in volt, con segno &minus;).';
+    }
+
+    function setFb(fb, cls, txt){
+      fb.className = 'fb' + (cls ? ' ' + cls : '');
+      fb.textContent = txt || '';
+    }
+
+    function checkNum(inputId, fbId, correct, tol, expected, res){
+      const raw = $(inputId).value;
+      const fb = $(fbId);
+      if (!raw.trim()){ setFb(fb, 'no', 'Inserisci un valore.'); res.push(false); return; }
+      const v = parseNum(raw);
+      if (!isFinite(v)){ setFb(fb, 'no', 'Valore non numerico.'); res.push(false); return; }
+      if (Math.abs(v - correct) <= tol){
+        setFb(fb, 'ok', 'Corretto: ' + expected + '.');
+        res.push(true);
+      } else {
+        setFb(fb, 'no', 'Da rivedere: il valore atteso \u00e8 ' + expected + '.');
+        res.push(false);
+      }
+    }
+
+    function check(withStatus){
+      if (!cur) return;
+      const res = [];
+      checkNum('exerQ1', 'exerFb1', cur.icUa, Math.max(cur.icUa * 0.02, 0.05), dec(cur.icUa, 2) + ' \u00b5A', res);
+      checkNum('exerQ2', 'exerFb2', cur.vo1, 0.005, cur.vo1.toFixed(3) + ' V', res);
+      checkNum('exerQ3', 'exerFb3', cur.vo2, 0.006, cur.vo2.toFixed(3) + ' V', res);
+
+      const sel = $('exerQ4'), fb4 = $('exerFb4');
+      if (!sel.value){
+        setFb(fb4, 'no', 'Scegli una risposta.');
+        res.push(false);
+      } else if (sel.value === 'sat'){
+        setFb(fb4, 'ok', 'Corretto: per Vi < 0 la giunzione si interdice e l\'Op-Amp satura a +Vsat.');
+        res.push(true);
+      } else {
+        setFb(fb4, 'no', 'Da rivedere: con Vi < 0 il BJT NPN si interdice, l\'anello si apre e l\'uscita va a +Vsat.');
+        res.push(false);
+      }
+
+      checkNum('exerQ5', 'exerFb5', cur.voutCompMv, Math.max(cur.voutCompMv * 0.02, 0.5), dec(cur.voutCompMv, 1) + ' mV', res);
+
+      const score = res.filter(Boolean).length;
+      checked = true;
+      if (withStatus){
+        $('exerStatus').textContent = score === 5
+          ? '5 risposte corrette su 5: esercizio completo.'
+          : score + ' risposte corrette su 5. Rivedi quelle segnate in rosso.';
+      }
+      save();
+    }
+
+    function solutionHTML(ex){
+      const rIs = ex.r1k * 1e3 * Math.pow(10, ex.isExp);
+      const decShift = ex.mult === 10 ? '-60 mV (-0,060 V)' : '-120 mV (-0,120 V)';
+      return '<ol class="step-list">' +
+        '<li><strong>Corrente di collettore:</strong> I<sub>C</sub> = V<sub>i1</sub> / R₁ = ' + ex.vi1Mv + ' mV / ' + ex.r1k + ' k&Omega; = <strong>' + dec(ex.icUa, 2) + ' &mu;A</strong>.</li>' +
+        '<li><strong>Uscita V<sub>o1</sub>:</strong> R₁&middot;I<sub>S</sub> = ' + rIs.toExponential(1) + ' V &rArr; V<sub>o1</sub> = &minus;0,026 &middot; ln(' + (ex.vi1Mv / 1000) + ' / ' + rIs.toExponential(1) + ') = <strong>' + ex.vo1.toFixed(3) + ' V</strong>.</li>' +
+        '<li><strong>Salto di decade:</strong> aumentando V<sub>i</sub> di &times;' + ex.mult + ', l\'uscita varia di circa ' + decShift + ': V<sub>o2</sub> = <strong>' + ex.vo2.toFixed(3) + ' V</strong>.</li>' +
+        '<li><strong>Ingresso negativo:</strong> la giunzione base-emettitore non pu&ograve; condurre in senso inverso; la retroazione si apre e l\'Op-Amp satura a <strong>+V<sub>sat</sub></strong>.</li>' +
+        '<li><strong>Compander accoppiato:</strong> V<sub>out</sub> = (R₂/R₁)&middot;V<sub>i1</sub> = (' + ex.r2k + '/' + ex.r1k + ') &middot; ' + ex.vi1Mv + ' mV = <strong>' + dec(ex.voutCompMv, 1) + ' mV</strong>.</li>' +
+        '</ol>';
+    }
+
+    function collect(){
+      return {
+        exerQ1: $('exerQ1').value, exerQ2: $('exerQ2').value, exerQ3: $('exerQ3').value,
+        exerQ4: $('exerQ4').value, exerQ5: $('exerQ5').value
+      };
+    }
+    function save(){
+      try{ localStorage.setItem(KEY, JSON.stringify({ ex: cur, ans: collect(), checked })); }catch(e){}
+    }
+    function fillForm(ans){
+      if (!ans) return;
+      Object.keys(ans).forEach(id => { if ($(id)) $(id).value = ans[id]; });
+    }
+    function newEx(){
+      cur = makeEx(); checked = false; solutionOpen = false;
+      ['exerQ1','exerQ2','exerQ3','exerQ4','exerQ5'].forEach(id => { $(id).value = ''; });
+      ['exerFb1','exerFb2','exerFb3','exerFb4','exerFb5'].forEach(id => setFb($(id), '', ''));
+      $('exerSolution').className = 'solution';
+      $('exerSolution').innerHTML = '';
+      $('exerSolutionBtn').textContent = 'Mostra soluzione guidata';
+      $('exerStatus').textContent = 'Rispondi alle cinque domande, poi premi Verifica risposte.';
+      renderData(); save();
+    }
+
+    $('exerNew').addEventListener('click', newEx);
+    $('exerPrint').addEventListener('click', () => window.print());
+    $('exerForm').addEventListener('submit', ev => { ev.preventDefault(); check(true); });
+    $('exerSolutionBtn').addEventListener('click', () => {
+      solutionOpen = !solutionOpen;
+      $('exerSolution').className = 'solution' + (solutionOpen ? ' show' : '');
+      $('exerSolution').innerHTML = solutionOpen ? solutionHTML(cur) : '';
+      $('exerSolutionBtn').textContent = solutionOpen ? 'Nascondi soluzione' : 'Mostra soluzione guidata';
+    });
+    ['exerQ1','exerQ2','exerQ3','exerQ5'].forEach(id => $(id).addEventListener('input', save));
+    $('exerQ4').addEventListener('change', save);
+    $('exerLoad').addEventListener('click', () => {
+      if (!cur) return;
+      Object.assign(state, {
+        mode: 'log-bjt', thermal: 'ideal', scale: 'log',
+        r1k: cur.r1k, r2k: cur.r2k, isExp: cur.isExp,
+        vin: cur.vi1Mv / 1000, tempC: 27, deltaT: 0
+      });
+      syncSliders(); updateUI(); render();
+      $('laboratorio').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    let restored = false;
+    try{
+      const raw = localStorage.getItem(KEY);
+      if (raw){
+        const d = JSON.parse(raw);
+        if (d && d.ex && typeof d.ex.r1k === 'number' && typeof d.ex.vo1 === 'number'){
+          cur = d.ex; renderData(); fillForm(d.ans);
+          if (d.checked){ check(false); $('exerStatus').textContent = 'Ripreso l\'esercizio salvato su questo dispositivo.'; }
+          else $('exerStatus').textContent = 'Ripresa la scheda salvata su questo dispositivo.';
+          restored = true;
+        }
+      }
+    }catch(e){}
+    if (!restored) newEx();
+  })();
+
+  window.addEventListener('resize', render);
+  applyPreset('ex');
+})();
+</script>
+</body>
+</html>
