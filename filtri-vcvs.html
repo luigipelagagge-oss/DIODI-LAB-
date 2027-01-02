@@ -2,84 +2,638 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UdA 3.1.2.2 · Filtri VCVS (Sallen-Key) passa-basso e passa-alto</title>
 <link rel="stylesheet" href="filtri-core.css">
+<style>
+  /* Stili locali per schemi elettrici e visualizzazioni Sallen-Key / VCVS (prefisso .sk-) */
+  .sk-anat-grid{display:grid;grid-template-columns:1.38fr 1fr;gap:14px;align-items:stretch;margin:12px 0 14px}
+  .sk-box{background:#ffffff;border:1.5px solid #cfe3e1;border-radius:11px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+  .sk-box h4{margin:0 0 6px;font-size:.92rem;color:#0f2b3a;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .sk-box svg{width:100%;height:auto;display:block}
+  .sk-legend-row{display:flex;flex-wrap:wrap;gap:10px;font-size:.77rem;color:#334155;margin-top:6px;padding-top:6px;border-top:1px dashed #e2e8f0}
+  .sk-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+  .sk-pill{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:99px}
+  .sk-pill.lp{background:#e6f5f3;color:#065f58}
+  .sk-pill.hp{background:#eef6fb;color:#126aab}
+  .sk-pill.warn{background:#fff1e6;color:#b65a19}
+
+  .sk-card-pair{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 14px}
+  .sk-topo-card{background:#f8fafb;border:1.5px solid #d9e3e8;border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+  .sk-topo-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .sk-topo-head h3{margin:0;font-size:.96rem;color:#0f2b3a}
+  .sk-topo-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+  .sk-topo-card .eq{margin:0;font-size:.86rem}
+  .sk-topo-card p{margin:0;font-size:.8rem;color:#475569;line-height:1.38}
+
+  .sk-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+  .sk-tab{appearance:none;background:#f8fafb;border:1.5px solid #cbd5e1;border-radius:10px;padding:9px 12px;cursor:pointer;text-align:left;transition:all .15s ease;display:flex;align-items:center;gap:10px;font-family:inherit}
+  .sk-tab:hover{border-color:#b65a19;background:#fffaf5}
+  .sk-tab.active{background:#fff4eb;border-color:#b65a19;box-shadow:0 0 0 2px rgba(182,90,25,.15)}
+  .sk-tab svg{width:46px;height:28px;flex:0 0 46px}
+  .sk-tab strong{display:block;font-size:.9rem;color:#0f172a;line-height:1.15}
+  .sk-tab small{display:block;font-size:.77rem;color:#475569;margin-top:2px}
+  .sk-tab.active strong{color:#9a4410}
+
+  .sk-presets{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 10px}
+  .sk-pre-btn{appearance:none;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:99px;padding:3px 9px;font-size:.74rem;font-weight:600;color:#334155;cursor:pointer;font-family:inherit;transition:all .12s}
+  .sk-pre-btn:hover{border-color:#b65a19;color:#9a4410;background:#fff4eb}
+  .sk-pre-btn.active{background:#b65a19;border-color:#b65a19;color:#fff}
+
+  .sk-stab-box{margin:10px 0 4px;border-radius:9px;padding:9px 11px;font-size:.8rem;line-height:1.38;border:1px solid #d9e3e8;background:#f8fafb;color:#334155}
+  .sk-stab-box.ok{background:#f2faf8;border-color:#bfe3df;color:#0c4a45}
+  .sk-stab-box.warn{background:#fff8f2;border-color:#e8c4a6;color:#7c360b}
+  .sk-stab-box.danger{background:#fef2f2;border-color:#f5b7b1;color:#8e1b1b}
+  .sk-stab-bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .sk-stab-fill{height:100%;border-radius:99px;transition:width .18s ease}
+
+  .sk-schem-box{background:#ffffff;border:1.5px solid #cfe3e1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .sk-schem-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .sk-schem-head strong{font-size:.95rem;color:#0f2b3a}
+  .sk-schem-badge{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef6fb;color:#126aab}
+  .sk-schem-badge.buf{background:#e6f5f3;color:#065f58}
+  .sk-schem-badge.hot{background:#fff1e6;color:#b65a19}
+  .sk-schem-svg{width:100%;height:auto;display:block;max-height:265px}
+  .sk-schem-eq{margin:8px 0;padding:7px 10px;background:#f8fafb;border-radius:8px;border:1px solid #e2e8f0;font-size:.88rem;text-align:center}
+  .sk-behav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sk-behav-item{background:#f8fafb;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;font-size:.77rem;line-height:1.3;color:#334155}
+  .sk-behav-item b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:#b65a19;margin-bottom:2px}
+
+  .sk-cmp-vis{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:12px}
+  .sk-cmp-card{background:#f8fafb;border:1px solid #d9e3e8;border-radius:10px;padding:10px 12px;font-size:.81rem;color:#334155}
+  .sk-cmp-card h4{margin:0 0 6px;font-size:.88rem;color:#0f2b3a;display:flex;justify-content:space-between;align-items:center}
+  .sk-cmp-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:7px;margin-bottom:6px}
+  .sk-cmp-card p{margin:0;line-height:1.36}
+
+  @media (max-width:880px){
+    .sk-anat-grid,.sk-card-pair,.sk-tabs,.sk-behav-grid,.sk-cmp-vis{grid-template-columns:1fr}
+  }
+</style>
 </head><body>
 <div id="f-header"></div>
 <main class="f-wrap">
   <div class="prereq-bar"><strong>Prerequisito:</strong> <a href="filtri-reazione-multipla.html">3.1.2 Filtri MFB</a> · <a href="amplificatore-non-invertente.html">Amplificatore non invertente</a> · <strong>Successivo:</strong> <a href="filtri-passa-banda.html">3.1.3 Passa-banda selettivi →</a></div>
 
+  <!-- SEZIONE 1: ANATOMIA VISIVA SALLEN-KEY + CURVA Q(K) + SCHEDE LP/HP -->
   <section class="panel">
     <h2>Topologia Sallen-Key (VCVS – Voltage-Controlled Voltage Source)</h2>
-    <p>L'Op-Amp funziona come amplificatore non invertente di guadagno <strong><em>K</em> = 1 + <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub></strong> (oppure <em>K</em> = 1 come <a href="buffer-reazione-negativa.html">Buffer</a>). Il segnale resta <strong>in fase</strong> con l'ingresso e l'impedenza di ingresso è molto elevata.</p>
-    <div class="f-grid-2">
-      <div>
-        <h3>Passa-Basso VCVS (LP)</h3>
-        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em></span><span>1 + <em>s</em>[<em>C</em><sub>2</sub>(<em>R</em><sub>1</sub>+<em>R</em><sub>2</sub>) + <em>R</em><sub>1</sub><em>C</em><sub>1</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+    <p>L'Op-Amp lavora come amplificatore <strong>non invertente</strong> di guadagno <strong><em>K</em> = 1 + <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub></strong> (oppure <em>K</em> = 1 come <a href="buffer-reazione-negativa.html">Buffer</a>). Il segnale resta <strong>in fase (0°)</strong> in banda passante e l'impedenza di ingresso è molto elevata. La risonanza (poli complessi coniugati) nasce dall'anello di <strong>reazione positiva</strong> tramite <em>Z</em><sub>3</sub> riportato sul nodo <em>V</em><sub>a</sub>.</p>
+
+    <!-- Anatomia generica + Curva Q(K) -->
+    <div class="sk-anat-grid">
+      <div class="sk-box">
+        <h4>Architettura generica Sallen-Key <span class="sk-pill lp">Non invertente · 0°</span></h4>
+        <svg viewBox="0 0 470 206" aria-label="Architettura generica Sallen-Key con anello di reazione positiva e blocco VCVS">
+          <!-- Riquadro blocco VCVS -->
+          <rect x="256" y="64" width="166" height="132" rx="8" fill="rgba(18,106,171,0.05)" stroke="#126aab" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="339" y="189" font-size="9.2" font-weight="700" fill="#126aab" text-anchor="middle">Blocco VCVS · K = 1 + R_b / R_a</text>
+
+          <!-- Reazione positiva Z3 (ambra) -->
+          <path d="M126 88 V26 H216 M264 26 H402 V106" fill="none" stroke="#b65a19" stroke-width="2.2"/>
+          <rect x="216" y="17" width="48" height="18" rx="3" fill="#fff4eb" stroke="#b65a19" stroke-width="2"/>
+          <text x="240" y="30" font-size="11" font-weight="700" fill="#9a4410" text-anchor="middle">Z₃</text>
+          <text x="334" y="19" font-size="9.4" font-weight="700" fill="#b65a19" text-anchor="middle">Reazione positiva (bootstrap → Vₐ)</text>
+
+          <!-- Percorso segnale principale -->
+          <path d="M32 88 H56 M102 88 H154 M200 88 H286" fill="none" stroke="#1e293b" stroke-width="2.1"/>
+          <rect x="56" y="79" width="46" height="18" rx="3" fill="#f8fafb" stroke="#1e293b" stroke-width="2"/>
+          <text x="79" y="92" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Z₁</text>
+          <rect x="154" y="79" width="46" height="18" rx="3" fill="#f8fafb" stroke="#1e293b" stroke-width="2"/>
+          <text x="177" y="92" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">Z₂</text>
+
+          <!-- Z4 verso massa -->
+          <path d="M230 88 V106 M230 144 V162" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <rect x="219" y="106" width="22" height="38" rx="3" fill="#f8fafb" stroke="#1e293b" stroke-width="2"/>
+          <text x="230" y="129" font-size="10.5" font-weight="700" fill="#0f172a" text-anchor="middle">Z₄</text>
+          <line x1="219" y1="162" x2="241" y2="162" stroke="#1e293b" stroke-width="1.8"/>
+          <line x1="223" y1="166" x2="237" y2="166" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="227" y1="170" x2="233" y2="170" stroke="#1e293b" stroke-width="1.4"/>
+
+          <!-- Op-Amp (+ in alto, - in basso) -->
+          <polygon points="286,72 286,140 356,106" fill="#fff" stroke="#126aab" stroke-width="2.2" stroke-linejoin="round"/>
+          <text x="295" y="94" font-size="13.5" font-weight="700" fill="#126aab">+</text>
+          <text x="295" y="128" font-size="14" font-weight="700" fill="#126aab">−</text>
+
+          <!-- Partitore negativo Ra / Rb -->
+          <path d="M286 123 H272 V160 H304 M340 160 H380 V106" fill="none" stroke="#126aab" stroke-width="1.9"/>
+          <rect x="304" y="153" width="36" height="14" rx="2" fill="#fff" stroke="#126aab" stroke-width="1.8"/>
+          <text x="322" y="148" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle">R_b</text>
+          <path d="M272 160 H260" fill="none" stroke="#126aab" stroke-width="1.8"/>
+          <!-- Ra a massa (compatto a sinistra del nodo V-) -->
+          <path d="M272 160 V174" fill="none" stroke="#126aab" stroke-width="1.8"/>
+          <line x1="264" y1="174" x2="280" y2="174" stroke="#126aab" stroke-width="1.6"/>
+          <text x="285" y="172" font-size="9" font-weight="700" fill="#126aab">R_a→GND</text>
+
+          <!-- Uscita e morsetti -->
+          <line x1="356" y1="106" x2="434" y2="106" stroke="#126aab" stroke-width="2.2"/>
+          <circle cx="32" cy="88" r="3.5" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="434" cy="106" r="3.5" fill="#fff" stroke="#126aab" stroke-width="2"/>
+          <text x="16" y="92" font-size="14" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <text x="451" y="110" font-size="14" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+
+          <!-- Nodi -->
+          <circle cx="126" cy="88" r="3.6" fill="#b65a19"/>
+          <text x="126" y="106" font-size="11" font-weight="700" fill="#9a4410" text-anchor="middle">Vₐ</text>
+          <circle cx="230" cy="88" r="3.2" fill="#1e293b"/>
+          <text x="242" y="81" font-size="10" font-weight="700" fill="#475569">V⁺</text>
+          <circle cx="380" cy="106" r="3" fill="#126aab"/>
+          <circle cx="402" cy="106" r="3.2" fill="#b65a19"/>
+        </svg>
+        <div class="sk-legend-row">
+          <span><i class="sk-dot" style="background:#b65a19"></i><strong>Z₃ (bootstrap):</strong> alza <em>Q</em> al crescere di <em>K</em></span>
+          <span><i class="sk-dot" style="background:#126aab"></i><strong>VCVS:</strong> <em>Z</em><sub>in</sub> altissima, fase 0°</span>
+        </div>
       </div>
-      <div>
-        <h3>Passa-Alto VCVS (HP)</h3>
-        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em>·<em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span><span>1 + <em>s</em>[<em>R</em><sub>1</sub>(<em>C</em><sub>1</sub>+<em>C</em><sub>2</sub>) + <em>R</em><sub>2</sub><em>C</em><sub>2</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+
+      <div class="sk-box">
+        <h4>Effetto di K su Q (comp. uguali) <span class="sk-pill warn">K &lt; 3</span></h4>
+        <svg viewBox="0 0 320 206" aria-label="Curva Q uguale a 1 fratto 3 meno K con asintoto a K uguale a 3">
+          <!-- Zona instabile K >= 3 -->
+          <rect x="268" y="16" width="42" height="154" fill="rgba(220,38,38,0.09)"/>
+          <line x1="268" y1="16" x2="268" y2="170" stroke="#dc2626" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <text x="289" y="96" font-size="9" font-weight="700" fill="#b91c1c" text-anchor="middle" transform="rotate(-90 289 96)">INSTABILE (K ≥ 3)</text>
+
+          <!-- Assi -->
+          <path d="M36 16 V170 H310" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+          <text x="32" y="23" font-size="9.5" font-weight="700" fill="#475569" text-anchor="end">Q</text>
+          <text x="307" y="185" font-size="9.5" font-weight="700" fill="#475569" text-anchor="end">K</text>
+
+          <!-- Griglia orizzontale Q=1, 2, 3, 4 -->
+          <line x1="36" y1="140" x2="268" y2="140" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="36" y1="110" x2="268" y2="110" stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="36" y1="80"  x2="268" y2="80"  stroke="#e2e8f0" stroke-width="1"/>
+          <line x1="36" y1="50"  x2="268" y2="50"  stroke="#e2e8f0" stroke-width="1"/>
+          <text x="31" y="143" font-size="8.5" fill="#64748b" text-anchor="end">1</text>
+          <text x="31" y="113" font-size="8.5" fill="#64748b" text-anchor="end">2</text>
+          <text x="31" y="83"  font-size="8.5" fill="#64748b" text-anchor="end">3</text>
+          <text x="31" y="53"  font-size="8.5" fill="#64748b" text-anchor="end">4</text>
+
+          <!-- Curva Q = 1/(3-K) da K=1 (x=48) a K=2.8 (x=246) -->
+          <path d="M48 155 C90 153, 128 148, 153 141 C182 133, 206 119, 224 95 C235 76, 241 53, 246 20" fill="none" stroke="#b65a19" stroke-width="2.5"/>
+
+          <!-- Punti notevoli -->
+          <!-- K=1, Q=0.5 -->
+          <circle cx="48" cy="155" r="3.6" fill="#475569"/>
+          <text x="51" y="146" font-size="8.3" font-weight="700" fill="#475569">Critico (1)</text>
+          <!-- K=1.586, Q=0.707 -->
+          <circle cx="112" cy="148.8" r="4" fill="#087f76"/>
+          <line x1="112" y1="149" x2="112" y2="170" stroke="#087f76" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="114" y="132" font-size="8.5" font-weight="700" fill="#065f58" text-anchor="middle">Butterworth</text>
+          <text x="114" y="142" font-size="8" fill="#087f76" text-anchor="middle">(1,586)</text>
+          <!-- K=1.954, Q=0.956 -->
+          <circle cx="153" cy="141.3" r="3.8" fill="#126aab"/>
+          <text x="160" y="122" font-size="8.3" font-weight="700" fill="#126aab">Cheby 1dB</text>
+          <!-- K=2.75, Q=4 -->
+          <circle cx="240" cy="50" r="3.6" fill="#dc2626"/>
+          <text x="233" y="45" font-size="8.3" font-weight="700" fill="#b91c1c" text-anchor="end">Quasi-osc.</text>
+
+          <!-- Tacche asse X -->
+          <text x="48"  y="184" font-size="9" fill="#475569" text-anchor="middle">1</text>
+          <text x="158" y="184" font-size="9" fill="#475569" text-anchor="middle">2</text>
+          <text x="268" y="184" font-size="9.5" font-weight="700" fill="#dc2626" text-anchor="middle">3</text>
+        </svg>
+        <div class="sk-legend-row">
+          <span>Formula chiave: <strong><em>Q</em> = 1 / (3 − <em>K</em>)</strong> · <strong><em>ζ</em> = (3 − <em>K</em>) / 2</strong></span>
+        </div>
       </div>
     </div>
-    <div class="callout key"><strong>Caso a componenti uguali (<em>R</em><sub>1</sub>=<em>R</em><sub>2</sub>=<em>R</em>, <em>C</em><sub>1</sub>=<em>C</em><sub>2</sub>=<em>C</em>):</strong> in entrambe le topologie <em>ω</em><sub>0</sub> = 1/(<em>RC</em>) e <strong><em>Q</em> = 1 / (3 − <em>K</em>)</strong>! In particolare: <em>K</em> = 1 → <em>Q</em> = 0,5 (critico); <strong><em>K</em> = 3 − √2 ≈ 1,586 → Butterworth</strong>; <strong><em>K</em> → 3 → <em>Q</em> → ∞ (instabilità / oscillatore!)</strong>.</div>
+
+    <!-- Card affiancate LP e HP con mini-schema e formule -->
+    <div class="sk-card-pair">
+      <article class="sk-topo-card">
+        <div class="sk-topo-head">
+          <h3>Passa-Basso VCVS (LP)</h3>
+          <span class="sk-pill lp">R₁, R₂ in serie · C₁ bootstrap · C₂ a GND</span>
+        </div>
+        <svg viewBox="0 0 360 112" aria-label="Schema compatto Passa-Basso Sallen-Key">
+          <!-- Schema compatto LP -->
+          <path d="M16 58 H36 M68 58 H108 M140 58 H186 M162 58 V72 M162 84 V98" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+          <path d="M88 58 V20 H148 M156 20 H248 V66" fill="none" stroke="#b65a19" stroke-width="1.7"/>
+          <!-- R1, R2 -->
+          <rect x="36" y="52" width="32" height="12" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.7"/>
+          <rect x="108" y="52" width="32" height="12" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.7"/>
+          <!-- C1 bootstrap -->
+          <line x1="148" y1="11" x2="148" y2="29" stroke="#b65a19" stroke-width="2.1"/>
+          <line x1="156" y1="11" x2="156" y2="29" stroke="#b65a19" stroke-width="2.1"/>
+          <!-- C2 verso GND -->
+          <line x1="153" y1="75" x2="171" y2="75" stroke="#1e293b" stroke-width="2.1"/>
+          <line x1="153" y1="82" x2="171" y2="82" stroke="#1e293b" stroke-width="2.1"/>
+          <line x1="154" y1="98" x2="170" y2="98" stroke="#1e293b" stroke-width="1.6"/>
+          <!-- Op-Amp VCVS -->
+          <polygon points="186,48 186,84 222,66" fill="#f4f9fc" stroke="#126aab" stroke-width="1.7"/>
+          <text x="191" y="61" font-size="9.5" font-weight="700" fill="#126aab">+</text>
+          <text x="191" y="79" font-size="9.5" font-weight="700" fill="#126aab">−</text>
+          <path d="M222 66 H262 M186 75 H176 V96 H236 V66" fill="none" stroke="#126aab" stroke-width="1.5"/>
+          <rect x="196" y="90" width="26" height="11" rx="1.5" fill="#fff" stroke="#126aab" stroke-width="1.4"/>
+          <text x="209" y="98.5" font-size="7.5" font-weight="700" fill="#126aab" text-anchor="middle">K</text>
+          <text x="52" y="47" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₁</text>
+          <text x="124" y="47" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₂</text>
+          <text x="152" y="9" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">C₁</text>
+          <text x="147" y="82" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="end">C₂</text>
+          <!-- Mini Bode -->
+          <line x1="274" y1="10" x2="274" y2="102" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M284 18 V90 H352" fill="none" stroke="#94a3b8" stroke-width="1.1"/>
+          <path d="M286 34 H308 Q318 22 325 40 L349 88" fill="none" stroke="#b65a19" stroke-width="2.2"/>
+          <line x1="319" y1="28" x2="319" y2="90" stroke="#126aab" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="319" y="102" font-size="8.8" font-weight="700" fill="#126aab" text-anchor="middle">f₀ (−40 dB/dec)</text>
+          <text x="287" y="28" font-size="8" font-weight="700" fill="#9a4410">K · fase 0°</text>
+        </svg>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em></span><span>1 + <em>s</em>[<em>C</em><sub>2</sub>(<em>R</em><sub>1</sub>+<em>R</em><sub>2</sub>) + <em>R</em><sub>1</sub><em>C</em><sub>1</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+        <p>In DC <em>C</em><sub>1</sub> e <em>C</em><sub>2</sub> sono aperti: il circuito si riduce a un amplificatore non invertente di guadagno <em>K</em>.</p>
+      </article>
+
+      <article class="sk-topo-card">
+        <div class="sk-topo-head">
+          <h3>Passa-Alto VCVS (HP)</h3>
+          <span class="sk-pill hp">C₁, C₂ in serie · R₁ bootstrap · R₂ a GND</span>
+        </div>
+        <svg viewBox="0 0 360 112" aria-label="Schema compatto Passa-Alto Sallen-Key">
+          <!-- Schema compatto HP -->
+          <path d="M16 58 H48 M56 58 H120 M128 58 H186 M162 58 V67 M162 90 V98" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+          <path d="M88 58 V20 H136 M168 20 H248 V66" fill="none" stroke="#b65a19" stroke-width="1.7"/>
+          <!-- C1, C2 -->
+          <line x1="48" y1="49" x2="48" y2="67" stroke="#1e293b" stroke-width="2.1"/><line x1="56" y1="49" x2="56" y2="67" stroke="#1e293b" stroke-width="2.1"/>
+          <line x1="120" y1="49" x2="120" y2="67" stroke="#1e293b" stroke-width="2.1"/><line x1="128" y1="49" x2="128" y2="67" stroke="#1e293b" stroke-width="2.1"/>
+          <!-- R1 bootstrap -->
+          <rect x="136" y="14" width="32" height="12" rx="1.5" fill="#fff" stroke="#b65a19" stroke-width="1.7"/>
+          <!-- R2 verso GND -->
+          <rect x="156" y="67" width="12" height="23" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.7"/>
+          <line x1="154" y1="98" x2="170" y2="98" stroke="#1e293b" stroke-width="1.6"/>
+          <!-- Op-Amp VCVS -->
+          <polygon points="186,48 186,84 222,66" fill="#f4f9fc" stroke="#126aab" stroke-width="1.7"/>
+          <text x="191" y="61" font-size="9.5" font-weight="700" fill="#126aab">+</text>
+          <text x="191" y="79" font-size="9.5" font-weight="700" fill="#126aab">−</text>
+          <path d="M222 66 H262 M186 75 H176 V96 H236 V66" fill="none" stroke="#126aab" stroke-width="1.5"/>
+          <rect x="196" y="90" width="26" height="11" rx="1.5" fill="#fff" stroke="#126aab" stroke-width="1.4"/>
+          <text x="209" y="98.5" font-size="7.5" font-weight="700" fill="#126aab" text-anchor="middle">K</text>
+          <text x="52" y="45" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+          <text x="124" y="45" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₂</text>
+          <text x="152" y="11" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">R₁</text>
+          <text x="150" y="82" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="end">R₂</text>
+          <!-- Mini Bode -->
+          <line x1="274" y1="10" x2="274" y2="102" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M284 18 V90 H352" fill="none" stroke="#94a3b8" stroke-width="1.1"/>
+          <path d="M286 88 L310 40 Q317 22 327 34 H350" fill="none" stroke="#126aab" stroke-width="2.2"/>
+          <line x1="316" y1="28" x2="316" y2="90" stroke="#b65a19" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="319" y="102" font-size="8.8" font-weight="700" fill="#b65a19" text-anchor="middle">f₀ (+40 dB/dec)</text>
+          <text x="350" y="28" font-size="8" font-weight="700" fill="#126aab" text-anchor="end">K · fase 0°</text>
+        </svg>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em>·<em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span><span>1 + <em>s</em>[<em>R</em><sub>1</sub>(<em>C</em><sub>1</sub>+<em>C</em><sub>2</sub>) + <em>R</em><sub>2</sub><em>C</em><sub>2</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+        <p>Ottenuto scambiando dualmente <em>R</em> ↔ <em>C</em>: ad alta frequenza <em>C</em><sub>1</sub> e <em>C</em><sub>2</sub> sono cortocircuiti e il guadagno è <em>K</em>.</p>
+      </article>
+    </div>
+
+    <div class="callout key"><strong>Caso a componenti uguali (<em>R</em><sub>1</sub> = <em>R</em><sub>2</sub> = <em>R</em>, <em>C</em><sub>1</sub> = <em>C</em><sub>2</sub> = <em>C</em>):</strong> in entrambe le topologie <em>ω</em><sub>0</sub> = 1/(<em>RC</em>) e <strong><em>Q</em> = 1 / (3 − <em>K</em>)</strong>! In particolare: <em>K</em> = 1 → <em>Q</em> = 0,5 (critico); <em>K</em> = 1,268 → Bessel; <strong><em>K</em> = 3 − √2 ≈ 1,586 → Butterworth</strong>; <em>K</em> = 1,954 → Chebyshev 1 dB; <strong><em>K</em> → 3 → <em>Q</em> → ∞ (instabilità / oscillatore!)</strong>.</div>
   </section>
 
+  <!-- SEZIONE 2: ESPLORATORE INTERATTIVO DI K CON SCHEMA DINAMICO -->
   <section class="panel">
     <h2>Esploratore interattivo di <em>K</em> (da smorzamento critico all'auto-oscillazione)</h2>
+
+    <!-- Selettore visuale LP / HP -->
+    <div class="sk-tabs" role="tablist" aria-label="Topologia Sallen-Key">
+      <button type="button" class="sk-tab active" data-typ="lp" role="tab" aria-selected="true">
+        <svg viewBox="0 0 46 28" aria-hidden="true"><path d="M2 10 H20 Q26 4 30 12 L43 25" fill="none" stroke="#b65a19" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div><strong>VCVS Passa-Basso (LP)</strong><small>R₁ = R₂ = R · C₁ = C₂ = C</small></div>
+      </button>
+      <button type="button" class="sk-tab" data-typ="hp" role="tab" aria-selected="false">
+        <svg viewBox="0 0 46 28" aria-hidden="true"><path d="M3 25 L16 12 Q20 4 26 10 H44" fill="none" stroke="#126aab" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div><strong>VCVS Passa-Alto (HP)</strong><small>C₁ = C₂ = C · R₁ = R₂ = R</small></div>
+      </button>
+    </div>
+
     <div class="f-grid-sim">
+      <!-- Colonna sinistra: controlli, preset, metriche, stabilità, piano s -->
       <div>
-        <div class="ctrl"><label>Topologia</label><select id="skType"><option value="lp">VCVS Passa-Basso</option><option value="hp">VCVS Passa-Alto</option></select></div>
-        <div class="ctrl"><label>Guadagno K = 1 + R_b/R_a <output id="skKv"></output></label><input id="skK" type="range" min="1" max="2.95" step="0.01" value="1.586"></div>
-        <div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">
-          <button onclick="skK.value=1;updSK()">K=1 (Critico)</button>
-          <button onclick="skK.value=1.268;updSK()">Bessel</button>
-          <button class="primary" onclick="skK.value=1.586;updSK()">Butterworth</button>
-          <button onclick="skK.value=2.234;updSK()">Cheby 1dB</button>
-          <button onclick="skK.value=2.85;updSK()">Quasi-osc.</button>
+        <div class="ctrl"><label>Guadagno K = 1 + R_b/R_a <output id="skKv"></output></label><input id="skK" type="range" min="1" max="2.95" step="0.002" value="1.586"></div>
+        <div class="sk-presets" aria-label="Preset rapidi di guadagno K">
+          <button type="button" class="sk-pre-btn" data-k="1">K=1 (Critico)</button>
+          <button type="button" class="sk-pre-btn" data-k="1.268">Bessel</button>
+          <button type="button" class="sk-pre-btn active" data-k="1.586">Butterworth</button>
+          <button type="button" class="sk-pre-btn" data-k="1.954">Cheby 1dB</button>
+          <button type="button" class="sk-pre-btn" data-k="2.85">Quasi-osc.</button>
         </div>
+
         <div class="ctrl"><label>Resistore R (= R₁ = R₂) <output id="skRv"></output></label><input id="skR" type="range" min="1000" max="50000" step="500" value="10000"></div>
         <div class="ctrl"><label>Condensatore C (= C₁ = C₂) <output id="skCv"></output></label><input id="skC" type="range" min="1" max="100" step="1" value="10"></div>
+
         <div class="metrics" id="skMetrics"></div>
-        <svg id="skPlane" class="plot-svg" style="margin-top:8px"></svg>
+        <div id="skStab" class="sk-stab-box"></div>
+
+        <h3 style="margin-top:12px">Piano complesso <em>s</em> (poli sulla circonferenza ω₀)</h3>
+        <svg id="skPlane" class="plot-svg"></svg>
       </div>
+
+      <!-- Colonna destra: schema elettrico dinamico + Bode modulo e fase -->
       <div>
+        <div class="sk-schem-box">
+          <div class="sk-schem-head">
+            <strong id="skSchemTitle">VCVS Passa-Basso (Sallen-Key)</strong>
+            <span class="sk-schem-badge" id="skSchemBadge">Non invertente · 0°</span>
+          </div>
+          <svg id="skSchem" class="sk-schem-svg" viewBox="0 0 600 264" role="img" aria-label="Schema elettrico Sallen-Key sincronizzato con i parametri"></svg>
+          <div class="sk-schem-eq" id="skSchemEq"></div>
+          <div class="sk-behav-grid" id="skBehavior"></div>
+        </div>
+
         <svg id="skMag" class="plot-svg"></svg>
-        <div class="tbl-wrap" style="margin-top:10px"><table>
-          <thead><tr><th>Criterio</th><th>MFB (3.1.2.1)</th><th>VCVS / Sallen-Key (3.1.2.2)</th></tr></thead>
-          <tbody>
-            <tr><td>Fase in banda</td><td>Invertente (180°)</td><td>Non invertente (0°)</td></tr>
-            <tr><td>Impedenza d'ingresso</td><td>Moderata (<em>R</em><sub>1</sub> nel LP)</td><td>Molto elevata</td></tr>
-            <tr><td>Sintonia di <em>Q</em> e guadagno</td><td>Più flessibile per <em>Q</em> elevati</td><td>A comp. uguali <em>K</em> e <em>Q</em> sono accoppiati</td></tr>
-            <tr><td>Reiezione HF (LP reale)</td><td>Ottima (percorso capacitivo diretto)</td><td>Peggiora oltre <em>f</em><sub>T</sub> dell'Op-Amp</td></tr>
-          </tbody>
-        </table></div>
+        <svg id="skPh" class="plot-svg" style="margin-top:8px"></svg>
       </div>
     </div>
   </section>
+
+  <!-- SEZIONE 3: CONFRONTO VISIVO MFB vs VCVS -->
+  <section class="panel">
+    <h2>Confronto pratico: MFB (3.1.2.1) vs VCVS / Sallen-Key (3.1.2.2)</h2>
+
+    <!-- Mini-confronto grafico sulla reiezione HF reale -->
+    <div class="sk-cmp-vis">
+      <div class="sk-cmp-card">
+        <h4>Reiezione HF nel Passa-Basso MFB <span class="sk-pill lp">Ottima oltre f_T</span></h4>
+        <svg viewBox="0 0 280 84" aria-label="Reiezione ad altissima frequenza nel filtro MFB">
+          <path d="M22 14 V68 H266" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M24 26 H112 L212 66 L262 78" fill="none" stroke="#087f76" stroke-width="2.4"/>
+          <line x1="196" y1="14" x2="196" y2="68" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2"/>
+          <text x="196" y="79" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">f_T (Op-Amp)</text>
+          <text x="110" y="79" font-size="8.5" fill="#64748b" text-anchor="middle">f₀</text>
+          <text x="204" y="34" font-size="8.5" font-weight="700" fill="#065f58">C₁ shunta a GND:</text>
+          <text x="204" y="45" font-size="8.2" fill="#087f76">continua a scendere</text>
+        </svg>
+        <p>Nel passa-basso MFB il condensatore <em>C</em><sub>1</sub> scarica i disturbi direttamente a massa prima ancora dell'Op-Amp.</p>
+      </div>
+      <div class="sk-cmp-card">
+        <h4>Reiezione HF nel Passa-Basso Sallen-Key <span class="sk-pill warn">Risalita oltre f_T</span></h4>
+        <svg viewBox="0 0 280 84" aria-label="Effetto feedthrough ad altissima frequenza nel Sallen-Key LP">
+          <path d="M22 14 V68 H266" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M24 26 H112 L196 60 Q218 66 262 42" fill="none" stroke="#b65a19" stroke-width="2.4"/>
+          <path d="M196 60 L254 78" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="3 2"/>
+          <line x1="196" y1="14" x2="196" y2="68" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 2"/>
+          <text x="196" y="79" font-size="8.5" font-weight="700" fill="#475569" text-anchor="middle">f_T (Op-Amp)</text>
+          <text x="110" y="79" font-size="8.5" fill="#64748b" text-anchor="middle">f₀</text>
+          <text x="203" y="29" font-size="8.5" font-weight="700" fill="#b65a19">Feedthrough via C₁:</text>
+          <text x="203" y="40" font-size="8.2" fill="#9a4410">Z_out sale ⇒ risalita!</text>
+        </svg>
+        <p>Oltre la banda dell'Op-Amp l'impedenza di uscita <em>Z</em><sub>out</sub> cresce: il segnale passa attraverso <em>C</em><sub>1</sub> verso l'uscita attenuando meno.</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Criterio</th><th>MFB (3.1.2.1)</th><th>VCVS / Sallen-Key (3.1.2.2)</th></tr></thead>
+      <tbody>
+        <tr><td>Fase in banda passante</td><td>Invertente (180°)</td><td><strong>Non invertente (0°)</strong></td></tr>
+        <tr><td>Impedenza d'ingresso</td><td>Moderata (<em>R</em><sub>1</sub> nel LP)</td><td><strong>Molto elevata</strong></td></tr>
+        <tr><td>Sintonia di <em>Q</em> e guadagno</td><td>Più flessibile e stabile per <em>Q</em> elevati</td><td>A comp. uguali <em>K</em> e <em>Q</em> sono accoppiati (<em>Q</em> = 1/(3−<em>K</em>))</td></tr>
+        <tr><td>Sensibilità alle tolleranze</td><td>Bassa anche ad alto <em>Q</em></td><td>Elevata per <em>K</em> vicino a 3 (rischio oscillazione)</td></tr>
+        <tr><td>Reiezione HF (LP reale)</td><td><strong>Ottima</strong> (shunt capacitivo a massa)</td><td>Peggiora oltre <em>f</em><sub>T</sub> dell'Op-Amp (feedthrough su <em>C</em><sub>1</sub>)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
   <div id="f-pager" class="pager no-print"></div>
 </main>
+
 <script src="filtri-core.js"></script>
 <script>
 FILTRI.mountChrome('vcvs');
-function updSK(){
-  const typ=skType.value, K=+skK.value, R=+skR.value, C=+skC.value*1e-9;
-  const f0=1/(2*Math.PI*R*C), Q=1/(3-K), z=1/(2*Q);
-  skKv.textContent=FILTRI.fmt(K,3); skRv.textContent=FILTRI.fmtOhm(R); skCv.textContent=FILTRI.fmtCap(C);
-  const fMin=f0/30, fMax=f0*30, pts=[];
-  for(let i=0;i<=260;i++){
-    const f=fMin*Math.pow(fMax/fMin,i/260), u=f/f0;
-    const h=FILTRI.cDiv(typ==='lp'?[K,0]:[K*u*u,0],[1-u*u,(3-K)*u]);
-    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
-  }
-  FILTRI.svgLinePlot(skMag,{h:220,xMin:fMin,xMax:fMax,yMin:-40,yMax:35,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-20,0,10,20,30],series:[{pts,color:'#b65a19'}],vLines:[{x:f0,color:'#126aab',label:'f₀'}]});
-  const reals = z>=1?[-z+Math.sqrt(z*z-1),-z-Math.sqrt(z*z-1)]:[];
-  const pairs = z<1?[[-z,Math.sqrt(1-z*z)]]:[];
-  FILTRI.svgSPlane(skPlane,[{color:'#b65a19',reals,pairs,zeros:typ==='hp'?[[0,0],[0,0]]:[]}],1.35);
-  skMetrics.innerHTML=`
-    <div class="metric"><small>f₀ = 1/(2πRC)</small><strong>${FILTRI.fmtFreq(f0)}</strong></div>
-    <div class="metric"><small>Q = 1/(3−K)</small><strong>${FILTRI.fmt(Q,2)}</strong></div>
-    <div class="metric"><small>R_b / R_a = K−1</small><strong>${FILTRI.fmt(K-1,3)}</strong></div>
-    <div class="metric"><small>ζ = (3−K)/2</small><strong>${FILTRI.fmt(z,3)}</strong></div>`;
+
+let activeSkType = 'lp';
+
+/* --- Helper simboli elettrici annotati in tempo reale --- */
+function skHRes(cx, y, name, val, col, below){
+  const ty1 = below ? y + 23 : y - 26;
+  const ty2 = below ? y + 36 : y - 13;
+  return `
+    <line x1="${cx-34}" y1="${y}" x2="${cx-24}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <rect x="${cx-24}" y="${y-9}" width="48" height="18" rx="2" fill="#fff" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${cx+24}" y1="${y}" x2="${cx+34}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${cx}" y="${ty1}" font-size="12" font-weight="700" fill="${col}" text-anchor="middle">${name}</text>
+    <text x="${cx}" y="${ty2}" font-size="10.8" font-weight="600" fill="#475569" text-anchor="middle">${val}</text>`;
 }
-['skType','skK','skR','skC'].forEach(id=>document.getElementById(id).oninput=updSK);
+function skHCap(cx, y, name, val, col){
+  return `
+    <line x1="${cx-34}" y1="${y}" x2="${cx-5}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${cx-5}" y1="${y-13}" x2="${cx-5}" y2="${y+13}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="${y-13}" x2="${cx+5}" y2="${y+13}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="${y}" x2="${cx+34}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${cx}" y="${y-27}" font-size="12" font-weight="700" fill="${col}" text-anchor="middle">${name}</text>
+    <text x="${cx}" y="${y-14}" font-size="10.8" font-weight="600" fill="#475569" text-anchor="middle">${val}</text>`;
+}
+function skVRes(x, yTop, yBot, name, val, col){
+  const cy = (yTop + yBot) / 2;
+  return `
+    <line x1="${x}" y1="${yTop}" x2="${x}" y2="${cy-18}" stroke="${col}" stroke-width="2.2"/>
+    <rect x="${x-8.5}" y="${cy-18}" width="17" height="36" rx="2" fill="#fff" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${x}" y1="${cy+18}" x2="${x}" y2="${yBot}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${x-15}" y="${cy-2}" font-size="12" font-weight="700" fill="${col}" text-anchor="end">${name}</text>
+    <text x="${x-15}" y="${cy+11}" font-size="10.5" font-weight="600" fill="#475569" text-anchor="end">${val}</text>`;
+}
+function skVCap(x, yTop, yBot, name, val, col){
+  const cy = (yTop + yBot) / 2;
+  return `
+    <line x1="${x}" y1="${yTop}" x2="${x}" y2="${cy-5}" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${x-12}" y1="${cy-5}" x2="${x+12}" y2="${cy-5}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${x-12}" y1="${cy+5}" x2="${x+12}" y2="${cy+5}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${x}" y1="${cy+5}" x2="${x}" y2="${yBot}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${x-17}" y="${cy-2}" font-size="12" font-weight="700" fill="${col}" text-anchor="end">${name}</text>
+    <text x="${x-17}" y="${cy+11}" font-size="10.5" font-weight="600" fill="#475569" text-anchor="end">${val}</text>`;
+}
+function skGnd(x, y){
+  return `
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y+7}" stroke="#1e293b" stroke-width="1.9"/>
+    <line x1="${x-11}" y1="${y+7}" x2="${x+11}" y2="${y+7}" stroke="#1e293b" stroke-width="1.9"/>
+    <line x1="${x-7}" y1="${y+12}" x2="${x+7}" y2="${y+12}" stroke="#1e293b" stroke-width="1.7"/>
+    <line x1="${x-3.5}" y1="${y+16}" x2="${x+3.5}" y2="${y+16}" stroke="#1e293b" stroke-width="1.5"/>`;
+}
+
+function drawSkSchem(isLP, R, C, K){
+  const sR = FILTRI.fmtOhm(R), sC = FILTRI.fmtCap(C);
+  const isBuf = K <= 1.001;
+  const Ra = 10000, Rb = Math.max(0, (K - 1) * Ra);
+  const bootCol = K >= 2.5 ? '#dc2626' : '#b65a19';
+  const bootW = K >= 2.5 ? 2.6 : 2.1;
+
+  const z1 = isLP ? skHRes(112, 102, 'R₁', sR, '#1e293b', false) : skHCap(112, 102, 'C₁', sC, '#1e293b');
+  const z2 = isLP ? skHRes(246, 102, 'R₂', sR, '#1e293b', false) : skHCap(246, 102, 'C₂', sC, '#1e293b');
+  const z3 = isLP ? skHCap(342, 42,  'C₁', sC, bootCol)          : skHRes(342, 42,  'R₁', sR, bootCol, false);
+  const z4 = isLP ? skVCap(308, 102, 170, 'C₂', sC, '#1e293b')   : skVRes(308, 102, 170, 'R₂', sR, '#1e293b');
+
+  // Rete di guadagno K (Buffer se K=1, altrimenti partitore Ra=10k / Rb)
+  const vcvsNet = isBuf
+    ? `<path d="M368 146 H348 V206 H482 V124" fill="none" stroke="#087f76" stroke-width="2.2"/>
+       <rect x="364" y="216" width="144" height="22" rx="6" fill="#e6f5f3" stroke="#087f76" stroke-width="1.1"/>
+       <text x="436" y="231" font-size="10.2" font-weight="700" fill="#065f58" text-anchor="middle">Buffer diretto · K = 1</text>`
+    : `<path d="M368 146 H352 V212 H383 M451 212 H482 V124" fill="none" stroke="#126aab" stroke-width="2.1"/>
+       <path d="M352 212 H318 M250 212 H214 V228" fill="none" stroke="#126aab" stroke-width="2.1"/>
+       <circle cx="352" cy="212" r="3.4" fill="#126aab"/>
+       ${skHRes(417, 212, 'R_b', FILTRI.fmtOhm(Rb), '#126aab', true)}
+       ${skHRes(284, 212, 'R_a', '10 kΩ', '#126aab', true)}
+       ${skGnd(214, 228)}
+       <text x="200" y="242" font-size="9.2" font-weight="600" fill="#64748b" text-anchor="end">GND</text>`;
+
+  skSchem.innerHTML = `
+    <!-- Riquadro blocco VCVS -->
+    <rect x="340" y="72" width="160" height="184" rx="9" fill="${isBuf ? 'rgba(8,127,118,0.04)' : 'rgba(18,106,171,0.04)'}" stroke="${isBuf ? '#087f76' : '#126aab'}" stroke-width="1.1" stroke-dasharray="4 3"/>
+
+    <!-- Anello reazione positiva (Z3 da v_u a V_a) -->
+    <path d="M180 102 V42 H308 M376 42 H508 V124" fill="none" stroke="${bootCol}" stroke-width="${bootW}"/>
+    <text x="444" y="34" font-size="9.6" font-weight="700" fill="${bootCol}" text-anchor="middle">${K >= 2.5 ? 'Reazione positiva FORTE!' : 'Reazione positiva (→ Vₐ)'}</text>
+
+    <!-- Linea segnale principale -->
+    <line x1="48"  y1="102" x2="78"  y2="102" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="146" y1="102" x2="212" y2="102" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="280" y1="102" x2="368" y2="102" stroke="#1e293b" stroke-width="2.2"/>
+
+    <!-- Componenti Z1..Z4 -->
+    ${z1}${z2}${z3}${z4}
+    ${skGnd(308, 170)}
+    <text x="292" y="182" font-size="9.2" font-weight="600" fill="#64748b" text-anchor="end">GND</text>
+
+    <!-- Rete guadagno K / Buffer -->
+    ${vcvsNet}
+
+    <!-- Op-Amp non invertente (+ in alto, - in basso) -->
+    <polygon points="368,82 368,166 456,124" fill="#ffffff" stroke="${isBuf ? '#087f76' : '#126aab'}" stroke-width="2.3" stroke-linejoin="round"/>
+    <text x="378" y="108" font-size="15" font-weight="700" fill="${isBuf ? '#087f76' : '#126aab'}">+</text>
+    <text x="378" y="151" font-size="15" font-weight="700" fill="${isBuf ? '#087f76' : '#126aab'}">−</text>
+    <text x="410" y="128" font-size="10.2" font-weight="700" fill="#475569" text-anchor="middle">K = ${FILTRI.fmt(K,2)}</text>
+
+    <!-- Uscita e morsetti -->
+    <line x1="456" y1="124" x2="552" y2="124" stroke="${isBuf ? '#087f76' : '#126aab'}" stroke-width="2.4"/>
+    <circle cx="48"  cy="102" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+    <circle cx="552" cy="124" r="4.2" fill="#fff" stroke="${isBuf ? '#087f76' : '#126aab'}" stroke-width="2.2"/>
+    <text x="26"  y="107" font-size="16" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+    <text x="576" y="129" font-size="16" font-weight="700" font-style="italic" fill="${isBuf ? '#087f76' : '#126aab'}" text-anchor="middle">vᵤ</text>
+
+    <!-- Nodi chiave -->
+    <circle cx="180" cy="102" r="4" fill="${bootCol}"/>
+    <text x="180" y="122" font-size="11.5" font-weight="700" fill="${bootCol}" text-anchor="middle">Vₐ</text>
+    <circle cx="308" cy="102" r="3.6" fill="#1e293b"/>
+    <text x="323" y="94" font-size="10.5" font-weight="700" fill="#475569">V⁺</text>
+    <circle cx="482" cy="124" r="3.5" fill="${isBuf ? '#087f76' : '#126aab'}"/>
+    <circle cx="508" cy="124" r="3.6" fill="${bootCol}"/>`;
+}
+
+function updSK(){
+  const typ = activeSkType, K = +skK.value, R = +skR.value, C = +skC.value * 1e-9;
+  const f0 = 1 / (2 * Math.PI * R * C), Q = 1 / (3 - K), z = 1 / (2 * Q), kDb = FILTRI.toDb(K);
+  const isLP = typ === 'lp';
+
+  skKv.textContent = FILTRI.fmt(K, 3) + ' (' + FILTRI.fmt(kDb, 1) + ' dB)';
+  skRv.textContent = FILTRI.fmtOhm(R);
+  skCv.textContent = FILTRI.fmtCap(C);
+
+  // Stato attivo dei preset
+  document.querySelectorAll('.sk-pre-btn').forEach(b => {
+    b.classList.toggle('active', Math.abs(+b.dataset.k - K) < 0.015);
+  });
+
+  // Aggiorna schema dinamico, badge e schede fisiche
+  drawSkSchem(isLP, R, C, K);
+
+  skSchemTitle.textContent = isLP ? 'VCVS Passa-Basso (Sallen-Key a comp. uguali)' : 'VCVS Passa-Alto (Sallen-Key a comp. uguali)';
+  if(K <= 1.001){
+    skSchemBadge.className = 'sk-schem-badge buf';
+    skSchemBadge.textContent = 'Buffer unitario (K = 1) · Smorzamento critico';
+  } else if(K >= 2.5){
+    skSchemBadge.className = 'sk-schem-badge hot';
+    skSchemBadge.textContent = `Quasi-oscillatore · Margine da K=3: ${FILTRI.fmt(3 - K, 2)}`;
+  } else {
+    skSchemBadge.className = 'sk-schem-badge';
+    skSchemBadge.textContent = `Non invertente · Fase 0° · R_b = ${FILTRI.fmtOhm((K-1)*10000)} (con R_a = 10 kΩ)`;
+  }
+
+  skSchemEq.innerHTML = isLP
+    ? '<em>H</em><sub>LP</sub>(<em>s</em>) = <span class="frac"><span><em>K</em> · <em>ω</em><sub>0</sub><sup>2</sup></span><span><em>s</em><sup>2</sup> + (3 − <em>K</em>)<em>ω</em><sub>0</sub><em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>'
+    : '<em>H</em><sub>HP</sub>(<em>s</em>) = <span class="frac"><span><em>K</em> · <em>s</em><sup>2</sup></span><span><em>s</em><sup>2</sup> + (3 − <em>K</em>)<em>ω</em><sub>0</sub><em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>';
+
+  skBehavior.innerHTML = isLP
+    ? `<div class="sk-behav-item"><b>DC (f → 0)</b>Guadagno piatto K = ${FILTRI.fmt(K,2)} (${FILTRI.fmt(kDb,1)} dB), fase 0°</div>
+       <div class="sk-behav-item"><b>Risonanza (f = f₀)</b>Fase −90°; modulo = K·Q (${FILTRI.fmt(FILTRI.toDb(K*Q),1)} dB)</div>
+       <div class="sk-behav-item"><b>Alta freq. (f ≫ f₀)</b>Attenuazione −40 dB/dec, fase → −180°</div>`
+    : `<div class="sk-behav-item"><b>DC (f → 0)</b>C₁ e C₂ bloccano ⇒ +40 dB/dec, fase → +180°</div>
+       <div class="sk-behav-item"><b>Risonanza (f = f₀)</b>Fase +90°; modulo = K·Q (${FILTRI.fmt(FILTRI.toDb(K*Q),1)} dB)</div>
+       <div class="sk-behav-item"><b>Alta freq. (f ≫ f₀)</b>Guadagno piatto K = ${FILTRI.fmt(K,2)} (${FILTRI.fmt(kDb,1)} dB), fase 0°</div>`;
+
+  // Indicatore di stabilità rispetto a K = 3
+  const pct = Math.min(100, Math.max(0, ((K - 1) / 2) * 100));
+  const cls = K >= 2.6 ? 'danger' : K >= 2.0 ? 'warn' : 'ok';
+  const barCol = K >= 2.6 ? '#dc2626' : K >= 2.0 ? '#b65a19' : '#087f76';
+  const msg = K <= 1.001
+    ? 'Smorzamento critico (ζ = 1): poli reali coincidenti in −ω₀, nessuna sovraelongazione.'
+    : K < 1.65
+      ? 'Zona ben smorzata (Bessel/Butterworth): risposta pulita e bassa sensibilità alle tolleranze.'
+      : K < 2.6
+        ? 'Picco di risonanza marcato (Chebyshev): attenzione alle tolleranze di R_a e R_b.'
+        : 'Soglia di instabilità! I poli sfiorano l\'asse immaginario jω: con K ≥ 3 il filtro diventa un oscillatore.';
+  skStab.className = 'sk-stab-box ' + cls;
+  skStab.innerHTML = `
+    <strong>Margine di stabilità (3 − K = ${FILTRI.fmt(3 - K, 3)}):</strong>
+    <div class="sk-stab-bar"><div class="sk-stab-fill" style="width:${pct.toFixed(0)}%;background:${barCol}"></div></div>
+    <small>${msg}</small>`;
+
+  // Calcolo Bode Modulo + Fase (con segno esatto non invertente!)
+  const fMin = Math.max(5, f0 / 30), fMax = f0 * 30, pts = [], phPts = [];
+  for(let i = 0; i <= 260; i++){
+    const f = fMin * Math.pow(fMax / fMin, i / 260), u = f / f0;
+    // LP: H(ju) = +K / ((1-u^2) + j(3-K)u)        --> fase 0° → -90° → -180°
+    // HP: H(ju) = -K*u^2 / ((1-u^2) + j(3-K)u)    --> fase +180° → +90° → 0°
+    const num = isLP ? [K, 0] : [-K * u * u, 0];
+    const h = FILTRI.cDiv(num, [1 - u * u, (3 - K) * u]);
+    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
+    phPts.push([f, FILTRI.cArgDeg(h)]);
+  }
+
+  const peakDb = FILTRI.toDb(K * Math.max(1, Q));
+  const yMaxMag = Math.max(25, Math.ceil((peakDb + 6) / 10) * 10);
+  FILTRI.svgLinePlot(skMag, {
+    h: 210, xMin: fMin, xMax: fMax, yMin: -40, yMax: yMaxMag, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: '|H| [dB]',
+    xTicks: FILTRI.logTicks(fMin, fMax),
+    yTicks: [-40, -20, 0, 10, 20, 30, 40].filter(t => t <= yMaxMag),
+    series: [{pts, color: isLP ? '#b65a19' : '#126aab'}],
+    vLines: [{x: f0, color: '#087f76', label: 'f₀'}],
+    hLines: [{y: kDb, color: '#64748b', label: 'K'}, {y: kDb - 3, color: '#94a3b8'}]
+  });
+
+  FILTRI.svgLinePlot(skPh, {
+    h: 165, xMin: fMin, xMax: fMax, yMin: -195, yMax: 195, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: 'Fase [°]',
+    xTicks: FILTRI.logTicks(fMin, fMax), yTicks: [-180, -90, 0, 90, 180],
+    series: [{pts: phPts, color: '#8253a6', width: 2.1}],
+    vLines: [{x: f0, color: '#087f76'}],
+    hLines: [{y: 0, color: '#087f76', label: '0° (non inv.)'}]
+  });
+
+  // Piano complesso s
+  const reals = z >= 1 - 1e-4 ? [-z + Math.sqrt(Math.max(0, z*z - 1)), -z - Math.sqrt(Math.max(0, z*z - 1))] : [];
+  const pairs = z < 1 - 1e-4 ? [[-z, Math.sqrt(1 - z*z)]] : [];
+  FILTRI.svgSPlane(skPlane, [{color: '#b65a19', reals, pairs, zeros: isLP ? [] : [[0,0],[0,0]]}], 1.35);
+
+  skMetrics.innerHTML = `
+    <div class="metric"><small>f₀ = 1/(2πRC)</small><strong>${FILTRI.fmtFreq(f0)}</strong></div>
+    <div class="metric"><small>Q = 1/(3−K)</small><strong>${FILTRI.fmt(Q, 2)}</strong></div>
+    <div class="metric"><small>R_b / R_a = K−1</small><strong>${FILTRI.fmt(K - 1, 3)}</strong></div>
+    <div class="metric"><small>ζ = (3−K)/2</small><strong>${FILTRI.fmt(z, 3)}</strong></div>`;
+}
+
+/* --- Eventi interfaccia --- */
+document.querySelectorAll('.sk-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeSkType = btn.dataset.typ;
+    document.querySelectorAll('.sk-tab').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    updSK();
+  });
+});
+
+document.querySelectorAll('.sk-pre-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    skK.value = btn.dataset.k;
+    updSK();
+  });
+});
+
+['skK','skR','skC'].forEach(id => document.getElementById(id).oninput = updSK);
 updSK();
 </script></body></html>
