@@ -2,68 +2,573 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UdA 3.1.3 · Filtri passa-banda selettivi</title>
 <link rel="stylesheet" href="filtri-core.css">
+<style>
+  /* Stili locali per schemi elettrici e visualizzazioni passa-banda (prefisso .bp-) */
+  .bp-cmp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 14px}
+  .bp-cmp-card{background:#f8fafb;border:1.5px solid #d9e3e8;border-radius:11px;padding:10px 12px}
+  .bp-cmp-card h4{margin:0 0 6px;font-size:.92rem;color:#0f2b3a;display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .bp-cmp-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+  .bp-cmp-card p{margin:6px 0 0;font-size:.8rem;color:#475569;line-height:1.36}
+
+  .bp-pill{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:99px}
+  .bp-pill.teal{background:#e6f5f3;color:#065f58}
+  .bp-pill.amber{background:#fff1e6;color:#b65a19}
+  .bp-pill.blue{background:#eef6fb;color:#126aab}
+
+  .bp-topo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 4px}
+  .bp-topo-card{background:#ffffff;border:1.5px solid #d9e3e8;border-radius:11px;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+  .bp-topo-card.hl{border-color:#bfe3df;background:#f7fcfb}
+  .bp-topo-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .bp-topo-head h3{margin:0;font-size:.93rem;color:#0f2b3a}
+  .bp-topo-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:8px}
+  .bp-topo-form{background:#f8fafb;border:1px solid #e2e8f0;border-radius:7px;padding:6px 8px;font-size:.78rem;line-height:1.42;color:#1e293b}
+  .bp-topo-note{margin:0;font-size:.78rem;color:#475569;line-height:1.35}
+
+  .bp-presets{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .bp-pre-btn{appearance:none;background:#f1f5f9;border:1px solid #cbd5e1;border-radius:99px;padding:4px 10px;font-size:.76rem;font-weight:600;color:#334155;cursor:pointer;font-family:inherit;transition:all .12s}
+  .bp-pre-btn:hover{border-color:#b65a19;color:#9a4410;background:#fff4eb}
+  .bp-pre-btn.active{background:#b65a19;border-color:#b65a19;color:#fff}
+
+  .bp-gbw-box{margin-top:10px;border-radius:9px;padding:9px 11px;font-size:.8rem;line-height:1.38;border:1px solid #d9e3e8;background:#f8fafb;color:#334155}
+  .bp-gbw-box.ok{background:#f2faf8;border-color:#bfe3df;color:#0c4a45}
+  .bp-gbw-box.warn{background:#fff8f2;border-color:#e8c4a6;color:#7c360b}
+  .bp-gbw-box.danger{background:#fef2f2;border-color:#f5b7b1;color:#8e1b1b}
+  .bp-gbw-bar{height:7px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:6px 0 4px}
+  .bp-gbw-fill{height:100%;border-radius:99px;transition:width .2s ease}
+  .bp-op-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+  .bp-chip{font-size:.71rem;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid transparent}
+  .bp-chip.pass{background:#e6f5f3;color:#065f58;border-color:#bfe3df}
+  .bp-chip.fail{background:#fef2f2;color:#991b1b;border-color:#fecaca}
+
+  .bp-schem-box{background:#ffffff;border:1.5px solid #cfe3e1;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .bp-schem-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .bp-schem-head strong{font-size:.95rem;color:#0f2b3a}
+  .bp-schem-badge{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef6fb;color:#126aab}
+  .bp-schem-badge.err{background:#fef2f2;color:#b91c1c}
+  .bp-schem-svg{width:100%;height:auto;display:block;max-height:258px}
+  .bp-schem-eq{margin:8px 0;padding:7px 10px;background:#f8fafb;border-radius:8px;border:1px solid #e2e8f0;font-size:.88rem;text-align:center}
+  .bp-behav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bp-behav-item{background:#f8fafb;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;font-size:.77rem;line-height:1.3;color:#334155}
+  .bp-behav-item b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:#087f76;margin-bottom:2px}
+  .bp-behav-item.tune b{color:#126aab}
+
+  .bp-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .bp-step{background:#f8fafb;border:1px solid #d9e3e8;border-radius:9px;padding:9px 11px;font-size:.81rem;line-height:1.38;color:#334155}
+  .bp-step-num{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;background:#126aab;color:#fff;font-size:.76rem;font-weight:700;margin-right:6px}
+  .bp-step strong{color:#0f2b3a;font-size:.86rem}
+
+  @media (max-width:920px){
+    .bp-topo-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:860px){
+    .bp-cmp-grid,.bp-behav-grid,.bp-steps{grid-template-columns:1fr}
+  }
+</style>
 </head><body>
 <div id="f-header"></div>
 <main class="f-wrap">
   <div class="prereq-bar"><strong>Prerequisiti:</strong> <a href="filtri-prerequisiti.html">Passa-banda largo CR+RC</a> · <a href="filtri-reazione-multipla.html">3.1.2 MFB</a> · <a href="filtri-vcvs.html">3.1.2.2 VCVS</a> · <strong>Successivo:</strong> <a href="filtri-ordine-superiore.html">3.1.4 Ordine superiore →</a></div>
 
+  <!-- SEZIONE 1: CONFRONTO LARGO VS STRETTO + 3 TOPOLOGIE CON SCHEMI -->
   <section class="panel">
     <h2>Passa-banda largo vs selettivo (stretto)</h2>
-    <p>Quando la banda passante è stretta (<strong><em>Q</em> = <em>f</em><sub>0</sub>/<em>B</em> &gt; 1</strong>, spesso <em>Q</em> = 5…50), non si possono più separare due tagli lontani: occorre una cella del 2° ordine con <strong>poli complessi coniugati</strong>:</p>
+    <p>Quando occorre isolare una banda stretta attorno a una frequenza centrale (<strong><em>Q</em> = <em>f</em><sub>0</sub>/<em>B</em> &gt; 1</strong>, spesso <em>Q</em> = 5…50), non basta mettere in cascata un passa-alto e un passa-basso: serve una cella del 2° ordine con <strong>poli complessi coniugati</strong>:</p>
     <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span>±|<em>H</em><sub>0</sub>| · (<em>s</em> / (<em>Qω</em><sub>0</sub>))</span><span>1 + <em>s</em>/(<em>Qω</em><sub>0</sub>) + <em>s</em><sup>2</sup>/<em>ω</em><sub>0</sub><sup>2</sup></span></span> &nbsp;&nbsp;con&nbsp;&nbsp; <em>f</em><sub>1</sub> · <em>f</em><sub>2</sub> = <em>f</em><sub>0</sub><sup>2</sup> &nbsp; e &nbsp; <em>B</em> = <em>f</em><sub>2</sub> − <em>f</em><sub>1</sub> = <span class="frac"><span><em>f</em><sub>0</sub></span><span><em>Q</em></span></span></div>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Topologia</th><th>Gamma tipica di <em>Q</em></th><th>Formule di sintesi rapide (<em>C</em><sub>1</sub> = <em>C</em><sub>2</sub> = <em>C</em>)</th><th>Note operative</th></tr></thead>
-      <tbody>
-        <tr><td><strong>MFB Passa-Banda</strong> (invertente)</td><td>1 … 20</td><td><em>R</em><sub>1</sub> = <em>Q</em>/(|<em>H</em><sub>0</sub>|<em>ω</em><sub>0</sub><em>C</em>), <em>R</em><sub>3</sub> = 2<em>Q</em>/(<em>ω</em><sub>0</sub><em>C</em>), <em>R</em><sub>2</sub> = <em>Q</em>/[<em>ω</em><sub>0</sub><em>C</em>(2<em>Q</em><sup>2</sup>−|<em>H</em><sub>0</sub>|)]</td><td>Vincolo <strong>|<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup></strong>. Variando <em>R</em><sub>2</sub> si ritocca <em>f</em><sub>0</sub> senza cambiare <em>B</em> né |<em>H</em><sub>0</sub>|!</td></tr>
-        <tr><td><strong>Sallen-Key BP</strong> (<em>R</em><sub>1</sub>=<em>R</em><sub>2</sub>=<em>R</em>, <em>R</em><sub>3</sub>=2<em>R</em>)</td><td>0,5 … 10</td><td><em>ω</em><sub>0</sub> = 1/(<em>RC</em>), <em>Q</em> = 1/(3−<em>K</em>), |<em>H</em><sub>0</sub>| = <em>K</em>·<em>Q</em></td><td>Alta sensibilità di <em>Q</em> a <em>K</em> quando <em>K</em> → 3.</td></tr>
-        <tr><td><strong>Stato variabile (KHN)</strong> (3 Op-Amp)</td><td>0,33 … 100</td><td><em>ω</em><sub>0</sub> = 1/(<em>RC</em>), <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub> = 3<em>Q</em>−1 (uscite HP, BP e LP simultanee)</td><td>Sintonia indipendente di <em>f</em><sub>0</sub> e <em>Q</em>; ideale per alta selettività.</td></tr>
-      </tbody>
-    </table></div>
+
+    <!-- Confronto grafico Largo vs Stretto -->
+    <div class="bp-cmp-grid">
+      <div class="bp-cmp-card">
+        <h4>Passa-Banda Largo (cascata HP + LP) <span class="bp-pill teal">Q &lt; 0,5</span></h4>
+        <svg viewBox="0 0 320 116" aria-label="Diagramma di Bode di un filtro passa-banda largo">
+          <path d="M32 14 V92 H304" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <!-- Asintoti -->
+          <path d="M40 88 L92 26 H232 L288 88" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <!-- Curva reale -->
+          <path d="M40 88 L82 40 Q94 27 112 26 H212 Q230 27 242 40 L288 88" fill="none" stroke="#087f76" stroke-width="2.4"/>
+          <!-- Linee f1, f2 e -3 dB -->
+          <line x1="32" y1="35" x2="294" y2="35" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="92" y1="35" x2="92" y2="92" stroke="#126aab" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="232" y1="35" x2="232" y2="92" stroke="#126aab" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <circle cx="92" cy="35" r="3.3" fill="#126aab"/><circle cx="232" cy="35" r="3.3" fill="#126aab"/>
+          <!-- Banda -->
+          <path d="M96 58 H228" stroke="#087f76" stroke-width="1.5"/>
+          <polygon points="93,58 99,55 99,61" fill="#087f76"/><polygon points="231,58 225,55 225,61" fill="#087f76"/>
+          <rect x="128" y="49" width="68" height="16" rx="4" fill="#e6f5f3"/>
+          <text x="162" y="60.5" font-size="8.8" font-weight="700" fill="#065f58" text-anchor="middle">B = f₂ − f₁</text>
+          <text x="28" y="29" font-size="8.5" fill="#64748b" text-anchor="end">|H₀|</text>
+          <text x="28" y="39" font-size="8.2" fill="#64748b" text-anchor="end">−3 dB</text>
+          <text x="92" y="106" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle">f₁ (HP)</text>
+          <text x="232" y="106" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle">f₂ (LP)</text>
+          <text x="162" y="21" font-size="8.5" font-weight="700" fill="#087f76" text-anchor="middle">Plateau piatto (f₂ ≫ f₁)</text>
+        </svg>
+        <p>I due tagli sono lontani (es. banda audio 300 Hz–3 kHz): si realizza facilmente con un passa-alto seguito da un passa-basso (con Buffer).</p>
+      </div>
+
+      <div class="bp-cmp-card">
+        <h4>Passa-Banda Selettivo / Stretto <span class="bp-pill amber">Q = f₀/B &gt; 1</span></h4>
+        <svg viewBox="0 0 320 116" aria-label="Diagramma di Bode di un filtro passa-banda selettivo ad alto Q">
+          <path d="M32 14 V92 H304" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <!-- Linea -3 dB -->
+          <line x1="32" y1="36" x2="294" y2="36" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2"/>
+          <!-- Campana stretta -->
+          <path d="M46 90 C96 86, 126 72, 144 36 C153 20, 160 18, 166 18 C172 18, 179 20, 188 36 C206 72, 236 86, 286 90" fill="none" stroke="#b65a19" stroke-width="2.5"/>
+          <!-- Linee f1, f0, f2 -->
+          <line x1="144" y1="36" x2="144" y2="92" stroke="#087f76" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="166" y1="18" x2="166" y2="92" stroke="#126aab" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <line x1="188" y1="36" x2="188" y2="92" stroke="#087f76" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <circle cx="144" cy="36" r="3.2" fill="#087f76"/>
+          <circle cx="166" cy="18" r="3.6" fill="#126aab"/>
+          <circle cx="188" cy="36" r="3.2" fill="#087f76"/>
+          <!-- Freccia banda stretta -->
+          <path d="M147 58 H185" stroke="#b65a19" stroke-width="1.5"/>
+          <polygon points="144,58 150,55 150,61" fill="#b65a19"/><polygon points="188,58 182,55 182,61" fill="#b65a19"/>
+          <text x="238" y="59" font-size="8.8" font-weight="700" fill="#b65a19" text-anchor="middle">B = f₀ / Q (stretta)</text>
+          <path d="M192 58 H203" stroke="#b65a19" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="28" y="21" font-size="8.5" fill="#64748b" text-anchor="end">|H₀|</text>
+          <text x="28" y="39" font-size="8.2" fill="#64748b" text-anchor="end">−3 dB</text>
+          <text x="140" y="106" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="end">f₁</text>
+          <text x="166" y="106" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle">f₀</text>
+          <text x="192" y="106" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="start">f₂</text>
+          <text x="238" y="24" font-size="8.4" font-weight="700" fill="#126aab" text-anchor="middle">f₀ = √(f₁ · f₂)</text>
+        </svg>
+        <p>In scala logaritmica la campana è simmetrica attorno a <em>f</em><sub>0</sub> (media geometrica). Più cresce <em>Q</em>, più la banda si stringe.</p>
+      </div>
+    </div>
+
+    <!-- Galleria 3 topologie passa-banda con schemi elettrici SVG -->
+    <div class="bp-topo-grid">
+      <!-- 1. MFB Passa-Banda -->
+      <article class="bp-topo-card hl">
+        <div class="bp-topo-head">
+          <h3>1. MFB Passa-Banda</h3>
+          <span class="bp-pill teal">Q = 1 … 20</span>
+        </div>
+        <svg viewBox="0 0 280 124" aria-label="Schema compatto MFB Passa-Banda">
+          <!-- Anello 1 C1 (ambra) -->
+          <path d="M88 68 V20 H148 M156 20 H248 V78" fill="none" stroke="#b65a19" stroke-width="1.8"/>
+          <line x1="148" y1="11" x2="148" y2="29" stroke="#b65a19" stroke-width="2.3"/>
+          <line x1="156" y1="11" x2="156" y2="29" stroke="#b65a19" stroke-width="2.3"/>
+          <text x="152" y="9" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">C₁</text>
+          <!-- Anello 2 R3 (verde acqua) -->
+          <path d="M168 68 V44 H186 M218 44 H234 V78" fill="none" stroke="#087f76" stroke-width="1.8"/>
+          <rect x="186" y="38" width="32" height="12" rx="1.5" fill="#fff" stroke="#087f76" stroke-width="1.8"/>
+          <text x="202" y="34" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="middle">R₃</text>
+          <!-- Percorso R1, C2 -->
+          <path d="M18 68 H38 M70 68 H124 M132 68 H186" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="38" y="62" width="32" height="12" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="54" y="57" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₁</text>
+          <line x1="124" y1="59" x2="124" y2="77" stroke="#1e293b" stroke-width="2.3"/>
+          <line x1="132" y1="59" x2="132" y2="77" stroke="#1e293b" stroke-width="2.3"/>
+          <text x="128" y="54" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₂</text>
+          <!-- R2 verso massa (sintonia) -->
+          <path d="M88 68 V80 M88 104 V112 M80 112 H96" fill="none" stroke="#126aab" stroke-width="1.8"/>
+          <rect x="82" y="80" width="12" height="24" rx="1.5" fill="#eef6fb" stroke="#126aab" stroke-width="1.8"/>
+          <text x="77" y="96" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="end">R₂</text>
+          <!-- Op-Amp -->
+          <polygon points="186,58 186,98 224,78" fill="#f4f9fc" stroke="#126aab" stroke-width="1.8"/>
+          <text x="191" y="72" font-size="10" font-weight="700" fill="#126aab">−</text>
+          <text x="191" y="92" font-size="10" font-weight="700" fill="#126aab">+</text>
+          <path d="M186 88 H172 V106 M164 106 H180 M224 78 H264" fill="none" stroke="#1e293b" stroke-width="1.7"/>
+          <text x="11" y="72" font-size="11" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <text x="272" y="82" font-size="11" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+        </svg>
+        <div class="bp-topo-form">
+          <strong>Sintesi (<em>C</em><sub>1</sub> = <em>C</em><sub>2</sub> = <em>C</em>):</strong><br>
+          <em>R</em><sub>1</sub> = <em>Q</em>/(|<em>H</em><sub>0</sub>|<em>ω</em><sub>0</sub><em>C</em>) · <em>R</em><sub>3</sub> = 2<em>Q</em>/(<em>ω</em><sub>0</sub><em>C</em>)<br>
+          <em>R</em><sub>2</sub> = <em>Q</em>/[<em>ω</em><sub>0</sub><em>C</em>(2<em>Q</em><sup>2</sup> − |<em>H</em><sub>0</sub>|)]
+        </div>
+        <p class="bp-topo-note"><strong>Invertente (1 Op-Amp).</strong> Vincolo <strong>|<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup></strong>. Variando solo <strong><em>R</em><sub>2</sub></strong> si ritocca <em>f</em><sub>0</sub> senza cambiare <em>B</em> né |<em>H</em><sub>0</sub>|.</p>
+      </article>
+
+      <!-- 2. Sallen-Key Passa-Banda -->
+      <article class="bp-topo-card">
+        <div class="bp-topo-head">
+          <h3>2. Sallen-Key BP</h3>
+          <span class="bp-pill amber">Q = 0,5 … 10</span>
+        </div>
+        <svg viewBox="0 0 280 124" aria-label="Schema compatto Sallen-Key Passa-Banda">
+          <!-- Reazione positiva R2 (ambra) -->
+          <path d="M84 62 V20 H136 M168 20 H246 V70" fill="none" stroke="#b65a19" stroke-width="1.8"/>
+          <rect x="136" y="14" width="32" height="12" rx="1.5" fill="#fff" stroke="#b65a19" stroke-width="1.8"/>
+          <text x="152" y="11" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">R₂</text>
+          <!-- Percorso R1, C1 -->
+          <path d="M18 62 H36 M68 62 H120 M128 62 H186" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="36" y="56" width="32" height="12" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="52" y="51" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₁</text>
+          <line x1="120" y1="53" x2="120" y2="71" stroke="#1e293b" stroke-width="2.3"/>
+          <line x1="128" y1="53" x2="128" y2="71" stroke="#1e293b" stroke-width="2.3"/>
+          <text x="124" y="48" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+          <!-- C2 verso massa da Va -->
+          <path d="M84 62 V83 M84 91 V110 M76 110 H92" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          <line x1="75" y1="83" x2="93" y2="83" stroke="#1e293b" stroke-width="2.2"/>
+          <line x1="75" y1="91" x2="93" y2="91" stroke="#1e293b" stroke-width="2.2"/>
+          <text x="70" y="90" font-size="9.5" font-weight="700" fill="#0f172a" text-anchor="end">C₂</text>
+          <!-- R3=2R verso massa da V+ -->
+          <path d="M160 62 V74 M160 98 V110 M152 110 H168" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          <rect x="154" y="74" width="12" height="24" rx="1.5" fill="#fff" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="149" y="90" font-size="9.2" font-weight="700" fill="#0f172a" text-anchor="end">R₃</text>
+          <!-- Op-Amp VCVS -->
+          <polygon points="186,52 186,90 224,71" fill="#f4f9fc" stroke="#126aab" stroke-width="1.8"/>
+          <text x="191" y="65" font-size="10" font-weight="700" fill="#126aab">+</text>
+          <text x="191" y="84" font-size="10" font-weight="700" fill="#126aab">−</text>
+          <path d="M224 71 H264 M186 81 H176 V106 H236 V71" fill="none" stroke="#126aab" stroke-width="1.5"/>
+          <rect x="196" y="100" width="24" height="11" rx="2" fill="#fff" stroke="#126aab" stroke-width="1.4"/>
+          <text x="208" y="108.5" font-size="8" font-weight="700" fill="#126aab" text-anchor="middle">K</text>
+          <text x="11" y="66" font-size="11" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <text x="272" y="75" font-size="11" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+        </svg>
+        <div class="bp-topo-form">
+          <strong>Scelta (<em>R</em><sub>1</sub>=<em>R</em><sub>2</sub>=<em>R</em>, <em>R</em><sub>3</sub>=2<em>R</em>):</strong><br>
+          <em>ω</em><sub>0</sub> = 1/(<em>RC</em>) · <em>Q</em> = 1/(3 − <em>K</em>)<br>
+          |<em>H</em><sub>0</sub>| = <em>K</em> · <em>Q</em>
+        </div>
+        <p class="bp-topo-note"><strong>Non invertente (1 Op-Amp).</strong> Alta sensibilità di <em>Q</em> a <em>K</em> quando <em>K</em> → 3 (rischio instabilità ad alto <em>Q</em>).</p>
+      </article>
+
+      <!-- 3. Stato Variabile KHN -->
+      <article class="bp-topo-card">
+        <div class="bp-topo-head">
+          <h3>3. Stato Variabile (KHN)</h3>
+          <span class="bp-pill blue">Q = 0,33 … 100</span>
+        </div>
+        <svg viewBox="0 0 280 124" aria-label="Schema a blocchi del filtro a stato variabile KHN con 3 Op-Amp">
+          <!-- Connessione principale -->
+          <path d="M18 56 H38 M82 56 H112 M162 56 H192 M242 56 H266" fill="none" stroke="#1e293b" stroke-width="1.8"/>
+          <!-- Retroazione BP -> sommatore (Q) -->
+          <path d="M177 56 V22 H56 V44" fill="none" stroke="#b65a19" stroke-width="1.7"/>
+          <rect x="96" y="13" width="44" height="17" rx="3" fill="#fff4eb" stroke="#b65a19" stroke-width="1.4"/>
+          <text x="118" y="24.5" font-size="8.2" font-weight="700" fill="#9a4410" text-anchor="middle">R_b / R_a</text>
+          <!-- Retroazione LP -> sommatore -->
+          <path d="M254 56 V104 H56 V68" fill="none" stroke="#087f76" stroke-width="1.7"/>
+          <text x="155" y="116" font-size="8.2" font-weight="700" fill="#065f58" text-anchor="middle">Retroazione negativa (fissa ω₀)</text>
+
+          <!-- Blocco 1: Sommatore -->
+          <rect x="38" y="42" width="44" height="28" rx="4" fill="#eef6fb" stroke="#126aab" stroke-width="1.8"/>
+          <text x="60" y="54" font-size="8.2" font-weight="700" fill="#126aab" text-anchor="middle">Op-Amp 1</text>
+          <text x="60" y="64" font-size="7.8" fill="#334155" text-anchor="middle">Somm.</text>
+
+          <!-- Blocco 2: Integratore 1 -->
+          <rect x="112" y="42" width="50" height="28" rx="4" fill="#f8fafb" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="137" y="54" font-size="8.2" font-weight="700" fill="#0f172a" text-anchor="middle">Op-Amp 2</text>
+          <text x="137" y="64" font-size="7.8" fill="#475569" text-anchor="middle">∫ (−1/sRC)</text>
+
+          <!-- Blocco 3: Integratore 2 -->
+          <rect x="192" y="42" width="50" height="28" rx="4" fill="#f8fafb" stroke="#1e293b" stroke-width="1.8"/>
+          <text x="217" y="54" font-size="8.2" font-weight="700" fill="#0f172a" text-anchor="middle">Op-Amp 3</text>
+          <text x="217" y="64" font-size="7.8" fill="#475569" text-anchor="middle">∫ (−1/sRC)</text>
+
+          <!-- Uscite simultanee HP, BP, LP -->
+          <circle cx="97"  cy="56" r="3" fill="#126aab"/>
+          <text x="97"  y="83" font-size="8.8" font-weight="700" fill="#126aab" text-anchor="middle">HP</text>
+          <line x1="97"  y1="56" x2="97"  y2="72" stroke="#126aab" stroke-width="1.3"/>
+
+          <circle cx="177" cy="56" r="3.4" fill="#b65a19"/>
+          <text x="177" y="83" font-size="8.8" font-weight="700" fill="#b65a19" text-anchor="middle">BP</text>
+          <line x1="177" y1="56" x2="177" y2="72" stroke="#b65a19" stroke-width="1.5"/>
+
+          <circle cx="254" cy="56" r="3" fill="#087f76"/>
+          <text x="266" y="47" font-size="8.8" font-weight="700" fill="#087f76" text-anchor="middle">LP</text>
+
+          <text x="11" y="60" font-size="11" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+        </svg>
+        <div class="bp-topo-form">
+          <strong>Sintesi (3 Op-Amp):</strong><br>
+          <em>ω</em><sub>0</sub> = 1/(<em>RC</em>) · <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub> = 3<em>Q</em> − 1<br>
+          Uscite <strong>HP</strong>, <strong>BP</strong> e <strong>LP</strong> simultanee
+        </div>
+        <p class="bp-topo-note"><strong>Massima flessibilità.</strong> Sintonia indipendente di <em>f</em><sub>0</sub> e <em>Q</em> con bassissima sensibilità; ideale per <em>Q</em> elevati.</p>
+      </article>
+    </div>
   </section>
 
+  <!-- SEZIONE 2: PROGETTISTA INTERATTIVO MFB PASSA-BANDA CON SCHEMA DINAMICO -->
   <section class="panel">
     <h2>Progettista interattivo MFB Passa-Banda</h2>
+
+    <!-- Preset applicativi rapidi -->
+    <div class="bp-presets" aria-label="Preset applicativi rapidi">
+      <button type="button" class="bp-pre-btn" data-f0="1000" data-q="2" data-h="2">Audio largo (1 kHz · Q=2)</button>
+      <button type="button" class="bp-pre-btn active" data-f0="1000" data-q="10" data-h="5">Standard (1 kHz · Q=10)</button>
+      <button type="button" class="bp-pre-btn" data-f0="2000" data-q="20" data-h="10">Tono stretto (2 kHz · Q=20)</button>
+      <button type="button" class="bp-pre-btn" data-f0="500" data-q="1.5" data-h="6">Test vincolo (|H₀| ≥ 2Q²)</button>
+    </div>
+
     <div class="f-grid-sim">
+      <!-- Colonna sinistra: controlli, avvisi, metriche, verifica GBW -->
       <div>
         <div class="ctrl"><label>Frequenza centrale f₀ <output id="bpF0v"></output></label><input id="bpF0" type="range" min="100" max="10000" step="50" value="1000"></div>
         <div class="ctrl"><label>Selettività Q <output id="bpQv"></output></label><input id="bpQ" type="range" min="0.5" max="25" step="0.5" value="10"></div>
         <div class="ctrl"><label>Guadagno di picco |H₀| <output id="bpHv"></output></label><input id="bpH" type="range" min="1" max="20" step="0.5" value="5"></div>
-        <div class="ctrl"><label>Condensatore C₁ = C₂</label><select id="bpC"><option value="1e-9">1 nF</option><option value="10e-9" selected>10 nF</option><option value="47e-9">47 nF</option><option value="100e-9">100 nF</option></select></div>
+        <div class="ctrl"><label>Condensatore C₁ = C₂ <output id="bpCv"></output></label><select id="bpC"><option value="1e-9">1 nF</option><option value="10e-9" selected>10 nF</option><option value="47e-9">47 nF</option><option value="100e-9">100 nF</option></select></div>
+
         <div id="bpWarn" class="callout warn" style="display:none"></div>
         <div class="metrics" id="bpMetrics"></div>
+
+        <!-- Diagnostica interattiva GBW Op-Amp -->
+        <div id="bpGbw" class="bp-gbw-box"></div>
       </div>
+
+      <!-- Colonna destra: schema elettrico annotato in tempo reale + Bode Modulo & Fase -->
       <div>
+        <div class="bp-schem-box">
+          <div class="bp-schem-head">
+            <strong>Schema attivo · MFB Passa-Banda (invertente)</strong>
+            <span class="bp-schem-badge" id="bpSchemBadge">C₁ = C₂ · sintonia su R₂</span>
+          </div>
+          <svg id="bpSchem" class="bp-schem-svg" viewBox="0 0 600 258" role="img" aria-label="Schema elettrico MFB Passa-Banda dimensionato in tempo reale"></svg>
+          <div class="bp-schem-eq">
+            <em>H</em><sub>BP</sub>(<em>s</em>) = <span class="frac"><span>−|<em>H</em><sub>0</sub>| · (<em>s</em> / <em>Qω</em><sub>0</sub>)</span><span>1 + <em>s</em>/(<em>Qω</em><sub>0</sub>) + <em>s</em><sup>2</sup>/<em>ω</em><sub>0</sub><sup>2</sup></span></span>
+            &nbsp;&nbsp;·&nbsp;&nbsp;
+            <span id="bpEdgeTxt" style="font-size:.82rem;color:#475569"></span>
+          </div>
+          <div class="bp-behav-grid" id="bpBehavior"></div>
+        </div>
+
         <svg id="bpMag" class="plot-svg"></svg>
-        <p class="muted" style="margin-top:6px">Suggerimento pratico: per evitare effetti dovuti al prodotto guadagno-banda dell'Op-Amp (es. µA741), verifica sempre che GBW ≫ 2·<em>Q</em><sup>2</sup>·<em>f</em><sub>0</sub>.</p>
+        <svg id="bpPh" class="plot-svg" style="margin-top:8px"></svg>
       </div>
     </div>
   </section>
+
+  <!-- SEZIONE 3: TARATURA IN LABORATORIO E RIEPILOGO COMPARATIVO -->
+  <section class="panel">
+    <h2>Taratura fine in laboratorio (il vantaggio di R₂) e confronto rapido</h2>
+    <div class="bp-steps">
+      <div class="bp-step"><span class="bp-step-num">1</span><strong>Fissa la banda con R₃</strong><br>Poiché <em>B</em> = 1/(π<em>CR</em><sub>3</sub>), scegli <em>C</em> e <em>R</em><sub>3</sub> per bloccare la larghezza di banda desiderata.</div>
+      <div class="bp-step"><span class="bp-step-num">2</span><strong>Fissa il guadagno con R₁</strong><br>Il guadagno di picco vale |<em>H</em><sub>0</sub>| = <em>R</em><sub>3</sub>/(2<em>R</em><sub>1</sub>): imposta <em>R</em><sub>1</sub> rispettando |<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup>.</div>
+      <div class="bp-step"><span class="bp-step-num">3</span><strong>Centra f₀ con un trimmer su R₂</strong><br>Regolando <strong><em>R</em><sub>2</sub></strong> verso massa puoi centrare esattamente <em>f</em><sub>0</sub> (compensando le tolleranze di <em>C</em>) senza alterare <em>B</em> né |<em>H</em><sub>0</sub>|!</div>
+    </div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topologia</th><th>Op-Amp</th><th>Gamma <em>Q</em></th><th>Fase a <em>f</em><sub>0</sub></th><th>Quando sceglierla</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MFB Passa-Banda</strong></td><td>1</td><td>1 … 20</td><td>−180° (invertente)</td><td>Scelta standard a singolo Op-Amp: compatta, stabile e facile da tarare su <em>R</em><sub>2</sub>.</td></tr>
+        <tr><td><strong>Sallen-Key BP</strong></td><td>1</td><td>0,5 … 10</td><td>0° (non invertente)</td><td>Quando serve fase non invertita e <em>Q</em> moderato (evitare <em>K</em> vicino a 3).</td></tr>
+        <tr><td><strong>Stato variabile (KHN)</strong></td><td>3</td><td>0,33 … 100</td><td>−180° su BP</td><td>Quando servono <em>Q</em> molto alti, taratura indipendente di <em>f</em><sub>0</sub> e <em>Q</em>, o uscite HP/BP/LP insieme.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
   <div id="f-pager" class="pager no-print"></div>
 </main>
+
 <script src="filtri-core.js"></script>
 <script>
 FILTRI.mountChrome('bp');
-function updBP(){
-  const f0=+bpF0.value, Q=+bpQ.value, H0=+bpH.value, C=+bpC.value, w0=2*Math.PI*f0;
-  bpF0v.textContent=FILTRI.fmtFreq(f0); bpQv.textContent=FILTRI.fmt(Q,1); bpHv.textContent=FILTRI.fmt(H0,1);
-  const ok = H0 < 2*Q*Q;
-  bpWarn.style.display = ok?'none':'block';
-  if(!ok) bpWarn.textContent = `Vincolo violato: serve |H₀| < 2Q² (${FILTRI.fmt(2*Q*Q,1)}). Aumenta Q o riduci |H₀|.`;
-  const R1=Q/(H0*w0*C), R3=2*Q/(w0*C), R2=ok?Q/(w0*C*(2*Q*Q-H0)):NaN;
-  const B=f0/Q, f1=f0*(Math.sqrt(1+1/(4*Q*Q))-1/(2*Q)), f2=f0*(Math.sqrt(1+1/(4*Q*Q))+1/(2*Q));
-  const fMin=f0/5, fMax=f0*5, pts=[];
-  for(let i=0;i<=300;i++){
-    const f=fMin*Math.pow(fMax/fMin,i/300), u=f/f0;
-    const h=FILTRI.cDiv([0,H0*u/Q],[1-u*u,u/Q]);
-    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
-  }
-  FILTRI.svgLinePlot(bpMag,{h:240,xMin:fMin,xMax:fMax,yMin:-40,yMax:30,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:[f0/5,f0/2,f0,f0*2,f0*5],yTicks:[-40,-20,0,10,20,30],series:[{pts,color:'#b65a19'}],vLines:[{x:f1,color:'#087f76',dash:'3 3',label:'f₁'},{x:f0,color:'#126aab',label:'f₀'},{x:f2,color:'#087f76',dash:'3 3',label:'f₂'}],fmtX:v=>FILTRI.fmt(v,0)});
-  bpMetrics.innerHTML=`
-    <div class="metric"><small>Banda B = f₀/Q</small><strong>${FILTRI.fmtFreq(B)}</strong></div>
-    <div class="metric"><small>R₁</small><strong>${FILTRI.fmtOhm(R1)}</strong></div>
-    <div class="metric"><small>R₂ (sintonia f₀)</small><strong>${ok?FILTRI.fmtOhm(R2):'N/D'}</strong></div>
-    <div class="metric"><small>R₃</small><strong>${FILTRI.fmtOhm(R3)}</strong></div>`;
+
+/* --- Helper simboli elettrici SVG annotati in tempo reale --- */
+function bpHRes(cx, y, name, val, col){
+  return `
+    <line x1="${cx-34}" y1="${y}" x2="${cx-24}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <rect x="${cx-24}" y="${y-9}" width="48" height="18" rx="2" fill="#fff" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${cx+24}" y1="${y}" x2="${cx+34}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${cx}" y="${y-26}" font-size="12.5" font-weight="700" fill="${col}" text-anchor="middle">${name}</text>
+    <text x="${cx}" y="${y-13}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">${val}</text>`;
 }
-['bpF0','bpQ','bpH','bpC'].forEach(id=>document.getElementById(id).oninput=updBP);
+function bpHCap(cx, y, name, val, col){
+  return `
+    <line x1="${cx-34}" y1="${y}" x2="${cx-5}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <line x1="${cx-5}" y1="${y-13}" x2="${cx-5}" y2="${y+13}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="${y-13}" x2="${cx+5}" y2="${y+13}" stroke="${col}" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="${y}" x2="${cx+34}" y2="${y}" stroke="${col}" stroke-width="2.2"/>
+    <text x="${cx}" y="${y-28}" font-size="12.5" font-weight="700" fill="${col}" text-anchor="middle">${name}</text>
+    <text x="${cx}" y="${y-15}" font-size="11" font-weight="600" fill="#475569" text-anchor="middle">${val}</text>`;
+}
+function bpVRes(x, yTop, yBot, name, val, col, isErr){
+  const cy = (yTop + yBot) / 2;
+  return `
+    <line x1="${x}" y1="${yTop}" x2="${x}" y2="${cy-21}" stroke="${col}" stroke-width="2.4"/>
+    <rect x="${x-9}" y="${cy-21}" width="18" height="42" rx="2" fill="${isErr ? '#fef2f2' : '#eef6fb'}" stroke="${col}" stroke-width="2.4"/>
+    <line x1="${x}" y1="${cy+21}" x2="${x}" y2="${yBot}" stroke="${col}" stroke-width="2.4"/>
+    <text x="${x-17}" y="${cy-3}" font-size="12.5" font-weight="700" fill="${col}" text-anchor="end">${name}</text>
+    <text x="${x-17}" y="${cy+11}" font-size="11" font-weight="700" fill="${isErr ? '#b91c1c' : '#126aab'}" text-anchor="end">${val}</text>`;
+}
+function bpGnd(x, y){
+  return `
+    <line x1="${x}" y1="${y}" x2="${x}" y2="${y+8}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="${x-12}" y1="${y+8}" x2="${x+12}" y2="${y+8}" stroke="#1e293b" stroke-width="2"/>
+    <line x1="${x-8}" y1="${y+13}" x2="${x+8}" y2="${y+13}" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="${x-4}" y1="${y+18}" x2="${x+4}" y2="${y+18}" stroke="#1e293b" stroke-width="1.6"/>`;
+}
+
+function drawBpSchem(v, ok){
+  const r2Col = ok ? '#126aab' : '#dc2626';
+  const r2Badge = ok ? 'sintonia f₀' : '|H₀| ≥ 2Q²!';
+  bpSchem.innerHTML = `
+    <!-- Anello retroazione 1 (ambra, C1 da v_u a V_a) -->
+    <path d="M178 145 V42 H291 M359 42 H514 V163" fill="none" stroke="#b65a19" stroke-width="2.1"/>
+    <text x="438" y="34" font-size="9.8" font-weight="700" fill="#b65a19" text-anchor="middle">Anello 1 (C₁ → Vₐ)</text>
+
+    <!-- Anello retroazione 2 (verde acqua, R3 da v_u a V-) -->
+    <path d="M304 145 V94 H368 M436 94 H482 V163" fill="none" stroke="#087f76" stroke-width="2.1"/>
+
+    <!-- Percorso principale di segnale -->
+    <line x1="48"  y1="145" x2="76"  y2="145" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="144" y1="145" x2="208" y2="145" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="276" y1="145" x2="356" y2="145" stroke="#1e293b" stroke-width="2.2"/>
+
+    <!-- I 5 componenti con valori live -->
+    ${bpHRes(110, 145, 'R₁', v.r1, '#1e293b')}
+    ${bpHCap(242, 145, 'C₂', v.c,  '#1e293b')}
+    ${bpHCap(325, 42,  'C₁', v.c,  '#b65a19')}
+    ${bpHRes(402, 94,  'R₃', v.r3, '#087f76')}
+    ${bpVRes(178, 145, 224, 'R₂', v.r2, r2Col, !ok)}
+
+    <!-- Etichetta sintonia R2 -->
+    <rect x="191" y="192" width="66" height="18" rx="4" fill="${ok ? '#eef6fb' : '#fef2f2'}" stroke="${r2Col}" stroke-width="1"/>
+    <text x="224" y="204" font-size="9" font-weight="700" fill="${r2Col}" text-anchor="middle">${r2Badge}</text>
+
+    <!-- Op-Amp invertente -->
+    <polygon points="356,120 356,206 444,163" fill="#f4f9fc" stroke="#126aab" stroke-width="2.3" stroke-linejoin="round"/>
+    <text x="366" y="150" font-size="15" font-weight="700" fill="#126aab">−</text>
+    <text x="366" y="188" font-size="15" font-weight="700" fill="#126aab">+</text>
+    <text x="394" y="167" font-size="9.5" font-weight="700" fill="#64748b" text-anchor="middle">Op-Amp</text>
+
+    <!-- Ingresso non invertente a massa -->
+    <path d="M356 183 H326 V224" fill="none" stroke="#1e293b" stroke-width="2"/>
+    ${bpGnd(178, 224)}
+    ${bpGnd(326, 224)}
+    <text x="195" y="240" font-size="9.5" font-weight="600" fill="#64748b">GND</text>
+    <text x="343" y="240" font-size="9.5" font-weight="600" fill="#64748b">GND</text>
+
+    <!-- Linea di uscita e morsetti -->
+    <line x1="444" y1="163" x2="550" y2="163" stroke="#126aab" stroke-width="2.4"/>
+    <circle cx="48"  cy="145" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+    <circle cx="550" cy="163" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+    <text x="26"  y="150" font-size="16" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+    <text x="574" y="168" font-size="16" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+
+    <!-- Nodi chiave e massa virtuale -->
+    <circle cx="178" cy="145" r="4" fill="#b65a19"/>
+    <text x="167" y="135" font-size="11.5" font-weight="700" fill="#9a4410" text-anchor="end">Vₐ</text>
+
+    <circle cx="304" cy="145" r="4" fill="#087f76"/>
+    <rect x="248" y="161" width="60" height="19" rx="4" fill="#e6f5f3" stroke="#087f76" stroke-width="1.1"/>
+    <text x="278" y="174" font-size="9.5" font-weight="700" fill="#065f58" text-anchor="middle">V⁻ ≈ 0 V</text>
+
+    <circle cx="482" cy="163" r="3.6" fill="#087f76"/>
+    <circle cx="514" cy="163" r="3.6" fill="#b65a19"/>`;
+}
+
+function updBP(){
+  const f0 = +bpF0.value, Q = +bpQ.value, H0 = +bpH.value, C = +bpC.value, w0 = 2*Math.PI*f0;
+  const h0Db = FILTRI.toDb(H0);
+  bpF0v.textContent = FILTRI.fmtFreq(f0);
+  bpQv.textContent = FILTRI.fmt(Q, 1);
+  bpHv.textContent = FILTRI.fmt(H0, 1) + ' (' + FILTRI.fmt(h0Db, 1) + ' dB)';
+  bpCv.textContent = FILTRI.fmtCap(C);
+
+  // Stato attivo preset
+  document.querySelectorAll('.bp-pre-btn').forEach(b => {
+    const match = +b.dataset.f0 === f0 && Math.abs(+b.dataset.q - Q) < 0.05 && Math.abs(+b.dataset.h - H0) < 0.05;
+    b.classList.toggle('active', match);
+  });
+
+  const ok = H0 < 2*Q*Q;
+  bpWarn.style.display = ok ? 'none' : 'block';
+  if(!ok){
+    bpWarn.innerHTML = `<strong>Vincolo violato:</strong> serve |<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup> (qui 2<em>Q</em><sup>2</sup> = <strong>${FILTRI.fmt(2*Q*Q, 1)}</strong>). Aumenta <em>Q</em> oppure riduci |<em>H</em><sub>0</sub>| per ottenere una <em>R</em><sub>2</sub> positiva.`;
+  }
+
+  const R1 = Q / (H0*w0*C), R3 = 2*Q / (w0*C), R2 = ok ? Q / (w0*C*(2*Q*Q - H0)) : NaN;
+  const B = f0 / Q;
+  const f1 = f0 * (Math.sqrt(1 + 1/(4*Q*Q)) - 1/(2*Q));
+  const f2 = f0 * (Math.sqrt(1 + 1/(4*Q*Q)) + 1/(2*Q));
+
+  // Aggiorna schema dinamico e schede operative
+  drawBpSchem({
+    r1: FILTRI.fmtOhm(R1),
+    r2: ok ? FILTRI.fmtOhm(R2) : 'N/D',
+    r3: FILTRI.fmtOhm(R3),
+    c:  FILTRI.fmtCap(C)
+  }, ok);
+
+  bpSchemBadge.className = 'bp-schem-badge' + (ok ? '' : ' err');
+  bpSchemBadge.textContent = ok
+    ? `Fase a f₀: −180° · 2Q² = ${FILTRI.fmt(2*Q*Q,1)} > |H₀|`
+    : `R₂ non realizzabile (|H₀| ≥ 2Q²)`;
+
+  bpEdgeTxt.innerHTML = `<em>f</em><sub>1</sub> = <strong>${FILTRI.fmtFreq(f1)}</strong> · <em>f</em><sub>2</sub> = <strong>${FILTRI.fmtFreq(f2)}</strong>`;
+
+  bpBehavior.innerHTML = `
+    <div class="bp-behav-item"><b>Banda B (da R₃)</b>B = 1/(πCR₃) = ${FILTRI.fmtFreq(B)} (±20 dB/dec fuori banda)</div>
+    <div class="bp-behav-item"><b>Picco |H₀| (da R₁)</b>|H₀| = R₃/(2R₁) = ${FILTRI.fmt(H0,1)} (${FILTRI.fmt(h0Db,1)} dB a f₀)</div>
+    <div class="bp-behav-item tune"><b>Sintonia f₀ (da R₂)</b>${ok ? 'Variare R₂ sposta f₀ mantenendo fissi B e |H₀|' : 'Riduci |H₀| sotto ' + FILTRI.fmt(2*Q*Q,1) + ' per sbloccare R₂'}</div>`;
+
+  // Verifica GBW Op-Amp: regola pratica GBW >= 20 * Q^2 * f0 (ossia >> 2 * Q^2 * f0)
+  const gbwRef = 2 * Q * Q * f0;
+  const gbwRec = 10 * gbwRef; // margine 10x rispetto a 2*Q^2*f0
+  const ok741  = 1e6  >= gbwRec;
+  const ok081  = 3e6  >= gbwRec;
+  const ok5532 = 10e6 >= gbwRec;
+  const gbwCls = ok741 ? 'ok' : ok5532 ? 'warn' : 'danger';
+  const gbwCol = ok741 ? '#087f76' : ok5532 ? '#b65a19' : '#dc2626';
+  const gbwPct = Math.min(100, Math.max(6, (Math.log10(Math.max(1e3, gbwRec)) - 3) / 5 * 100));
+
+  bpGbw.className = 'bp-gbw-box ' + gbwCls;
+  bpGbw.innerHTML = `
+    <strong>Verifica prodotto guadagno-banda (GBW):</strong><br>
+    Soglia 2·<em>Q</em><sup>2</sup>·<em>f</em><sub>0</sub> = <strong>${FILTRI.fmtFreq(gbwRef)}</strong> · Consigliato GBW ≥ <strong>${FILTRI.fmtFreq(gbwRec)}</strong>
+    <div class="bp-gbw-bar"><div class="bp-gbw-fill" style="width:${gbwPct.toFixed(0)}%;background:${gbwCol}"></div></div>
+    <div class="bp-op-chips">
+      <span class="bp-chip ${ok741 ? 'pass' : 'fail'}">µA741 (1 MHz) ${ok741 ? '✓' : '✗'}</span>
+      <span class="bp-chip ${ok081 ? 'pass' : 'fail'}">TL081 (3 MHz) ${ok081 ? '✓' : '✗'}</span>
+      <span class="bp-chip ${ok5532 ? 'pass' : 'fail'}">NE5532 (10 MHz) ${ok5532 ? '✓' : '✗'}</span>
+    </div>`;
+
+  // Calcolo Bode Modulo + Fase continua (invertente: -90° -> -180° -> -270°)
+  const fMin = f0 / 5, fMax = f0 * 5, pts = [], phPts = [];
+  for(let i = 0; i <= 320; i++){
+    const f = fMin * Math.pow(fMax / fMin, i / 320), u = f / f0;
+    const h = FILTRI.cDiv([0, -H0 * u / Q], [1 - u*u, u / Q]);
+    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
+    let ph = FILTRI.cArgDeg(h);
+    if(ph > 0) ph -= 360;
+    phPts.push([f, ph]);
+  }
+
+  const fmtHz = v => v >= 1000 ? FILTRI.fmt(v/1000, v%1000 === 0 ? 0 : 1) + 'k' : FILTRI.fmt(v, 0);
+  const vLines = [
+    {x: f1, color: '#087f76', dash: '3 3', label: 'f₁'},
+    {x: f0, color: '#126aab', label: 'f₀'},
+    {x: f2, color: '#087f76', dash: '3 3', label: 'f₂'}
+  ].filter(l => l.x >= fMin && l.x <= fMax);
+
+  FILTRI.svgLinePlot(bpMag, {
+    h: 215, xMin: fMin, xMax: fMax, yMin: -40, yMax: 30, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: '|H| [dB]',
+    xTicks: [f0/5, f0/2, f0, f0*2, f0*5], yTicks: [-40, -20, 0, 10, 20, 30],
+    series: [{pts, color: '#b65a19'}],
+    vLines,
+    hLines: [{y: h0Db, color: '#64748b', label: '|H₀|'}, {y: h0Db - 3, color: '#94a3b8'}],
+    fmtX: fmtHz
+  });
+
+  FILTRI.svgLinePlot(bpPh, {
+    h: 165, xMin: fMin, xMax: fMax, yMin: -285, yMax: -75, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: 'Fase [°]',
+    xTicks: [f0/5, f0/2, f0, f0*2, f0*5], yTicks: [-270, -225, -180, -135, -90],
+    series: [{pts: phPts, color: '#8253a6', width: 2.1}],
+    vLines: vLines.map(l => ({x: l.x, color: l.color, dash: l.dash})),
+    hLines: [{y: -180, color: '#cbd5e1', label: '−180° (f₀)'}],
+    fmtX: fmtHz
+  });
+
+  bpMetrics.innerHTML = `
+    <div class="metric"><small>Banda B = f₀/Q</small><strong>${FILTRI.fmtFreq(B)}</strong></div>
+    <div class="metric"><small>R₁ (guadagno)</small><strong>${FILTRI.fmtOhm(R1)}</strong></div>
+    <div class="metric"><small>R₂ (sintonia f₀)</small><strong>${ok ? FILTRI.fmtOhm(R2) : 'N/D'}</strong></div>
+    <div class="metric"><small>R₃ (banda B)</small><strong>${FILTRI.fmtOhm(R3)}</strong></div>`;
+}
+
+document.querySelectorAll('.bp-pre-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    bpF0.value = btn.dataset.f0;
+    bpQ.value  = btn.dataset.q;
+    bpH.value  = btn.dataset.h;
+    updBP();
+  });
+});
+
+['bpF0','bpQ','bpH','bpC'].forEach(id => document.getElementById(id).oninput = updBP);
 updBP();
 </script></body></html>
