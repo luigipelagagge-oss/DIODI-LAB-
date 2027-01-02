@@ -1,0 +1,94 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UdA 3.1.5 · Approssimazioni di Butterworth, Chebyshev e Bessel</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisito:</strong> <a href="filtri-ordine-superiore.html">3.1.4 Filtri di ordine superiore</a> · <strong>Ritorna all'indice:</strong> <a href="filtri-modulo3.html">Mappa Modulo 3</a></div>
+
+  <section class="panel">
+    <h2>Il compromesso fondamentale: selettività, ripple e ritardo di gruppo</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Famiglia</th><th>Criterio ottimizzato</th><th>Disposizione poli (piano <em>s</em>)</th><th>Pregio principale</th><th>Limite tipico</th><th>Applicazioni tipiche</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Butterworth</strong></td><td>Modulo massimamente piatto in banda</td><td>Semicirconferenza</td><td>Zero ripple, buon compromesso generale</td><td>Transizione moderata, lieve overshoot</td><td>Audio, anti-aliasing generico</td></tr>
+        <tr><td><strong>Chebyshev I</strong></td><td>Minima banda di transizione (con ripple)</td><td>Semiellisse</td><td>Massima selettività a parità di ordine</td><td>Ripple in banda, picchi di <em>τ</em><sub>g</sub> e forte overshoot</td><td>RF, telecomunicazioni, filtraggio stretto</td></tr>
+        <tr><td><strong>Bessel-Thomson</strong></td><td>Ritardo di gruppo <em>τ</em><sub>g</sub> = −d<em>φ</em>/d<em>ω</em> piatto</td><td>Curva smorzata</td><td>Fase quasi lineare, zero/minimo overshoot</td><td>Transizione molto lenta</td><td>Impulsi, dati digitali, sensori robotica</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Laboratorio comparativo sincronizzato (Bode · Ritardo · Gradino · Piano <em>s</em>)</h2>
+    <div class="f-grid-sim">
+      <div>
+        <div class="ctrl"><label>Ordine n <output id="apNv"></output></label><input id="apN" type="range" min="2" max="6" step="1" value="4"></div>
+        <div class="ctrl"><label>Ripple Chebyshev Rₚ</label><select id="apRp"><option value="0.5">0,5 dB</option><option value="1" selected>1,0 dB</option><option value="2">2,0 dB</option><option value="3">3,0 dB</option></select></div>
+        <div class="legend" style="flex-direction:column;gap:4px;margin:10px 0">
+          <span><i class="sw" style="border-color:#126aab"></i>Butterworth (ω<sub>c</sub> = 1, −3 dB)</span>
+          <span><i class="sw" style="border-color:#b65a19"></i>Chebyshev I (ω<sub>c</sub> = 1, bordo ripple)</span>
+          <span><i class="sw" style="border-color:#087f76"></i>Bessel-Thomson (ω<sub>c</sub> = 1, −3 dB)</span>
+        </div>
+        <svg id="apPlane" class="plot-svg"></svg>
+        <div class="metrics" id="apMetrics"></div>
+      </div>
+      <div style="display:grid;gap:10px">
+        <svg id="apMag" class="plot-svg"></svg>
+        <div class="f-grid-2">
+          <svg id="apTg" class="plot-svg"></svg>
+          <svg id="apStep" class="plot-svg"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel no-print">
+    <h2>Calcolatore dell'ordine minimo <em>n</em> da maschera di specifica</h2>
+    <div class="f-grid-2">
+      <div>
+        <div class="ctrl"><label>Frequenza banda passante fₚ [Hz]</label><input id="spFp" type="number" value="1000" min="1"></div>
+        <div class="ctrl"><label>Frequenza banda di arresto fₛ [Hz]</label><input id="spFs" type="number" value="2500" min="2"></div>
+        <div class="ctrl"><label>Attenuazione max in banda Aₚ [dB]</label><input id="spAp" type="number" value="1" step="0.1" min="0.1"></div>
+        <div class="ctrl"><label>Attenuazione min in stop Aₛ [dB]</label><input id="spAs" type="number" value="40" step="1" min="5"></div>
+        <button class="primary" onclick="calcOrd()">Calcola ordine minimo</button>
+      </div>
+      <div id="spRes" class="callout" style="align-self:center"></div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('approx');
+function updAP(){
+  const n=+apN.value, rp=apRp.value; apNv.textContent=n;
+  const pB=FILTRI.POLES_BUTT[n], pC=FILTRI.POLES_CHEB[rp][n], pBe=FILTRI.POLES_BESSEL[n];
+  const dcC=(n%2===0)?Math.pow(10,-(+rp)/20):1;
+  const xMin=0.1, xMax=5, freqs=[];
+  for(let i=0;i<=260;i++) freqs.push(xMin*Math.pow(xMax/xMin,i/260));
+  const sB=FILTRI.evalSweepAllPole(pB,freqs,1), sC=FILTRI.evalSweepAllPole(pC,freqs,dcC), sBe=FILTRI.evalSweepAllPole(pBe,freqs,1);
+  FILTRI.svgLinePlot(apMag,{h:210,xMin,xMax,yMin:-60,yMax:3,logX:true,xLabel:'Pulsazione normalizzata ω / ωc',yLabel:'|H| [dB]',xTicks:[0.1,0.2,0.5,1,2,5],yTicks:[-60,-40,-20,-3,0],series:[{pts:sB.map(o=>[o.w,Math.max(-65,o.db)]),color:'#126aab'},{pts:sC.map(o=>[o.w,Math.max(-65,o.db)]),color:'#b65a19'},{pts:sBe.map(o=>[o.w,Math.max(-65,o.db)]),color:'#087f76'}],vLines:[{x:1,color:'#777',label:'ωc'}],hLines:[{y:-3,color:'#bbb'}]});
+  const maxTg=Math.max(...sB.map(o=>o.tg),...sC.map(o=>o.tg),...sBe.map(o=>o.tg));
+  FILTRI.svgLinePlot(apTg,{h:195,xMin:0.1,xMax:2.5,yMin:0,yMax:Math.min(18,maxTg*1.1),logX:true,xLabel:'ω / ωc',yLabel:'Ritardo τg [s]',xTicks:[0.1,0.2,0.5,1,2],yTicks:[0,2,4,6,8,10,12].filter(v=>v<=maxTg*1.1),series:[{pts:sB.filter(o=>o.w<=2.5).map(o=>[o.w,o.tg]),color:'#126aab',width:2},{pts:sC.filter(o=>o.w<=2.5).map(o=>[o.w,o.tg]),color:'#b65a19',width:2},{pts:sBe.filter(o=>o.w<=2.5).map(o=>[o.w,o.tg]),color:'#087f76',width:2}],vLines:[{x:1,color:'#777'}]});
+  const tEnd=14;
+  const stB=FILTRI.stepResponseAllPole(pB,tEnd,380,1), stC=FILTRI.stepResponseAllPole(pC,tEnd,380,dcC), stBe=FILTRI.stepResponseAllPole(pBe,tEnd,380,1);
+  FILTRI.svgLinePlot(apStep,{h:195,xMin:0,xMax:tEnd,yMin:0,yMax:1.55,xLabel:'Tempo normalizzato ωc·t',yLabel:'Gradino y(t)',xTicks:[0,3,6,9,12,14],yTicks:[0,0.5,1,1.2,1.5],series:[{pts:stB.map(o=>[o.t,o.y]),color:'#126aab',width:2},{pts:stC.map(o=>[o.t,o.y]),color:'#b65a19',width:2},{pts:stBe.map(o=>[o.t,o.y]),color:'#087f76',width:2}],hLines:[{y:1,color:'#888'}]});
+  FILTRI.svgSPlane(apPlane,[{color:'#126aab',reals:pB.reals,pairs:pB.pairs},{color:'#b65a19',reals:pC.reals,pairs:pC.pairs},{color:'#087f76',reals:pBe.reals,pairs:pBe.pairs}],1.75);
+  const os=a=>Math.max(0,(Math.max(...a.map(o=>o.y))-1)*100);
+  apMetrics.innerHTML=`
+    <div class="metric"><small>Oversh. Butterw.</small><strong>${FILTRI.fmt(os(stB),1)}%</strong></div>
+    <div class="metric"><small>Oversh. Cheby</small><strong>${FILTRI.fmt(os(stC),1)}%</strong></div>
+    <div class="metric"><small>Oversh. Bessel</small><strong>${FILTRI.fmt(os(stBe),1)}%</strong></div>`;
+}
+function calcOrd(){
+  const fp=+spFp.value, fs=+spFs.value, Ap=+spAp.value, As=+spAs.value;
+  if(fs<=fp||As<=Ap){spRes.textContent='Verifica che fs > fp e As > Ap.';return;}
+  const ep=Math.sqrt(Math.pow(10,Ap/10)-1), es=Math.sqrt(Math.pow(10,As/10)-1), k=fs/fp;
+  const nB=Math.ceil(Math.log10(es/ep)/Math.log10(k));
+  const nC=Math.ceil(Math.acosh(es/ep)/Math.acosh(k));
+  spRes.innerHTML=`Con <em>f</em><sub>s</sub>/<em>f</em><sub>p</sub> = ${FILTRI.fmt(k,2)}, <em>A</em><sub>p</sub> = ${Ap} dB, <em>A</em><sub>s</sub> = ${As} dB:<br>• <strong>Butterworth:</strong> ordine minimo <strong>n = ${nB}</strong> (${Math.ceil(nB/2)} stadi)<br>• <strong>Chebyshev I:</strong> ordine minimo <strong>n = ${nC}</strong> (${Math.ceil(nC/2)} stadi)`;
+}
+['apN','apRp'].forEach(id=>document.getElementById(id).oninput=updAP);
+updAP(); calcOrd();
+</script></body></html>
