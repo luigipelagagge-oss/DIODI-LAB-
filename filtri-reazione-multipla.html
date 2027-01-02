@@ -1,0 +1,109 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UdA 3.1.2 · Filtri del 2° ordine a reazione multipla (MFB)</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisito:</strong> <a href="filtri-lc-rlc.html">3.1.1 Poli complessi coniugati e Q</a> · <strong>Successivo:</strong> <a href="filtri-vcvs.html">3.1.2.2 VCVS (Sallen-Key) →</a></div>
+
+  <section class="panel">
+    <h2>Topologia Multiple Feedback (MFB) invertente del 2° ordine</h2>
+    <p>Un filtro <strong>a reazione multipla (MFB)</strong> impiega un unico operazionale in configurazione <strong>invertente</strong> (morsetto non invertente a massa, massa virtuale su <em>V</em><sup>−</sup>) e <strong>due percorsi di retroazione</strong> dal terminale di uscita: uno resistivo/capacitivo verso il nodo intermedio <em>V</em><sub>a</sub> e uno capacitivo/resistivo verso l'ingresso invertente.</p>
+    <p><strong>Vantaggi chiave:</strong> buona immunità ai disturbi di modo comune, minore sensibilità alle tolleranze rispetto a Sallen-Key ad alto <em>Q</em>, e attenuazione ad altissima frequenza garantita anche oltre il guadagno unitario dell'Op-Amp (nel passa-basso). <strong>Svantaggio:</strong> uscita invertita (sfasamento 180° in banda passante) e impedenza di ingresso finita (pari a <em>R</em><sub>1</sub> nel LP).</p>
+    <div class="f-grid-2">
+      <div>
+        <h3>Passa-Basso MFB (LP)</h3>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span>−<em>R</em><sub>2</sub>/<em>R</em><sub>1</sub></span><span>1 + <em>sC</em><sub>2</sub>(<em>R</em><sub>2</sub> + <em>R</em><sub>3</sub> + <em>R</em><sub>2</sub><em>R</em><sub>3</sub>/<em>R</em><sub>1</sub>) + <em>s</em><sup>2</sup><em>R</em><sub>2</sub><em>R</em><sub>3</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+        <p class="muted">Vincolo di realizzabilità (discriminante ≥ 0): <strong><em>C</em><sub>1</sub> ≥ 4<em>C</em><sub>2</sub><em>Q</em><sup>2</sup>(1 + |<em>H</em><sub>0</sub>|)</strong>. Scelto <em>C</em><sub>2</sub> e <em>C</em><sub>1</sub>, si ricava <em>R</em><sub>3</sub> dalla quadratica <em>ω</em><sub>0</sub><em>C</em><sub>2</sub>(1+|<em>H</em><sub>0</sub>|)<em>R</em><sub>3</sub><sup>2</sup> − (1/<em>Q</em>)<em>R</em><sub>3</sub> + 1/(<em>ω</em><sub>0</sub><em>C</em><sub>1</sub>) = 0, poi <em>R</em><sub>2</sub> = 1/(<em>ω</em><sub>0</sub><sup>2</sup><em>C</em><sub>1</sub><em>C</em><sub>2</sub><em>R</em><sub>3</sub>) e <em>R</em><sub>1</sub> = <em>R</em><sub>2</sub>/|<em>H</em><sub>0</sub>|.</p>
+      </div>
+      <div>
+        <h3>Passa-Alto MFB (HP)</h3>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span>−(<em>C</em><sub>1</sub>/<em>C</em><sub>2</sub>)·<em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>2</sub><em>C</em><sub>3</sub></span><span>1 + <em>sR</em><sub>1</sub>(<em>C</em><sub>1</sub> + <em>C</em><sub>2</sub> + <em>C</em><sub>3</sub>) + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>2</sub><em>C</em><sub>3</sub></span></span></div>
+        <p class="muted">Ottenuto scambiando <em>R</em> ↔ <em>C</em>. Con la scelta simmetrica <strong><em>C</em><sub>1</sub> = <em>C</em><sub>3</sub> = <em>C</em></strong> e <strong><em>C</em><sub>2</sub> = <em>C</em>/|<em>H</em><sub>0</sub>|</strong>, si ottiene sempre una soluzione reale: <em>R</em><sub>1</sub> = 1 / [<em>ω</em><sub>0</sub><em>QC</em>(2 + 1/|<em>H</em><sub>0</sub>|)] e <em>R</em><sub>2</sub> = 1 / (<em>ω</em><sub>0</sub><sup>2</sup><em>R</em><sub>1</sub><em>C</em><sub>2</sub><em>C</em><sub>3</sub>).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Calcolatore di dimensionamento e Bode MFB</h2>
+    <div class="f-grid-sim">
+      <div>
+        <div class="ctrl"><label>Configurazione</label><select id="mfbType"><option value="lp">Passa-Basso MFB</option><option value="hp">Passa-Alto MFB</option></select></div>
+        <div class="ctrl"><label>Frequenza f₀ <output id="mfbF0v"></output></label><input id="mfbF0" type="range" min="100" max="10000" step="50" value="1000"></div>
+        <div class="ctrl"><label>Fattore di qualità Q <output id="mfbQv"></output></label><input id="mfbQ" type="range" min="0.5" max="5" step="0.05" value="0.71"></div>
+        <div class="ctrl"><label>Guadagno |H₀| <output id="mfbHv"></output></label><input id="mfbH" type="range" min="1" max="10" step="0.5" value="2"></div>
+        <div class="ctrl"><label>Condensatore base C <output id="mfbCv"></output></label><select id="mfbC"><option value="1e-9">1 nF</option><option value="10e-9" selected>10 nF</option><option value="22e-9">22 nF</option><option value="47e-9">47 nF</option><option value="100e-9">100 nF</option></select></div>
+        <div id="mfbOut" class="metrics"></div>
+      </div>
+      <div>
+        <svg id="mfbSchem" class="schem-svg"></svg>
+        <svg id="mfbMag" class="plot-svg" style="margin-top:8px"></svg>
+      </div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('mfb');
+function drawMfbSchem(isLP, lbl){
+  const el=document.getElementById('mfbSchem');
+  const s = `<svg viewBox="0 0 580 220" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="11.5" fill="#172b3b">
+    <g stroke="#253c4c" stroke-width="1.8" fill="none">
+      <path d="M25 110 H75 M125 110 H210 M260 110 H315 M315 110 V130 H345"/>
+      <path d="M168 110 V142 M168 178 V200 M156 200 H180"/>
+      <path d="M168 110 V45 H275 M325 45 H500 V145"/>
+      <path d="M285 110 V82 H360 M410 82 H475 V145"/>
+      <path d="M345 160 H310 V185 M298 185 H322"/>
+      <polygon points="345,108 345,182 435,145" fill="#f7fbfd"/>
+      <path d="M435 145 H535"/>
+      ${isLP
+        ? `<rect x="75" y="102" width="50" height="16" fill="#fff"/><rect x="210" y="102" width="50" height="16" fill="#fff"/><rect x="275" y="37" width="50" height="16" fill="#fff"/>
+           <line x1="156" y1="152" x2="180" y2="152"/><line x1="156" y1="168" x2="180" y2="168"/><line x1="168" y1="142" x2="168" y2="152"/><line x1="168" y1="168" x2="168" y2="178"/>
+           <line x1="380" y1="68" x2="380" y2="96"/><line x1="390" y1="68" x2="390" y2="96"/><line x1="360" y1="82" x2="380" y2="82"/><line x1="390" y1="82" x2="410" y2="82"/>`
+        : `<line x1="95" y1="96" x2="95" y2="124"/><line x1="105" y1="96" x2="105" y2="124"/><line x1="75" y1="110" x2="95" y2="110"/><line x1="105" y1="110" x2="125" y2="110"/>
+           <line x1="230" y1="96" x2="230" y2="124"/><line x1="240" y1="96" x2="240" y2="124"/><line x1="210" y1="110" x2="230" y2="110"/><line x1="240" y1="110" x2="260" y2="110"/>
+           <line x1="295" y1="31" x2="295" y2="59"/><line x1="305" y1="31" x2="305" y2="59"/><line x1="275" y1="45" x2="295" y2="45"/><line x1="305" y1="45" x2="325" y2="45"/>
+           <rect x="160" y="142" width="16" height="36" fill="#fff"/><rect x="360" y="74" width="50" height="16" fill="#fff"/>`}
+    </g>
+    <text x="16" y="114">vᵢ</text><text x="542" y="149">vᵤ</text>
+    <text x="353" y="135" font-weight="700">−</text><text x="353" y="164" font-weight="700">+</text>
+    <text x="100" y="90" text-anchor="middle">${lbl.a}</text><text x="235" y="90" text-anchor="middle">${lbl.b}</text>
+    <text x="300" y="28" text-anchor="middle">${lbl.c}</text><text x="188" y="165">${lbl.d}</text><text x="385" y="64" text-anchor="middle">${lbl.e}</text>
+  </svg>`;
+  el.setAttribute('viewBox','0 0 580 220'); el.innerHTML=s;
+}
+function updMFB(){
+  const typ=mfbType.value, f0=+mfbF0.value, Q=+mfbQ.value, H0=+mfbH.value, C=+mfbC.value, w0=2*Math.PI*f0;
+  mfbF0v.textContent=FILTRI.fmtFreq(f0); mfbQv.textContent=FILTRI.fmt(Q,2); mfbHv.textContent=FILTRI.fmt(H0,1); mfbCv.textContent=FILTRI.fmtCap(C);
+  if(typ==='lp'){
+    const C2=C, C1min=4*C2*Q*Q*(1+H0), C1=C1min*1.25;
+    const a=w0*C2*(1+H0), b=-1/Q, c=1/(w0*C1), disc=Math.max(0,b*b-4*a*c);
+    const R3=(-b-Math.sqrt(disc))/(2*a), R2=1/(w0*w0*C1*C2*R3), R1=R2/H0;
+    drawMfbSchem(true,{a:'R₁',b:'R₃',c:'R₂',d:'C₁',e:'C₂'});
+    mfbOut.innerHTML=`
+      <div class="metric"><small>R₁</small><strong>${FILTRI.fmtOhm(R1)}</strong></div>
+      <div class="metric"><small>R₂</small><strong>${FILTRI.fmtOhm(R2)}</strong></div>
+      <div class="metric"><small>R₃</small><strong>${FILTRI.fmtOhm(R3)}</strong></div>
+      <div class="metric"><small>C₁ (min ${FILTRI.fmtCap(C1min)})</small><strong>${FILTRI.fmtCap(C1)}</strong></div>`;
+  } else {
+    const C1=C, C3=C, C2=C/H0, R1=1/(w0*Q*C*(2+1/H0)), R2=1/(w0*w0*R1*C2*C3);
+    drawMfbSchem(false,{a:'C₁',b:'C₃',c:'C₂',d:'R₁',e:'R₂'});
+    mfbOut.innerHTML=`
+      <div class="metric"><small>R₁</small><strong>${FILTRI.fmtOhm(R1)}</strong></div>
+      <div class="metric"><small>R₂</small><strong>${FILTRI.fmtOhm(R2)}</strong></div>
+      <div class="metric"><small>C₁ = C₃</small><strong>${FILTRI.fmtCap(C)}</strong></div>
+      <div class="metric"><small>C₂ = C/|H₀|</small><strong>${FILTRI.fmtCap(C2)}</strong></div>`;
+  }
+  const fMin=f0/30, fMax=f0*30, pts=[];
+  for(let i=0;i<=260;i++){
+    const f=fMin*Math.pow(fMax/fMin,i/260), u=f/f0;
+    const h=FILTRI.cDiv(typ==='lp'?[H0,0]:[-H0*u*u,0],[1-u*u,u/Q]);
+    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
+  }
+  FILTRI.svgLinePlot(mfbMag,{h:210,xMin:fMin,xMax:fMax,yMin:-40,yMax:28,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-20,0,10,20],series:[{pts,color:'#126aab'}],vLines:[{x:f0,color:'#b65a19',label:'f₀'}]});
+}
+['mfbType','mfbF0','mfbQ','mfbH','mfbC'].forEach(id=>document.getElementById(id).oninput=updMFB);
+updMFB();
+</script></body></html>
