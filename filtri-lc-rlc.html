@@ -2,89 +2,604 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UdA 3.1.1 · Risposta in frequenza dei circuiti LC e RLC</title>
 <link rel="stylesheet" href="filtri-core.css">
+<style>
+  /* Stili locali per schemi elettrici e visualizzazioni didattiche (prefisso .lc-) */
+  .lc-topo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+  .lc-topo-card{background:#f8fafb;border:1px solid #d9e3e8;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between}
+  .lc-topo-card h4{margin:0 0 6px;font-size:.92rem;color:#0f2b3a;display:flex;justify-content:space-between;align-items:center}
+  .lc-topo-card h4 span{font-size:.75rem;font-weight:600;padding:2px 7px;border-radius:99px;background:#e6f4f2;color:#087f76}
+  .lc-topo-card svg{width:100%;height:auto;display:block}
+  .lc-topo-card p{margin:6px 0 0;font-size:.82rem;color:#475569;line-height:1.35}
+
+  .lc-guide-flex{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:center}
+  .lc-guide-svg{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px}
+  .lc-guide-svg svg{width:100%;height:auto;display:block}
+
+  .lc-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .lc-tab{appearance:none;background:#f8fafb;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;transition:all .15s ease;display:flex;align-items:center;gap:8px;font-family:inherit}
+  .lc-tab:hover{border-color:#087f76;background:#f0faf8}
+  .lc-tab.active{background:#e6f5f3;border-color:#087f76;box-shadow:0 0 0 2px rgba(8,127,118,.15)}
+  .lc-tab svg{width:38px;height:26px;flex:0 0 38px}
+  .lc-tab strong{display:block;font-size:.86rem;color:#0f172a;line-height:1.15}
+  .lc-tab small{display:block;font-size:.75rem;color:#475569;margin-top:2px}
+  .lc-tab.active strong{color:#065f58}
+
+  .lc-schem-box{background:#ffffff;border:1.5px solid #cfe3e1;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .lc-schem-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .lc-schem-head strong{font-size:.95rem;color:#065f58}
+  .lc-schem-badge{font-size:.75rem;font-weight:600;background:#eef6fb;color:#126aab;padding:3px 9px;border-radius:99px}
+  .lc-schem-svg{width:100%;height:auto;display:block;max-height:215px}
+  .lc-schem-eq{margin:8px 0 8px;padding:8px 10px;background:#f8fafb;border-radius:8px;border:1px solid #e2e8f0;font-size:.92rem;text-align:center}
+  .lc-behav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .lc-behav{background:#f8fafb;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;font-size:.78rem;line-height:1.3;color:#334155}
+  .lc-behav b{display:block;font-size:.73rem;text-transform:uppercase;letter-spacing:.03em;color:#087f76;margin-bottom:2px}
+
+  .lc-mini-svg{display:block;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:6px}
+  .lc-note-same{font-size:.8rem;color:#475569;background:#f8fafb;border-left:3px solid #087f76;padding:6px 10px;border-radius:0 6px 6px 0;margin-top:8px}
+
+  @media (max-width:860px){
+    .lc-topo-grid{grid-template-columns:1fr}
+    .lc-guide-flex{grid-template-columns:1fr}
+    .lc-tabs{grid-template-columns:repeat(2,1fr)}
+    .lc-behav-grid{grid-template-columns:1fr}
+  }
+</style>
 </head><body>
 <div id="f-header"></div>
 <main class="f-wrap">
   <div class="prereq-bar"><strong>Prerequisiti:</strong> <a href="filtri-prerequisiti.html">Filtri RC, CR, LR, RL (Lez. 13)</a> · <strong>Prossima UdA:</strong> <a href="filtri-reazione-multipla.html">3.1.2 Filtri MFB del 2° ordine →</a></div>
 
+  <!-- SEZIONE 1: TEORIA CON SCHEMI VISIVI -->
   <section class="panel">
     <h2>Dal circuito LC ideale alla risonanza smorzata RLC</h2>
-    <p>In un circuito <strong>LC puro</strong> (privo di perdite resistive) l'energia oscilla indefinitamente tra campo elettrico nel condensatore (<em>E</em><sub>C</sub> = ½<em>Cv</em><sup>2</sup>) e campo magnetico nell'induttore (<em>E</em><sub>L</sub> = ½<em>Li</em><sup>2</sup>) alla pulsazione di risonanza <strong><em>ω</em><sub>0</sub> = 1/√(<em>LC</em>)</strong>. I poli giacciono sull'asse immaginario ±<em>jω</em><sub>0</sub>.</p>
-    <p>Inserendo la resistenza <em>R</em> (perdita fisiologica degli avvolgimenti o resistore di progetto), si ottiene un <strong>sistema RLC del 2° ordine</strong> la cui equazione caratteristica è:</p>
+    <p>In un circuito <strong>LC puro</strong> (privo di perdite resistive) l'energia oscilla indefinitamente tra campo elettrico nel condensatore (<em>E</em><sub>C</sub> = ½<em>Cv</em><sup>2</sup>) e campo magnetico nell'induttore (<em>E</em><sub>L</sub> = ½<em>Li</em><sup>2</sup>) alla pulsazione di risonanza <strong><em>ω</em><sub>0</sub> = 1/√(<em>LC</em>)</strong>. Inserendo la resistenza <em>R</em> (perdita fisiologica degli avvolgimenti o resistore di progetto), si ottiene un <strong>sistema RLC del 2° ordine</strong>.</p>
+
+    <!-- 3 Schemi topologici a confronto -->
+    <div class="lc-topo-grid">
+      <div class="lc-topo-card">
+        <h4>LC ideale <span>R = 0</span></h4>
+        <svg viewBox="0 0 240 120" aria-label="Circuito LC ideale con scambio di energia">
+          <!-- Maglia chiusa -->
+          <path d="M55 24 H185 M55 96 H185 M55 24 V36 M55 84 V96 M185 24 V54 M185 66 V96" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Induttore L a sinistra -->
+          <path d="M55 36 a 9 6 0 0 1 0 12 a 9 6 0 0 1 0 12 a 9 6 0 0 1 0 12 a 9 6 0 0 1 0 12" fill="none" stroke="#126aab" stroke-width="2.2"/>
+          <text x="34" y="64" font-size="13" font-weight="700" fill="#126aab" text-anchor="middle">L</text>
+          <!-- Condensatore C a destra -->
+          <path d="M170 54 H200 M170 66 H200" stroke="#087f76" stroke-width="2.6" stroke-linecap="round"/>
+          <text x="214" y="64" font-size="13" font-weight="700" fill="#087f76" text-anchor="middle">C</text>
+          <!-- Frecce scambio energia -->
+          <path d="M90 46 Q120 32 150 46" fill="none" stroke="#b65a19" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <polygon points="152,47 144,41 146,49" fill="#b65a19"/>
+          <path d="M150 74 Q120 88 90 74" fill="none" stroke="#b65a19" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <polygon points="88,73 96,79 94,71" fill="#b65a19"/>
+          <text x="120" y="64" font-size="11" font-weight="700" fill="#b65a19" text-anchor="middle">E_L ↔ E_C</text>
+        </svg>
+        <p>Nessuna dissipazione: i poli giacciono sull'asse immaginario ±<em>jω</em><sub>0</sub> (oscillazione perenne).</p>
+      </div>
+
+      <div class="lc-topo-card">
+        <h4>RLC Serie <span>Q = ω₀L / R</span></h4>
+        <svg viewBox="0 0 240 120" aria-label="Circuito RLC serie">
+          <!-- Filo maglia -->
+          <path d="M46 34 H72 M114 34 H132 M176 34 H200 V54 M200 66 V94 H46 V74 M46 34 V46" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Generatore v_i -->
+          <circle cx="46" cy="60" r="14" fill="#fff" stroke="#475569" stroke-width="2"/>
+          <text x="46" y="57" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">+</text>
+          <text x="46" y="70" font-size="10" font-weight="700" fill="#475569" text-anchor="middle">−</text>
+          <text x="20" y="64" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <!-- Resistore R (IEC) -->
+          <rect x="72" y="26" width="42" height="16" rx="2" fill="#fff" stroke="#b65a19" stroke-width="2.1"/>
+          <text x="93" y="19" font-size="12" font-weight="700" fill="#b65a19" text-anchor="middle">R</text>
+          <!-- Induttore L -->
+          <path d="M132 34 a 5.5 7 0 0 1 11 0 a 5.5 7 0 0 1 11 0 a 5.5 7 0 0 1 11 0 a 5.5 7 0 0 1 11 0" fill="none" stroke="#126aab" stroke-width="2.1"/>
+          <text x="154" y="19" font-size="12" font-weight="700" fill="#126aab" text-anchor="middle">L</text>
+          <!-- Condensatore C -->
+          <path d="M188 54 H212 M188 66 H212" stroke="#087f76" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="223" y="64" font-size="12" font-weight="700" fill="#087f76" text-anchor="middle">C</text>
+          <!-- Corrente comune -->
+          <path d="M98 76 H146" stroke="#64748b" stroke-width="1.5"/>
+          <polygon points="150,76 142,72 142,80" fill="#64748b"/>
+          <text x="122" y="70" font-size="10.5" fill="#64748b" text-anchor="middle">i(t) comune</text>
+        </svg>
+        <p><strong>Più <em>R</em> è piccola</strong>, minore è lo smorzamento e più alto è il fattore di merito <em>Q</em>.</p>
+      </div>
+
+      <div class="lc-topo-card">
+        <h4>RLC Parallelo <span>Q = R / (ω₀L)</span></h4>
+        <svg viewBox="0 0 240 120" aria-label="Circuito RLC parallelo">
+          <!-- Bus superiore e inferiore -->
+          <path d="M44 26 H204 M44 96 H204 M44 26 V46 M44 74 V96" fill="none" stroke="#1e293b" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Generatore corrente i_i -->
+          <circle cx="44" cy="60" r="14" fill="#fff" stroke="#475569" stroke-width="2"/>
+          <path d="M44 68 V53" stroke="#475569" stroke-width="1.8"/>
+          <polygon points="44,50 40,56 48,56" fill="#475569"/>
+          <text x="19" y="64" font-size="12" font-weight="700" fill="#1e293b" text-anchor="middle">iᵢ</text>
+          <!-- Ramo R -->
+          <path d="M98 26 V40 M98 82 V96" stroke="#1e293b" stroke-width="2"/>
+          <rect x="90" y="40" width="16" height="42" rx="2" fill="#fff" stroke="#b65a19" stroke-width="2.1"/>
+          <text x="98" y="18" font-size="12" font-weight="700" fill="#b65a19" text-anchor="middle">R</text>
+          <!-- Ramo L -->
+          <path d="M150 26 V37 M150 85 V96" stroke="#1e293b" stroke-width="2"/>
+          <path d="M150 37 a 8 6 0 0 1 0 12 a 8 6 0 0 1 0 12 a 8 6 0 0 1 0 12 a 8 6 0 0 1 0 12" fill="none" stroke="#126aab" stroke-width="2.1"/>
+          <text x="150" y="18" font-size="12" font-weight="700" fill="#126aab" text-anchor="middle">L</text>
+          <!-- Ramo C -->
+          <path d="M204 26 V55 M204 67 V96" stroke="#1e293b" stroke-width="2"/>
+          <path d="M192 55 H216 M192 67 H216" stroke="#087f76" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="204" y="18" font-size="12" font-weight="700" fill="#087f76" text-anchor="middle">C</text>
+          <!-- Nodi -->
+          <circle cx="98" cy="26" r="2.8" fill="#1e293b"/><circle cx="150" cy="26" r="2.8" fill="#1e293b"/>
+          <circle cx="98" cy="96" r="2.8" fill="#1e293b"/><circle cx="150" cy="96" r="2.8" fill="#1e293b"/>
+        </svg>
+        <p><strong>Più <em>R</em> è grande</strong>, meno corrente drena in calore e più selettivo è il risonatore.</p>
+      </div>
+    </div>
+
+    <p>L'equazione caratteristica normalizzata di entrambi i sistemi del 2° ordine è:</p>
     <div class="eq"><em>s</em><sup>2</sup> + 2<em>ζω</em><sub>0</sub><em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup> = 0 &nbsp;&nbsp;con&nbsp;&nbsp; <em>ω</em><sub>0</sub> = <span class="frac"><span>1</span><span>√(<em>LC</em>)</span></span> , &nbsp; <em>ζ</em> = <span class="frac"><span>1</span><span>2<em>Q</em></span></span> , &nbsp; <em>Q</em><sub>serie</sub> = <span class="frac"><span><em>ω</em><sub>0</sub><em>L</em></span><span><em>R</em></span></span> , &nbsp; <em>Q</em><sub>parall</sub> = <span class="frac"><span><em>R</em></span><span><em>ω</em><sub>0</sub><em>L</em></span></span></div>
     <p>Per <strong><em>ζ</em> &lt; 1</strong> (cioè <strong><em>Q</em> &gt; 0,5</strong>, regime sottosmorzato) i poli diventano <strong>complessi coniugati</strong> nel semipiano sinistro:</p>
     <div class="eq"><em>s</em><sub>1,2</sub> = −<em>ζω</em><sub>0</sub> ± <em>jω</em><sub>0</sub>√(1 − <em>ζ</em><sup>2</sup>) = −<em>α</em> ± <em>jω</em><sub>d</sub></div>
-    <div class="callout"><strong>Esempio guida RLC serie:</strong> con <em>R</em> = 100 Ω, <em>L</em> = 0,5 H, <em>C</em> = 40 µF → <em>ω</em><sub>0</sub> = <strong>223,61 rad/s</strong> (<em>f</em><sub>0</sub> = <strong>35,59 Hz</strong>), <em>Q</em> = <strong>1,12</strong>, banda <em>B</em> = <em>ω</em><sub>0</sub>/<em>Q</em> = <strong>200 rad/s</strong>, pulsazioni a −3 dB <em>ω</em><sub>1</sub> = <strong>144,95 rad/s</strong> e <em>ω</em><sub>2</sub> = <strong>344,95 rad/s</strong> (verifica: <em>ω</em><sub>2</sub> − <em>ω</em><sub>1</sub> = 200 rad/s).</div>
+
+    <div class="callout">
+      <div class="lc-guide-flex">
+        <div>
+          <strong>Esempio guida RLC serie (valori iniziali del simulatore):</strong><br>
+          Con <em>R</em> = 100 Ω, <em>L</em> = 0,5 H (500 mH), <em>C</em> = 40 µF si ottiene:
+          <ul style="margin:6px 0 0;padding-left:18px">
+            <li>Risonanza: <em>ω</em><sub>0</sub> = <strong>223,61 rad/s</strong> (<em>f</em><sub>0</sub> = <strong>35,59 Hz</strong>)</li>
+            <li>Fattore di merito: <em>Q</em> = <strong>1,12</strong> (<em>ζ</em> = 0,447, sottosmorzato)</li>
+            <li>Banda a −3 dB: <em>B</em> = <em>ω</em><sub>0</sub>/<em>Q</em> = <strong>200 rad/s</strong> (31,83 Hz)</li>
+            <li>Pulsazioni di taglio: <em>ω</em><sub>1</sub> = <strong>144,95 rad/s</strong>, <em>ω</em><sub>2</sub> = <strong>344,95 rad/s</strong> (<em>ω</em><sub>2</sub> − <em>ω</em><sub>1</sub> = 200 rad/s)</li>
+          </ul>
+        </div>
+        <div class="lc-guide-svg">
+          <svg viewBox="0 0 260 125" aria-label="Curva di risonanza passa-banda con banda passante a -3 dB">
+            <!-- Assi -->
+            <path d="M28 14 V102 H248" fill="none" stroke="#94a3b8" stroke-width="1.3"/>
+            <!-- Linea -3 dB -->
+            <line x1="28" y1="48" x2="244" y2="48" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="24" y="51" font-size="9" fill="#64748b" text-anchor="end">−3 dB</text>
+            <text x="24" y="27" font-size="9" fill="#64748b" text-anchor="end">0 dB</text>
+            <!-- Linee verticali w1, w0, w2 -->
+            <line x1="88" y1="48" x2="88" y2="102" stroke="#126aab" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <line x1="136" y1="22" x2="136" y2="102" stroke="#b65a19" stroke-width="1.3" stroke-dasharray="3 2"/>
+            <line x1="184" y1="48" x2="184" y2="102" stroke="#126aab" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <!-- Curva di risonanza -->
+            <path d="M32 98 C55 92, 72 72, 88 48 C105 26, 120 22, 136 22 C152 22, 167 26, 184 48 C200 72, 217 92, 242 98" fill="none" stroke="#087f76" stroke-width="2.5"/>
+            <!-- Punti chiave -->
+            <circle cx="88" cy="48" r="3.2" fill="#126aab"/>
+            <circle cx="136" cy="22" r="3.5" fill="#b65a19"/>
+            <circle cx="184" cy="48" r="3.2" fill="#126aab"/>
+            <!-- Freccia banda B -->
+            <path d="M92 66 H180" stroke="#087f76" stroke-width="1.6"/>
+            <polygon points="89,66 95,63 95,69" fill="#087f76"/>
+            <polygon points="183,66 177,63 177,69" fill="#087f76"/>
+            <rect x="115" y="57" width="42" height="16" rx="4" fill="#e6f5f3"/>
+            <text x="136" y="69" font-size="9.5" font-weight="700" fill="#065f58" text-anchor="middle">B = ω₀/Q</text>
+            <!-- Etichette asse X -->
+            <text x="88" y="115" font-size="10" font-weight="700" fill="#126aab" text-anchor="middle">ω₁</text>
+            <text x="136" y="115" font-size="10" font-weight="700" fill="#b65a19" text-anchor="middle">ω₀</text>
+            <text x="184" y="115" font-size="10" font-weight="700" fill="#126aab" text-anchor="middle">ω₂</text>
+            <text x="242" y="115" font-size="9.5" fill="#64748b" text-anchor="end">ω</text>
+          </svg>
+        </div>
+      </div>
+    </div>
   </section>
 
+  <!-- SEZIONE 2: SIMULATORE CON SCHEMA ELETTRICO DINAMICO -->
   <section class="panel">
-    <h2>Simulatore interattivo RLC (4 filtri del 2° ordine)</h2>
+    <h2>Simulatore interattivo RLC serie (4 filtri dal medesimo circuito)</h2>
+
+    <!-- Selettore visuale a 4 schede -->
+    <div class="lc-tabs" role="tablist" aria-label="Tipo di filtro RLC">
+      <button type="button" class="lc-tab active" data-kind="lp" role="tab" aria-selected="true">
+        <svg viewBox="0 0 38 26" aria-hidden="true"><path d="M2 8 H16 Q21 4 24 10 L35 23" fill="none" stroke="#087f76" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Passa-Basso</strong><small>vᵤ su C</small></div>
+      </button>
+      <button type="button" class="lc-tab" data-kind="hp" role="tab" aria-selected="false">
+        <svg viewBox="0 0 38 26" aria-hidden="true"><path d="M3 23 L14 10 Q17 4 22 8 H36" fill="none" stroke="#087f76" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Passa-Alto</strong><small>vᵤ su L</small></div>
+      </button>
+      <button type="button" class="lc-tab" data-kind="bp" role="tab" aria-selected="false">
+        <svg viewBox="0 0 38 26" aria-hidden="true"><path d="M2 23 Q11 22 16 10 Q19 3 22 10 Q27 22 36 23" fill="none" stroke="#087f76" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Passa-Banda</strong><small>vᵤ su R</small></div>
+      </button>
+      <button type="button" class="lc-tab" data-kind="bs" role="tab" aria-selected="false">
+        <svg viewBox="0 0 38 26" aria-hidden="true"><path d="M2 7 H12 Q16 7 19 23 Q22 7 26 7 H36" fill="none" stroke="#087f76" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Notch / Elimina-Banda</strong><small>vᵤ su L + C</small></div>
+      </button>
+    </div>
+
     <div class="f-grid-sim">
+      <!-- Colonna sinistra: parametri, metriche, piano s -->
       <div>
-        <div class="ctrl"><label>Funzione filtro</label><select id="lcKind"><option value="lp">Passa-Basso (vᵤ su C)</option><option value="hp">Passa-Alto (vᵤ su L)</option><option value="bp">Passa-Banda (vᵤ su R)</option><option value="bs">Elimina-Banda / Notch (vᵤ su L+C)</option></select></div>
         <div class="ctrl"><label>Resistenza R <output id="lcRv"></output></label><input id="lcR" type="range" min="10" max="500" step="5" value="100"></div>
         <div class="ctrl"><label>Induttanza L <output id="lcLv"></output></label><input id="lcL" type="range" min="10" max="1000" step="10" value="500"></div>
         <div class="ctrl"><label>Capacità C <output id="lcCv"></output></label><input id="lcC" type="range" min="1" max="100" step="1" value="40"></div>
         <div class="metrics" id="lcMetrics"></div>
+
+        <div class="lc-note-same">
+          <strong>Nota circuitale:</strong> tutti e 4 i filtri usano la <em>stessa maglia RLC serie</em>. Cambia solo l'ordine dei componenti per portare verso massa (<strong>GND</strong>) il ramo su cui si preleva <strong><em>v</em><sub>u</sub></strong>.
+        </div>
+
         <h3 style="margin-top:12px">Piano complesso <em>s</em> (normalizzato a ω₀)</h3>
         <svg id="lcPlane" class="plot-svg"></svg>
       </div>
+
+      <!-- Colonna destra: schema dinamico + grafici di Bode -->
       <div>
+        <!-- Schema elettrico interattivo sincronizzato -->
+        <div class="lc-schem-box">
+          <div class="lc-schem-head">
+            <strong id="lcSchemTitle">Schema attivo</strong>
+            <span class="lc-schem-badge" id="lcSchemBadge">RLC serie a due porte</span>
+          </div>
+          <svg id="lcSchematic" class="lc-schem-svg" viewBox="0 0 540 200" role="img" aria-label="Schema elettrico del filtro RLC selezionato"></svg>
+          <div class="lc-schem-eq" id="lcSchemEq"></div>
+          <div class="lc-behav-grid" id="lcBehavior"></div>
+        </div>
+
         <svg id="lcMag" class="plot-svg"></svg>
         <svg id="lcPh" class="plot-svg" style="margin-top:8px"></svg>
+
         <div class="callout key" style="margin-top:8px"><strong>Perché servono i filtri attivi (UdA 3.1.2)?</strong> A basse frequenze (audio, robotica, sensori) servono induttanze da centinaia di mH o Henry: voluminose, pesanti, costose, affette da resistenza serie e accoppiamento magnetico. Le reti <strong>RC + Op-Amp</strong> sintetizzano poli complessi coniugati senza alcun induttore!</div>
       </div>
     </div>
   </section>
 
+  <!-- SEZIONE 3: CONFRONTO VISIVO DEI 4 REGIMI DI SMORZAMENTO -->
   <section class="panel">
-    <h2>Confronto tra i 4 regimi di smorzamento</h2>
+    <h2>Confronto visivo tra i 4 regimi di smorzamento</h2>
     <div class="tbl-wrap"><table>
-      <thead><tr><th>Regime</th><th>Condizione su <em>ζ</em></th><th>Condizione su <em>Q</em></th><th>Natura dei poli <em>s</em><sub>1,2</sub></th><th>Risposta al gradino</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Regime</th>
+          <th>Condizione su <em>ζ</em> e <em>Q</em></th>
+          <th>Poli nel piano <em>s</em></th>
+          <th>Risposta al gradino <em>v</em><sub>u</sub>(<em>t</em>)</th>
+          <th>Comportamento fisico</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr><td>Non smorzato (LC ideale)</td><td><em>ζ</em> = 0</td><td><em>Q</em> → ∞</td><td>Immaginari puri ±<em>jω</em><sub>0</sub></td><td>Oscillazione sinusoidale perenne</td></tr>
-        <tr><td>Sottosmorzato</td><td>0 &lt; <em>ζ</em> &lt; 1</td><td><em>Q</em> &gt; 0,5</td><td>Complessi coniugati</td><td>Sovraelongazione e smorzamento oscillatorio</td></tr>
-        <tr><td>Smorzamento critico</td><td><em>ζ</em> = 1</td><td><em>Q</em> = 0,5</td><td>Reali coincidenti −<em>ω</em><sub>0</sub></td><td>Risposta più rapida senza overshoot</td></tr>
-        <tr><td>Sovrasmorzato</td><td><em>ζ</em> &gt; 1</td><td><em>Q</em> &lt; 0,5</td><td>Reali distinti</td><td>Salita lenta monotona (2 stadi del 1° ordine)</td></tr>
+        <tr>
+          <td><strong>Non smorzato</strong><br><small>(LC ideale)</small></td>
+          <td><em>ζ</em> = 0<br><em>Q</em> → ∞</td>
+          <td><svg id="dpS0" class="lc-mini-svg" width="76" height="54" viewBox="0 0 76 54"></svg></td>
+          <td><svg id="dpT0" class="lc-mini-svg" width="126" height="54" viewBox="0 0 126 54"></svg></td>
+          <td>Poli immaginari puri ±<em>jω</em><sub>0</sub>: oscillazione sinusoidale perenne di ampiezza costante.</td>
+        </tr>
+        <tr>
+          <td><strong>Sottosmorzato</strong></td>
+          <td>0 &lt; <em>ζ</em> &lt; 1<br><em>Q</em> &gt; 0,5</td>
+          <td><svg id="dpS1" class="lc-mini-svg" width="76" height="54" viewBox="0 0 76 54"></svg></td>
+          <td><svg id="dpT1" class="lc-mini-svg" width="126" height="54" viewBox="0 0 126 54"></svg></td>
+          <td>Poli complessi coniugati: salita rapida con sovraelongazione (overshoot) e oscillazioni smorzate.</td>
+        </tr>
+        <tr>
+          <td><strong>Smorzamento critico</strong></td>
+          <td><em>ζ</em> = 1<br><em>Q</em> = 0,5</td>
+          <td><svg id="dpS2" class="lc-mini-svg" width="76" height="54" viewBox="0 0 76 54"></svg></td>
+          <td><svg id="dpT2" class="lc-mini-svg" width="126" height="54" viewBox="0 0 126 54"></svg></td>
+          <td>Poli reali coincidenti in −<em>ω</em><sub>0</sub>: risposta più rapida possibile senza alcuna sovraelongazione.</td>
+        </tr>
+        <tr>
+          <td><strong>Sovrasmorzato</strong></td>
+          <td><em>ζ</em> &gt; 1<br><em>Q</em> &lt; 0,5</td>
+          <td><svg id="dpS3" class="lc-mini-svg" width="76" height="54" viewBox="0 0 76 54"></svg></td>
+          <td><svg id="dpT3" class="lc-mini-svg" width="126" height="54" viewBox="0 0 126 54"></svg></td>
+          <td>Poli reali distinti: salita lenta e monotona (equivalente a due stadi del 1° ordine in cascata).</td>
+        </tr>
       </tbody>
     </table></div>
   </section>
+
   <div id="f-pager" class="pager no-print"></div>
 </main>
+
 <script src="filtri-core.js"></script>
 <script>
 FILTRI.mountChrome('lc');
+
+let activeKind = 'lp';
+
+/* --- Generatore dello schema elettrico SVG dinamico --- */
+function hRes(cx, val){
+  return `
+    <line x1="${cx-38}" y1="58" x2="${cx-26}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <rect x="${cx-26}" y="48" width="52" height="20" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="${cx+26}" y1="58" x2="${cx+38}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <text x="${cx}" y="24" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">R</text>
+    <text x="${cx}" y="39" font-size="11" fill="#475569" text-anchor="middle">${val}</text>`;
+}
+function hInd(cx, val){
+  return `
+    <line x1="${cx-38}" y1="58" x2="${cx-28}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <path d="M ${cx-28} 58 a 7 9 0 0 1 14 0 a 7 9 0 0 1 14 0 a 7 9 0 0 1 14 0 a 7 9 0 0 1 14 0" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="${cx+28}" y1="58" x2="${cx+38}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <text x="${cx}" y="24" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">L</text>
+    <text x="${cx}" y="39" font-size="11" fill="#475569" text-anchor="middle">${val}</text>`;
+}
+function hCap(cx, val){
+  return `
+    <line x1="${cx-38}" y1="58" x2="${cx-5}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="${cx-5}" y1="43" x2="${cx-5}" y2="73" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="43" x2="${cx+5}" y2="73" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="${cx+5}" y1="58" x2="${cx+38}" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+    <text x="${cx}" y="24" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">C</text>
+    <text x="${cx}" y="39" font-size="11" fill="#475569" text-anchor="middle">${val}</text>`;
+}
+function vCap(val){
+  return `
+    <line x1="340" y1="58" x2="340" y2="106" stroke="#087f76" stroke-width="2.4"/>
+    <line x1="324" y1="106" x2="356" y2="106" stroke="#087f76" stroke-width="3" stroke-linecap="round"/>
+    <line x1="324" y1="116" x2="356" y2="116" stroke="#087f76" stroke-width="3" stroke-linecap="round"/>
+    <line x1="340" y1="116" x2="340" y2="164" stroke="#087f76" stroke-width="2.4"/>
+    <text x="366" y="106" font-size="13.5" font-weight="700" fill="#065f58">C</text>
+    <text x="366" y="122" font-size="11.5" font-weight="600" fill="#087f76">${val}</text>`;
+}
+function vInd(val){
+  return `
+    <line x1="340" y1="58" x2="340" y2="83" stroke="#087f76" stroke-width="2.4"/>
+    <path d="M 340 83 a 9 7 0 0 1 0 14 a 9 7 0 0 1 0 14 a 9 7 0 0 1 0 14 a 9 7 0 0 1 0 14" fill="none" stroke="#087f76" stroke-width="2.4"/>
+    <line x1="340" y1="139" x2="340" y2="164" stroke="#087f76" stroke-width="2.4"/>
+    <text x="364" y="106" font-size="13.5" font-weight="700" fill="#065f58">L</text>
+    <text x="364" y="122" font-size="11.5" font-weight="600" fill="#087f76">${val}</text>`;
+}
+function vRes(val){
+  return `
+    <line x1="340" y1="58" x2="340" y2="85" stroke="#087f76" stroke-width="2.4"/>
+    <rect x="330" y="85" width="20" height="52" rx="2" fill="#fff" stroke="#087f76" stroke-width="2.4"/>
+    <line x1="340" y1="137" x2="340" y2="164" stroke="#087f76" stroke-width="2.4"/>
+    <text x="364" y="106" font-size="13.5" font-weight="700" fill="#065f58">R</text>
+    <text x="364" y="122" font-size="11.5" font-weight="600" fill="#087f76">${val}</text>`;
+}
+function vIndCap(valL, valC){
+  return `
+    <line x1="340" y1="58" x2="340" y2="69" stroke="#087f76" stroke-width="2.4"/>
+    <path d="M 340 69 a 8 5 0 0 1 0 10 a 8 5 0 0 1 0 10 a 8 5 0 0 1 0 10 a 8 5 0 0 1 0 10" fill="none" stroke="#087f76" stroke-width="2.4"/>
+    <line x1="340" y1="109" x2="340" y2="127" stroke="#087f76" stroke-width="2.4"/>
+    <line x1="326" y1="127" x2="354" y2="127" stroke="#087f76" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="326" y1="136" x2="354" y2="136" stroke="#087f76" stroke-width="2.8" stroke-linecap="round"/>
+    <line x1="340" y1="136" x2="340" y2="164" stroke="#087f76" stroke-width="2.4"/>
+    <text x="362" y="84" font-size="12.5" font-weight="700" fill="#065f58">L <tspan font-weight="600" font-size="11" fill="#087f76">${valL}</tspan></text>
+    <text x="362" y="136" font-size="12.5" font-weight="700" fill="#065f58">C <tspan font-weight="600" font-size="11" fill="#087f76">${valC}</tspan></text>`;
+}
+
+const FILTER_INFO = {
+  lp: {
+    title: 'Passa-Basso (2° ordine) — uscita vᵤ su C',
+    badge: 'R e L in serie · C verso massa',
+    eq: '<em>H</em><sub>LP</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span><em>ω</em><sub>0</sub><sup>2</sup></span><span><em>s</em><sup>2</sup> + (<em>ω</em><sub>0</sub>/<em>Q</em>)<em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>',
+    behav: [
+      ['DC (f → 0)', 'L è un corto, C è aperto ⇒ vᵤ ≈ vᵢ (0 dB)'],
+      ['Risonanza (f = f₀)', 'Picco di risonanza se Q > 0,707 (fase −90°)'],
+      ['Alta freq. (f → ∞)', 'L blocca e C porta a massa ⇒ −40 dB/dec']
+    ]
+  },
+  hp: {
+    title: 'Passa-Alto (2° ordine) — uscita vᵤ su L',
+    badge: 'R e C in serie · L verso massa',
+    eq: '<em>H</em><sub>HP</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span><em>s</em><sup>2</sup></span><span><em>s</em><sup>2</sup> + (<em>ω</em><sub>0</sub>/<em>Q</em>)<em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>',
+    behav: [
+      ['DC (f → 0)', 'C blocca e L cortocircuita a massa ⇒ +40 dB/dec'],
+      ['Risonanza (f = f₀)', 'Picco se Q > 0,707 (fase +90°)'],
+      ['Alta freq. (f → ∞)', 'C è un corto, L è aperto ⇒ vᵤ ≈ vᵢ (0 dB)']
+    ]
+  },
+  bp: {
+    title: 'Passa-Banda (2° ordine) — uscita vᵤ su R',
+    badge: 'L e C in serie · R verso massa',
+    eq: '<em>H</em><sub>BP</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span>(<em>ω</em><sub>0</sub>/<em>Q</em>)<em>s</em></span><span><em>s</em><sup>2</sup> + (<em>ω</em><sub>0</sub>/<em>Q</em>)<em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>',
+    behav: [
+      ['DC (f → 0)', 'C impedisce il passaggio ⇒ vᵤ → 0 (+20 dB/dec)'],
+      ['Risonanza (f = f₀)', 'X_L e X_C si annullano ⇒ vᵤ = vᵢ (0 dB, fase 0°)'],
+      ['Alta freq. (f → ∞)', 'L blocca la corrente ⇒ vᵤ → 0 (−20 dB/dec)']
+    ]
+  },
+  bs: {
+    title: 'Elimina-Banda / Notch — uscita vᵤ su L + C',
+    badge: 'R in serie · serie LC verso massa',
+    eq: '<em>H</em><sub>BS</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span><em>s</em><sup>2</sup> + <em>ω</em><sub>0</sub><sup>2</sup></span><span><em>s</em><sup>2</sup> + (<em>ω</em><sub>0</sub>/<em>Q</em>)<em>s</em> + <em>ω</em><sub>0</sub><sup>2</sup></span></span>',
+    behav: [
+      ['DC (f → 0)', 'Il ramo LC è aperto (C aperto) ⇒ vᵤ ≈ vᵢ (0 dB)'],
+      ['Risonanza (f = f₀)', 'La serie LC va in corto a massa ⇒ vᵤ = 0 (notch)'],
+      ['Alta freq. (f → ∞)', 'Il ramo LC è aperto (L aperto) ⇒ vᵤ ≈ vᵢ (0 dB)']
+    ]
+  }
+};
+
+function renderSchematic(kind, R, L, C){
+  const sR = FILTRI.fmtOhm(R);
+  const sL = FILTRI.fmt(L*1e3, 0) + ' mH';
+  const sC = FILTRI.fmtCap(C);
+  const info = FILTER_INFO[kind];
+
+  lcSchemTitle.textContent = info.title;
+  lcSchemBadge.textContent = info.badge;
+  lcSchemEq.innerHTML = info.eq;
+  lcBehavior.innerHTML = info.behav.map(([t,d]) => `<div class="lc-behav"><b>${t}</b>${d}</div>`).join('');
+
+  let topBranch = '', shuntBranch = '';
+  if(kind === 'lp'){
+    topBranch = `<line x1="58" y1="58" x2="90" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hRes(128, sR)
+      + `<line x1="166" y1="58" x2="210" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hInd(248, sL)
+      + `<line x1="286" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>`;
+    shuntBranch = vCap(sC);
+  } else if(kind === 'hp'){
+    topBranch = `<line x1="58" y1="58" x2="90" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hRes(128, sR)
+      + `<line x1="166" y1="58" x2="210" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hCap(248, sC)
+      + `<line x1="286" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>`;
+    shuntBranch = vInd(sL);
+  } else if(kind === 'bp'){
+    topBranch = `<line x1="58" y1="58" x2="90" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hInd(128, sL)
+      + `<line x1="166" y1="58" x2="210" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hCap(248, sC)
+      + `<line x1="286" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>`;
+    shuntBranch = vRes(sR);
+  } else {
+    topBranch = `<line x1="58" y1="58" x2="160" y2="58" stroke="#1e293b" stroke-width="2.2"/>`
+      + hRes(198, sR)
+      + `<line x1="236" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>`;
+    shuntBranch = vIndCap(sL, sC);
+  }
+
+  lcSchematic.innerHTML = `
+    <!-- Evidenziazione del ramo di uscita -->
+    <rect x="312" y="64" width="132" height="94" rx="8" fill="rgba(8,127,118,0.07)" stroke="#087f76" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="378" y="153" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="middle" letter-spacing="0.4">PRELIEVO USCITA vᵤ</text>
+
+    <!-- Ramo serie superiore e ramo derivato -->
+    ${topBranch}
+    ${shuntBranch}
+
+    <!-- Connessioni verso morsetti di uscita e massa -->
+    <line x1="340" y1="58" x2="476" y2="58" stroke="#087f76" stroke-width="2.2"/>
+    <line x1="58" y1="164" x2="476" y2="164" stroke="#1e293b" stroke-width="2.2"/>
+
+    <!-- Nodi di derivazione -->
+    <circle cx="340" cy="58" r="3.6" fill="#087f76"/>
+    <circle cx="340" cy="164" r="3.6" fill="#1e293b"/>
+
+    <!-- Simbolo massa (GND) -->
+    <line x1="340" y1="164" x2="340" y2="177" stroke="#1e293b" stroke-width="2"/>
+    <line x1="327" y1="177" x2="353" y2="177" stroke="#1e293b" stroke-width="2"/>
+    <line x1="331" y1="182" x2="349" y2="182" stroke="#1e293b" stroke-width="1.8"/>
+    <line x1="335" y1="187" x2="345" y2="187" stroke="#1e293b" stroke-width="1.6"/>
+    <text x="360" y="185" font-size="10" font-weight="600" fill="#64748b">GND</text>
+
+    <!-- Ingresso v_i -->
+    <circle cx="58" cy="58" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+    <circle cx="58" cy="164" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+    <line x1="58" y1="150" x2="58" y2="74" stroke="#475569" stroke-width="1.8"/>
+    <polygon points="58,68 53.5,77 62.5,77" fill="#475569"/>
+    <text x="70" y="79" font-size="12" font-weight="700" fill="#475569">+</text>
+    <text x="70" y="154" font-size="12" font-weight="700" fill="#475569">−</text>
+    <text x="32" y="116" font-size="16" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+
+    <!-- Uscita v_u -->
+    <circle cx="476" cy="58" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.2"/>
+    <circle cx="476" cy="164" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.2"/>
+    <line x1="476" y1="150" x2="476" y2="74" stroke="#087f76" stroke-width="2"/>
+    <polygon points="476,68 471.5,77 480.5,77" fill="#087f76"/>
+    <text x="462" y="79" font-size="12" font-weight="700" fill="#087f76">+</text>
+    <text x="462" y="154" font-size="12" font-weight="700" fill="#087f76">−</text>
+    <text x="504" y="116" font-size="16" font-weight="700" font-style="italic" fill="#087f76" text-anchor="middle">vᵤ</text>`;
+}
+
+/* --- Aggiornamento simulazione completa --- */
 function updLC(){
-  const kind=lcKind.value, R=+lcR.value, L=+lcL.value*1e-3, C=+lcC.value*1e-6;
-  lcRv.textContent=FILTRI.fmtOhm(R); lcLv.textContent=FILTRI.fmt(L*1e3,0)+' mH'; lcCv.textContent=FILTRI.fmtCap(C);
-  const w0=1/Math.sqrt(L*C), f0=w0/(2*Math.PI), Q=w0*L/R, z=1/(2*Q);
-  const fMin=Math.max(1,f0/30), fMax=f0*30, N=300, pts=[], phPts=[];
-  for(let i=0;i<=N;i++){
-    const f=fMin*Math.pow(fMax/fMin,i/N), u=f/f0;
-    const den=[1 - u*u, u/Q];
+  const kind = activeKind, R = +lcR.value, L = +lcL.value*1e-3, C = +lcC.value*1e-6;
+  lcRv.textContent = FILTRI.fmtOhm(R);
+  lcLv.textContent = FILTRI.fmt(L*1e3, 0) + ' mH';
+  lcCv.textContent = FILTRI.fmtCap(C);
+
+  renderSchematic(kind, R, L, C);
+
+  const w0 = 1/Math.sqrt(L*C), f0 = w0/(2*Math.PI), Q = w0*L/R, z = 1/(2*Q), Bf = f0/Q;
+  const fMin = Math.max(1, f0/30), fMax = f0*30, N = 300, pts = [], phPts = [];
+  for(let i = 0; i <= N; i++){
+    const f = fMin * Math.pow(fMax/fMin, i/N), u = f/f0;
+    const den = [1 - u*u, u/Q];
     let num;
-    if(kind==='lp') num=[1,0];
-    else if(kind==='hp') num=[-u*u,0];
-    else if(kind==='bp') num=[0,u/Q];
-    else num=[1-u*u,0];
-    const h=FILTRI.cDiv(num,den);
+    if(kind === 'lp') num = [1, 0];
+    else if(kind === 'hp') num = [-u*u, 0];
+    else if(kind === 'bp') num = [0, u/Q];
+    else num = [1 - u*u, 0];
+    const h = FILTRI.cDiv(num, den);
     pts.push([f, Math.max(-50, FILTRI.toDb(FILTRI.cAbs(h)))]);
     phPts.push([f, FILTRI.cArgDeg(h)]);
   }
-  FILTRI.svgLinePlot(lcMag,{h:215,xMin:fMin,xMax:fMax,yMin:-45,yMax:20,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-20,-3,0,10,20],series:[{pts,color:'#087f76'}],vLines:[{x:f0,color:'#b65a19',label:'f₀'}],hLines:[{y:-3,color:'#999'}]});
-  FILTRI.svgLinePlot(lcPh,{h:170,xMin:fMin,xMax:fMax,yMin:-190,yMax:190,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'Fase [°]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-180,-90,0,90,180],series:[{pts:phPts,color:'#126aab',width:2}],vLines:[{x:f0,color:'#b65a19'}]});
-  let reals=[], pairs=[], reg='';
-  if(z < 1-1e-4){ pairs=[[-z, Math.sqrt(1-z*z)]]; reg='Sottosmorzato'; }
-  else if(z <= 1+1e-4){ reals=[-1,-1]; reg='Critico'; }
-  else { reals=[-z+Math.sqrt(z*z-1), -z-Math.sqrt(z*z-1)]; reg='Sovrasmorzato'; }
-  const zeros = kind==='hp'?[[0,0],[0,0]]:kind==='bp'?[[0,0]]:kind==='bs'?[[0,1],[0,-1]]:[];
-  FILTRI.svgSPlane(lcPlane,[{color:'#087f76',reals,pairs,zeros}], Math.max(1.5, Math.abs(reals[1]||1)*1.2));
-  lcMetrics.innerHTML=`
-    <div class="metric"><small>f₀</small><strong>${FILTRI.fmtFreq(f0)}</strong></div>
-    <div class="metric"><small>Q</small><strong>${FILTRI.fmt(Q,2)}</strong></div>
-    <div class="metric"><small>ζ = 1/(2Q)</small><strong>${FILTRI.fmt(z,3)}</strong></div>
+  FILTRI.svgLinePlot(lcMag, {
+    h: 210, xMin: fMin, xMax: fMax, yMin: -45, yMax: 20, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: '|H| [dB]',
+    xTicks: FILTRI.logTicks(fMin, fMax), yTicks: [-40, -20, -3, 0, 10, 20],
+    series: [{pts, color: '#087f76'}],
+    vLines: [{x: f0, color: '#b65a19', label: 'f₀'}],
+    hLines: [{y: -3, color: '#999'}]
+  });
+  FILTRI.svgLinePlot(lcPh, {
+    h: 165, xMin: fMin, xMax: fMax, yMin: -190, yMax: 190, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: 'Fase [°]',
+    xTicks: FILTRI.logTicks(fMin, fMax), yTicks: [-180, -90, 0, 90, 180],
+    series: [{pts: phPts, color: '#126aab', width: 2}],
+    vLines: [{x: f0, color: '#b65a19'}]
+  });
+
+  let reals = [], pairs = [], reg = '';
+  if(z < 1 - 1e-4){ pairs = [[-z, Math.sqrt(1 - z*z)]]; reg = 'Sottosmorzato'; }
+  else if(z <= 1 + 1e-4){ reals = [-1, -1]; reg = 'Critico'; }
+  else { reals = [-z + Math.sqrt(z*z - 1), -z - Math.sqrt(z*z - 1)]; reg = 'Sovrasmorzato'; }
+  const zeros = kind === 'hp' ? [[0,0],[0,0]] : kind === 'bp' ? [[0,0]] : kind === 'bs' ? [[0,1],[0,-1]] : [];
+  FILTRI.svgSPlane(lcPlane, [{color: '#087f76', reals, pairs, zeros}], Math.max(1.5, Math.abs(reals[1] || 1) * 1.2));
+
+  lcMetrics.innerHTML = `
+    <div class="metric"><small>f₀ (ω₀)</small><strong>${FILTRI.fmtFreq(f0)}</strong></div>
+    <div class="metric"><small>Banda B = f₀/Q</small><strong>${FILTRI.fmtFreq(Bf)}</strong></div>
+    <div class="metric"><small>Q / ζ</small><strong>${FILTRI.fmt(Q,2)} · ${FILTRI.fmt(z,3)}</strong></div>
     <div class="metric"><small>Regime</small><strong>${reg}</strong></div>`;
 }
-['lcKind','lcR','lcL','lcC'].forEach(id=>document.getElementById(id).oninput=updLC);
+
+/* --- Mini-grafici SVG per la tabella dei 4 regimi di smorzamento --- */
+function renderDampingVisuals(){
+  const cross = (x, y, col) => `<path d="M${x-3.5} ${y-3.5} L${x+3.5} ${y+3.5} M${x+3.5} ${y-3.5} L${x-3.5} ${y+3.5}" stroke="${col}" stroke-width="2" stroke-linecap="round"/>`;
+  const sBase = `<line x1="6" y1="27" x2="70" y2="27" stroke="#94a3b8" stroke-width="1.1"/><line x1="50" y1="4" x2="50" y2="50" stroke="#94a3b8" stroke-width="1.1"/><text x="64" y="23" font-size="8" fill="#64748b">σ</text><text x="53" y="11" font-size="8" fill="#64748b">jω</text>`;
+
+  dpS0.innerHTML = sBase + cross(50, 12, '#b65a19') + cross(50, 42, '#b65a19');
+  dpS1.innerHTML = sBase + `<path d="M50 11 A16 16 0 0 0 50 43" fill="none" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2 2"/>` + cross(38, 14, '#087f76') + cross(38, 40, '#087f76');
+  dpS2.innerHTML = sBase + cross(30, 27, '#126aab') + `<circle cx="30" cy="27" r="6" fill="none" stroke="#126aab" stroke-width="1.1" stroke-dasharray="2 1.5"/><text x="20" y="19" font-size="8" font-weight="700" fill="#126aab">×2</text>`;
+  dpS3.innerHTML = sBase + cross(41, 27, '#475569') + cross(16, 27, '#475569');
+
+  const drawStep = (el, z, col) => {
+    const pts = [];
+    for(let i = 0; i <= 80; i++){
+      const t = (i / 80) * 14;
+      let y;
+      if(z === 0) y = 1 - Math.cos(t);
+      else if(z < 1){
+        const wd = Math.sqrt(1 - z*z);
+        y = 1 - (Math.exp(-z*t)/wd) * Math.sin(wd*t + Math.acos(z));
+      } else if(z === 1){
+        y = 1 - (1 + t) * Math.exp(-t);
+      } else {
+        const s = Math.sqrt(z*z - 1), p1 = -z + s, p2 = -z - s;
+        y = 1 - (p2*Math.exp(p1*t) - p1*Math.exp(p2*t)) / (p2 - p1);
+      }
+      const px = 12 + (t / 14) * 108;
+      const py = 46 - y * 20;
+      pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+    }
+    el.innerHTML = `
+      <line x1="12" y1="6" x2="12" y2="48" stroke="#94a3b8" stroke-width="1.1"/>
+      <line x1="10" y1="46" x2="122" y2="46" stroke="#94a3b8" stroke-width="1.1"/>
+      <line x1="12" y1="26" x2="120" y2="26" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="3 2"/>
+      <text x="9" y="29" font-size="8" fill="#64748b" text-anchor="end">1</text>
+      <polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>`;
+  };
+  drawStep(dpT0, 0, '#b65a19');
+  drawStep(dpT1, 0.25, '#087f76');
+  drawStep(dpT2, 1, '#126aab');
+  drawStep(dpT3, 2, '#475569');
+}
+
+/* --- Eventi interfaccia --- */
+document.querySelectorAll('.lc-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeKind = btn.dataset.kind;
+    document.querySelectorAll('.lc-tab').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    updLC();
+  });
+});
+['lcR','lcL','lcC'].forEach(id => document.getElementById(id).oninput = updLC);
+
 updLC();
+renderDampingVisuals();
 </script></body></html>
