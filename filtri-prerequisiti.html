@@ -2,38 +2,488 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prerequisiti · Filtri passivi RC, CR, LR, RL e Passa-Banda</title>
 <link rel="stylesheet" href="filtri-core.css">
+<style>
+  /* Stili locali per schemi elettrici e visualizzazioni prerequisiti (prefisso .pre-) */
+  .pre-behav-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0 14px}
+  .pre-behav-pill{background:#f8fafb;border:1px solid #d9e3e8;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:12px}
+  .pre-behav-pill svg{width:92px;height:44px;flex:0 0 92px}
+  .pre-behav-pill strong{display:block;font-size:.86rem;color:#0f2b3a;margin-bottom:2px}
+  .pre-behav-pill span{display:block;font-size:.79rem;color:#475569;line-height:1.35}
+
+  .pre-cells-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 14px}
+  .pre-cell-card{background:#ffffff;border:1.5px solid #d9e3e8;border-radius:11px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+  .pre-cell-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pre-cell-head h3{margin:0;font-size:.96rem;color:#0f2b3a}
+  .pre-badge{font-size:.73rem;font-weight:700;padding:2px 8px;border-radius:99px}
+  .pre-badge.lp{background:#e6f5f3;color:#065f58}
+  .pre-badge.hp{background:#eef6fb;color:#126aab}
+  .pre-cell-svg{width:100%;height:auto;display:block;background:#f8fafb;border:1px solid #e2e8f0;border-radius:8px;padding:4px 2px}
+  .pre-cell-meta{display:grid;grid-template-columns:1.35fr 1fr;gap:6px 10px;font-size:.81rem;color:#334155;background:#f8fafb;border-radius:8px;padding:7px 9px;border:1px solid #edf2f7}
+  .pre-cell-meta div strong{color:#0f172a}
+  .pre-cell-slope{font-size:.78rem;color:#475569;display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #e2e8f0;padding-top:6px}
+
+  .pre-warn-flex{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;align-items:center}
+  .pre-warn-svg{background:#fff;border:1px solid #f1d4b8;border-radius:8px;padding:6px}
+  .pre-warn-svg svg{width:100%;height:auto;display:block}
+
+  .pre-cmp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:12px 0 14px}
+  .pre-cmp-card{background:#f8fafb;border:1.5px solid #d9e3e8;border-radius:10px;padding:10px 12px}
+  .pre-cmp-card.warn-card{border-color:#e8c4a6;background:#fffaf5}
+  .pre-cmp-card.ok-card{border-color:#bfe3df;background:#f4fbfa}
+  .pre-cmp-card h4{margin:0 0 6px;font-size:.9rem;display:flex;justify-content:space-between;align-items:center}
+  .pre-cmp-card.warn-card h4{color:#9a4410}
+  .pre-cmp-card.ok-card h4{color:#065f58}
+  .pre-cmp-card svg{width:100%;height:auto;display:block;background:#fff;border:1px solid #e2e8f0;border-radius:7px}
+  .pre-cmp-card p{margin:6px 0 0;font-size:.8rem;color:#475569;line-height:1.35}
+
+  .pre-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}
+  .pre-tab{appearance:none;background:#f8fafb;border:1.5px solid #cbd5e1;border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;transition:all .15s ease;display:flex;align-items:center;gap:9px;font-family:inherit}
+  .pre-tab:hover{border-color:#087f76;background:#f0faf8}
+  .pre-tab.active{background:#e6f5f3;border-color:#087f76;box-shadow:0 0 0 2px rgba(8,127,118,.15)}
+  .pre-tab svg{width:40px;height:26px;flex:0 0 40px}
+  .pre-tab strong{display:block;font-size:.87rem;color:#0f172a;line-height:1.15}
+  .pre-tab small{display:block;font-size:.75rem;color:#475569;margin-top:2px}
+  .pre-tab.active strong{color:#065f58}
+
+  .pre-schem-box{background:#ffffff;border:1.5px solid #cfe3e1;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .pre-schem-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+  .pre-schem-head strong{font-size:.94rem;color:#065f58}
+  .pre-schem-badge{font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef6fb;color:#126aab}
+  .pre-schem-badge.alert{background:#fff1e6;color:#b65a19}
+  .pre-schem-badge.good{background:#e6f5f3;color:#065f58}
+  .pre-schem-svg{width:100%;height:auto;display:block;max-height:215px}
+  .pre-schem-eq{margin:8px 0 8px;padding:7px 10px;background:#f8fafb;border-radius:8px;border:1px solid #e2e8f0;font-size:.9rem;text-align:center}
+  .pre-behav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pre-behav-item{background:#f8fafb;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px;font-size:.77rem;line-height:1.3;color:#334155}
+  .pre-behav-item b{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.03em;color:#087f76;margin-bottom:2px}
+
+  .pre-quiz-vis{display:none;margin-top:10px;background:#fff;border:1px solid #d9e3e8;border-radius:8px;padding:8px 10px;max-width:420px}
+  .pre-quiz-vis svg{width:100%;height:auto;display:block}
+
+  @media (max-width:860px){
+    .pre-behav-bar,.pre-cells-grid,.pre-warn-flex,.pre-cmp-grid,.pre-tabs,.pre-behav-grid{grid-template-columns:1fr}
+  }
+</style>
 </head><body>
 <div id="f-header"></div>
 <main class="f-wrap">
   <div class="prereq-bar"><strong>Prerequisiti consigliati:</strong> <a href="buffer-reazione-negativa.html">Buffer (inseguitore di tensione)</a> · <a href="diagrammi-di-bode-collaudo.html">Diagrammi di Bode</a> · Prossima tappa: <a href="filtri-lc-rlc.html">UdA 3.1.1 Circuiti LC e RLC →</a></div>
 
+  <!-- SEZIONE 1: I 4 FILTRI DEL 1° ORDINE IN CHIAVE VISIVA -->
   <section class="panel">
     <h2>I quattro filtri passivi del 1° ordine (RC, CR, LR, RL)</h2>
-    <p>Ogni cella del 1° ordine presenta un unico elemento reattivo (condensatore <em>C</em> o induttore <em>L</em>) e una resistenza <em>R</em>, quindi un solo polo reale alla pulsazione di taglio <em>ω</em><sub>t</sub> = 1/<em>τ</em> (<em>f</em><sub>t</sub> = <em>ω</em><sub>t</sub> / 2π).</p>
-    <div class="tbl-wrap"><table>
-      <thead><tr><th>Filtro</th><th>Funzione di trasferimento <em>H(s)</em></th><th>Costante <em>τ</em></th><th>Frequenza di taglio <em>f</em><sub>t</sub></th><th>Pendenza fuori banda</th></tr></thead>
-      <tbody>
-        <tr><td>Passa-Basso <strong>RC</strong></td><td>1 / (1 + <em>sRC</em>)</td><td><em>RC</em></td><td>1 / (2π<em>RC</em>)</td><td>−20 dB/dec per <em>f</em> ≫ <em>f</em><sub>t</sub></td></tr>
-        <tr><td>Passa-Alto <strong>CR</strong></td><td><em>sRC</em> / (1 + <em>sRC</em>)</td><td><em>RC</em></td><td>1 / (2π<em>RC</em>)</td><td>+20 dB/dec per <em>f</em> ≪ <em>f</em><sub>t</sub></td></tr>
-        <tr><td>Passa-Basso <strong>LR</strong></td><td>1 / (1 + <em>sL</em>/<em>R</em>)</td><td><em>L</em>/<em>R</em></td><td><em>R</em> / (2π<em>L</em>)</td><td>−20 dB/dec per <em>f</em> ≫ <em>f</em><sub>t</sub></td></tr>
-        <tr><td>Passa-Alto <strong>RL</strong></td><td>(<em>sL</em>/<em>R</em>) / (1 + <em>sL</em>/<em>R</em>)</td><td><em>L</em>/<em>R</em></td><td><em>R</em> / (2π<em>L</em>)</td><td>+20 dB/dec per <em>f</em> ≪ <em>f</em><sub>t</sub></td></tr>
-      </tbody>
-    </table></div>
-    <div class="callout warn"><strong>Errore frequente — rapporto normalizzato:</strong> il fattore 2π si semplifica nel rapporto <em>ω</em>/<em>ω</em><sub>t</sub> = <em>f</em>/<em>f</em><sub>t</sub>. Non mescolare mai <em>ω</em> (rad/s) con <em>f</em><sub>t</sub> (Hz)! Per esempio, con <em>f</em> = 1000 Hz e <em>f</em><sub>t</sub> = 100 Hz il rapporto è semplicemente 10 (1 decade sopra il taglio, modulo ≈ −20 dB).</div>
+    <p>Ogni cella del 1° ordine contiene un solo elemento reattivo (<em>C</em> oppure <em>L</em>) e una resistenza <em>R</em>, generando un unico polo reale alla frequenza di taglio <strong><em>f</em><sub>t</sub> = 1 / (2π<em>τ</em>)</strong>. Per riconoscere a colpo d'occhio se un filtro è passa-basso o passa-alto, basta ricordare il comportamento limite di <em>C</em> e <em>L</em>:</p>
+
+    <!-- Promemoria visivo C e L agli estremi di frequenza -->
+    <div class="pre-behav-bar">
+      <div class="pre-behav-pill">
+        <svg viewBox="0 0 92 44" aria-label="Comportamento del condensatore">
+          <line x1="8" y1="22" x2="38" y2="22" stroke="#087f76" stroke-width="2.3"/>
+          <line x1="38" y1="9" x2="38" y2="35" stroke="#087f76" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="48" y1="9" x2="48" y2="35" stroke="#087f76" stroke-width="2.8" stroke-linecap="round"/>
+          <line x1="48" y1="22" x2="84" y2="22" stroke="#087f76" stroke-width="2.3"/>
+          <text x="43" y="42" font-size="9.5" font-weight="700" fill="#065f58" text-anchor="middle">X_C = 1/(ωC)</text>
+        </svg>
+        <div>
+          <strong>Condensatore C</strong>
+          <span><strong>DC (f → 0):</strong> circuito aperto (blocca)<br><strong>Alta freq. (f → ∞):</strong> cortocircuito (lascia passare)</span>
+        </div>
+      </div>
+      <div class="pre-behav-pill">
+        <svg viewBox="0 0 92 44" aria-label="Comportamento dell'induttore">
+          <line x1="8" y1="22" x2="22" y2="22" stroke="#126aab" stroke-width="2.3"/>
+          <path d="M22 22 a6 8 0 0 1 12 0 a6 8 0 0 1 12 0 a6 8 0 0 1 12 0 a6 8 0 0 1 12 0" fill="none" stroke="#126aab" stroke-width="2.3"/>
+          <line x1="70" y1="22" x2="84" y2="22" stroke="#126aab" stroke-width="2.3"/>
+          <text x="46" y="42" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle">X_L = ωL</text>
+        </svg>
+        <div>
+          <strong>Induttore L</strong>
+          <span><strong>DC (f → 0):</strong> cortocircuito (lascia passare)<br><strong>Alta freq. (f → ∞):</strong> circuito aperto (blocca)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Griglia 2x2 dei 4 filtri del 1° ordine con schema + Bode -->
+    <div class="pre-cells-grid">
+      <!-- 1. Passa-Basso RC -->
+      <article class="pre-cell-card">
+        <div class="pre-cell-head">
+          <h3>Passa-Basso RC</h3>
+          <span class="pre-badge lp">−20 dB/dec per f ≫ fₜ</span>
+        </div>
+        <svg class="pre-cell-svg" viewBox="0 0 296 116" aria-label="Schema e Bode del filtro passa-basso RC">
+          <!-- Schema -->
+          <rect x="103" y="34" width="44" height="52" rx="6" fill="rgba(8,127,118,0.08)" stroke="#087f76" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="28" y1="30" x2="48" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <rect x="48" y="22" width="38" height="16" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="67" y="16" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">R</text>
+          <line x1="86" y1="30" x2="164" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <line x1="28" y1="90" x2="164" y2="90" stroke="#1e293b" stroke-width="2"/>
+          <!-- C derivato -->
+          <line x1="118" y1="30" x2="118" y2="55" stroke="#087f76" stroke-width="2.2"/>
+          <line x1="107" y1="55" x2="129" y2="55" stroke="#087f76" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="107" y1="63" x2="129" y2="63" stroke="#087f76" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="118" y1="63" x2="118" y2="90" stroke="#087f76" stroke-width="2.2"/>
+          <text x="137" y="63" font-size="12" font-weight="700" fill="#065f58">C</text>
+          <circle cx="118" cy="30" r="3" fill="#087f76"/><circle cx="118" cy="90" r="3" fill="#1e293b"/>
+          <!-- GND -->
+          <line x1="118" y1="90" x2="118" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="109" y1="99" x2="127" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="113" y1="103" x2="123" y2="103" stroke="#1e293b" stroke-width="1.4"/>
+          <!-- Morsetti vi / vu -->
+          <circle cx="28" cy="30" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="28" cy="90" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="13" y="64" font-size="13" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <circle cx="164" cy="30" r="3.2" fill="#fff" stroke="#087f76" stroke-width="2"/>
+          <circle cx="164" cy="90" r="3.2" fill="#fff" stroke="#087f76" stroke-width="2"/>
+          <text x="179" y="64" font-size="13" font-weight="700" font-style="italic" fill="#087f76" text-anchor="middle">vᵤ</text>
+          <!-- Divisore + Mini Bode -->
+          <line x1="194" y1="12" x2="194" y2="104" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M208 16 V92 H288" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="208" y1="30" x2="246" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="30" x2="284" y2="86" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="38" x2="246" y2="92" stroke="#b65a19" stroke-width="1.1" stroke-dasharray="2 2"/>
+          <path d="M210 30 L234 30 Q246 31 254 44 L284 86" fill="none" stroke="#087f76" stroke-width="2.3"/>
+          <circle cx="246" cy="37" r="3" fill="#b65a19"/>
+          <text x="246" y="105" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ</text>
+          <text x="212" y="24" font-size="8.5" fill="#64748b">0 dB</text>
+          <text x="252" y="34" font-size="8.5" font-weight="700" fill="#b65a19">−3 dB</text>
+        </svg>
+        <div class="pre-cell-meta">
+          <div><em>H</em>(<em>s</em>) = <strong>1 / (1 + <em>sRC</em>)</strong></div>
+          <div><em>τ</em> = <strong><em>RC</em></strong></div>
+          <div><em>f</em><sub>t</sub> = <strong>1 / (2π<em>RC</em>)</strong></div>
+          <div>Fase a <em>f</em><sub>t</sub>: <strong>−45°</strong></div>
+        </div>
+        <div class="pre-cell-slope"><span>Uscita prelevata su <strong>C</strong></span><span>DC: passa · HF: C porta a massa</span></div>
+      </article>
+
+      <!-- 2. Passa-Alto CR -->
+      <article class="pre-cell-card">
+        <div class="pre-cell-head">
+          <h3>Passa-Alto CR</h3>
+          <span class="pre-badge hp">+20 dB/dec per f ≪ fₜ</span>
+        </div>
+        <svg class="pre-cell-svg" viewBox="0 0 296 116" aria-label="Schema e Bode del filtro passa-alto CR">
+          <!-- Schema -->
+          <rect x="103" y="34" width="44" height="52" rx="6" fill="rgba(18,106,171,0.08)" stroke="#126aab" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="28" y1="30" x2="62" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <line x1="62" y1="19" x2="62" y2="41" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+          <line x1="70" y1="19" x2="70" y2="41" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round"/>
+          <text x="66" y="14" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">C</text>
+          <line x1="70" y1="30" x2="164" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <line x1="28" y1="90" x2="164" y2="90" stroke="#1e293b" stroke-width="2"/>
+          <!-- R derivato -->
+          <line x1="118" y1="30" x2="118" y2="42" stroke="#126aab" stroke-width="2.2"/>
+          <rect x="110" y="42" width="16" height="36" rx="2" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+          <line x1="118" y1="78" x2="118" y2="90" stroke="#126aab" stroke-width="2.2"/>
+          <text x="137" y="63" font-size="12" font-weight="700" fill="#126aab">R</text>
+          <circle cx="118" cy="30" r="3" fill="#126aab"/><circle cx="118" cy="90" r="3" fill="#1e293b"/>
+          <!-- GND -->
+          <line x1="118" y1="90" x2="118" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="109" y1="99" x2="127" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="113" y1="103" x2="123" y2="103" stroke="#1e293b" stroke-width="1.4"/>
+          <!-- Morsetti -->
+          <circle cx="28" cy="30" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="28" cy="90" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="13" y="64" font-size="13" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <circle cx="164" cy="30" r="3.2" fill="#fff" stroke="#126aab" stroke-width="2"/>
+          <circle cx="164" cy="90" r="3.2" fill="#fff" stroke="#126aab" stroke-width="2"/>
+          <text x="179" y="64" font-size="13" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+          <!-- Divisore + Mini Bode -->
+          <line x1="194" y1="12" x2="194" y2="104" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M208 16 V92 H288" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="210" y1="86" x2="246" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="30" x2="286" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="38" x2="246" y2="92" stroke="#b65a19" stroke-width="1.1" stroke-dasharray="2 2"/>
+          <path d="M210 86 L238 44 Q246 31 258 30 L284 30" fill="none" stroke="#126aab" stroke-width="2.3"/>
+          <circle cx="246" cy="37" r="3" fill="#b65a19"/>
+          <text x="246" y="105" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ</text>
+          <text x="284" y="24" font-size="8.5" fill="#64748b" text-anchor="end">0 dB</text>
+          <text x="241" y="34" font-size="8.5" font-weight="700" fill="#b65a19" text-anchor="end">−3 dB</text>
+        </svg>
+        <div class="pre-cell-meta">
+          <div><em>H</em>(<em>s</em>) = <strong><em>sRC</em> / (1 + <em>sRC</em>)</strong></div>
+          <div><em>τ</em> = <strong><em>RC</em></strong></div>
+          <div><em>f</em><sub>t</sub> = <strong>1 / (2π<em>RC</em>)</strong></div>
+          <div>Fase a <em>f</em><sub>t</sub>: <strong>+45°</strong></div>
+        </div>
+        <div class="pre-cell-slope"><span>Uscita prelevata su <strong>R</strong></span><span>DC: C blocca · HF: passa</span></div>
+      </article>
+
+      <!-- 3. Passa-Basso LR -->
+      <article class="pre-cell-card">
+        <div class="pre-cell-head">
+          <h3>Passa-Basso LR</h3>
+          <span class="pre-badge lp">−20 dB/dec per f ≫ fₜ</span>
+        </div>
+        <svg class="pre-cell-svg" viewBox="0 0 296 116" aria-label="Schema e Bode del filtro passa-basso LR">
+          <!-- Schema -->
+          <rect x="103" y="34" width="44" height="52" rx="6" fill="rgba(8,127,118,0.08)" stroke="#087f76" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="28" y1="30" x2="46" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <path d="M46 30 a5 7 0 0 1 10 0 a5 7 0 0 1 10 0 a5 7 0 0 1 10 0 a5 7 0 0 1 10 0" fill="none" stroke="#1e293b" stroke-width="2"/>
+          <text x="66" y="16" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">L</text>
+          <line x1="86" y1="30" x2="164" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <line x1="28" y1="90" x2="164" y2="90" stroke="#1e293b" stroke-width="2"/>
+          <!-- R derivato -->
+          <line x1="118" y1="30" x2="118" y2="42" stroke="#087f76" stroke-width="2.2"/>
+          <rect x="110" y="42" width="16" height="36" rx="2" fill="#fff" stroke="#087f76" stroke-width="2.2"/>
+          <line x1="118" y1="78" x2="118" y2="90" stroke="#087f76" stroke-width="2.2"/>
+          <text x="137" y="63" font-size="12" font-weight="700" fill="#065f58">R</text>
+          <circle cx="118" cy="30" r="3" fill="#087f76"/><circle cx="118" cy="90" r="3" fill="#1e293b"/>
+          <!-- GND -->
+          <line x1="118" y1="90" x2="118" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="109" y1="99" x2="127" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="113" y1="103" x2="123" y2="103" stroke="#1e293b" stroke-width="1.4"/>
+          <!-- Morsetti -->
+          <circle cx="28" cy="30" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="28" cy="90" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="13" y="64" font-size="13" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <circle cx="164" cy="30" r="3.2" fill="#fff" stroke="#087f76" stroke-width="2"/>
+          <circle cx="164" cy="90" r="3.2" fill="#fff" stroke="#087f76" stroke-width="2"/>
+          <text x="179" y="64" font-size="13" font-weight="700" font-style="italic" fill="#087f76" text-anchor="middle">vᵤ</text>
+          <!-- Divisore + Mini Bode -->
+          <line x1="194" y1="12" x2="194" y2="104" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M208 16 V92 H288" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="208" y1="30" x2="246" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="30" x2="284" y2="86" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="38" x2="246" y2="92" stroke="#b65a19" stroke-width="1.1" stroke-dasharray="2 2"/>
+          <path d="M210 30 L234 30 Q246 31 254 44 L284 86" fill="none" stroke="#087f76" stroke-width="2.3"/>
+          <circle cx="246" cy="37" r="3" fill="#b65a19"/>
+          <text x="246" y="105" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ</text>
+          <text x="212" y="24" font-size="8.5" fill="#64748b">0 dB</text>
+          <text x="252" y="34" font-size="8.5" font-weight="700" fill="#b65a19">−3 dB</text>
+        </svg>
+        <div class="pre-cell-meta">
+          <div><em>H</em>(<em>s</em>) = <strong>1 / (1 + <em>sL</em>/<em>R</em>)</strong></div>
+          <div><em>τ</em> = <strong><em>L</em> / <em>R</em></strong></div>
+          <div><em>f</em><sub>t</sub> = <strong><em>R</em> / (2π<em>L</em>)</strong></div>
+          <div>Fase a <em>f</em><sub>t</sub>: <strong>−45°</strong></div>
+        </div>
+        <div class="pre-cell-slope"><span>Uscita prelevata su <strong>R</strong></span><span>DC: L è un corto · HF: L blocca</span></div>
+      </article>
+
+      <!-- 4. Passa-Alto RL -->
+      <article class="pre-cell-card">
+        <div class="pre-cell-head">
+          <h3>Passa-Alto RL</h3>
+          <span class="pre-badge hp">+20 dB/dec per f ≪ fₜ</span>
+        </div>
+        <svg class="pre-cell-svg" viewBox="0 0 296 116" aria-label="Schema e Bode del filtro passa-alto RL">
+          <!-- Schema -->
+          <rect x="103" y="34" width="44" height="52" rx="6" fill="rgba(18,106,171,0.08)" stroke="#126aab" stroke-width="1" stroke-dasharray="3 2"/>
+          <line x1="28" y1="30" x2="48" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <rect x="48" y="22" width="38" height="16" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="67" y="16" font-size="11.5" font-weight="700" fill="#0f172a" text-anchor="middle">R</text>
+          <line x1="86" y1="30" x2="164" y2="30" stroke="#1e293b" stroke-width="2"/>
+          <line x1="28" y1="90" x2="164" y2="90" stroke="#1e293b" stroke-width="2"/>
+          <!-- L derivato -->
+          <line x1="118" y1="30" x2="118" y2="40" stroke="#126aab" stroke-width="2.2"/>
+          <path d="M118 40 a7 5 0 0 1 0 10 a7 5 0 0 1 0 10 a7 5 0 0 1 0 10 a7 5 0 0 1 0 10" fill="none" stroke="#126aab" stroke-width="2.2"/>
+          <line x1="118" y1="80" x2="118" y2="90" stroke="#126aab" stroke-width="2.2"/>
+          <text x="137" y="63" font-size="12" font-weight="700" fill="#126aab">L</text>
+          <circle cx="118" cy="30" r="3" fill="#126aab"/><circle cx="118" cy="90" r="3" fill="#1e293b"/>
+          <!-- GND -->
+          <line x1="118" y1="90" x2="118" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="109" y1="99" x2="127" y2="99" stroke="#1e293b" stroke-width="1.6"/>
+          <line x1="113" y1="103" x2="123" y2="103" stroke="#1e293b" stroke-width="1.4"/>
+          <!-- Morsetti -->
+          <circle cx="28" cy="30" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="28" cy="90" r="3.2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="13" y="64" font-size="13" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <circle cx="164" cy="30" r="3.2" fill="#fff" stroke="#126aab" stroke-width="2"/>
+          <circle cx="164" cy="90" r="3.2" fill="#fff" stroke="#126aab" stroke-width="2"/>
+          <text x="179" y="64" font-size="13" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+          <!-- Divisore + Mini Bode -->
+          <line x1="194" y1="12" x2="194" y2="104" stroke="#e2e8f0" stroke-width="1.2"/>
+          <path d="M208 16 V92 H288" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <line x1="210" y1="86" x2="246" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="30" x2="286" y2="30" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="246" y1="38" x2="246" y2="92" stroke="#b65a19" stroke-width="1.1" stroke-dasharray="2 2"/>
+          <path d="M210 86 L238 44 Q246 31 258 30 L284 30" fill="none" stroke="#126aab" stroke-width="2.3"/>
+          <circle cx="246" cy="37" r="3" fill="#b65a19"/>
+          <text x="246" y="105" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ</text>
+          <text x="284" y="24" font-size="8.5" fill="#64748b" text-anchor="end">0 dB</text>
+          <text x="241" y="34" font-size="8.5" font-weight="700" fill="#b65a19" text-anchor="end">−3 dB</text>
+        </svg>
+        <div class="pre-cell-meta">
+          <div><em>H</em>(<em>s</em>) = <strong>(<em>sL</em>/<em>R</em>) / (1 + <em>sL</em>/<em>R</em>)</strong></div>
+          <div><em>τ</em> = <strong><em>L</em> / <em>R</em></strong></div>
+          <div><em>f</em><sub>t</sub> = <strong><em>R</em> / (2π<em>L</em>)</strong></div>
+          <div>Fase a <em>f</em><sub>t</sub>: <strong>+45°</strong></div>
+        </div>
+        <div class="pre-cell-slope"><span>Uscita prelevata su <strong>L</strong></span><span>DC: L porta a massa · HF: passa</span></div>
+      </article>
+    </div>
+
+    <!-- Box avvertenza con righello visivo a decadi -->
+    <div class="callout warn">
+      <div class="pre-warn-flex">
+        <div>
+          <strong>Errore frequente — rapporto normalizzato:</strong> il fattore 2π si semplifica nel rapporto <strong><em>ω</em>/<em>ω</em><sub>t</sub> = <em>f</em>/<em>f</em><sub>t</sub></strong>. Non mescolare mai <em>ω</em> (rad/s) con <em>f</em><sub>t</sub> (Hz)!<br>
+          Per esempio, con <em>f</em> = 1000 Hz e <em>f</em><sub>t</sub> = 100 Hz il rapporto è semplicemente <strong>10</strong> (1 decade sopra il taglio): in un passa-basso del 1° ordine il modulo scende a <strong>≈ −20 dB</strong> e la fase a <strong>−84,3°</strong>.
+        </div>
+        <div class="pre-warn-svg">
+          <svg viewBox="0 0 290 124" aria-label="Scala a decadi normalizzata per filtro del 1° ordine">
+            <!-- Assi -->
+            <path d="M36 14 V96 H278" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+            <!-- Asintoto -->
+            <path d="M36 26 H156 L268 95" fill="none" stroke="#cbd5e1" stroke-width="1.4" stroke-dasharray="4 3"/>
+            <!-- Linee verticali decadi -->
+            <line x1="76" y1="26" x2="76" y2="96" stroke="#cbd5e1" stroke-width="1.1" stroke-dasharray="2 2"/>
+            <line x1="156" y1="34" x2="156" y2="96" stroke="#b65a19" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <line x1="236" y1="76" x2="236" y2="96" stroke="#087f76" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <!-- Curva reale 1° ordine -->
+            <path d="M38 26 L108 27 Q142 29 156 34 Q176 41 196 52 L236 76 L268 95" fill="none" stroke="#087f76" stroke-width="2.4"/>
+            <!-- Punti chiave -->
+            <circle cx="76" cy="26.5" r="3" fill="#64748b"/>
+            <circle cx="156" cy="34" r="3.5" fill="#b65a19"/>
+            <circle cx="236" cy="76" r="3.5" fill="#087f76"/>
+            <!-- Etichette Y -->
+            <text x="32" y="29" font-size="8.5" fill="#64748b" text-anchor="end">0 dB</text>
+            <text x="32" y="79" font-size="8.5" fill="#087f76" font-weight="700" text-anchor="end">−20</text>
+            <line x1="36" y1="76" x2="236" y2="76" stroke="#087f76" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>
+            <!-- Annotazione 1 decade -->
+            <path d="M160 56 H232" stroke="#b65a19" stroke-width="1.4"/>
+            <polygon points="157,56 163,53 163,59" fill="#b65a19"/>
+            <polygon points="235,56 229,53 229,59" fill="#b65a19"/>
+            <rect x="171" y="47" width="50" height="16" rx="4" fill="#fff4eb"/>
+            <text x="196" y="58" font-size="8.5" font-weight="700" fill="#b65a19" text-anchor="middle">×10 (1 dec)</text>
+            <!-- Etichette punti -->
+            <text x="156" y="24" font-size="8.5" font-weight="700" fill="#b65a19" text-anchor="middle">−3 dB (−45°)</text>
+            <text x="236" y="70" font-size="8.5" font-weight="700" fill="#065f58" text-anchor="middle">−20 dB</text>
+            <!-- Etichette asse X -->
+            <text x="76" y="110" font-size="9" fill="#64748b" text-anchor="middle">0,1 fₜ</text>
+            <text x="156" y="110" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ</text>
+            <text x="236" y="110" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="middle">10 fₜ</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
     <div class="pdf-card">
       <div class="pdf-meta"><strong>Dispensa di riferimento · Lezione 13</strong><div class="muted"><code>Lezione_13___Filtri.pdf</code> · 8 pagine</div></div>
       <div class="pdf-actions"><a href="Lezione_13___Filtri.pdf" target="_blank" rel="noopener">Apri PDF ↗</a><a class="alt" href="Lezione_13___Filtri.pdf" download="Lezione_13___Filtri.pdf">Scarica</a></div>
     </div>
   </section>
 
+  <!-- SEZIONE 2: CONFRONTO CARICO VS BUFFER + SIMULATORE CON SCHEMA DINAMICO -->
   <section class="panel">
     <h2>Passa-banda RC passivo vs cascata disaccoppiata con Buffer</h2>
-    <p>Collegando in cascata un passa-alto <em>C</em><sub>1</sub>–<em>R</em><sub>1</sub> e un passa-basso <em>R</em><sub>2</sub>–<em>C</em><sub>2</sub> <strong>senza buffer</strong>, il secondo stadio carica il primo. Il partitore caricato introduce un termine misto <em>sR</em><sub>1</sub><em>C</em><sub>2</sub> al denominatore:</p>
+    <p>Collegando in cascata un passa-alto <em>C</em><sub>1</sub>–<em>R</em><sub>1</sub> e un passa-basso <em>R</em><sub>2</sub>–<em>C</em><sub>2</sub> <strong>senza buffer</strong>, il secondo stadio assorbe corrente dal primo. Questo <em>effetto di carico</em> introduce un termine misto <strong><em>sR</em><sub>1</sub><em>C</em><sub>2</sub></strong> al denominatore:</p>
     <div class="eq"><em>H</em><sub>passivo</sub>(<em>s</em>) = <span class="frac"><span><em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span><span>1 + <em>s</em>(<em>R</em><sub>1</sub><em>C</em><sub>1</sub> + <em>R</em><sub>2</sub><em>C</em><sub>2</sub> + <strong><em>R</em><sub>1</sub><em>C</em><sub>2</sub></strong>) + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>C</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>2</sub></span></span></div>
-    <p>Solo se <strong><em>R</em><sub>2</sub> ≥ 10<em>R</em><sub>1</sub></strong> (oppure interponendo un <a href="buffer-reazione-negativa.html">Buffer Op-Amp</a> che garantisce <em>Z</em><sub>in</sub>→∞ e <em>Z</em><sub>out</sub>→0) si annulla l'effetto di carico e vale la scomposizione esatta <em>H</em><sub>BP</sub>(<em>s</em>) = <em>H</em><sub>CR</sub>(<em>s</em>) · <em>H</em><sub>RC</sub>(<em>s</em>).</p>
-    <div class="f-grid-sim" style="margin-top:10px">
+
+    <!-- Confronto visuale diretto: Cascata caricata vs Cascata con Buffer -->
+    <div class="pre-cmp-grid">
+      <div class="pre-cmp-card warn-card">
+        <h4>Cascata diretta (senza Buffer) <span style="font-size:.73rem;font-weight:600">i_carico ≠ 0</span></h4>
+        <svg viewBox="0 0 320 118" aria-label="Cascata CR più RC con effetto di carico">
+          <!-- Filo ingresso e uscita -->
+          <line x1="20" y1="36" x2="46" y2="36" stroke="#1e293b" stroke-width="2"/>
+          <!-- C1 -->
+          <line x1="46" y1="25" x2="46" y2="47" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="54" y1="25" x2="54" y2="47" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="50" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+          <!-- Nodo intermedio -> R2 con freccia di carico -->
+          <line x1="54" y1="36" x2="96" y2="36" stroke="#1e293b" stroke-width="2"/>
+          <line x1="96" y1="36" x2="180" y2="36" stroke="#b65a19" stroke-width="2.4"/>
+          <!-- Freccia corrente di carico -->
+          <path d="M112 24 H158" stroke="#b65a19" stroke-width="1.8"/>
+          <polygon points="163,24 155,20 155,28" fill="#b65a19"/>
+          <text x="137" y="17" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">i_carico ≠ 0</text>
+          <!-- R1 verso massa -->
+          <line x1="96" y1="36" x2="96" y2="49" stroke="#1e293b" stroke-width="2"/>
+          <rect x="89" y="49" width="14" height="32" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <line x1="96" y1="81" x2="96" y2="96" stroke="#1e293b" stroke-width="2"/>
+          <text x="77" y="69" font-size="11" font-weight="700" fill="#0f172a" text-anchor="end">R₁</text>
+          <!-- R2 serie -->
+          <rect x="180" y="29" width="34" height="14" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="197" y="22" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">R₂</text>
+          <line x1="214" y1="36" x2="294" y2="36" stroke="#126aab" stroke-width="2"/>
+          <!-- C2 verso massa -->
+          <line x1="252" y1="36" x2="252" y2="61" stroke="#126aab" stroke-width="2"/>
+          <line x1="242" y1="61" x2="262" y2="61" stroke="#126aab" stroke-width="2.5"/>
+          <line x1="242" y1="69" x2="262" y2="69" stroke="#126aab" stroke-width="2.5"/>
+          <line x1="252" y1="69" x2="252" y2="96" stroke="#126aab" stroke-width="2"/>
+          <text x="270" y="69" font-size="11" font-weight="700" fill="#126aab">C₂</text>
+          <!-- Massa comune -->
+          <line x1="20" y1="96" x2="294" y2="96" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="96" cy="36" r="3.2" fill="#b65a19"/><circle cx="96" cy="96" r="3" fill="#1e293b"/>
+          <circle cx="252" cy="36" r="3.2" fill="#126aab"/><circle cx="252" cy="96" r="3" fill="#1e293b"/>
+          <text x="12" y="70" font-size="12" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <text x="307" y="70" font-size="12" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>
+          <text x="140" y="111" font-size="9.2" fill="#9a4410" text-anchor="middle">Il 2° stadio carica il 1° (attenuazione extra in banda)</text>
+        </svg>
+        <p>Solo se <strong><em>R</em><sub>2</sub> ≥ 10<em>R</em><sub>1</sub></strong> la corrente drenata dal 2° stadio diventa trascurabile.</p>
+      </div>
+
+      <div class="pre-cmp-card ok-card">
+        <h4>Cascata disaccoppiata con Buffer <span style="font-size:.73rem;font-weight:600">Z_in → ∞</span></h4>
+        <svg viewBox="0 0 320 118" aria-label="Cascata CR più RC disaccoppiata con Buffer Op-Amp">
+          <line x1="20" y1="36" x2="42" y2="36" stroke="#1e293b" stroke-width="2"/>
+          <!-- C1 -->
+          <line x1="42" y1="25" x2="42" y2="47" stroke="#1e293b" stroke-width="2.5"/>
+          <line x1="50" y1="25" x2="50" y2="47" stroke="#1e293b" stroke-width="2.5"/>
+          <text x="46" y="19" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+          <line x1="50" y1="36" x2="112" y2="36" stroke="#1e293b" stroke-width="2"/>
+          <!-- R1 -->
+          <line x1="80" y1="36" x2="80" y2="49" stroke="#1e293b" stroke-width="2"/>
+          <rect x="73" y="49" width="14" height="32" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <line x1="80" y1="81" x2="80" y2="96" stroke="#1e293b" stroke-width="2"/>
+          <text x="64" y="69" font-size="11" font-weight="700" fill="#0f172a" text-anchor="end">R₁</text>
+          <!-- Buffer Op-Amp -->
+          <polygon points="112,24 112,68 154,46" fill="#e6f5f3" stroke="#087f76" stroke-width="2.2" stroke-linejoin="round"/>
+          <text x="119" y="40" font-size="11" font-weight="700" fill="#065f58">+</text>
+          <text x="119" y="59" font-size="11" font-weight="700" fill="#065f58">−</text>
+          <!-- Retroazione unitaria -->
+          <path d="M154 46 H166 V76 H102 V56 H112" fill="none" stroke="#087f76" stroke-width="1.8"/>
+          <circle cx="166" cy="46" r="2.8" fill="#087f76"/>
+          <text x="98" y="26" font-size="8.8" font-weight="700" fill="#087f76" text-anchor="middle">i_in ≈ 0</text>
+          <!-- R2 -->
+          <line x1="166" y1="46" x2="184" y2="46" stroke="#087f76" stroke-width="2"/>
+          <rect x="184" y="39" width="34" height="14" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2"/>
+          <text x="201" y="32" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">R₂</text>
+          <line x1="218" y1="46" x2="294" y2="46" stroke="#087f76" stroke-width="2"/>
+          <!-- C2 -->
+          <line x1="254" y1="46" x2="254" y2="66" stroke="#087f76" stroke-width="2"/>
+          <line x1="244" y1="66" x2="264" y2="66" stroke="#087f76" stroke-width="2.5"/>
+          <line x1="244" y1="74" x2="264" y2="74" stroke="#087f76" stroke-width="2.5"/>
+          <line x1="254" y1="74" x2="254" y2="96" stroke="#087f76" stroke-width="2"/>
+          <text x="272" y="74" font-size="11" font-weight="700" fill="#087f76">C₂</text>
+          <!-- Massa -->
+          <line x1="20" y1="96" x2="294" y2="96" stroke="#1e293b" stroke-width="2"/>
+          <circle cx="80" cy="36" r="3" fill="#1e293b"/><circle cx="80" cy="96" r="3" fill="#1e293b"/>
+          <circle cx="254" cy="46" r="3" fill="#087f76"/><circle cx="254" cy="96" r="3" fill="#1e293b"/>
+          <text x="12" y="70" font-size="12" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+          <text x="307" y="74" font-size="12" font-weight="700" font-style="italic" fill="#087f76" text-anchor="middle">vᵤ</text>
+          <text x="160" y="111" font-size="9.2" fill="#065f58" text-anchor="middle">Stadi isolati: H_BP(s) = H_CR(s) · H_RC(s) esatto</text>
+        </svg>
+        <p>Un <a href="buffer-reazione-negativa.html">Buffer Op-Amp</a> garantisce <em>Z</em><sub>in</sub>→∞ e <em>Z</em><sub>out</sub>→0 annullando il termine <em>sR</em><sub>1</sub><em>C</em><sub>2</sub>.</p>
+      </div>
+    </div>
+
+    <!-- Selettore visuale a 3 schede per il simulatore -->
+    <div class="pre-tabs" role="tablist" aria-label="Topologia del simulatore">
+      <button type="button" class="pre-tab active" data-typ="rc" role="tab" aria-selected="true">
+        <svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 7 H18 Q23 7 27 13 L37 23" fill="none" stroke="#087f76" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Passa-Basso RC</strong><small>1° ordine · vᵤ su C₁</small></div>
+      </button>
+      <button type="button" class="pre-tab" data-typ="cr" role="tab" aria-selected="false">
+        <svg viewBox="0 0 40 26" aria-hidden="true"><path d="M3 23 L13 13 Q17 7 22 7 H38" fill="none" stroke="#126aab" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <div><strong>Passa-Alto CR</strong><small>1° ordine · vᵤ su R₁</small></div>
+      </button>
+      <button type="button" class="pre-tab" data-typ="bp" role="tab" aria-selected="false">
+        <svg viewBox="0 0 40 26" aria-hidden="true">
+          <path d="M2 23 L12 9 Q20 6 28 9 L38 23" fill="none" stroke="#087f76" stroke-width="1.8" stroke-dasharray="3 2"/>
+          <path d="M2 24 L13 14 Q20 11 27 14 L38 24" fill="none" stroke="#126aab" stroke-width="2.3"/>
+        </svg>
+        <div><strong>Passa-Banda CR + RC</strong><small>Confronto effetto carico</small></div>
+      </button>
+    </div>
+
+    <div class="f-grid-sim">
+      <!-- Colonna sinistra: slider e metriche -->
       <div>
-        <div class="ctrl"><label>Topologia</label><select id="preType"><option value="rc">Passa-Basso RC</option><option value="cr">Passa-Alto CR</option><option value="bp">Passa-Banda CR+RC (confronto carico)</option></select></div>
         <div class="ctrl"><label>R₁ <output id="preR1v"></output></label><input id="preR1" type="range" min="100" max="50000" step="100" value="10000"></div>
         <div class="ctrl"><label>C₁ <output id="preC1v"></output></label><input id="preC1" type="range" min="1" max="500" step="1" value="100"></div>
         <div id="preBPBox" style="display:none">
@@ -41,15 +491,32 @@
           <div class="ctrl"><label>C₂ <output id="preC2v"></output></label><input id="preC2" type="range" min="1" max="200" step="1" value="10"></div>
         </div>
         <div class="metrics" id="preMetrics"></div>
+        <div class="callout" id="preTip" style="margin-top:10px;font-size:.84rem"></div>
       </div>
+
+      <!-- Colonna destra: schema dinamico + diagrammi di Bode -->
       <div>
-        <div class="legend"><span><i class="sw" style="border-color:#126aab"></i>Risposta effettiva |H| [dB]</span><span id="preLeg2" style="display:none"><i class="sw dash" style="border-color:#087f76"></i>Cascata ideale con Buffer</span></div>
+        <div class="pre-schem-box">
+          <div class="pre-schem-head">
+            <strong id="preSchemTitle">Schema attivo</strong>
+            <span class="pre-schem-badge" id="preSchemBadge">1° ordine</span>
+          </div>
+          <svg id="preSchematic" class="pre-schem-svg" viewBox="0 0 540 200" role="img" aria-label="Schema elettrico dinamico del filtro selezionato"></svg>
+          <div class="pre-schem-eq" id="preSchemEq"></div>
+          <div class="pre-behav-grid" id="preBehavior"></div>
+        </div>
+
+        <div class="legend">
+          <span><i class="sw" style="border-color:#126aab"></i>Risposta effettiva |H| [dB]</span>
+          <span id="preLeg2" style="display:none"><i class="sw dash" style="border-color:#087f76"></i>Cascata ideale con Buffer</span>
+        </div>
         <svg id="preMag" class="plot-svg"></svg>
         <svg id="prePh" class="plot-svg" style="margin-top:8px"></svg>
       </div>
     </div>
   </section>
 
+  <!-- SEZIONE 3: QUIZ CON RISCONTRO VISIVO -->
   <section class="panel no-print">
     <h2>Verifica rapida dei prerequisiti</h2>
     <div class="quiz-box">
@@ -59,51 +526,321 @@
       <label class="quiz-opt"><input type="radio" name="pq1" value="c"> −40 dB e −180°</label>
       <button onclick="chkQ('pq1','b','pq1f','A f/ft = 10 il modulo vale 1/√101 ≈ 0,1 (−20 dB) e la fase −arctan(10) ≈ −84,3°.')">Verifica</button>
       <div id="pq1f" class="quiz-fb"></div>
+      <div id="pq1vis" class="pre-quiz-vis">
+        <svg viewBox="0 0 360 112" aria-label="Lettura grafica della risposta a 5 kHz">
+          <path d="M40 14 V88 H340" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+          <path d="M40 24 H170 L325 88" fill="none" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <path d="M42 24 L125 25 Q156 27 170 32 Q196 42 225 53 L285 72 L325 87" fill="none" stroke="#087f76" stroke-width="2.4"/>
+          <line x1="170" y1="32" x2="170" y2="88" stroke="#b65a19" stroke-width="1.2" stroke-dasharray="3 2"/>
+          <line x1="285" y1="72" x2="285" y2="88" stroke="#087f76" stroke-width="1.3" stroke-dasharray="3 2"/>
+          <line x1="40" y1="72" x2="285" y2="72" stroke="#087f76" stroke-width="1" stroke-dasharray="2 3"/>
+          <circle cx="170" cy="32" r="3.5" fill="#b65a19"/>
+          <circle cx="285" cy="72" r="4" fill="#087f76"/>
+          <text x="35" y="27" font-size="9" fill="#64748b" text-anchor="end">0 dB</text>
+          <text x="35" y="75" font-size="9" font-weight="700" fill="#087f76" text-anchor="end">−20</text>
+          <text x="170" y="22" font-size="9" font-weight="700" fill="#b65a19" text-anchor="middle">−3 dB / −45°</text>
+          <text x="285" y="61" font-size="9.5" font-weight="700" fill="#065f58" text-anchor="middle">−20 dB / −84,3°</text>
+          <text x="170" y="102" font-size="9.5" font-weight="700" fill="#b65a19" text-anchor="middle">fₜ = 500 Hz</text>
+          <text x="285" y="102" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="middle">f = 5 kHz (10 fₜ)</text>
+        </svg>
+      </div>
     </div>
   </section>
+
   <div id="f-pager" class="pager no-print"></div>
 </main>
+
 <script src="filtri-core.js"></script>
 <script>
 FILTRI.mountChrome('pre');
-function chkQ(n,ok,fid,msg){
-  const el=document.querySelector(`input[name="${n}"]:checked`), fb=document.getElementById(fid);
-  if(!el){fb.className='quiz-fb ko';fb.textContent='Seleziona una risposta.';return;}
-  fb.className='quiz-fb '+(el.value===ok?'ok':'ko');
-  fb.textContent=(el.value===ok?'Corretto! ':'Riprova. ')+msg;
+
+let activeType = 'rc';
+
+function chkQ(n, ok, fid, msg){
+  const el = document.querySelector(`input[name="${n}"]:checked`), fb = document.getElementById(fid);
+  if(!el){ fb.className = 'quiz-fb ko'; fb.textContent = 'Seleziona una risposta.'; return; }
+  fb.className = 'quiz-fb ' + (el.value === ok ? 'ok' : 'ko');
+  fb.textContent = (el.value === ok ? 'Corretto! ' : 'Riprova. ') + msg;
+  const vis = document.getElementById(n + 'vis');
+  if(vis) vis.style.display = 'block';
 }
+
+/* --- Generatore dello schema elettrico SVG dinamico --- */
+function renderPreSchematic(typ, R1, C1, R2, C2){
+  const sR1 = FILTRI.fmtOhm(R1), sC1 = FILTRI.fmtCap(C1);
+  const sR2 = FILTRI.fmtOhm(R2), sC2 = FILTRI.fmtCap(C2);
+  const ratio = R2 / R1;
+
+  if(typ === 'rc'){
+    preSchemTitle.textContent = 'Passa-Basso RC (1° ordine) — uscita vᵤ su C₁';
+    preSchemBadge.className = 'pre-schem-badge good';
+    preSchemBadge.textContent = 'R₁ in serie · C₁ verso massa';
+    preSchemEq.innerHTML = '<em>H</em><sub>RC</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span>1</span><span>1 + <em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span></span>';
+    preBehavior.innerHTML = `
+      <div class="pre-behav-item"><b>DC (f → 0)</b>C₁ aperto ⇒ nessuna caduta su R₁ ⇒ vᵤ = vᵢ (0 dB)</div>
+      <div class="pre-behav-item"><b>Taglio (f = fₜ)</b>|X_C| = R₁ ⇒ |H| = −3 dB, fase = −45°</div>
+      <div class="pre-behav-item"><b>Alta freq. (f ≫ fₜ)</b>C₁ cortocircuita a massa ⇒ −20 dB/dec, fase → −90°</div>`;
+    preTip.innerHTML = '<strong>Prova sul simulatore:</strong> raddoppia <em>R</em><sub>1</sub> o <em>C</em><sub>1</sub> e osserva come la frequenza di taglio <em>f</em><sub>t</sub> si dimezza spostando la curva verso sinistra.';
+
+    preSchematic.innerHTML = `
+      <rect x="308" y="64" width="134" height="94" rx="8" fill="rgba(8,127,118,0.07)" stroke="#087f76" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <text x="375" y="153" font-size="9.5" font-weight="700" fill="#087f76" text-anchor="middle" letter-spacing="0.4">PRELIEVO USCITA vᵤ</text>
+      <!-- Filo superiore e R1 -->
+      <line x1="62" y1="58" x2="156" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <rect x="156" y="47" width="66" height="22" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <text x="189" y="24" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₁</text>
+      <text x="189" y="39" font-size="11.5" fill="#475569" text-anchor="middle">${sR1}</text>
+      <line x1="222" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <!-- C1 verso massa -->
+      <line x1="340" y1="58" x2="340" y2="105" stroke="#087f76" stroke-width="2.4"/>
+      <line x1="322" y1="105" x2="358" y2="105" stroke="#087f76" stroke-width="3" stroke-linecap="round"/>
+      <line x1="322" y1="116" x2="358" y2="116" stroke="#087f76" stroke-width="3" stroke-linecap="round"/>
+      <line x1="340" y1="116" x2="340" y2="164" stroke="#087f76" stroke-width="2.4"/>
+      <text x="368" y="106" font-size="13.5" font-weight="700" fill="#065f58">C₁</text>
+      <text x="368" y="122" font-size="11.5" font-weight="600" fill="#087f76">${sC1}</text>
+      <!-- Uscita, massa, morsetti -->
+      <line x1="340" y1="58" x2="474" y2="58" stroke="#087f76" stroke-width="2.2"/>
+      <line x1="62" y1="164" x2="474" y2="164" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="340" cy="58" r="3.6" fill="#087f76"/><circle cx="340" cy="164" r="3.6" fill="#1e293b"/>
+      <line x1="340" y1="164" x2="340" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="327" y1="177" x2="353" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="331" y1="182" x2="349" y2="182" stroke="#1e293b" stroke-width="1.8"/>
+      <line x1="335" y1="187" x2="345" y2="187" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="360" y="185" font-size="10" font-weight="600" fill="#64748b">GND</text>
+      <!-- Ingresso -->
+      <circle cx="62" cy="58" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="62" cy="164" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="62" y1="150" x2="62" y2="74" stroke="#475569" stroke-width="1.8"/>
+      <polygon points="62,68 57.5,77 66.5,77" fill="#475569"/>
+      <text x="36" y="116" font-size="16" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+      <!-- Uscita -->
+      <circle cx="474" cy="58" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.2"/>
+      <circle cx="474" cy="164" r="4.2" fill="#fff" stroke="#087f76" stroke-width="2.2"/>
+      <line x1="474" y1="150" x2="474" y2="74" stroke="#087f76" stroke-width="2"/>
+      <polygon points="474,68 469.5,77 478.5,77" fill="#087f76"/>
+      <text x="502" y="116" font-size="16" font-weight="700" font-style="italic" fill="#087f76" text-anchor="middle">vᵤ</text>`;
+  } else if(typ === 'cr'){
+    preSchemTitle.textContent = 'Passa-Alto CR (1° ordine) — uscita vᵤ su R₁';
+    preSchemBadge.className = 'pre-schem-badge';
+    preSchemBadge.textContent = 'C₁ in serie · R₁ verso massa';
+    preSchemEq.innerHTML = '<em>H</em><sub>CR</sub>(<em>s</em>) = <span class="frac"><span><em>V</em><sub>u</sub>(<em>s</em>)</span><span><em>V</em><sub>i</sub>(<em>s</em>)</span></span> = <span class="frac"><span><em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span><span>1 + <em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span></span>';
+    preBehavior.innerHTML = `
+      <div class="pre-behav-item"><b>DC (f → 0)</b>C₁ blocca la continua ⇒ vᵤ = 0 (+20 dB/dec, fase → +90°)</div>
+      <div class="pre-behav-item"><b>Taglio (f = fₜ)</b>|X_C| = R₁ ⇒ |H| = −3 dB, fase = +45°</div>
+      <div class="pre-behav-item"><b>Alta freq. (f ≫ fₜ)</b>C₁ è un cortocircuito ⇒ vᵤ = vᵢ (0 dB, fase 0°)</div>`;
+    preTip.innerHTML = '<strong>Nota sulla fase:</strong> a differenza del passa-basso (ritardo di fase fino a −90°), il passa-alto <em>anticipa</em> la fase fino a +90° alle basse frequenze.';
+
+    preSchematic.innerHTML = `
+      <rect x="308" y="64" width="134" height="94" rx="8" fill="rgba(18,106,171,0.07)" stroke="#126aab" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <text x="375" y="153" font-size="9.5" font-weight="700" fill="#126aab" text-anchor="middle" letter-spacing="0.4">PRELIEVO USCITA vᵤ</text>
+      <!-- Filo superiore e C1 -->
+      <line x1="62" y1="58" x2="183" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="183" y1="40" x2="183" y2="76" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+      <line x1="195" y1="40" x2="195" y2="76" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+      <text x="189" y="21" font-size="13.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+      <text x="189" y="35" font-size="11.5" fill="#475569" text-anchor="middle">${sC1}</text>
+      <line x1="195" y1="58" x2="340" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <!-- R1 verso massa -->
+      <line x1="340" y1="58" x2="340" y2="83" stroke="#126aab" stroke-width="2.4"/>
+      <rect x="329" y="83" width="22" height="54" rx="2" fill="#fff" stroke="#126aab" stroke-width="2.4"/>
+      <line x1="340" y1="137" x2="340" y2="164" stroke="#126aab" stroke-width="2.4"/>
+      <text x="366" y="106" font-size="13.5" font-weight="700" fill="#126aab">R₁</text>
+      <text x="366" y="122" font-size="11.5" font-weight="600" fill="#126aab">${sR1}</text>
+      <!-- Uscita, massa, morsetti -->
+      <line x1="340" y1="58" x2="474" y2="58" stroke="#126aab" stroke-width="2.2"/>
+      <line x1="62" y1="164" x2="474" y2="164" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="340" cy="58" r="3.6" fill="#126aab"/><circle cx="340" cy="164" r="3.6" fill="#1e293b"/>
+      <line x1="340" y1="164" x2="340" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="327" y1="177" x2="353" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="331" y1="182" x2="349" y2="182" stroke="#1e293b" stroke-width="1.8"/>
+      <line x1="335" y1="187" x2="345" y2="187" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="360" y="185" font-size="10" font-weight="600" fill="#64748b">GND</text>
+      <!-- Ingresso -->
+      <circle cx="62" cy="58" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="62" cy="164" r="4.2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="62" y1="150" x2="62" y2="74" stroke="#475569" stroke-width="1.8"/>
+      <polygon points="62,68 57.5,77 66.5,77" fill="#475569"/>
+      <text x="36" y="116" font-size="16" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+      <!-- Uscita -->
+      <circle cx="474" cy="58" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+      <circle cx="474" cy="164" r="4.2" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+      <line x1="474" y1="150" x2="474" y2="74" stroke="#126aab" stroke-width="2"/>
+      <polygon points="474,68 469.5,77 478.5,77" fill="#126aab"/>
+      <text x="502" y="116" font-size="16" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>`;
+  } else {
+    const okLoad = ratio >= 10;
+    const cCol = okLoad ? '#087f76' : '#b65a19';
+    preSchemTitle.textContent = 'Cascata Passa-Banda CR + RC (confronto effetto di carico)';
+    preSchemBadge.className = 'pre-schem-badge ' + (okLoad ? 'good' : 'alert');
+    preSchemBadge.textContent = okLoad
+      ? `Carico trascurabile · R₂/R₁ = ${FILTRI.fmt(ratio,1)} ≥ 10`
+      : `Carico significativo! · R₂/R₁ = ${FILTRI.fmt(ratio,2)} < 10`;
+    preSchemEq.innerHTML = '<em>H</em><sub>BP</sub>(<em>s</em>) = <span class="frac"><span><em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span><span>1 + <em>s</em>(<em>R</em><sub>1</sub><em>C</em><sub>1</sub> + <em>R</em><sub>2</sub><em>C</em><sub>2</sub> + <strong style="color:' + cCol + '"><em>R</em><sub>1</sub><em>C</em><sub>2</sub></strong>) + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>C</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>2</sub></span></span>';
+    preBehavior.innerHTML = `
+      <div class="pre-behav-item"><b>Stadio 1 (CR)</b>Passa-alto con taglio f₁ = ${FILTRI.fmtFreq(1/(2*Math.PI*R1*C1))}</div>
+      <div class="pre-behav-item"><b>Accoppiamento</b>${okLoad ? 'R₂ ≥ 10·R₁: le due curve quasi coincidono' : 'R₂ carica R₁: la curva blu cala sotto quella ideale'}</div>
+      <div class="pre-behav-item"><b>Stadio 2 (RC)</b>Passa-basso con taglio f₂ = ${FILTRI.fmtFreq(1/(2*Math.PI*R2*C2))}</div>`;
+    preTip.innerHTML = okLoad
+      ? '<strong>Condizione verificata:</strong> con <em>R</em><sub>2</sub> ≥ 10<em>R</em><sub>1</sub> la risposta blu (passiva) si sovrappone quasi perfettamente alla curva verde tratteggiata (ideale con Buffer).'
+      : '<strong>Osserva l\'effetto di carico:</strong> porta <em>R</em><sub>2</sub> a 100 kΩ (con <em>R</em><sub>1</sub> = 10 kΩ) e guarda la curva blu risalire fino a combaciare con quella tratteggiata del Buffer!';
+
+    preSchematic.innerHTML = `
+      <!-- Aree stadio 1 e stadio 2 -->
+      <rect x="78" y="10" width="136" height="148" rx="8" fill="rgba(18,106,171,0.04)" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="146" y="152" font-size="9" font-weight="700" fill="#64748b" text-anchor="middle">1° STADIO · PASSA-ALTO CR</text>
+      <rect x="292" y="10" width="152" height="148" rx="8" fill="rgba(8,127,118,0.04)" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="368" y="152" font-size="9" font-weight="700" fill="#64748b" text-anchor="middle">2° STADIO · PASSA-BASSO RC</text>
+
+      <!-- Zona di accoppiamento / punto Buffer -->
+      <rect x="220" y="32" width="66" height="58" rx="6" fill="${okLoad ? 'rgba(8,127,118,0.08)' : 'rgba(182,90,25,0.10)'}" stroke="${cCol}" stroke-width="1.3" stroke-dasharray="3 2"/>
+      <text x="253" y="83" font-size="8.2" font-weight="700" fill="${cCol}" text-anchor="middle">Punto Buffer</text>
+
+      <!-- Ingresso -> C1 -->
+      <line x1="48" y1="58" x2="112" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="112" y1="42" x2="112" y2="74" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="122" y1="42" x2="122" y2="74" stroke="#1e293b" stroke-width="2.8" stroke-linecap="round"/>
+      <text x="117" y="24" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">C₁</text>
+      <text x="117" y="37" font-size="10.5" fill="#475569" text-anchor="middle">${sC1}</text>
+
+      <!-- Nodo 1 -> R1 -->
+      <line x1="122" y1="58" x2="180" y2="58" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="180" y1="58" x2="180" y2="82" stroke="#1e293b" stroke-width="2.2"/>
+      <rect x="171" y="82" width="18" height="48" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="180" y1="130" x2="180" y2="164" stroke="#1e293b" stroke-width="2.2"/>
+      <text x="163" y="103" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="end">R₁</text>
+      <text x="163" y="117" font-size="10.5" fill="#475569" text-anchor="end">${sR1}</text>
+
+      <!-- Collegamento tra stadi con freccia corrente di carico -->
+      <line x1="180" y1="58" x2="314" y2="58" stroke="${cCol}" stroke-width="${okLoad ? 2.2 : 2.8}"/>
+      <path d="M230 47 H272" stroke="${cCol}" stroke-width="1.8"/>
+      <polygon points="277,47 269,43 269,51" fill="${cCol}"/>
+      <text x="253" y="42" font-size="8.8" font-weight="700" fill="${cCol}" text-anchor="middle">${okLoad ? 'i_car ≈ 0' : 'i_carico!'}</text>
+
+      <!-- R2 serie -->
+      <rect x="314" y="48" width="52" height="20" rx="2" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <text x="340" y="24" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="middle">R₂</text>
+      <text x="340" y="38" font-size="10.5" fill="#475569" text-anchor="middle">${sR2}</text>
+      <line x1="366" y1="58" x2="482" y2="58" stroke="#126aab" stroke-width="2.2"/>
+
+      <!-- C2 verso massa -->
+      <line x1="406" y1="58" x2="406" y2="104" stroke="#126aab" stroke-width="2.3"/>
+      <line x1="392" y1="104" x2="420" y2="104" stroke="#126aab" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="392" y1="114" x2="420" y2="114" stroke="#126aab" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="406" y1="114" x2="406" y2="164" stroke="#126aab" stroke-width="2.3"/>
+      <text x="427" y="106" font-size="12.5" font-weight="700" fill="#126aab">C₂</text>
+      <text x="427" y="120" font-size="10.5" font-weight="600" fill="#126aab">${sC2}</text>
+
+      <!-- Bus massa e nodi -->
+      <line x1="48" y1="164" x2="482" y2="164" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="180" cy="58" r="3.6" fill="${cCol}"/><circle cx="180" cy="164" r="3.4" fill="#1e293b"/>
+      <circle cx="406" cy="58" r="3.6" fill="#126aab"/><circle cx="406" cy="164" r="3.4" fill="#1e293b"/>
+
+      <!-- GND -->
+      <line x1="253" y1="164" x2="253" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="240" y1="177" x2="266" y2="177" stroke="#1e293b" stroke-width="2"/>
+      <line x1="244" y1="182" x2="262" y2="182" stroke="#1e293b" stroke-width="1.8"/>
+      <line x1="248" y1="187" x2="258" y2="187" stroke="#1e293b" stroke-width="1.6"/>
+      <text x="273" y="185" font-size="10" font-weight="600" fill="#64748b">GND</text>
+
+      <!-- Ingresso v_i -->
+      <circle cx="48" cy="58" r="4" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <circle cx="48" cy="164" r="4" fill="#fff" stroke="#1e293b" stroke-width="2.2"/>
+      <line x1="48" y1="150" x2="48" y2="74" stroke="#475569" stroke-width="1.8"/>
+      <polygon points="48,68 43.5,77 52.5,77" fill="#475569"/>
+      <text x="24" y="116" font-size="15.5" font-weight="700" font-style="italic" fill="#1e293b" text-anchor="middle">vᵢ</text>
+
+      <!-- Uscita v_u -->
+      <circle cx="482" cy="58" r="4" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+      <circle cx="482" cy="164" r="4" fill="#fff" stroke="#126aab" stroke-width="2.2"/>
+      <line x1="482" y1="150" x2="482" y2="74" stroke="#126aab" stroke-width="2"/>
+      <polygon points="482,68 477.5,77 486.5,77" fill="#126aab"/>
+      <text x="508" y="116" font-size="15.5" font-weight="700" font-style="italic" fill="#126aab" text-anchor="middle">vᵤ</text>`;
+  }
+}
+
+/* --- Aggiornamento simulatore completo --- */
 function updPre(){
-  const typ=preType.value, R1=+preR1.value, C1=+preC1.value*1e-9, R2=+preR2.value, C2=+preC2.value*1e-9;
-  preR1v.textContent=FILTRI.fmtOhm(R1); preC1v.textContent=FILTRI.fmtCap(C1);
-  preR2v.textContent=FILTRI.fmtOhm(R2); preC2v.textContent=FILTRI.fmtCap(C2);
-  preBPBox.style.display=typ==='bp'?'block':'none';
-  preLeg2.style.display=typ==='bp'?'inline':'none';
-  const f1=1/(2*Math.PI*R1*C1), f2=1/(2*Math.PI*R2*C2);
-  const fMin=1, fMax=1e6, N=260, pts=[], ptsId=[], phPts=[];
-  for(let i=0;i<=N;i++){
-    const f=fMin*Math.pow(fMax/fMin,i/N), s=[0,2*Math.PI*f];
+  const typ = activeType, R1 = +preR1.value, C1 = +preC1.value*1e-9, R2 = +preR2.value, C2 = +preC2.value*1e-9;
+  preR1v.textContent = FILTRI.fmtOhm(R1);
+  preC1v.textContent = FILTRI.fmtCap(C1);
+  preR2v.textContent = FILTRI.fmtOhm(R2);
+  preC2v.textContent = FILTRI.fmtCap(C2);
+  preBPBox.style.display = typ === 'bp' ? 'block' : 'none';
+  preLeg2.style.display = typ === 'bp' ? 'inline' : 'none';
+
+  renderPreSchematic(typ, R1, C1, R2, C2);
+
+  const f1 = 1/(2*Math.PI*R1*C1), f2 = 1/(2*Math.PI*R2*C2);
+  const fMin = 1, fMax = 1e6, N = 260, pts = [], ptsId = [], phPts = [], phPtsId = [];
+  for(let i = 0; i <= N; i++){
+    const f = fMin * Math.pow(fMax/fMin, i/N);
     let h;
-    if(typ==='rc') h=FILTRI.cDiv([1,0],[1,2*Math.PI*f*R1*C1]);
-    else if(typ==='cr') h=FILTRI.cDiv([0,2*Math.PI*f*R1*C1],[1,2*Math.PI*f*R1*C1]);
+    if(typ === 'rc') h = FILTRI.cDiv([1, 0], [1, 2*Math.PI*f*R1*C1]);
+    else if(typ === 'cr') h = FILTRI.cDiv([0, 2*Math.PI*f*R1*C1], [1, 2*Math.PI*f*R1*C1]);
     else {
-      const w=2*Math.PI*f;
-      const num=[0,w*R1*C1];
-      const den=[1 - w*w*R1*C1*R2*C2, w*(R1*C1 + R2*C2 + R1*C2)];
-      h=FILTRI.cDiv(num,den);
-      const hId=FILTRI.cMul(FILTRI.cDiv([0,w*R1*C1],[1,w*R1*C1]), FILTRI.cDiv([1,0],[1,w*R2*C2]));
-      ptsId.push([f, FILTRI.toDb(FILTRI.cAbs(hId))]);
+      const w = 2*Math.PI*f;
+      const num = [0, w*R1*C1];
+      const den = [1 - w*w*R1*C1*R2*C2, w*(R1*C1 + R2*C2 + R1*C2)];
+      h = FILTRI.cDiv(num, den);
+      const hId = FILTRI.cMul(FILTRI.cDiv([0, w*R1*C1], [1, w*R1*C1]), FILTRI.cDiv([1, 0], [1, w*R2*C2]));
+      ptsId.push([f, Math.max(-50, FILTRI.toDb(FILTRI.cAbs(hId)))]);
+      phPtsId.push([f, FILTRI.cArgDeg(hId)]);
     }
-    pts.push([f, FILTRI.toDb(FILTRI.cAbs(h))]);
+    pts.push([f, Math.max(-50, FILTRI.toDb(FILTRI.cAbs(h)))]);
     phPts.push([f, FILTRI.cArgDeg(h)]);
   }
-  const ser=[{pts,color:'#126aab'}];
-  if(typ==='bp') ser.push({pts:ptsId,color:'#087f76',dash:'6 4',width:2});
-  FILTRI.svgLinePlot(preMag,{h:210,xMin:fMin,xMax:fMax,yMin:-45,yMax:5,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-30,-20,-10,-3,0],series:ser,hLines:[{y:-3,color:'#b65a19',label:'−3 dB'}],fmtX:v=>v>=1e3?(v/1e3)+'k':v});
-  FILTRI.svgLinePlot(prePh,{h:170,xMin:fMin,xMax:fMax,yMin:-100,yMax:100,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'Fase [°]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-90,-45,0,45,90],series:[{pts:phPts,color:'#8253a6',width:2}],fmtX:v=>v>=1e3?(v/1e3)+'k':v});
-  preMetrics.innerHTML = typ==='bp'
-    ? `<div class="metric"><small>f₁ (CR)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div><div class="metric"><small>f₂ (RC)</small><strong>${FILTRI.fmtFreq(f2)}</strong></div><div class="metric"><small>Rapporto R₂/R₁</small><strong>${FILTRI.fmt(R2/R1,2)}</strong></div><div class="metric"><small>Carico</small><strong>${R2/R1>=10?'Trascurabile':'Significativo!'}</strong></div>`
-    : `<div class="metric"><small>τ = RC</small><strong>${FILTRI.fmt(R1*C1*1e3,2)} ms</strong></div><div class="metric"><small>fₜ = 1/(2πRC)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div>`;
+
+  const ser = [{pts, color: '#126aab'}];
+  const phSer = [{pts: phPts, color: '#8253a6', width: 2}];
+  if(typ === 'bp'){
+    ser.push({pts: ptsId, color: '#087f76', dash: '6 4', width: 2});
+    phSer.push({pts: phPtsId, color: '#087f76', dash: '6 4', width: 1.8});
+  }
+
+  const vLines = [];
+  if(typ !== 'bp'){
+    if(f1 >= fMin && f1 <= fMax) vLines.push({x: f1, color: '#b65a19', label: 'fₜ'});
+  } else {
+    if(f1 >= fMin && f1 <= fMax) vLines.push({x: f1, color: '#b65a19', label: 'f₁'});
+    if(f2 >= fMin && f2 <= fMax) vLines.push({x: f2, color: '#087f76', label: 'f₂'});
+  }
+
+  FILTRI.svgLinePlot(preMag, {
+    h: 210, xMin: fMin, xMax: fMax, yMin: -45, yMax: 5, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: '|H| [dB]',
+    xTicks: FILTRI.logTicks(fMin, fMax), yTicks: [-40, -30, -20, -10, -3, 0],
+    series: ser, vLines,
+    hLines: [{y: -3, color: '#b65a19', label: '−3 dB'}],
+    fmtX: v => v >= 1e3 ? (v/1e3) + 'k' : v
+  });
+  FILTRI.svgLinePlot(prePh, {
+    h: 170, xMin: fMin, xMax: fMax, yMin: -100, yMax: 100, logX: true,
+    xLabel: 'Frequenza f [Hz]', yLabel: 'Fase [°]',
+    xTicks: FILTRI.logTicks(fMin, fMax), yTicks: [-90, -45, 0, 45, 90],
+    series: phSer, vLines: vLines.map(v => ({x: v.x, color: v.color})),
+    fmtX: v => v >= 1e3 ? (v/1e3) + 'k' : v
+  });
+
+  preMetrics.innerHTML = typ === 'bp'
+    ? `<div class="metric"><small>f₁ (CR)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div>
+       <div class="metric"><small>f₂ (RC)</small><strong>${FILTRI.fmtFreq(f2)}</strong></div>
+       <div class="metric"><small>Rapporto R₂/R₁</small><strong>${FILTRI.fmt(R2/R1, 2)}</strong></div>
+       <div class="metric"><small>Effetto carico</small><strong>${R2/R1 >= 10 ? 'Trascurabile' : 'Significativo!'}</strong></div>`
+    : `<div class="metric"><small>τ = R₁C₁</small><strong>${FILTRI.fmt(R1*C1*1e3, 2)} ms</strong></div>
+       <div class="metric"><small>fₜ = 1/(2πR₁C₁)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div>`;
 }
-['preType','preR1','preC1','preR2','preC2'].forEach(id=>document.getElementById(id).oninput=updPre);
+
+document.querySelectorAll('.pre-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeType = btn.dataset.typ;
+    document.querySelectorAll('.pre-tab').forEach(b => {
+      const on = b === btn;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    updPre();
+  });
+});
+['preR1','preC1','preR2','preC2'].forEach(id => document.getElementById(id).oninput = updPre);
 updPre();
 </script></body></html>
