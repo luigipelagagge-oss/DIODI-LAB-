@@ -1,0 +1,96 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modulo 3 · Filtri — Hub e Mappa dei Prerequisiti</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <section class="panel">
+    <div class="eyebrow">Percorso didattico · Funzioni di trasferimento con poli complessi coniugati</div>
+    <h2>Mappa delle dipendenze e prerequisiti del Modulo 3</h2>
+    <p>Ogni pagina di questa sezione costituisce un'unità autonoma e interconnessa: segui l'ordine indicato dalle frecce, oppure riparti dal modulo precedente di <strong>DIODI-LAB</strong> (<a href="buffer-reazione-negativa.html">Buffer · reazione negativa</a> e <a href="diagrammi-di-bode-collaudo.html">Diagrammi di Bode</a>).</p>
+    <svg viewBox="0 0 980 200" class="plot-svg" role="img" aria-label="Grafo dei prerequisiti del Modulo 3 Filtri">
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#526878"/></marker></defs>
+      <g stroke="#6c8499" stroke-width="1.8" fill="none" marker-end="url(#arr)">
+        <line x1="120" y1="60" x2="152" y2="60"/><line x1="272" y1="60" x2="304" y2="60"/>
+        <line x1="424" y1="60" x2="456" y2="60"/><line x1="576" y1="60" x2="608" y2="60"/>
+        <line x1="728" y1="60" x2="760" y2="60"/>
+        <path d="M 820 92 L 820 120 L 212 120 L 212 130"/>
+        <line x1="332" y1="158" x2="412" y2="158"/><line x1="592" y1="158" x2="672" y2="158"/>
+      </g>
+      <a href="diagrammi-di-bode-collaudo.html"><rect x="10" y="30" width="110" height="60" rx="8" fill="#eef4f7" stroke="#8aa3b4"/><text x="65" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#172b3b">Bode &amp; Buffer</text><text x="65" y="72" text-anchor="middle" font-size="10" fill="#526878">Moduli prec.</text></a>
+      <a href="filtri-prerequisiti.html"><rect x="155" y="30" width="117" height="60" rx="8" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/><text x="213" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#064e84">Prerequisiti</text><text x="213" y="72" text-anchor="middle" font-size="10" fill="#355a74">RC·CR·LR·RL·BP</text></a>
+      <a href="filtri-lc-rlc.html"><rect x="307" y="30" width="117" height="60" rx="8" fill="#e5f5ee" stroke="#087f76" stroke-width="1.6"/><text x="365" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#0b5c42">3.1.1 LC / RLC</text><text x="365" y="72" text-anchor="middle" font-size="10" fill="#336252">Poli complessi, Q</text></a>
+      <a href="filtri-reazione-multipla.html"><rect x="459" y="30" width="117" height="60" rx="8" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/><text x="517" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#064e84">3.1.2 MFB</text><text x="517" y="72" text-anchor="middle" font-size="10" fill="#355a74">2° ordine LP / HP</text></a>
+      <a href="filtri-vcvs.html"><rect x="611" y="30" width="117" height="60" rx="8" fill="#e5f1fb" stroke="#126aab" stroke-width="1.6"/><text x="669" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#064e84">3.1.2.2 VCVS</text><text x="669" y="72" text-anchor="middle" font-size="10" fill="#355a74">Sallen-Key LP/HP</text></a>
+      <a href="filtri-passa-banda.html"><rect x="763" y="30" width="117" height="60" rx="8" fill="#fff3e6" stroke="#b65a19" stroke-width="1.6"/><text x="821" y="55" text-anchor="middle" font-size="11" font-weight="700" fill="#7c3a0b">3.1.3 BP Sel.</text><text x="821" y="72" text-anchor="middle" font-size="10" fill="#7c4f2b">MFB · SK · KHN</text></a>
+      <a href="filtri-ordine-superiore.html"><rect x="152" y="130" width="180" height="56" rx="8" fill="#f3ecfa" stroke="#8253a6" stroke-width="1.6"/><text x="242" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4f2872">3.1.4 Ordine superiore</text><text x="242" y="172" text-anchor="middle" font-size="10" fill="#5e3e7a">Celle SOS · risposta piatta</text></a>
+      <a href="filtri-approssimazioni.html"><rect x="415" y="130" width="177" height="56" rx="8" fill="#f3ecfa" stroke="#8253a6" stroke-width="1.6"/><text x="503" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4f2872">3.1.5 Approssimazioni</text><text x="503" y="172" text-anchor="middle" font-size="10" fill="#5e3e7a">Butterworth · Chebyshev · Bessel</text></a>
+      <a href="#dispense"><rect x="675" y="130" width="180" height="56" rx="8" fill="#f8fafb" stroke="#6c8499" stroke-dasharray="4 3"/><text x="765" y="155" text-anchor="middle" font-size="11.5" font-weight="700" fill="#172b3b">Dispense PDF</text><text x="765" y="172" text-anchor="middle" font-size="10" fill="#526878">Lezione 13 (+ agg. L.14)</text></a>
+    </svg>
+    <p id="progSummary" class="muted" style="margin-top:8px"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Indice delle Unità Didattiche</h2>
+    <div id="udaCards" class="card-grid"></div>
+  </section>
+
+  <section class="panel" id="dispense">
+    <h2>Dispense PDF del Modulo 3</h2>
+    <div class="pdf-card">
+      <div class="pdf-meta"><strong>Lezione 13 (Prerequisiti) · Filtri passivi, FDT e Diagrammi di Bode</strong><div class="muted"><code>Lezione_13___Filtri.pdf</code> · 8 pagine</div></div>
+      <div class="pdf-actions"><a href="Lezione_13___Filtri.pdf" target="_blank" rel="noopener">Apri PDF ↗</a><a class="alt" href="Lezione_13___Filtri.pdf" download="Lezione_13___Filtri.pdf">Scarica</a></div>
+    </div>
+    <div class="callout warn">Per evitare link non funzionanti, aggiungi qui i riquadri <code>.pdf-card</code> relativi alle eventuali dispense della <strong>Lezione 14</strong> (UdA 3.1.1) usando il nome esatto dei file salvati nel tuo repository (spazi, maiuscole e parentesi compresi).</div>
+  </section>
+
+  <section class="panel no-print">
+    <h2>Esercizi parametrici di sintesi</h2>
+    <p class="muted">Genera valori casuali di frequenza di taglio, fattore di qualità e specifica di attenuazione per esercitarti sul Modulo 3.</p>
+    <button class="primary" id="genEx">Nuovo esercizio</button>
+    <div id="exBody" style="margin-top:10px"></div>
+  </section>
+
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('hub');
+const descs = {
+  pre:    'Reti RC, CR, LR e RL del 1° ordine, rapporto ω/ωt = f/ft, passa-banda RC passivo e disaccoppiamento con buffer.',
+  lc:     'Circuiti LC ideali e RLC reali serie/parallelo, risonanza, fattore di merito Q, smorzamento ζ e poli complessi coniugati.',
+  mfb:    'Topologia invertente Multiple Feedback del 2° ordine passa-basso e passa-alto: derivazione KCL, vincoli di realizzabilità e progetto.',
+  vcvs:   'Topologia non invertente Sallen-Key (VCVS): effetto di K su Q, Butterworth a K = 1,586 e auto-oscillazione a K = 3.',
+  bp:     'Passa-banda selettivo (Q > 1): simmetria geometrica, MFB passa-banda, Sallen-Key BP e filtro a stato variabile KHN.',
+  ho:     'Cascata di celle biquadratiche (SOS), restringimento di banda di stadi identici vs risposta piatta massimale.',
+  approx: 'Confronto sincronizzato Bode, ritardo di gruppo, piano s e risposta al gradino tra Butterworth, Chebyshev e Bessel.'
+};
+const done = FILTRI.getDone();
+const udaPages = FILTRI.PAGES.slice(1);
+const nDone = udaPages.filter(p => done[p.id]).length;
+document.getElementById('progSummary').textContent = `Avanzamento salvato in questo browser: ${nDone} su ${udaPages.length} pagine completate.`;
+document.getElementById('udaCards').innerHTML = udaPages.map(p => `
+  <a class="uda-card" href="${p.file}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="badge">${p.short}</span>${done[p.id]?'<span class="badge teal">Completata ✓</span>':''}</div>
+    <h3>${p.title}</h3>
+    <p class="muted">${descs[p.id]}</p>
+  </a>`).join('');
+
+function newEx(){
+  const f0 = [500, 1000, 1500, 2000, 3200, 5000][Math.floor(Math.random()*6)];
+  const C = [10e-9, 22e-9, 47e-9, 100e-9][Math.floor(Math.random()*4)];
+  const R = 1 / (2*Math.PI*f0*C);
+  const Q = [2, 5, 8, 10][Math.floor(Math.random()*4)];
+  const H0 = [1, 2, 4][Math.floor(Math.random()*3)];
+  const R1bp = Q / (H0 * 2*Math.PI*f0 * C);
+  const R3bp = 2*Q / (2*Math.PI*f0 * C);
+  const R2bp = Q / (2*Math.PI*f0 * C * (2*Q*Q - H0));
+  document.getElementById('exBody').innerHTML = `
+    <div class="callout"><strong>Traccia:</strong> (a) Calcola <em>R</em> per un filtro Sallen-Key LP a componenti uguali con <em>f</em><sub>0</sub> = ${FILTRI.fmtFreq(f0)} e <em>C</em> = ${FILTRI.fmtCap(C)}. Che valore di <em>K</em> impone risposta Butterworth? (b) Dimensiona un filtro MFB passa-banda con <em>f</em><sub>0</sub> = ${FILTRI.fmtFreq(f0)}, <em>Q</em> = ${Q}, |<em>H</em><sub>0</sub>| = ${H0} e <em>C</em><sub>1</sub> = <em>C</em><sub>2</sub> = ${FILTRI.fmtCap(C)}.</div>
+    <details><summary style="cursor:pointer;font-weight:650;color:#064e84">Mostra soluzione guidata</summary>
+    <p>(a) <em>R</em> = 1 / (2π·${f0}·${C}) = <strong>${FILTRI.fmtOhm(R)}</strong>. Per Butterworth (<em>Q</em> = 0,7071): <em>K</em> = 3 − √2 ≈ <strong>1,586</strong> (cioè <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub> ≈ 0,586).</p>
+    <p>(b) Controllo fattibilità |<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup>: ${H0} &lt; ${2*Q*Q} (OK). <em>R</em><sub>1</sub> = <strong>${FILTRI.fmtOhm(R1bp)}</strong>, <em>R</em><sub>2</sub> = <strong>${FILTRI.fmtOhm(R2bp)}</strong>, <em>R</em><sub>3</sub> = <strong>${FILTRI.fmtOhm(R3bp)}</strong>.</p></details>`;
+}
+document.getElementById('genEx').onclick = newEx; newEx();
+</script></body></html>
