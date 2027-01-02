@@ -1,0 +1,65 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UdA 3.1.4 · Filtri a risposta piatta di ordine superiore</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisiti:</strong> <a href="filtri-reazione-multipla.html">3.1.2 MFB</a> · <a href="filtri-vcvs.html">3.1.2.2 VCVS</a> · <strong>Successivo:</strong> <a href="filtri-approssimazioni.html">3.1.5 Butterworth, Chebyshev, Bessel →</a></div>
+
+  <section class="panel">
+    <h2>Perché NON basta mettere in cascata celle identiche</h2>
+    <p>Un filtro di ordine <em>n</em> realizza una pendenza asintotica di <strong>−20<em>n</em> dB/decade</strong> (LP) o <strong>+20<em>n</em> dB/decade</strong> (HP). Tuttavia, collegando in cascata <em>k</em> celle identiche del 1° ordine con taglio <em>f</em><sub>t</sub>, alla frequenza <em>f</em><sub>t</sub> l'attenuazione si somma a <strong>−3<em>k</em> dB</strong>, restringendo la banda utile a <em>f</em><sub>t,tot</sub> = <em>f</em><sub>t</sub>·√(2<sup>1/<em>k</em></sup> − 1) (es. per <em>k</em> = 2 → 0,644·<em>f</em><sub>t</sub>; per <em>k</em> = 3 → 0,510·<em>f</em><sub>t</sub>; per <em>k</em> = 4 → 0,435·<em>f</em><sub>t</sub>).</p>
+    <p>Per ottenere una <strong>risposta piatta massimale (Butterworth)</strong> mantenendo esattamente −3 dB a <em>ω</em><sub>c</sub>, si scompone il polinomio in celle biquadratiche del 2° ordine disaccoppiate (<strong>SOS – Second-Order Sections</strong>, più un eventuale stadio del 1° ordine se <em>n</em> è dispari) i cui poli sono distribuiti uniformemente su una <strong>semicirconferenza di raggio <em>ω</em><sub>c</sub></strong> nel semipiano sinistro.</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Ordine <em>n</em></th><th>Pendenza</th><th>Stadio 1° ord.</th><th>Fattori <em>Q</em><sub>i</sub> delle celle SOS (tutte con <em>f</em><sub>0</sub> = <em>f</em><sub>c</sub>)</th><th><em>K</em> Sallen-Key (comp. uguali)</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>−40 dB/dec</td><td>—</td><td>0,7071</td><td>1,586</td></tr>
+        <tr><td>3</td><td>−60 dB/dec</td><td>polo reale −<em>ω</em><sub>c</sub></td><td>1,0000</td><td>2,000</td></tr>
+        <tr><td>4</td><td>−80 dB/dec</td><td>—</td><td>0,5412 ; 1,3066</td><td>1,152 ; 2,235</td></tr>
+        <tr><td>5</td><td>−100 dB/dec</td><td>polo reale −<em>ω</em><sub>c</sub></td><td>0,6180 ; 1,6180</td><td>1,382 ; 2,382</td></tr>
+        <tr><td>6</td><td>−120 dB/dec</td><td>—</td><td>0,5176 ; 0,7071 ; 1,9319</td><td>1,068 ; 1,586 ; 2,482</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Confronto interattivo: Cascata di celle 1° ordine identiche vs Butterworth</h2>
+    <div class="f-grid-sim">
+      <div>
+        <div class="ctrl"><label>Ordine n <output id="hoNv"></output></label><input id="hoN" type="range" min="1" max="6" step="1" value="4"></div>
+        <div class="metrics" id="hoMetrics"></div>
+        <h3 style="margin-top:12px">Poli sulla semicirconferenza</h3>
+        <svg id="hoPlane" class="plot-svg"></svg>
+      </div>
+      <div>
+        <div class="legend"><span><i class="sw" style="border-color:#126aab"></i>Butterworth (risposta piatta, −3 dB esatti a f/fc = 1)</span><span><i class="sw dash" style="border-color:#b65a19"></i>n celle RC identiche in cascata (disaccoppiate)</span></div>
+        <svg id="hoMag" class="plot-svg"></svg>
+      </div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('ho');
+function updHO(){
+  const n=+hoN.value; hoNv.textContent=n;
+  const pB=FILTRI.POLES_BUTT[n], pRC={reals:Array(n).fill(-1),pairs:[]};
+  const xMin=0.1, xMax=10, ptsB=[], ptsR=[];
+  for(let i=0;i<=260;i++){
+    const u=xMin*Math.pow(xMax/xMin,i/260);
+    ptsB.push([u, Math.max(-70, FILTRI.toDb(FILTRI.cAbs(FILTRI.evalAllPoleLP(pB,u,1))))]);
+    ptsR.push([u, Math.max(-70, FILTRI.toDb(FILTRI.cAbs(FILTRI.evalAllPoleLP(pRC,u,1))))]);
+  }
+  FILTRI.svgLinePlot(hoMag,{h:260,xMin,xMax,yMin:-65,yMax:4,logX:true,xLabel:'Frequenza normalizzata f / fc',yLabel:'|H| [dB]',xTicks:[0.1,0.2,0.5,1,2,5,10],yTicks:[-60,-40,-20,-3,0],series:[{pts:ptsB,color:'#126aab'},{pts:ptsR,color:'#b65a19',dash:'6 4',width:2}],vLines:[{x:1,color:'#087f76',label:'fc'}],hLines:[{y:-3,color:'#999',label:'−3 dB'}]});
+  FILTRI.svgSPlane(hoPlane,[{color:'#126aab',reals:pB.reals,pairs:pB.pairs},{color:'#b65a19',reals:pRC.reals,pairs:[]}],1.25);
+  const bwRC=Math.sqrt(Math.pow(2,1/n)-1);
+  hoMetrics.innerHTML=`
+    <div class="metric"><small>Pendenza asintotica</small><strong>−${20*n} dB/dec</strong></div>
+    <div class="metric"><small>Banda Butterw.</small><strong>1,00 · fc</strong></div>
+    <div class="metric"><small>Banda n RC ident.</small><strong>${FILTRI.fmt(bwRC,3)} · fc</strong></div>
+    <div class="metric"><small>|H(fc)| n RC ident.</small><strong>−${3*n} dB</strong></div>`;
+}
+hoN.oninput=updHO; updHO();
+</script></body></html>
