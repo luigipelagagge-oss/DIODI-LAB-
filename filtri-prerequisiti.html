@@ -1,0 +1,109 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prerequisiti · Filtri passivi RC, CR, LR, RL e Passa-Banda</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisiti consigliati:</strong> <a href="buffer-reazione-negativa.html">Buffer (inseguitore di tensione)</a> · <a href="diagrammi-di-bode-collaudo.html">Diagrammi di Bode</a> · Prossima tappa: <a href="filtri-lc-rlc.html">UdA 3.1.1 Circuiti LC e RLC →</a></div>
+
+  <section class="panel">
+    <h2>I quattro filtri passivi del 1° ordine (RC, CR, LR, RL)</h2>
+    <p>Ogni cella del 1° ordine presenta un unico elemento reattivo (condensatore <em>C</em> o induttore <em>L</em>) e una resistenza <em>R</em>, quindi un solo polo reale alla pulsazione di taglio <em>ω</em><sub>t</sub> = 1/<em>τ</em> (<em>f</em><sub>t</sub> = <em>ω</em><sub>t</sub> / 2π).</p>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Filtro</th><th>Funzione di trasferimento <em>H(s)</em></th><th>Costante <em>τ</em></th><th>Frequenza di taglio <em>f</em><sub>t</sub></th><th>Pendenza fuori banda</th></tr></thead>
+      <tbody>
+        <tr><td>Passa-Basso <strong>RC</strong></td><td>1 / (1 + <em>sRC</em>)</td><td><em>RC</em></td><td>1 / (2π<em>RC</em>)</td><td>−20 dB/dec per <em>f</em> ≫ <em>f</em><sub>t</sub></td></tr>
+        <tr><td>Passa-Alto <strong>CR</strong></td><td><em>sRC</em> / (1 + <em>sRC</em>)</td><td><em>RC</em></td><td>1 / (2π<em>RC</em>)</td><td>+20 dB/dec per <em>f</em> ≪ <em>f</em><sub>t</sub></td></tr>
+        <tr><td>Passa-Basso <strong>LR</strong></td><td>1 / (1 + <em>sL</em>/<em>R</em>)</td><td><em>L</em>/<em>R</em></td><td><em>R</em> / (2π<em>L</em>)</td><td>−20 dB/dec per <em>f</em> ≫ <em>f</em><sub>t</sub></td></tr>
+        <tr><td>Passa-Alto <strong>RL</strong></td><td>(<em>sL</em>/<em>R</em>) / (1 + <em>sL</em>/<em>R</em>)</td><td><em>L</em>/<em>R</em></td><td><em>R</em> / (2π<em>L</em>)</td><td>+20 dB/dec per <em>f</em> ≪ <em>f</em><sub>t</sub></td></tr>
+      </tbody>
+    </table></div>
+    <div class="callout warn"><strong>Errore frequente — rapporto normalizzato:</strong> il fattore 2π si semplifica nel rapporto <em>ω</em>/<em>ω</em><sub>t</sub> = <em>f</em>/<em>f</em><sub>t</sub>. Non mescolare mai <em>ω</em> (rad/s) con <em>f</em><sub>t</sub> (Hz)! Per esempio, con <em>f</em> = 1000 Hz e <em>f</em><sub>t</sub> = 100 Hz il rapporto è semplicemente 10 (1 decade sopra il taglio, modulo ≈ −20 dB).</div>
+    <div class="pdf-card">
+      <div class="pdf-meta"><strong>Dispensa di riferimento · Lezione 13</strong><div class="muted"><code>Lezione_13___Filtri.pdf</code> · 8 pagine</div></div>
+      <div class="pdf-actions"><a href="Lezione_13___Filtri.pdf" target="_blank" rel="noopener">Apri PDF ↗</a><a class="alt" href="Lezione_13___Filtri.pdf" download="Lezione_13___Filtri.pdf">Scarica</a></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Passa-banda RC passivo vs cascata disaccoppiata con Buffer</h2>
+    <p>Collegando in cascata un passa-alto <em>C</em><sub>1</sub>–<em>R</em><sub>1</sub> e un passa-basso <em>R</em><sub>2</sub>–<em>C</em><sub>2</sub> <strong>senza buffer</strong>, il secondo stadio carica il primo. Il partitore caricato introduce un termine misto <em>sR</em><sub>1</sub><em>C</em><sub>2</sub> al denominatore:</p>
+    <div class="eq"><em>H</em><sub>passivo</sub>(<em>s</em>) = <span class="frac"><span><em>sR</em><sub>1</sub><em>C</em><sub>1</sub></span><span>1 + <em>s</em>(<em>R</em><sub>1</sub><em>C</em><sub>1</sub> + <em>R</em><sub>2</sub><em>C</em><sub>2</sub> + <strong><em>R</em><sub>1</sub><em>C</em><sub>2</sub></strong>) + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>C</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>2</sub></span></span></div>
+    <p>Solo se <strong><em>R</em><sub>2</sub> ≥ 10<em>R</em><sub>1</sub></strong> (oppure interponendo un <a href="buffer-reazione-negativa.html">Buffer Op-Amp</a> che garantisce <em>Z</em><sub>in</sub>→∞ e <em>Z</em><sub>out</sub>→0) si annulla l'effetto di carico e vale la scomposizione esatta <em>H</em><sub>BP</sub>(<em>s</em>) = <em>H</em><sub>CR</sub>(<em>s</em>) · <em>H</em><sub>RC</sub>(<em>s</em>).</p>
+    <div class="f-grid-sim" style="margin-top:10px">
+      <div>
+        <div class="ctrl"><label>Topologia</label><select id="preType"><option value="rc">Passa-Basso RC</option><option value="cr">Passa-Alto CR</option><option value="bp">Passa-Banda CR+RC (confronto carico)</option></select></div>
+        <div class="ctrl"><label>R₁ <output id="preR1v"></output></label><input id="preR1" type="range" min="100" max="50000" step="100" value="10000"></div>
+        <div class="ctrl"><label>C₁ <output id="preC1v"></output></label><input id="preC1" type="range" min="1" max="500" step="1" value="100"></div>
+        <div id="preBPBox" style="display:none">
+          <div class="ctrl"><label>R₂ <output id="preR2v"></output></label><input id="preR2" type="range" min="100" max="100000" step="100" value="10000"></div>
+          <div class="ctrl"><label>C₂ <output id="preC2v"></output></label><input id="preC2" type="range" min="1" max="200" step="1" value="10"></div>
+        </div>
+        <div class="metrics" id="preMetrics"></div>
+      </div>
+      <div>
+        <div class="legend"><span><i class="sw" style="border-color:#126aab"></i>Risposta effettiva |H| [dB]</span><span id="preLeg2" style="display:none"><i class="sw dash" style="border-color:#087f76"></i>Cascata ideale con Buffer</span></div>
+        <svg id="preMag" class="plot-svg"></svg>
+        <svg id="prePh" class="plot-svg" style="margin-top:8px"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel no-print">
+    <h2>Verifica rapida dei prerequisiti</h2>
+    <div class="quiz-box">
+      <p><strong>1.</strong> Un passa-basso RC ha <em>f</em><sub>t</sub> = 500 Hz. Qual è circa l'attenuazione e la fase a <em>f</em> = 5 kHz (una decade sopra)?</p>
+      <label class="quiz-opt"><input type="radio" name="pq1" value="a"> −3 dB e −45°</label>
+      <label class="quiz-opt"><input type="radio" name="pq1" value="b"> −20 dB e ≈ −84° (tende a −90°)</label>
+      <label class="quiz-opt"><input type="radio" name="pq1" value="c"> −40 dB e −180°</label>
+      <button onclick="chkQ('pq1','b','pq1f','A f/ft = 10 il modulo vale 1/√101 ≈ 0,1 (−20 dB) e la fase −arctan(10) ≈ −84,3°.')">Verifica</button>
+      <div id="pq1f" class="quiz-fb"></div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('pre');
+function chkQ(n,ok,fid,msg){
+  const el=document.querySelector(`input[name="${n}"]:checked`), fb=document.getElementById(fid);
+  if(!el){fb.className='quiz-fb ko';fb.textContent='Seleziona una risposta.';return;}
+  fb.className='quiz-fb '+(el.value===ok?'ok':'ko');
+  fb.textContent=(el.value===ok?'Corretto! ':'Riprova. ')+msg;
+}
+function updPre(){
+  const typ=preType.value, R1=+preR1.value, C1=+preC1.value*1e-9, R2=+preR2.value, C2=+preC2.value*1e-9;
+  preR1v.textContent=FILTRI.fmtOhm(R1); preC1v.textContent=FILTRI.fmtCap(C1);
+  preR2v.textContent=FILTRI.fmtOhm(R2); preC2v.textContent=FILTRI.fmtCap(C2);
+  preBPBox.style.display=typ==='bp'?'block':'none';
+  preLeg2.style.display=typ==='bp'?'inline':'none';
+  const f1=1/(2*Math.PI*R1*C1), f2=1/(2*Math.PI*R2*C2);
+  const fMin=1, fMax=1e6, N=260, pts=[], ptsId=[], phPts=[];
+  for(let i=0;i<=N;i++){
+    const f=fMin*Math.pow(fMax/fMin,i/N), s=[0,2*Math.PI*f];
+    let h;
+    if(typ==='rc') h=FILTRI.cDiv([1,0],[1,2*Math.PI*f*R1*C1]);
+    else if(typ==='cr') h=FILTRI.cDiv([0,2*Math.PI*f*R1*C1],[1,2*Math.PI*f*R1*C1]);
+    else {
+      const w=2*Math.PI*f;
+      const num=[0,w*R1*C1];
+      const den=[1 - w*w*R1*C1*R2*C2, w*(R1*C1 + R2*C2 + R1*C2)];
+      h=FILTRI.cDiv(num,den);
+      const hId=FILTRI.cMul(FILTRI.cDiv([0,w*R1*C1],[1,w*R1*C1]), FILTRI.cDiv([1,0],[1,w*R2*C2]));
+      ptsId.push([f, FILTRI.toDb(FILTRI.cAbs(hId))]);
+    }
+    pts.push([f, FILTRI.toDb(FILTRI.cAbs(h))]);
+    phPts.push([f, FILTRI.cArgDeg(h)]);
+  }
+  const ser=[{pts,color:'#126aab'}];
+  if(typ==='bp') ser.push({pts:ptsId,color:'#087f76',dash:'6 4',width:2});
+  FILTRI.svgLinePlot(preMag,{h:210,xMin:fMin,xMax:fMax,yMin:-45,yMax:5,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-30,-20,-10,-3,0],series:ser,hLines:[{y:-3,color:'#b65a19',label:'−3 dB'}],fmtX:v=>v>=1e3?(v/1e3)+'k':v});
+  FILTRI.svgLinePlot(prePh,{h:170,xMin:fMin,xMax:fMax,yMin:-100,yMax:100,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'Fase [°]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-90,-45,0,45,90],series:[{pts:phPts,color:'#8253a6',width:2}],fmtX:v=>v>=1e3?(v/1e3)+'k':v});
+  preMetrics.innerHTML = typ==='bp'
+    ? `<div class="metric"><small>f₁ (CR)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div><div class="metric"><small>f₂ (RC)</small><strong>${FILTRI.fmtFreq(f2)}</strong></div><div class="metric"><small>Rapporto R₂/R₁</small><strong>${FILTRI.fmt(R2/R1,2)}</strong></div><div class="metric"><small>Carico</small><strong>${R2/R1>=10?'Trascurabile':'Significativo!'}</strong></div>`
+    : `<div class="metric"><small>τ = RC</small><strong>${FILTRI.fmt(R1*C1*1e3,2)} ms</strong></div><div class="metric"><small>fₜ = 1/(2πRC)</small><strong>${FILTRI.fmtFreq(f1)}</strong></div>`;
+}
+['preType','preR1','preC1','preR2','preC2'].forEach(id=>document.getElementById(id).oninput=updPre);
+updPre();
+</script></body></html>
