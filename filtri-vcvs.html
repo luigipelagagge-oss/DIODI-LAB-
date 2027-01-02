@@ -1,0 +1,85 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UdA 3.1.2.2 · Filtri VCVS (Sallen-Key) passa-basso e passa-alto</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisito:</strong> <a href="filtri-reazione-multipla.html">3.1.2 Filtri MFB</a> · <a href="amplificatore-non-invertente.html">Amplificatore non invertente</a> · <strong>Successivo:</strong> <a href="filtri-passa-banda.html">3.1.3 Passa-banda selettivi →</a></div>
+
+  <section class="panel">
+    <h2>Topologia Sallen-Key (VCVS – Voltage-Controlled Voltage Source)</h2>
+    <p>L'Op-Amp funziona come amplificatore non invertente di guadagno <strong><em>K</em> = 1 + <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub></strong> (oppure <em>K</em> = 1 come <a href="buffer-reazione-negativa.html">Buffer</a>). Il segnale resta <strong>in fase</strong> con l'ingresso e l'impedenza di ingresso è molto elevata.</p>
+    <div class="f-grid-2">
+      <div>
+        <h3>Passa-Basso VCVS (LP)</h3>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em></span><span>1 + <em>s</em>[<em>C</em><sub>2</sub>(<em>R</em><sub>1</sub>+<em>R</em><sub>2</sub>) + <em>R</em><sub>1</sub><em>C</em><sub>1</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+      </div>
+      <div>
+        <h3>Passa-Alto VCVS (HP)</h3>
+        <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span><em>K</em>·<em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span><span>1 + <em>s</em>[<em>R</em><sub>1</sub>(<em>C</em><sub>1</sub>+<em>C</em><sub>2</sub>) + <em>R</em><sub>2</sub><em>C</em><sub>2</sub>(1−<em>K</em>)] + <em>s</em><sup>2</sup><em>R</em><sub>1</sub><em>R</em><sub>2</sub><em>C</em><sub>1</sub><em>C</em><sub>2</sub></span></span></div>
+      </div>
+    </div>
+    <div class="callout key"><strong>Caso a componenti uguali (<em>R</em><sub>1</sub>=<em>R</em><sub>2</sub>=<em>R</em>, <em>C</em><sub>1</sub>=<em>C</em><sub>2</sub>=<em>C</em>):</strong> in entrambe le topologie <em>ω</em><sub>0</sub> = 1/(<em>RC</em>) e <strong><em>Q</em> = 1 / (3 − <em>K</em>)</strong>! In particolare: <em>K</em> = 1 → <em>Q</em> = 0,5 (critico); <strong><em>K</em> = 3 − √2 ≈ 1,586 → Butterworth</strong>; <strong><em>K</em> → 3 → <em>Q</em> → ∞ (instabilità / oscillatore!)</strong>.</div>
+  </section>
+
+  <section class="panel">
+    <h2>Esploratore interattivo di <em>K</em> (da smorzamento critico all'auto-oscillazione)</h2>
+    <div class="f-grid-sim">
+      <div>
+        <div class="ctrl"><label>Topologia</label><select id="skType"><option value="lp">VCVS Passa-Basso</option><option value="hp">VCVS Passa-Alto</option></select></div>
+        <div class="ctrl"><label>Guadagno K = 1 + R_b/R_a <output id="skKv"></output></label><input id="skK" type="range" min="1" max="2.95" step="0.01" value="1.586"></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;margin:6px 0">
+          <button onclick="skK.value=1;updSK()">K=1 (Critico)</button>
+          <button onclick="skK.value=1.268;updSK()">Bessel</button>
+          <button class="primary" onclick="skK.value=1.586;updSK()">Butterworth</button>
+          <button onclick="skK.value=2.234;updSK()">Cheby 1dB</button>
+          <button onclick="skK.value=2.85;updSK()">Quasi-osc.</button>
+        </div>
+        <div class="ctrl"><label>Resistore R (= R₁ = R₂) <output id="skRv"></output></label><input id="skR" type="range" min="1000" max="50000" step="500" value="10000"></div>
+        <div class="ctrl"><label>Condensatore C (= C₁ = C₂) <output id="skCv"></output></label><input id="skC" type="range" min="1" max="100" step="1" value="10"></div>
+        <div class="metrics" id="skMetrics"></div>
+        <svg id="skPlane" class="plot-svg" style="margin-top:8px"></svg>
+      </div>
+      <div>
+        <svg id="skMag" class="plot-svg"></svg>
+        <div class="tbl-wrap" style="margin-top:10px"><table>
+          <thead><tr><th>Criterio</th><th>MFB (3.1.2.1)</th><th>VCVS / Sallen-Key (3.1.2.2)</th></tr></thead>
+          <tbody>
+            <tr><td>Fase in banda</td><td>Invertente (180°)</td><td>Non invertente (0°)</td></tr>
+            <tr><td>Impedenza d'ingresso</td><td>Moderata (<em>R</em><sub>1</sub> nel LP)</td><td>Molto elevata</td></tr>
+            <tr><td>Sintonia di <em>Q</em> e guadagno</td><td>Più flessibile per <em>Q</em> elevati</td><td>A comp. uguali <em>K</em> e <em>Q</em> sono accoppiati</td></tr>
+            <tr><td>Reiezione HF (LP reale)</td><td>Ottima (percorso capacitivo diretto)</td><td>Peggiora oltre <em>f</em><sub>T</sub> dell'Op-Amp</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('vcvs');
+function updSK(){
+  const typ=skType.value, K=+skK.value, R=+skR.value, C=+skC.value*1e-9;
+  const f0=1/(2*Math.PI*R*C), Q=1/(3-K), z=1/(2*Q);
+  skKv.textContent=FILTRI.fmt(K,3); skRv.textContent=FILTRI.fmtOhm(R); skCv.textContent=FILTRI.fmtCap(C);
+  const fMin=f0/30, fMax=f0*30, pts=[];
+  for(let i=0;i<=260;i++){
+    const f=fMin*Math.pow(fMax/fMin,i/260), u=f/f0;
+    const h=FILTRI.cDiv(typ==='lp'?[K,0]:[K*u*u,0],[1-u*u,(3-K)*u]);
+    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
+  }
+  FILTRI.svgLinePlot(skMag,{h:220,xMin:fMin,xMax:fMax,yMin:-40,yMax:35,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:FILTRI.logTicks(fMin,fMax),yTicks:[-40,-20,0,10,20,30],series:[{pts,color:'#b65a19'}],vLines:[{x:f0,color:'#126aab',label:'f₀'}]});
+  const reals = z>=1?[-z+Math.sqrt(z*z-1),-z-Math.sqrt(z*z-1)]:[];
+  const pairs = z<1?[[-z,Math.sqrt(1-z*z)]]:[];
+  FILTRI.svgSPlane(skPlane,[{color:'#b65a19',reals,pairs,zeros:typ==='hp'?[[0,0],[0,0]]:[]}],1.35);
+  skMetrics.innerHTML=`
+    <div class="metric"><small>f₀ = 1/(2πRC)</small><strong>${FILTRI.fmtFreq(f0)}</strong></div>
+    <div class="metric"><small>Q = 1/(3−K)</small><strong>${FILTRI.fmt(Q,2)}</strong></div>
+    <div class="metric"><small>R_b / R_a = K−1</small><strong>${FILTRI.fmt(K-1,3)}</strong></div>
+    <div class="metric"><small>ζ = (3−K)/2</small><strong>${FILTRI.fmt(z,3)}</strong></div>`;
+}
+['skType','skK','skR','skC'].forEach(id=>document.getElementById(id).oninput=updSK);
+updSK();
+</script></body></html>
