@@ -1,0 +1,69 @@
+<!doctype html><html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UdA 3.1.3 · Filtri passa-banda selettivi</title>
+<link rel="stylesheet" href="filtri-core.css">
+</head><body>
+<div id="f-header"></div>
+<main class="f-wrap">
+  <div class="prereq-bar"><strong>Prerequisiti:</strong> <a href="filtri-prerequisiti.html">Passa-banda largo CR+RC</a> · <a href="filtri-reazione-multipla.html">3.1.2 MFB</a> · <a href="filtri-vcvs.html">3.1.2.2 VCVS</a> · <strong>Successivo:</strong> <a href="filtri-ordine-superiore.html">3.1.4 Ordine superiore →</a></div>
+
+  <section class="panel">
+    <h2>Passa-banda largo vs selettivo (stretto)</h2>
+    <p>Quando la banda passante è stretta (<strong><em>Q</em> = <em>f</em><sub>0</sub>/<em>B</em> &gt; 1</strong>, spesso <em>Q</em> = 5…50), non si possono più separare due tagli lontani: occorre una cella del 2° ordine con <strong>poli complessi coniugati</strong>:</p>
+    <div class="eq"><em>H</em>(<em>s</em>) = <span class="frac"><span>±|<em>H</em><sub>0</sub>| · (<em>s</em> / (<em>Qω</em><sub>0</sub>))</span><span>1 + <em>s</em>/(<em>Qω</em><sub>0</sub>) + <em>s</em><sup>2</sup>/<em>ω</em><sub>0</sub><sup>2</sup></span></span> &nbsp;&nbsp;con&nbsp;&nbsp; <em>f</em><sub>1</sub> · <em>f</em><sub>2</sub> = <em>f</em><sub>0</sub><sup>2</sup> &nbsp; e &nbsp; <em>B</em> = <em>f</em><sub>2</sub> − <em>f</em><sub>1</sub> = <span class="frac"><span><em>f</em><sub>0</sub></span><span><em>Q</em></span></span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Topologia</th><th>Gamma tipica di <em>Q</em></th><th>Formule di sintesi rapide (<em>C</em><sub>1</sub> = <em>C</em><sub>2</sub> = <em>C</em>)</th><th>Note operative</th></tr></thead>
+      <tbody>
+        <tr><td><strong>MFB Passa-Banda</strong> (invertente)</td><td>1 … 20</td><td><em>R</em><sub>1</sub> = <em>Q</em>/(|<em>H</em><sub>0</sub>|<em>ω</em><sub>0</sub><em>C</em>), <em>R</em><sub>3</sub> = 2<em>Q</em>/(<em>ω</em><sub>0</sub><em>C</em>), <em>R</em><sub>2</sub> = <em>Q</em>/[<em>ω</em><sub>0</sub><em>C</em>(2<em>Q</em><sup>2</sup>−|<em>H</em><sub>0</sub>|)]</td><td>Vincolo <strong>|<em>H</em><sub>0</sub>| &lt; 2<em>Q</em><sup>2</sup></strong>. Variando <em>R</em><sub>2</sub> si ritocca <em>f</em><sub>0</sub> senza cambiare <em>B</em> né |<em>H</em><sub>0</sub>|!</td></tr>
+        <tr><td><strong>Sallen-Key BP</strong> (<em>R</em><sub>1</sub>=<em>R</em><sub>2</sub>=<em>R</em>, <em>R</em><sub>3</sub>=2<em>R</em>)</td><td>0,5 … 10</td><td><em>ω</em><sub>0</sub> = 1/(<em>RC</em>), <em>Q</em> = 1/(3−<em>K</em>), |<em>H</em><sub>0</sub>| = <em>K</em>·<em>Q</em></td><td>Alta sensibilità di <em>Q</em> a <em>K</em> quando <em>K</em> → 3.</td></tr>
+        <tr><td><strong>Stato variabile (KHN)</strong> (3 Op-Amp)</td><td>0,33 … 100</td><td><em>ω</em><sub>0</sub> = 1/(<em>RC</em>), <em>R</em><sub>b</sub>/<em>R</em><sub>a</sub> = 3<em>Q</em>−1 (uscite HP, BP e LP simultanee)</td><td>Sintonia indipendente di <em>f</em><sub>0</sub> e <em>Q</em>; ideale per alta selettività.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Progettista interattivo MFB Passa-Banda</h2>
+    <div class="f-grid-sim">
+      <div>
+        <div class="ctrl"><label>Frequenza centrale f₀ <output id="bpF0v"></output></label><input id="bpF0" type="range" min="100" max="10000" step="50" value="1000"></div>
+        <div class="ctrl"><label>Selettività Q <output id="bpQv"></output></label><input id="bpQ" type="range" min="0.5" max="25" step="0.5" value="10"></div>
+        <div class="ctrl"><label>Guadagno di picco |H₀| <output id="bpHv"></output></label><input id="bpH" type="range" min="1" max="20" step="0.5" value="5"></div>
+        <div class="ctrl"><label>Condensatore C₁ = C₂</label><select id="bpC"><option value="1e-9">1 nF</option><option value="10e-9" selected>10 nF</option><option value="47e-9">47 nF</option><option value="100e-9">100 nF</option></select></div>
+        <div id="bpWarn" class="callout warn" style="display:none"></div>
+        <div class="metrics" id="bpMetrics"></div>
+      </div>
+      <div>
+        <svg id="bpMag" class="plot-svg"></svg>
+        <p class="muted" style="margin-top:6px">Suggerimento pratico: per evitare effetti dovuti al prodotto guadagno-banda dell'Op-Amp (es. µA741), verifica sempre che GBW ≫ 2·<em>Q</em><sup>2</sup>·<em>f</em><sub>0</sub>.</p>
+      </div>
+    </div>
+  </section>
+  <div id="f-pager" class="pager no-print"></div>
+</main>
+<script src="filtri-core.js"></script>
+<script>
+FILTRI.mountChrome('bp');
+function updBP(){
+  const f0=+bpF0.value, Q=+bpQ.value, H0=+bpH.value, C=+bpC.value, w0=2*Math.PI*f0;
+  bpF0v.textContent=FILTRI.fmtFreq(f0); bpQv.textContent=FILTRI.fmt(Q,1); bpHv.textContent=FILTRI.fmt(H0,1);
+  const ok = H0 < 2*Q*Q;
+  bpWarn.style.display = ok?'none':'block';
+  if(!ok) bpWarn.textContent = `Vincolo violato: serve |H₀| < 2Q² (${FILTRI.fmt(2*Q*Q,1)}). Aumenta Q o riduci |H₀|.`;
+  const R1=Q/(H0*w0*C), R3=2*Q/(w0*C), R2=ok?Q/(w0*C*(2*Q*Q-H0)):NaN;
+  const B=f0/Q, f1=f0*(Math.sqrt(1+1/(4*Q*Q))-1/(2*Q)), f2=f0*(Math.sqrt(1+1/(4*Q*Q))+1/(2*Q));
+  const fMin=f0/5, fMax=f0*5, pts=[];
+  for(let i=0;i<=300;i++){
+    const f=fMin*Math.pow(fMax/fMin,i/300), u=f/f0;
+    const h=FILTRI.cDiv([0,H0*u/Q],[1-u*u,u/Q]);
+    pts.push([f, Math.max(-45, FILTRI.toDb(FILTRI.cAbs(h)))]);
+  }
+  FILTRI.svgLinePlot(bpMag,{h:240,xMin:fMin,xMax:fMax,yMin:-40,yMax:30,logX:true,xLabel:'Frequenza f [Hz]',yLabel:'|H| [dB]',xTicks:[f0/5,f0/2,f0,f0*2,f0*5],yTicks:[-40,-20,0,10,20,30],series:[{pts,color:'#b65a19'}],vLines:[{x:f1,color:'#087f76',dash:'3 3',label:'f₁'},{x:f0,color:'#126aab',label:'f₀'},{x:f2,color:'#087f76',dash:'3 3',label:'f₂'}],fmtX:v=>FILTRI.fmt(v,0)});
+  bpMetrics.innerHTML=`
+    <div class="metric"><small>Banda B = f₀/Q</small><strong>${FILTRI.fmtFreq(B)}</strong></div>
+    <div class="metric"><small>R₁</small><strong>${FILTRI.fmtOhm(R1)}</strong></div>
+    <div class="metric"><small>R₂ (sintonia f₀)</small><strong>${ok?FILTRI.fmtOhm(R2):'N/D'}</strong></div>
+    <div class="metric"><small>R₃</small><strong>${FILTRI.fmtOhm(R3)}</strong></div>`;
+}
+['bpF0','bpQ','bpH','bpC'].forEach(id=>document.getElementById(id).oninput=updBP);
+updBP();
+</script></body></html>
